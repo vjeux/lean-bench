@@ -2,6 +2,7 @@
 
 mod compare;
 mod fsutil;
+mod kernels;
 mod machine;
 mod manifest;
 mod matrix;
@@ -47,6 +48,9 @@ enum Cmd {
     Matrix(matrix::MatrixArgs),
     /// Print the suite as a Markdown table with the times of a result file.
     Table(table::TableArgs),
+    /// Independent Lean kernels (proof checkers) on exports of the programs: export them,
+    /// write them as Lean Kernel Arena tests, collect, merge and tabulate the arena's results.
+    Kernels(kernels::KernelsArgs),
 }
 
 fn find_suite(explicit: Option<PathBuf>) -> Result<PathBuf, String> {
@@ -84,12 +88,13 @@ fn main() -> ExitCode {
         Cmd::Compare(args) => compare::compare(&args),
         Cmd::Matrix(args) => matrix::matrix(&args),
         Cmd::Merge(args) => merge::merge(find_suite(cli.suite).ok().as_deref(), &args),
+        Cmd::Kernels(args) => kernels::kernels(find_suite(cli.suite), &args),
         cmd => find_suite(cli.suite).and_then(|suite| match cmd {
             Cmd::Run(args) => run::run(&suite, &args),
             Cmd::Setup(args) => run::setup(&suite, &args),
             Cmd::List => manifest::list(&suite),
             Cmd::Table(args) => table::table(&suite, &args),
-            Cmd::Compare(_) | Cmd::Matrix(_) | Cmd::Merge(_) => unreachable!(),
+            Cmd::Compare(_) | Cmd::Matrix(_) | Cmd::Merge(_) | Cmd::Kernels(_) => unreachable!(),
         }),
     };
     match result {

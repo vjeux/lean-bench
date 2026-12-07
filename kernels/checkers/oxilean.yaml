@@ -1,0 +1,23 @@
+# Added for lean-bench (not an arena entry): OxiLean's `oxilean-verify` from crates.io.
+# It reports a declaration beyond its resource budget (or depending on one) as
+# "unsupported" and still exits 0; such a run is recorded as a decline here, since not
+# everything was checked. The larger `corpus` budget is used, without the per-declaration
+# wall-clock deadline (the test's timeout bounds the run).
+version: "0.1.6"
+description: |
+  OxiLean's `oxilean-verify` (https://github.com/cool-japan/oxilean), an independent Lean 4
+  proof checker in Rust, built from crates.io (the arena's `url` field is left out, since the
+  arena would clone the repository).
+language: rust
+build: |
+  cargo install oxilean-verify --version 0.1.6 --locked --root "$PWD"
+run: |
+  report=$(mktemp)
+  trap 'rm -f "$report"' EXIT
+  ./bin/oxilean-verify --quiet --limits corpus --decl-timeout none --json "$report" "$IN"
+  rc=$?
+  case $rc in
+    0) if [ "$(jq '.totals.unsupported' "$report")" = 0 ]; then exit 0; else exit 2; fi ;;
+    1) exit 1 ;;
+    *) exit 3 ;;
+  esac

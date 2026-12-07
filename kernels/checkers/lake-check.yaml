@@ -1,0 +1,19 @@
+# Added for lean-bench (not an arena entry): `lake check --from-export` of Lean v4.35.0, which
+# replays an export through Lean's own kernel inside a bubblewrap sandbox and fails on any
+# axiom beyond propext, Classical.choice and Quot.sound (so exports declaring other axioms
+# are rejected by policy, not by the kernel). Exit 2 ("could not start") is an error here,
+# not a decline.
+version: "v4.35.0"
+description: |
+  `lake check --from-export` (Lean v4.35.0): the official kernel in a bubblewrap sandbox, plus
+  a check that only the three standard axioms are used.
+language: cpp
+build: |
+  echo leanprover/lean4:v4.35.0 > lean-toolchain
+  lake --version
+  command -v bwrap
+run: |
+  lake check --from-export "$IN"
+  rc=$?
+  if [ "$rc" -eq 2 ]; then exit 3; fi
+  exit "$rc"
