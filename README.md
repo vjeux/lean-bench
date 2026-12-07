@@ -63,7 +63,7 @@ described under [Hardware](#hardware) ([`results/v4.35.0.json`](results/v4.35.0.
 What the less obvious ones measure:
 
 - **`mathlib/typeclass-grh`** is `StickelbergerInteger.lean` from the grh proof. About 35 s of
-  its 61 s is type class inference (Lean's profiler), almost all in its last lemma, where
+  its 60 s is type class inference (Lean's profiler), almost all in its last lemma, where
   instance problems are stuck on metavariables: elaboration postpones them and retries them, up
   to the `maxSynthPendingDepth 3` that grh's lakefile sets.
 - **`mathlib/kernel-grh`** re-checks the proofs of grh's `CrystallineClasses.lean` with the
@@ -71,11 +71,11 @@ What the less obvious ones measure:
   kernel about 20 seconds. The file itself is built during setup, so only kernel type checking is
   timed.
 - **`mathlib/linter-grh`** is the last lemma of grh's `EigenQuotient.lean`. About 55 s of its
-  time is the `linter.unusedSectionVars` check (the file takes 43 s with the linter off): for
-  each automatically included section variable, the linter looks for it in the proof term
-  (`Expr.containsFVar`, in `Lean.Elab.MutualDef`), and this proof term is huge. The lemma also
-  runs Aesop's `subst` rule, which takes 13 s in the interpreter. It is the one program over a
-  minute, because the hot spot is a single lemma.
+  97 s is the `linter.unusedSectionVars` check (Lean's profiler reports it as "elaboration", and
+  that time disappears with the linter off): for each automatically included section variable,
+  the linter looks for it in the proof term (`Expr.containsFVar`, in `Lean.Elab.MutualDef`),
+  and this proof term is huge. The lemma also runs Aesop's `subst` rule, which takes 13 s in the
+  interpreter. It is the one program over a minute, because the hot spot is a single lemma.
 - **`mathlib/aesop`** and **`mathlib/tactics`**: Aesop and Mathlib's tactics are not part of Lean,
   so their code is not compiled into the `lean` binary and runs in Lean's IR interpreter.
 - **`core/interpreter`** and **`core/compiled`** run the same five programs (adapted from Lean's
@@ -125,6 +125,47 @@ each program the best run and every run. `compare` prints the ratio `other / bas
 program (below 1 means `other` is faster), the geometric mean per category and the geometric
 mean over all programs that succeeded in both files.
 
+## Example: v4.34.0 against v4.35.0
+
+[`results/v4.34.0-core.json`](results/v4.34.0-core.json) holds the 14 core programs run with
+stock v4.34.0 on the same machine (best of 3). `lean-bench compare results/v4.35.0.json
+results/v4.34.0-core.json` prints:
+
+```
+ratio = other / base (wall time; below 1 means other is better)
+
+benchmark              category         base s     other s    ratio
+core/simp              tactics           16.27       18.32    1.126
+core/grind             tactics           10.57       11.04    1.045
+core/omega             tactics           16.06       16.88    1.051
+core/decide            kernel            17.28       23.69    1.371
+core/bv-decide         tactics           17.39       27.82    1.600
+core/interpreter       runtime           19.38       19.44    1.003
+core/compiled          runtime           12.52       13.56    1.083
+core/codegen           compiler          16.75       17.77    1.061
+core/wf-recursion      elaboration       11.12       11.54    1.038
+core/structural        elaboration       14.34       15.19    1.059
+core/deriving          elaboration       15.81       16.68    1.055
+core/parser-macro      elaboration       19.82       20.81    1.050
+core/structures        elaboration       12.33       13.13    1.064
+core/lake-parallel     build              8.48        9.30    1.097
+
+geometric mean per category:
+  build          1.097  (1 program)
+  compiler       1.061  (1 program)
+  elaboration    1.053  (5 programs)
+  kernel         1.371  (1 program)
+  runtime        1.042  (2 programs)
+  tactics        1.186  (4 programs)
+
+geometric mean ratio over 14 programs: 1.113
+not compared: mathlib/startup (not in other), mathlib/typeclass-grh (not in other), mathlib/kernel-grh (not in other), mathlib/linter-grh (not in other), mathlib/aesop (not in other), mathlib/tactics (not in other)
+```
+
+v4.34.0 is 11% slower over the core programs, and much slower on `bv_decide` and on evaluation
+by `decide`. The Mathlib programs need Mathlib built by the toolchain under test, so they only
+run with toolchains that can build the pinned Mathlib.
+
 ## Adding a toolchain
 
 `--toolchain` takes an elan toolchain name (`leanprover/lean4:v4.35.0`, or just `v4.35.0`;
@@ -136,10 +177,10 @@ invokes `lean` and `lake` from it directly, so the `lean-toolchain` files are no
 The Mathlib programs need Mathlib built by the toolchain under test, because `.olean` files are
 only valid for the Lean build that wrote them. For elan release toolchains the runner downloads
 Mathlib's prebuilt oleans (`lake exe cache get`); for a toolchain given as a path it builds
-Mathlib from source (`--mathlib-cache never`, the default for paths), which takes much longer
-than the suite itself. The toolchain must be able to build Mathlib at the pinned commit, so the
-Mathlib programs are for toolchains close to v4.35.0. The core programs also run unchanged on
-v4.34.0.
+Mathlib from source (that is what the default `--mathlib-cache auto` does for paths), which
+takes much longer than the suite itself. The toolchain must be able to build Mathlib at the
+pinned commit, so the Mathlib programs are for toolchains close to v4.35.0. The core programs
+also run unchanged on v4.34.0.
 
 To add a toolchain to the committed results, run the whole suite with `--runs 3` on a quiet
 machine and commit the JSON file under `results/`.

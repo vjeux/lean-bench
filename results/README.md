@@ -5,6 +5,7 @@ Each file is the output of `lean-bench run` (see the top-level README for the fo
 | file | toolchain | programs | runs |
 |---|---|---|---|
 | [`v4.35.0.json`](v4.35.0.json) | `leanprover/lean4:v4.35.0` (commit `eb6cafb7290e`) | all 20 | best of 3 |
+| [`v4.34.0-core.json`](v4.34.0-core.json) | `leanprover/lean4:v4.34.0` (commit `293d5d0c0c3f`) | the 14 core programs | best of 3 |
 
 Compare two files with `lean-bench compare base.json other.json`.
 
