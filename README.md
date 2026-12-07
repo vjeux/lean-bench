@@ -13,7 +13,8 @@ programs.
   [compact Lean proof of the Riemann Hypothesis](https://github.com/lsernau/grh-lean), whose
   slowest files hit hot spots of Lean itself.
 - `runner/`: the `lean-bench` command.
-- `results/`: committed results: the stock `v4.35.0` baseline, v4.34.0, and the `grh-perf` fork.
+- `results/`: committed results: the stock `v4.35.0` baseline, v4.34.0, and the `grh-perf` fork
+  against stock and against an unmodified v4.35.0 built the same way.
 
 ## Quick start
 
@@ -100,9 +101,9 @@ programs that print results.
 ## Running
 
 ```
-lean-bench run --toolchain <name or path>... [--filter <substring>]... [--runs N] [--out <file.json>]...
-               [--mathlib-cache auto|never] [--mathlib-from <name or path>]
-lean-bench compare <base.json> <other.json> [--metric wall|user|rss]
+lean-bench run --toolchain <name or path>... [--filter <substring>]... [--exclude <substring>]...
+               [--runs N] [--out <file.json>]... [--mathlib-cache auto|never] [--mathlib-from <name or path>]
+lean-bench compare <base.json> <other.json> [--metric wall|user|rss] [--json <comparison.json>]
 lean-bench setup --toolchain <name or path>...   # prepare toolchains without timing anything
 lean-bench list                                  # the programs
 lean-bench table <results.json>                  # the Markdown table above
@@ -230,18 +231,87 @@ geometric mean ratio over 20 programs: 0.899
 ```
 
 The unused-section-variables check of `mathlib/linter-grh` takes 37 s instead of 96 s, and the
-interpreter benchmark is 15% faster; over all 20 programs the fork is 10% faster. Things to keep
-in mind when reading these numbers:
+interpreter benchmark takes 15% less time; over all 20 programs the fork takes 10% less time.
+This comparison mixes differences in build configuration with the effect of the patches; the
+[patches-only table](#patches-only-grh-perf-against-v4350-built-the-same-way) below compares the
+fork with an unmodified v4.35.0 built the same way. Things to keep in mind when reading these
+numbers:
 
-- The fork was built on another machine with its own compiler and flags (`lean --version` says
-  `x86_64-redhat-linux-gnu`; the official release is built by Lean's CI), so the ratios include
-  the build configuration as well as the six commits.
+- The fork was built on another machine with the system clang and `libstdc++`, static GMP and
+  libuv, and without profile-guided optimization (`lean --version` says
+  `x86_64-redhat-linux-gnu`; the official release is built by Lean's CI with its own toolchain),
+  so the ratios include the build configuration as well as the six commits.
 - The fork's runtime library needs a newer `libstdc++` than this machine's GCC 11, so the
   executable of `core/compiled` was linked with GCC 15 (`gcc-toolset-15` first on `PATH`), which
   also compiled its C code, while stock `leanc` uses the clang shipped with the release: that row
   compares C compilers as much as Lean.
 - Run at another time, stock v4.35.0 took 1.4% longer over the suite than in the baseline run
   (`core/decide` 10% longer), which is why toolchains should be compared in one interleaved run.
+
+## Patches only: grh-perf against v4.35.0 built the same way
+
+[`results/base-eb6cafb.json`](results/base-eb6cafb.json) is an unmodified v4.35.0 (`eb6cafb`)
+built exactly like the fork: on the same machine, with the same system clang and `libstdc++`, the
+same static GMP and libuv, and no profile-guided optimization. It was run interleaved with the
+fork ([`results/grh-perf-run2.json`](results/grh-perf-run2.json)), three runs each, without
+`core/compiled`: the `leanc` of these two builds expects the C toolchain and libraries of the
+machine they were built on, so on the benchmark machine their executables have to be compiled and
+linked with a different C compiler, which `core/compiled` would measure:
+
+```sh
+lean-bench run --toolchain /path/to/base-eb6cafb --toolchain /path/to/grh-perf \
+  --mathlib-from leanprover/lean4:v4.35.0 --exclude core/compiled --runs 3 \
+  --out results/base-eb6cafb.json --out results/grh-perf-run2.json
+lean-bench compare results/base-eb6cafb.json results/grh-perf-run2.json --json results/grh-perf-vs-base.json
+```
+
+```
+ratio = other / base (wall time; below 1 means other is better)
+
+benchmark              category         base s     other s    ratio
+core/simp              tactics           14.87       15.23    1.024
+core/grind             tactics           10.07        9.81    0.974
+core/omega             tactics           14.46       14.19    0.981
+core/decide            kernel            17.51       16.80    0.959
+core/bv-decide         tactics           17.53       17.57    1.002
+core/interpreter       runtime           19.20       16.40    0.854
+core/codegen           compiler          17.09       16.57    0.970
+core/wf-recursion      elaboration       10.41       10.46    1.005
+core/structural        elaboration       14.11       14.07    0.997
+core/deriving          elaboration       15.99       15.17    0.948
+core/parser-macro      elaboration       20.06       19.99    0.997
+core/structures        elaboration       12.20       12.38    1.015
+core/lake-parallel     build              8.28        7.48    0.904
+mathlib/startup        build              4.17        3.77    0.903
+mathlib/typeclass-grh  elaboration       60.75       58.72    0.966
+mathlib/kernel-grh     kernel            26.55       25.52    0.961
+mathlib/linter-grh     elaboration       97.94       37.66    0.385
+mathlib/aesop          tactics           16.29       14.85    0.912
+mathlib/tactics        tactics           10.40        9.59    0.922
+
+geometric mean per category:
+  build          0.904  (2 programs)
+  compiler       0.970  (1 program)
+  elaboration    0.863  (7 programs)
+  kernel         0.960  (2 programs)
+  runtime        0.854  (1 program)
+  tactics        0.968  (6 programs)
+
+geometric mean ratio over 19 programs: 0.915
+```
+
+([`results/grh-perf-vs-base.json`](results/grh-perf-vs-base.json) is this comparison as JSON, and
+[`results/grh-perf-vs-stock.json`](results/grh-perf-vs-stock.json) the one of the previous
+section.) With the patches alone the suite takes 8.5% less time (geometric mean 0.915; 0.960
+without `mathlib/linter-grh`). Compared with the previous table:
+
+- `mathlib/linter-grh` (0.385), `core/interpreter` (0.854), `core/lake-parallel` (0.904),
+  `mathlib/startup` (0.903) and `mathlib/aesop` (0.912) gain as much as against the official
+  release, so these gains come from the patches.
+- Most of the gain on `core/grind`, `core/omega`, `core/decide`, `core/simp` and
+  `core/structural` in the previous table comes from the build configuration, not the patches.
+- Differences of up to about ±2.5% (`core/simp` 1.024, `core/structures` 1.015) are within the
+  run-to-run noise of this machine.
 
 ## Adding a toolchain
 

@@ -1,0 +1,187 @@
+{
+  "base_file": "results/v4.35.0-run2.json",
+  "other_file": "results/grh-perf.json",
+  "base": {
+    "spec": "leanprover/lean4:v4.35.0",
+    "dir": "/home/vjeux/.elan/toolchains/leanprover--lean4---v4.35.0",
+    "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+  },
+  "other": {
+    "spec": "/home/vjeux/lean-perf-tc/grh-perf",
+    "dir": "/home/vjeux/lean-perf-tc/grh-perf",
+    "version": "Lean (version 4.35.0, x86_64-redhat-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+  },
+  "metric": "wall",
+  "programs": [
+    {
+      "name": "core/simp",
+      "category": "tactics",
+      "base": 16.375871727,
+      "other": 16.075806712,
+      "ratio": 0.9816763943927782
+    },
+    {
+      "name": "core/grind",
+      "category": "tactics",
+      "base": 11.211776245,
+      "other": 10.401883106,
+      "ratio": 0.9277640650952895
+    },
+    {
+      "name": "core/omega",
+      "category": "tactics",
+      "base": 15.966419943,
+      "other": 14.780667561,
+      "ratio": 0.9257346113760551
+    },
+    {
+      "name": "core/decide",
+      "category": "kernel",
+      "base": 19.045412914,
+      "other": 17.523961174,
+      "ratio": 0.9201145311540291
+    },
+    {
+      "name": "core/bv-decide",
+      "category": "tactics",
+      "base": 18.255993581,
+      "other": 17.934419209,
+      "ratio": 0.9823852714138398
+    },
+    {
+      "name": "core/interpreter",
+      "category": "runtime",
+      "base": 19.291703516,
+      "other": 16.33600093,
+      "ratio": 0.8467889275019896
+    },
+    {
+      "name": "core/compiled",
+      "category": "runtime",
+      "base": 12.513363486,
+      "other": 12.322259616,
+      "ratio": 0.9847280173541025
+    },
+    {
+      "name": "core/codegen",
+      "category": "compiler",
+      "base": 16.405006745,
+      "other": 16.760145069,
+      "ratio": 1.0216481668993058
+    },
+    {
+      "name": "core/wf-recursion",
+      "category": "elaboration",
+      "base": 11.226072437,
+      "other": 10.808986947,
+      "ratio": 0.9628467131010728
+    },
+    {
+      "name": "core/structural",
+      "category": "elaboration",
+      "base": 14.51632548,
+      "other": 13.679414554,
+      "ratio": 0.9423469164319123
+    },
+    {
+      "name": "core/deriving",
+      "category": "elaboration",
+      "base": 15.729707,
+      "other": 15.081728612,
+      "ratio": 0.9588054381432534
+    },
+    {
+      "name": "core/parser-macro",
+      "category": "elaboration",
+      "base": 19.984132192,
+      "other": 19.459475549,
+      "ratio": 0.973746338446959
+    },
+    {
+      "name": "core/structures",
+      "category": "elaboration",
+      "base": 12.121970574,
+      "other": 12.009585818,
+      "ratio": 0.9907288377484555
+    },
+    {
+      "name": "core/lake-parallel",
+      "category": "build",
+      "base": 8.468061871,
+      "other": 7.568789098,
+      "ratio": 0.8938041801418954
+    },
+    {
+      "name": "mathlib/startup",
+      "category": "build",
+      "base": 4.063316814,
+      "other": 3.676084862,
+      "ratio": 0.9047005267554311
+    },
+    {
+      "name": "mathlib/typeclass-grh",
+      "category": "elaboration",
+      "base": 61.798225843,
+      "other": 58.167271745,
+      "ratio": 0.9412450107026611
+    },
+    {
+      "name": "mathlib/kernel-grh",
+      "category": "kernel",
+      "base": 26.722445278,
+      "other": 24.914250428,
+      "ratio": 0.9323342294767969
+    },
+    {
+      "name": "mathlib/linter-grh",
+      "category": "elaboration",
+      "base": 96.184308999,
+      "other": 37.351497051,
+      "ratio": 0.3883325403043477
+    },
+    {
+      "name": "mathlib/aesop",
+      "category": "tactics",
+      "base": 16.655911655,
+      "other": 15.139306802,
+      "ratio": 0.9089449509330986
+    },
+    {
+      "name": "mathlib/tactics",
+      "category": "tactics",
+      "base": 11.125606149,
+      "other": 9.783435423,
+      "ratio": 0.8793620133568509
+    }
+  ],
+  "categories": {
+    "build": {
+      "geomean": 0.8992358492579013,
+      "programs": 2
+    },
+    "compiler": {
+      "geomean": 1.0216481668993058,
+      "programs": 1
+    },
+    "elaboration": {
+      "geomean": 0.8446689107480089,
+      "programs": 7
+    },
+    "kernel": {
+      "geomean": 0.9262042282530867,
+      "programs": 2
+    },
+    "runtime": {
+      "geomean": 0.9131575886430782,
+      "programs": 2
+    },
+    "tactics": {
+      "geomean": 0.9335693542803923,
+      "programs": 6
+    }
+  },
+  "geomean": 0.8994187415263067,
+  "not_compared": []
+}

@@ -1,0 +1,594 @@
+{
+  "suite": "lean-bench",
+  "format": 1,
+  "toolchain": {
+    "spec": "/home/vjeux/lean-perf-tc/base-eb6cafb",
+    "dir": "/home/vjeux/lean-perf-tc/base-eb6cafb",
+    "version": "Lean (version 4.35.0, x86_64-redhat-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+  },
+  "machine": {
+    "cpu": "AMD EPYC-Genoa Processor",
+    "logical_cpus": 40,
+    "physical_cores": 40,
+    "memory_gib": 98.1,
+    "os": "CentOS Stream 9",
+    "kernel": "6.16.1"
+  },
+  "started_utc": "2026-12-07T21:30:25Z",
+  "runs": 3,
+  "elapsed_s": 2333.550873906,
+  "total_wall_s": 407.871905889,
+  "benchmarks": [
+    {
+      "name": "core/simp",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 14.871986592,
+      "user_s": 14.657889,
+      "sys_s": 0.132854,
+      "max_rss_mib": 789.9,
+      "samples": [
+        {
+          "wall_s": 15.167894799,
+          "user_s": 14.927141,
+          "sys_s": 0.145931,
+          "max_rss_mib": 787.9
+        },
+        {
+          "wall_s": 14.871986592,
+          "user_s": 14.657889,
+          "sys_s": 0.132854,
+          "max_rss_mib": 789.9
+        },
+        {
+          "wall_s": 14.935189681,
+          "user_s": 14.720468,
+          "sys_s": 0.120789,
+          "max_rss_mib": 789.9
+        }
+      ]
+    },
+    {
+      "name": "core/grind",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 10.067339927999999,
+      "user_s": 9.890178,
+      "sys_s": 0.142997,
+      "max_rss_mib": 726.4,
+      "samples": [
+        {
+          "wall_s": 10.204500535,
+          "user_s": 10.006155,
+          "sys_s": 0.149784,
+          "max_rss_mib": 730.5
+        },
+        {
+          "wall_s": 10.067339927999999,
+          "user_s": 9.890178,
+          "sys_s": 0.142997,
+          "max_rss_mib": 726.4
+        },
+        {
+          "wall_s": 10.148269595,
+          "user_s": 9.981883,
+          "sys_s": 0.140876,
+          "max_rss_mib": 726.9
+        }
+      ]
+    },
+    {
+      "name": "core/omega",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 14.460852919,
+      "user_s": 14.193247,
+      "sys_s": 0.158038,
+      "max_rss_mib": 1486.4,
+      "samples": [
+        {
+          "wall_s": 14.460852919,
+          "user_s": 14.193247,
+          "sys_s": 0.158038,
+          "max_rss_mib": 1486.4
+        },
+        {
+          "wall_s": 14.61463959,
+          "user_s": 14.345447,
+          "sys_s": 0.165495,
+          "max_rss_mib": 1486.4
+        },
+        {
+          "wall_s": 15.345616232,
+          "user_s": 15.069323,
+          "sys_s": 0.179539,
+          "max_rss_mib": 1486.2
+        }
+      ]
+    },
+    {
+      "name": "core/decide",
+      "category": "kernel",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 17.5063282,
+      "user_s": 17.209532,
+      "sys_s": 0.194765,
+      "max_rss_mib": 1595.0,
+      "samples": [
+        {
+          "wall_s": 17.598640907,
+          "user_s": 17.24711,
+          "sys_s": 0.239208,
+          "max_rss_mib": 1595.0
+        },
+        {
+          "wall_s": 18.383817653,
+          "user_s": 18.034973,
+          "sys_s": 0.219151,
+          "max_rss_mib": 1595.0
+        },
+        {
+          "wall_s": 17.5063282,
+          "user_s": 17.209532,
+          "sys_s": 0.194765,
+          "max_rss_mib": 1595.0
+        }
+      ]
+    },
+    {
+      "name": "core/bv-decide",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 17.530793857,
+      "user_s": 16.826866,
+      "sys_s": 0.367489,
+      "max_rss_mib": 1032.7,
+      "samples": [
+        {
+          "wall_s": 17.530793857,
+          "user_s": 16.826866,
+          "sys_s": 0.367489,
+          "max_rss_mib": 1032.7
+        },
+        {
+          "wall_s": 17.741611183,
+          "user_s": 16.976759,
+          "sys_s": 0.354396,
+          "max_rss_mib": 1032.5
+        },
+        {
+          "wall_s": 17.697672314,
+          "user_s": 17.019503,
+          "sys_s": 0.378162,
+          "max_rss_mib": 1032.7
+        }
+      ]
+    },
+    {
+      "name": "core/interpreter",
+      "category": "runtime",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 19.200376515,
+      "user_s": 18.949834,
+      "sys_s": 0.377904,
+      "max_rss_mib": 1547.8,
+      "samples": [
+        {
+          "wall_s": 19.265629736,
+          "user_s": 18.999482,
+          "sys_s": 0.401829,
+          "max_rss_mib": 1548.1
+        },
+        {
+          "wall_s": 19.200376515,
+          "user_s": 18.949834,
+          "sys_s": 0.377904,
+          "max_rss_mib": 1547.8
+        },
+        {
+          "wall_s": 19.218172162,
+          "user_s": 18.895827,
+          "sys_s": 0.411226,
+          "max_rss_mib": 1546.1
+        }
+      ]
+    },
+    {
+      "name": "core/codegen",
+      "category": "compiler",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 17.085332847,
+      "user_s": 16.922371,
+      "sys_s": 0.119321,
+      "max_rss_mib": 774.6,
+      "samples": [
+        {
+          "wall_s": 17.681610072,
+          "user_s": 17.457742,
+          "sys_s": 0.148857,
+          "max_rss_mib": 774.6
+        },
+        {
+          "wall_s": 17.2379621,
+          "user_s": 17.041488,
+          "sys_s": 0.14603,
+          "max_rss_mib": 774.2
+        },
+        {
+          "wall_s": 17.085332847,
+          "user_s": 16.922371,
+          "sys_s": 0.119321,
+          "max_rss_mib": 774.6
+        }
+      ]
+    },
+    {
+      "name": "core/wf-recursion",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 10.413943305,
+      "user_s": 11.40443,
+      "sys_s": 0.349231,
+      "max_rss_mib": 1782.5,
+      "samples": [
+        {
+          "wall_s": 10.708664351,
+          "user_s": 11.637587,
+          "sys_s": 0.396381,
+          "max_rss_mib": 1784.9
+        },
+        {
+          "wall_s": 10.633097563,
+          "user_s": 11.559628,
+          "sys_s": 0.378889,
+          "max_rss_mib": 1781.3
+        },
+        {
+          "wall_s": 10.413943305,
+          "user_s": 11.40443,
+          "sys_s": 0.349231,
+          "max_rss_mib": 1782.5
+        }
+      ]
+    },
+    {
+      "name": "core/structural",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 14.105666779,
+      "user_s": 13.971198,
+      "sys_s": 0.363018,
+      "max_rss_mib": 1863.5,
+      "samples": [
+        {
+          "wall_s": 14.105666779,
+          "user_s": 13.971198,
+          "sys_s": 0.363018,
+          "max_rss_mib": 1863.5
+        },
+        {
+          "wall_s": 14.481993243,
+          "user_s": 14.296564,
+          "sys_s": 0.374426,
+          "max_rss_mib": 1864.0
+        },
+        {
+          "wall_s": 15.059752732,
+          "user_s": 14.890008,
+          "sys_s": 0.374536,
+          "max_rss_mib": 1861.4
+        }
+      ]
+    },
+    {
+      "name": "core/deriving",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 15.990016223,
+      "user_s": 15.519982,
+      "sys_s": 0.394855,
+      "max_rss_mib": 1856.1,
+      "samples": [
+        {
+          "wall_s": 16.194585715,
+          "user_s": 15.745306,
+          "sys_s": 0.382638,
+          "max_rss_mib": 1856.3
+        },
+        {
+          "wall_s": 15.990016223,
+          "user_s": 15.519982,
+          "sys_s": 0.394855,
+          "max_rss_mib": 1856.1
+        },
+        {
+          "wall_s": 16.084858816,
+          "user_s": 15.635483,
+          "sys_s": 0.365131,
+          "max_rss_mib": 1854.4
+        }
+      ]
+    },
+    {
+      "name": "core/parser-macro",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 20.057732259,
+      "user_s": 19.960389,
+      "sys_s": 0.227108,
+      "max_rss_mib": 1179.9,
+      "samples": [
+        {
+          "wall_s": 20.057732259,
+          "user_s": 19.960389,
+          "sys_s": 0.227108,
+          "max_rss_mib": 1179.9
+        },
+        {
+          "wall_s": 20.193652688,
+          "user_s": 20.151509,
+          "sys_s": 0.257647,
+          "max_rss_mib": 1179.4
+        },
+        {
+          "wall_s": 22.314320458,
+          "user_s": 22.195695,
+          "sys_s": 0.293395,
+          "max_rss_mib": 1179.5
+        }
+      ]
+    },
+    {
+      "name": "core/structures",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 12.198831092,
+      "user_s": 11.9941,
+      "sys_s": 0.134739,
+      "max_rss_mib": 531.5,
+      "samples": [
+        {
+          "wall_s": 12.367851101,
+          "user_s": 12.159631,
+          "sys_s": 0.133636,
+          "max_rss_mib": 529.1
+        },
+        {
+          "wall_s": 12.198831092,
+          "user_s": 11.9941,
+          "sys_s": 0.134739,
+          "max_rss_mib": 531.5
+        },
+        {
+          "wall_s": 12.265771124,
+          "user_s": 12.071671,
+          "sys_s": 0.116051,
+          "max_rss_mib": 530.5
+        }
+      ]
+    },
+    {
+      "name": "core/lake-parallel",
+      "category": "build",
+      "kind": "lake-build",
+      "ok": true,
+      "wall_s": 8.276262938,
+      "user_s": 180.856996,
+      "sys_s": 9.797768,
+      "max_rss_mib": 623.7,
+      "samples": [
+        {
+          "wall_s": 8.501519719000001,
+          "user_s": 185.604504,
+          "sys_s": 9.930737,
+          "max_rss_mib": 639.7
+        },
+        {
+          "wall_s": 8.493388416,
+          "user_s": 181.386222,
+          "sys_s": 9.585466,
+          "max_rss_mib": 632.4
+        },
+        {
+          "wall_s": 8.276262938,
+          "user_s": 180.856996,
+          "sys_s": 9.797768,
+          "max_rss_mib": 623.7
+        }
+      ]
+    },
+    {
+      "name": "mathlib/startup",
+      "category": "build",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 4.167962721,
+      "user_s": 2.345223,
+      "sys_s": 1.832827,
+      "max_rss_mib": 6796.3,
+      "samples": [
+        {
+          "wall_s": 4.179261729,
+          "user_s": 2.356062,
+          "sys_s": 1.8258640000000002,
+          "max_rss_mib": 6797.1
+        },
+        {
+          "wall_s": 4.167962721,
+          "user_s": 2.345223,
+          "sys_s": 1.832827,
+          "max_rss_mib": 6796.3
+        },
+        {
+          "wall_s": 4.241009922,
+          "user_s": 2.391878,
+          "sys_s": 1.85458,
+          "max_rss_mib": 6796.6
+        }
+      ]
+    },
+    {
+      "name": "mathlib/typeclass-grh",
+      "category": "elaboration",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 60.753660533,
+      "user_s": 61.275749,
+      "sys_s": 1.999809,
+      "max_rss_mib": 6927.3,
+      "samples": [
+        {
+          "wall_s": 62.196822661,
+          "user_s": 62.285856,
+          "sys_s": 1.887085,
+          "max_rss_mib": 6937.7
+        },
+        {
+          "wall_s": 60.753660533,
+          "user_s": 61.275749,
+          "sys_s": 1.999809,
+          "max_rss_mib": 6927.3
+        },
+        {
+          "wall_s": 60.853684307,
+          "user_s": 61.362429,
+          "sys_s": 1.965022,
+          "max_rss_mib": 6900.6
+        }
+      ]
+    },
+    {
+      "name": "mathlib/kernel-grh",
+      "category": "kernel",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 26.551450252,
+      "user_s": 24.344363,
+      "sys_s": 2.043317,
+      "max_rss_mib": 8883.1,
+      "samples": [
+        {
+          "wall_s": 29.959427444,
+          "user_s": 27.191742,
+          "sys_s": 2.5283759999999997,
+          "max_rss_mib": 8873.2
+        },
+        {
+          "wall_s": 26.551450252,
+          "user_s": 24.344363,
+          "sys_s": 2.043317,
+          "max_rss_mib": 8883.1
+        },
+        {
+          "wall_s": 26.961878666,
+          "user_s": 24.813396,
+          "sys_s": 1.980146,
+          "max_rss_mib": 8881.9
+        }
+      ]
+    },
+    {
+      "name": "mathlib/linter-grh",
+      "category": "elaboration",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 97.938791634,
+      "user_s": 95.467846,
+      "sys_s": 1.9454,
+      "max_rss_mib": 7043.4,
+      "samples": [
+        {
+          "wall_s": 98.059340508,
+          "user_s": 95.636657,
+          "sys_s": 1.94334,
+          "max_rss_mib": 7039.4
+        },
+        {
+          "wall_s": 97.938791634,
+          "user_s": 95.467846,
+          "sys_s": 1.9454,
+          "max_rss_mib": 7043.4
+        },
+        {
+          "wall_s": 98.007883339,
+          "user_s": 95.632226,
+          "sys_s": 1.883832,
+          "max_rss_mib": 7045.2
+        }
+      ]
+    },
+    {
+      "name": "mathlib/aesop",
+      "category": "tactics",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 16.29273119,
+      "user_s": 14.362207,
+      "sys_s": 1.876872,
+      "max_rss_mib": 7014.9,
+      "samples": [
+        {
+          "wall_s": 16.61275586,
+          "user_s": 14.660929,
+          "sys_s": 1.89093,
+          "max_rss_mib": 7014.7
+        },
+        {
+          "wall_s": 16.29273119,
+          "user_s": 14.362207,
+          "sys_s": 1.876872,
+          "max_rss_mib": 7014.9
+        },
+        {
+          "wall_s": 16.302145486,
+          "user_s": 14.353152,
+          "sys_s": 1.9085290000000001,
+          "max_rss_mib": 7013.0
+        }
+      ]
+    },
+    {
+      "name": "mathlib/tactics",
+      "category": "tactics",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 10.401846105,
+      "user_s": 8.514398,
+      "sys_s": 1.838896,
+      "max_rss_mib": 7117.3,
+      "samples": [
+        {
+          "wall_s": 10.98597006,
+          "user_s": 9.0451,
+          "sys_s": 1.878953,
+          "max_rss_mib": 7115.2
+        },
+        {
+          "wall_s": 10.401846105,
+          "user_s": 8.514398,
+          "sys_s": 1.838896,
+          "max_rss_mib": 7117.3
+        },
+        {
+          "wall_s": 10.760247215,
+          "user_s": 8.820511,
+          "sys_s": 1.880463,
+          "max_rss_mib": 7115.8
+        }
+      ]
+    }
+  ]
+}
