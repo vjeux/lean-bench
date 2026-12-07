@@ -48,10 +48,16 @@ pub fn compare(args: &CompareArgs) -> Result<(), String> {
     let unit = if args.metric == Metric::Rss { "MiB" } else { "s" };
     println!("base:  {} ({})", base.toolchain.spec, base.toolchain.version);
     println!("other: {} ({})", other.toolchain.spec, other.toolchain.version);
-    if base.machine.hostname != other.machine.hostname || base.machine.cpu != other.machine.cpu {
+    let m = |r: &Results| (r.machine.cpu.clone(), r.machine.logical_cpus, r.machine.memory_gib);
+    if m(&base) != m(&other) {
         println!(
-            "warning: different machines ({} / {} vs {} / {})",
-            base.machine.hostname, base.machine.cpu, other.machine.hostname, other.machine.cpu
+            "warning: different machines ({}, {} CPUs, {} GiB vs {}, {} CPUs, {} GiB)",
+            base.machine.cpu,
+            base.machine.logical_cpus,
+            base.machine.memory_gib,
+            other.machine.cpu,
+            other.machine.logical_cpus,
+            other.machine.memory_gib
         );
     }
     println!("ratio = other / base ({}; below 1 means other is better)\n", match args.metric {

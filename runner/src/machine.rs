@@ -5,7 +5,6 @@ use std::collections::HashSet;
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Machine {
-    pub hostname: String,
     pub cpu: String,
     pub logical_cpus: usize,
     pub physical_cores: usize,
@@ -47,13 +46,13 @@ pub fn describe() -> Machine {
         .map(|v| v.trim_matches('"').to_string())
         .unwrap_or_else(|| std::env::consts::OS.to_string());
     Machine {
-        hostname: read("/proc/sys/kernel/hostname").trim().to_string(),
         cpu,
         logical_cpus: logical,
         physical_cores: if cores.is_empty() { logical } else { cores.len() },
         memory_gib: (mem_kb / 1024.0 / 1024.0 * 10.0).round() / 10.0,
         os,
-        kernel: read("/proc/sys/kernel/osrelease").trim().to_string(),
+        // The release without the local build suffix (`6.16.1-…` → `6.16.1`).
+        kernel: read("/proc/sys/kernel/osrelease").trim().split('-').next().unwrap_or("").to_string(),
     }
 }
 

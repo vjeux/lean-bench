@@ -139,7 +139,7 @@ kind = "mathlib"
 path = "mathlib/bench/grh/StickelbergerInteger.lean"
 args = ["--tstack=400000"]
 source = "grh-lean grh-compact src/Lib/Cyclotomic/Voronoi/StickelbergerInteger.lean"
-description = "type class resolution: instance problems stuck on metavariables, retried hundreds of thousands of times"
+description = "type class resolution, most of it on instance problems stuck on metavariables that elaboration postpones and retries"
 
 [[bench]]
 name = "mathlib/kernel-grh"

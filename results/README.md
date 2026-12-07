@@ -1,0 +1,20 @@
+# Results
+
+Each file is the output of `lean-bench run` (see the top-level README for the format).
+
+| file | toolchain | programs | runs |
+|---|---|---|---|
+| [`v4.35.0.json`](v4.35.0.json) | `leanprover/lean4:v4.35.0` (commit `eb6cafb7290e`) | all 20 | best of 3 |
+
+Compare two files with `lean-bench compare base.json other.json`.
+
+## Machine
+
+All results here were measured on the same machine:
+
+- CPU: AMD EPYC (Genoa), a KVM virtual machine with 40 vCPUs (one thread per core),
+  L2 1 MiB per core, L3 32 MiB
+- Memory: 98 GiB
+- OS: CentOS Stream 9, Linux 6.16, btrfs on a virtual disk
+- A shared development machine: other services were running, so each program was run three
+  times and the fastest run is reported.
