@@ -2,13 +2,15 @@
 # omega
 
 Stresses `omega`, the decision procedure for linear arithmetic over `Int` and `Nat`:
-Fourier-Motzkin elimination with dark and grey shadows, case splits on truncated
-subtraction, `min`/`max`, `/` and `%` by literals, and `bv_omega` on a goal with large
-`BitVec` hypotheses that produces a big proof term.
+Fourier-Motzkin variable elimination, case splits on truncated subtraction, `min`/`max`,
+`natAbs`, `/` and `%` by literals, and `bv_omega` on a goal with large `BitVec`
+hypotheses that produces a big proof term.
 
 `memcpy_extracted_2` is `tests/elab_bench/big_omega.lean` and `Hollom` is
-`tests/elab_bench/omega_stress.lean` from the Lean 4 repository (v4.35.0; Copyright (c) the
-Lean FRO and Lean 4 contributors, Apache License 2.0); the rest is new.
+`tests/elab_bench/omega_stress.lean` (by Bhavik Mehta, from the Lean Zulip) in the Lean 4
+repository (v4.35.0; Copyright (c) the Lean FRO and Lean 4 contributors, Apache License 2.0),
+with unused hypotheses renamed with a leading `_` and `Hollom.test` marked `@[reducible]` (both
+only silence linter warnings); the rest is new.
 -/
 
 set_option Elab.async false

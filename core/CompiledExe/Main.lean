@@ -45,6 +45,15 @@ def run (n : Nat) : UInt32 := Id.run do
 
 end BinaryTrees
 
+/-
+The red-black tree below is adapted from `tests/compile_bench/rbmap.lean` of the Lean 4 repository,
+whose header reads:
+
+Copyright (c) 2017 Microsoft Corporation. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Leonardo de Moura, Sebastian Ullrich
+-/
+
 namespace RBMap
 
 inductive Color where

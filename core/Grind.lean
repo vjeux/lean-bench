@@ -2,11 +2,13 @@
 # grind
 
 Stresses `grind`: E-matching, congruence closure and case splitting on 400 `List` lemmas
-(`tests/elab_bench/grind_list2.lean` from the Lean 4 repository, v4.35.0, unchanged apart
-from this header and the namespace), then the commutative-ring solver on a polynomial system
-(`tests/elab_bench/grind_ring_5.lean`) and linear integer arithmetic.
+(`tests/elab_bench/grind_list2.lean` in the Lean 4 repository, v4.35.0, unchanged apart from
+being wrapped in a namespace), then the commutative-ring solver on a polynomial system
+(`tests/elab_bench/grind_ring_5.lean`, unchanged), then new goals for the ring, field, linear
+integer arithmetic and congruence closure solvers.
 
-Copyright (c) the Lean FRO and Lean 4 contributors. Released under the Apache License 2.0.
+The two files from the Lean 4 repository are Copyright (c) the Lean FRO and Lean 4 contributors,
+released under the Apache License 2.0.
 -/
 
 set_option Elab.async false

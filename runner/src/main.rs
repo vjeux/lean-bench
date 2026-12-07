@@ -6,6 +6,7 @@ mod machine;
 mod manifest;
 mod measure;
 mod run;
+mod table;
 mod toolchain;
 
 use clap::{Parser, Subcommand};
@@ -38,6 +39,8 @@ enum Cmd {
     Compare(compare::CompareArgs),
     /// List the benchmarks of the suite.
     List,
+    /// Print the suite as a Markdown table with the times of a result file.
+    Table(table::TableArgs),
 }
 
 fn find_suite(explicit: Option<PathBuf>) -> Result<PathBuf, String> {
@@ -76,6 +79,7 @@ fn main() -> ExitCode {
             Cmd::Run(args) => run::run(&suite, &args),
             Cmd::Setup(args) => run::setup(&suite, &args),
             Cmd::List => manifest::list(&suite),
+            Cmd::Table(args) => table::table(&suite, &args),
             Cmd::Compare(_) => unreachable!(),
         }),
     };

@@ -4,12 +4,12 @@ import Lean
 # Deriving handlers
 
 Stresses the `deriving` handlers on large types: `DecidableEq`, `BEq`, `Repr`, `Hashable`,
-`Ord`, `Inhabited` and Lean's `ToJson`/`FromJson`, on a 300-constructor enumeration, on
-inductive types with many constructors that carry fields (generated, after
-`tests/elab_bench/big_deceq.lean` and `big_beq.lean` in the Lean 4 repository; Copyright (c)
-the Lean FRO and Lean 4 contributors, Apache License 2.0), on a nested inductive and on a
-structure with many fields. Each derived instance is generated as syntax, elaborated and
-compiled.
+`Ord`, `Inhabited` and Lean's `ToJson`/`FromJson` on a 300-constructor enumeration, on
+inductive types with many constructors that carry fields and on a structure with many fields
+(all generated, after `tests/elab_bench/big_deceq.lean` and `big_beq.lean` in the Lean 4
+repository; Copyright (c) the Lean FRO and Lean 4 contributors, Apache License 2.0), and `BEq`,
+`Repr`, `Hashable` and `Inhabited` on a nested and on a mutual inductive. Each derived instance
+is generated as syntax, elaborated and compiled.
 -/
 
 set_option Elab.async false

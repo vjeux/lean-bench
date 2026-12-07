@@ -72,6 +72,13 @@ pub fn tree_digest(dir: &Path) -> Result<u64, String> {
     Ok(h)
 }
 
+/// A digest of a byte string (FNV-1a).
+pub fn bytes_digest(bytes: &[u8]) -> u64 {
+    let mut h = 0xcbf29ce484222325u64;
+    mix(&mut h, bytes);
+    h
+}
+
 fn mix(h: &mut u64, bytes: &[u8]) {
     for b in bytes {
         *h ^= *b as u64;

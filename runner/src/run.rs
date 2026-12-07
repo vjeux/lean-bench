@@ -173,7 +173,20 @@ fn prepare_mathlib(
     let src = suite.join("mathlib");
     let ws = work.join("mathlib");
     let stamp_path = ws.join(".lean-bench-ready");
-    let stamp_key = format!("{:016x} {}", tree_digest(&src)?, tc.githash);
+    // Only the project files and the vendored libraries determine what setup builds; the
+    // benchmark files under bench/ are run from the suite directory.
+    const FILES: [&str; 3] = ["lakefile.toml", "lake-manifest.json", "lean-toolchain"];
+    const DIRS: [&str; 1] = ["grh"];
+    let mut digest = String::new();
+    for f in FILES {
+        let p = src.join(f);
+        let bytes = std::fs::read(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+        digest.push_str(&format!("{:016x}", crate::fsutil::bytes_digest(&bytes)));
+    }
+    for d in DIRS {
+        digest.push_str(&format!("{:016x}", tree_digest(&src.join(d))?));
+    }
+    let stamp_key = format!("{digest} {}", tc.githash);
     if let Ok(stamp) = std::fs::read_to_string(&stamp_path) {
         if let Some((key, lean_path)) = stamp.split_once('\n') {
             if key == stamp_key {
@@ -181,7 +194,14 @@ fn prepare_mathlib(
             }
         }
     }
-    copy_tree(&src, &ws)?;
+    std::fs::create_dir_all(&ws).map_err(|e| format!("{}: {e}", ws.display()))?;
+    for f in FILES {
+        std::fs::copy(src.join(f), ws.join(f)).map_err(|e| format!("copy {f}: {e}"))?;
+    }
+    for d in DIRS {
+        remove_tree(&ws.join(d))?;
+        copy_tree(&src.join(d), &ws.join(d))?;
+    }
     let use_cache = match cache {
         CacheMode::Always => true,
         CacheMode::Never => false,
