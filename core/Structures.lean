@@ -3,12 +3,13 @@
 
 Stresses structures and classes built with `extends`: an algebraic hierarchy with diamonds
 (each class reaches `Add'`, `Mul'`, `Zero'`, `One'` along several paths), its elaboration
-(flattening parents, subobject and non-subobject projections, default values), instances for
-`Int`, products and function types assembled from parent instances, and proofs that use
-lemmas stated for different parents of the same instance, so that unification compares
-instance terms reached along different paths (projection reduction, structure eta, unfolding
-of instances). Structure instances `{ s with … }` and eta for a 60-field structure close the
-file.
+(flattening parents, subobject and non-subobject projections), instances for `Int`, and for
+products and function types one instance per class, each assembled from the instances of its
+parents, as in Mathlib. Lemmas stated for different parents of the same instance are then used
+at nested product and function types of growing size, so that unification compares instance
+terms reached along different paths (projection reduction, structure eta, unfolding of
+instances). Structure instances `{ s with … }`, default values and eta for a 47-field structure
+with two levels of `extends` close the file.
 -/
 
 set_option Elab.async false

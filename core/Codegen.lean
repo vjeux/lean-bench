@@ -5,7 +5,7 @@ Stresses the compiler pipeline (the LCNF passes: simplification, specialization,
 subexpression elimination, join points; then IR, boxing and reference counting) on large
 definitions that are cheap to elaborate:
 
-1. a long `do` block in a `StateT`/`ExceptT` stack (after `tests/elab_bench/big_do.lean` in the
+1. ten 150-statement `do` blocks in `StateM` (after `tests/elab_bench/big_do.lean` in the
    Lean 4 repository),
 2. a long chain of `let`s of `UInt64` arithmetic,
 3. many specializations of a `@[specialize]` higher-order loop.

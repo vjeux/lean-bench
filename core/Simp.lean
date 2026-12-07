@@ -9,7 +9,8 @@ Stresses `simp`:
    instead of looking them up in its discrimination tree (after `simp_local.lean`),
 3. AC-normalization of large sums with permutation lemmas (ordered rewriting),
 4. many small goals closed by the default simp set (lemma lookup, `simp` arith
-   simprocs, congruence).
+   simprocs, congruence),
+5. `simp_all` on a context of 48 chained equations.
 -/
 
 set_option Elab.async false
