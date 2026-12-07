@@ -13,27 +13,32 @@ use std::time::{Duration, Instant};
 
 #[derive(clap::ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CacheMode {
-    /// Try Mathlib's prebuilt oleans (`lake exe cache get`), which exist for toolchains with
-    /// the githash of a Lean release; build Mathlib from source if there are none.
+    /// Download Mathlib's prebuilt oleans (`lake exe cache get`), which exist for toolchains with
+    /// the githash of a Lean release (and that can build the cache tool); fail otherwise.
     Auto,
-    /// Require Mathlib's prebuilt oleans; fail if they cannot be downloaded.
-    Always,
     /// Always build Mathlib from source.
     Never,
 }
 
 #[derive(clap::Args)]
 pub struct SetupArgs {
-    /// elan toolchain name (`leanprover/lean4:v4.35.0`, or just `v4.35.0`) or
-    /// path to a toolchain directory holding bin/lean and bin/lake.
-    #[arg(long)]
-    pub toolchain: String,
+    /// elan toolchain name (`leanprover/lean4:v4.35.0`, `v4.35.0`, or a name made with
+    /// `elan toolchain link`) or path to a toolchain directory holding bin/lean and bin/lake.
+    /// Repeat it to run several toolchains; `run` then alternates between them for every
+    /// program and run.
+    #[arg(long, required = true)]
+    pub toolchain: Vec<String>,
     /// Only consider benchmarks whose name contains one of these substrings.
     #[arg(long)]
     pub filter: Vec<String>,
     /// Where Mathlib's oleans come from.
     #[arg(long, value_enum, default_value_t = CacheMode::Auto)]
     pub mathlib_cache: CacheMode,
+    /// Take Mathlib from this toolchain (prepared first, like any other) for every
+    /// toolchain with the same githash, instead of downloading it: for forks built at a
+    /// release commit that cannot run Mathlib's cache tool.
+    #[arg(long)]
+    pub mathlib_from: Option<String>,
 }
 
 #[derive(clap::Args)]
@@ -43,9 +48,10 @@ pub struct RunArgs {
     /// Runs per benchmark; the run with the lowest wall time is reported.
     #[arg(long, default_value_t = 1)]
     pub runs: u32,
-    /// Where to write the JSON results.
-    #[arg(long, default_value = "results.json")]
-    pub out: PathBuf,
+    /// Where to write the JSON results: one per `--toolchain`, in the same order
+    /// (default `results.json` for a single toolchain).
+    #[arg(long)]
+    pub out: Vec<PathBuf>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -147,18 +153,57 @@ struct Prepared {
     mathlib_lean_path: Option<String>,
 }
 
-fn prepare(suite: &Path, args: &SetupArgs, benches: &[&Bench]) -> Result<Prepared, String> {
-    let tc = toolchain::resolve(&args.toolchain)?;
+fn prepare(
+    suite: &Path,
+    tc: Toolchain,
+    cache: CacheMode,
+    mathlib_from: Option<&Path>,
+    benches: &[&Bench],
+) -> Result<Prepared, String> {
     eprintln!("lean-bench: toolchain {} ({})", tc.dir.display(), tc.version);
     let work = suite.join("work").join(&tc.id);
     let logs = work.join("logs");
     std::fs::create_dir_all(&logs).map_err(|e| format!("{}: {e}", logs.display()))?;
     let mathlib_lean_path = if benches.iter().any(|b| b.kind == Kind::Mathlib) {
-        Some(prepare_mathlib(suite, &tc, &work, &logs, args.mathlib_cache)?)
+        Some(prepare_mathlib(suite, &tc, &work, &logs, cache, mathlib_from)?)
     } else {
         None
     };
     Ok(Prepared { tc, work, logs, mathlib_lean_path })
+}
+
+/// Prepares every toolchain of `args`, the `--mathlib-from` one first.
+fn prepare_all(suite: &Path, args: &SetupArgs, benches: &[&Bench]) -> Result<Vec<Prepared>, String> {
+    let tcs = args
+        .toolchain
+        .iter()
+        .map(|s| toolchain::resolve(s))
+        .collect::<Result<Vec<_>, _>>()?;
+    let from = match &args.mathlib_from {
+        None => None,
+        Some(spec) => {
+            let ftc = toolchain::resolve(spec)?;
+            if !tcs.iter().any(|t| t.githash == ftc.githash && t.id != ftc.id) {
+                return Err(format!("--mathlib-from {spec}: no other toolchain has its githash {}", ftc.githash));
+            }
+            let githash = ftc.githash.clone();
+            Some((githash, prepare(suite, ftc, args.mathlib_cache, None, benches)?))
+        }
+    };
+    let mut preps = vec![];
+    for tc in tcs {
+        let p = match &from {
+            Some((_, fp)) if fp.tc.id == tc.id => {
+                prepare(suite, tc, args.mathlib_cache, None, benches)?
+            }
+            Some((githash, fp)) if *githash == tc.githash => {
+                prepare(suite, tc, args.mathlib_cache, Some(&fp.work), benches)?
+            }
+            _ => prepare(suite, tc, args.mathlib_cache, None, benches)?,
+        };
+        preps.push(p);
+    }
+    Ok(preps)
 }
 
 /// Makes `work/<toolchain>/mathlib` a built copy of the suite's Mathlib Lake
@@ -169,6 +214,7 @@ fn prepare_mathlib(
     work: &Path,
     logs: &Path,
     cache: CacheMode,
+    mathlib_from: Option<&Path>,
 ) -> Result<String, String> {
     let src = suite.join("mathlib");
     let ws = work.join("mathlib");
@@ -205,7 +251,19 @@ fn prepare_mathlib(
     // Mathlib's cache is keyed by the Lean githash: a toolchain with the githash of a Lean
     // release (an elan release, or a fork built at a release commit) gets prebuilt oleans, any
     // other toolchain gets none and Lake builds Mathlib from source below.
-    if cache != CacheMode::Never {
+    if let Some(from) = mathlib_from {
+        // Mathlib built by another toolchain with the same githash: its oleans are valid here
+        // (Lean and Lake only check the githash), so copy its packages instead of downloading.
+        let pkgs = ws.join(".lake").join("packages");
+        if !pkgs.exists() {
+            let src_pkgs = from.join("mathlib").join(".lake").join("packages");
+            eprintln!("lean-bench: copying Mathlib's packages from {}", src_pkgs.display());
+            std::fs::create_dir_all(ws.join(".lake")).map_err(|e| e.to_string())?;
+            let mut cmd = Command::new("cp");
+            cmd.args(["-a", "--reflink=auto"]).arg(&src_pkgs).arg(&pkgs);
+            measure::run_checked(&mut cmd, SETUP_TIMEOUT, &logs.join("setup-mathlib-copy.log"), "copying Mathlib's packages")?;
+        }
+    } else if cache == CacheMode::Auto {
         eprintln!("lean-bench: downloading Mathlib oleans (lake exe cache get) in {}", ws.display());
         let log = logs.join("setup-mathlib-cache.log");
         let mut cmd = Command::new(tc.bin("lake"));
@@ -213,19 +271,14 @@ fn prepare_mathlib(
         toolchain_env(&mut cmd, tc);
         let s = measure::run(&mut cmd, SETUP_TIMEOUT, &log)?;
         if s.exit != Exit::Code(0) {
-            if cache == CacheMode::Always {
-                return Err(format!(
-                    "lake exe cache get failed ({}); log {}:\n{}",
-                    s.exit,
-                    log.display(),
-                    measure::tail(&log, 40)
-                ));
-            }
-            eprintln!(
-                "lean-bench: no usable Mathlib cache for this toolchain ({}, log {}); Lake builds Mathlib from source",
+            return Err(format!(
+                "lake exe cache get failed ({}); log {}:\n{}\n\nIf Mathlib's cache has nothing for this toolchain, or the toolchain cannot build the \
+                 cache tool, pass `--mathlib-cache never` to build Mathlib from source with it, or `--mathlib-from <toolchain>` to reuse \
+                 Mathlib from a prepared toolchain with the same githash.",
                 s.exit,
-                log.display()
-            );
+                log.display(),
+                measure::tail(&log, 20)
+            ));
         }
     } else {
         eprintln!(
@@ -263,12 +316,13 @@ fn prepare_mathlib(
 pub fn setup(suite: &Path, args: &SetupArgs) -> Result<(), String> {
     let m = manifest::load(suite)?;
     let benches = select(&m.bench, &args.filter);
-    let p = prepare(suite, args, &benches)?;
-    for b in benches.iter().filter(|b| b.kind == Kind::LakeExe) {
-        let s = build_lake_exe(suite, &p, b)?;
-        eprintln!("lean-bench: built {} ({:.1} s)", b.name, s);
+    for p in prepare_all(suite, args, &benches)? {
+        for b in benches.iter().filter(|b| b.kind == Kind::LakeExe) {
+            let s = build_lake_exe(suite, &p, b)?;
+            eprintln!("lean-bench: built {} ({:.1} s)", b.name, s);
+        }
+        eprintln!("lean-bench: setup done in {}", p.work.display());
     }
-    eprintln!("lean-bench: setup done in {}", p.work.display());
     Ok(())
 }
 
@@ -350,8 +404,8 @@ fn mib(kb: u64) -> f64 {
     (kb as f64 / 1024.0 * 10.0).round() / 10.0
 }
 
-fn run_one(suite: &Path, p: &Prepared, b: &Bench, runs: u32) -> BenchResult {
-    let mut r = BenchResult {
+fn new_result(b: &Bench) -> BenchResult {
+    BenchResult {
         name: b.name.clone(),
         category: b.category.clone(),
         kind: b.kind.as_str().to_string(),
@@ -363,113 +417,155 @@ fn run_one(suite: &Path, p: &Prepared, b: &Bench, runs: u32) -> BenchResult {
         max_rss_mib: 0.0,
         samples: vec![],
         setup_s: None,
-    };
+    }
+}
+
+/// One timed run of `b` with the toolchain of `p`; the error says why it does not count.
+fn measure_once(suite: &Path, p: &Prepared, b: &Bench, round: u32) -> Result<Sample, String> {
+    let log = p.logs.join(format!("{}.{}.log", log_name(&b.name), round + 1));
+    let mut cmd = timed_command(suite, p, b)?;
+    let s = measure::run(&mut cmd, Duration::from_secs(b.timeout_s), &log)?;
+    match check_run(b, &s, &log) {
+        Some(e) => Err(format!("run {}: {e}", round + 1)),
+        None => Ok(s),
+    }
+}
+
+/// Runs `b` `runs` times with every toolchain, alternating between the toolchains, so that
+/// slow drifts of the machine affect them alike.
+fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32) -> Vec<BenchResult> {
+    let mut results: Vec<BenchResult> = preps.iter().map(|_| new_result(b)).collect();
+    let mut best: Vec<Option<Sample>> = vec![None; preps.len()];
     if b.kind == Kind::LakeExe {
-        match build_lake_exe(suite, p, b) {
-            Ok(s) => r.setup_s = Some(s),
-            Err(e) => {
-                r.error = Some(e);
-                return r;
+        for (p, r) in preps.iter().zip(results.iter_mut()) {
+            match build_lake_exe(suite, p, b) {
+                Ok(s) => r.setup_s = Some(s),
+                Err(e) => r.error = Some(e),
             }
         }
     }
-    let mut best: Option<Sample> = None;
-    for i in 0..runs {
-        let log = p.logs.join(format!("{}.{}.log", log_name(&b.name), i + 1));
-        let sample = timed_command(suite, p, b)
-            .and_then(|mut cmd| measure::run(&mut cmd, Duration::from_secs(b.timeout_s), &log));
-        let s = match sample {
-            Ok(s) => s,
-            Err(e) => {
-                r.error = Some(e);
-                return r;
+    for round in 0..runs {
+        for (k, p) in preps.iter().enumerate() {
+            if results[k].error.is_some() {
+                continue;
             }
-        };
-        if let Some(e) = check_run(b, &s, &log) {
-            r.error = Some(format!("run {}: {e}", i + 1));
-            return r;
-        }
-        r.samples.push(SampleOut {
-            wall_s: s.wall_s,
-            user_s: s.user_s,
-            sys_s: s.sys_s,
-            max_rss_mib: mib(s.max_rss_kb),
-        });
-        if best.map_or(true, |bs| s.wall_s < bs.wall_s) {
-            best = Some(s);
+            match measure_once(suite, p, b, round) {
+                Ok(s) => {
+                    results[k].samples.push(SampleOut {
+                        wall_s: s.wall_s,
+                        user_s: s.user_s,
+                        sys_s: s.sys_s,
+                        max_rss_mib: mib(s.max_rss_kb),
+                    });
+                    if best[k].map_or(true, |bs| s.wall_s < bs.wall_s) {
+                        best[k] = Some(s);
+                    }
+                }
+                Err(e) => results[k].error = Some(e),
+            }
         }
     }
-    if let Some(s) = best {
-        r.ok = true;
-        r.wall_s = s.wall_s;
-        r.user_s = s.user_s;
-        r.sys_s = s.sys_s;
-        r.max_rss_mib = mib(s.max_rss_kb);
+    for (r, s) in results.iter_mut().zip(best) {
+        if let (None, Some(s)) = (&r.error, s) {
+            r.ok = true;
+            r.wall_s = s.wall_s;
+            r.user_s = s.user_s;
+            r.sys_s = s.sys_s;
+            r.max_rss_mib = mib(s.max_rss_kb);
+        }
     }
-    r
+    results
+}
+
+fn report_line(r: &BenchResult) -> String {
+    if r.ok {
+        let all: Vec<String> = r.samples.iter().map(|s| format!("{:.2}", s.wall_s)).collect();
+        format!(
+            "{:8.2} s  user {:8.2} s  rss {:7.0} MiB{}",
+            r.wall_s,
+            r.user_s,
+            r.max_rss_mib,
+            if r.samples.len() > 1 { format!("  runs [{}]", all.join(", ")) } else { String::new() }
+        )
+    } else {
+        format!("FAILED\n{}", r.error.as_deref().unwrap_or(""))
+    }
 }
 
 pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
     if args.runs == 0 {
         return Err("--runs must be at least 1".into());
     }
+    let n = args.setup.toolchain.len();
+    let outs: Vec<PathBuf> = if args.out.is_empty() && n == 1 {
+        vec![PathBuf::from("results.json")]
+    } else if args.out.len() == n {
+        args.out.clone()
+    } else {
+        return Err(format!("give one --out per --toolchain ({n} toolchains, {} outputs)", args.out.len()));
+    };
     let m = manifest::load(suite)?;
     let benches = select(&m.bench, &args.setup.filter);
     if benches.is_empty() {
         return Err("no benchmark matches --filter".into());
     }
-    let p = prepare(suite, &args.setup, &benches)?;
+    let preps = prepare_all(suite, &args.setup, &benches)?;
     let (_, started_utc) = machine::now_utc();
     let start = Instant::now();
-    let mut results = vec![];
+    let mut results: Vec<Vec<BenchResult>> = preps.iter().map(|_| vec![]).collect();
     let width = benches.iter().map(|b| b.name.len()).max().unwrap_or(0);
+    let label_width = args.setup.toolchain.iter().map(|s| s.len()).max().unwrap_or(0);
     for (i, b) in benches.iter().enumerate() {
-        eprint!("[{:2}/{}] {:width$} ", i + 1, benches.len(), b.name);
-        let r = run_one(suite, &p, b, args.runs);
-        if r.ok {
-            let all: Vec<String> = r.samples.iter().map(|s| format!("{:.2}", s.wall_s)).collect();
-            eprintln!(
-                "{:8.2} s  user {:8.2} s  rss {:7.0} MiB{}",
-                r.wall_s,
-                r.user_s,
-                r.max_rss_mib,
-                if r.samples.len() > 1 { format!("  runs [{}]", all.join(", ")) } else { String::new() }
-            );
+        let rs = run_bench(suite, &preps, b, args.runs);
+        if n == 1 {
+            eprintln!("[{:2}/{}] {:width$} {}", i + 1, benches.len(), b.name, report_line(&rs[0]));
         } else {
-            eprintln!("FAILED\n{}", r.error.as_deref().unwrap_or(""));
+            eprintln!("[{:2}/{}] {}", i + 1, benches.len(), b.name);
+            for (spec, r) in args.setup.toolchain.iter().zip(&rs) {
+                eprintln!("    {:label_width$}  {}", spec, report_line(r));
+            }
         }
-        results.push(r);
+        for (acc, r) in results.iter_mut().zip(rs) {
+            acc.push(r);
+        }
     }
     let elapsed_s = start.elapsed().as_secs_f64();
-    let total_wall_s = results.iter().filter(|r| r.ok).map(|r| r.wall_s).sum();
-    let out = Results {
-        suite: "lean-bench".into(),
-        format: 1,
-        toolchain: ToolchainInfo {
-            spec: p.tc.spec.clone(),
-            dir: p.tc.dir.display().to_string(),
-            version: p.tc.version.clone(),
-            githash: p.tc.githash.clone(),
-        },
-        machine: machine::describe(),
-        started_utc,
-        runs: args.runs,
-        elapsed_s,
-        total_wall_s,
-        benchmarks: results,
-    };
-    let json = serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?;
-    std::fs::write(&args.out, json + "\n").map_err(|e| format!("{}: {e}", args.out.display()))?;
-    let failed: Vec<&str> = out.benchmarks.iter().filter(|r| !r.ok).map(|r| r.name.as_str()).collect();
-    eprintln!(
-        "lean-bench: {} benchmarks, sum of best wall times {:.1} s, elapsed {:.1} s; wrote {}",
-        out.benchmarks.len(),
-        total_wall_s,
-        elapsed_s,
-        args.out.display()
-    );
+    let machine = machine::describe();
+    let mut failed = vec![];
+    for ((p, rs), out_path) in preps.iter().zip(results).zip(&outs) {
+        let total_wall_s = rs.iter().filter(|r| r.ok).map(|r| r.wall_s).sum();
+        for r in rs.iter().filter(|r| !r.ok) {
+            failed.push(format!("{} with {}", r.name, p.tc.spec));
+        }
+        let out = Results {
+            suite: "lean-bench".into(),
+            format: 1,
+            toolchain: ToolchainInfo {
+                spec: p.tc.spec.clone(),
+                dir: p.tc.dir.display().to_string(),
+                version: p.tc.version.clone(),
+                githash: p.tc.githash.clone(),
+            },
+            machine: machine.clone(),
+            started_utc: started_utc.clone(),
+            runs: args.runs,
+            elapsed_s,
+            total_wall_s,
+            benchmarks: rs,
+        };
+        let json = serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?;
+        std::fs::write(out_path, json + "\n").map_err(|e| format!("{}: {e}", out_path.display()))?;
+        eprintln!(
+            "lean-bench: {}: {} benchmarks, sum of best wall times {:.1} s; wrote {}",
+            p.tc.spec,
+            out.benchmarks.len(),
+            total_wall_s,
+            out_path.display()
+        );
+    }
+    eprintln!("lean-bench: elapsed {elapsed_s:.1} s");
     if !failed.is_empty() {
-        return Err(format!("{} benchmark(s) failed: {}", failed.len(), failed.join(", ")));
+        return Err(format!("{} run(s) failed: {}", failed.len(), failed.join(", ")));
     }
     Ok(())
 }

@@ -100,10 +100,10 @@ programs that print results.
 ## Running
 
 ```
-lean-bench run --toolchain <name or path> [--filter <substring>]... [--runs N] [--out results.json]
-               [--mathlib-cache auto|always|never]
+lean-bench run --toolchain <name or path>... [--filter <substring>]... [--runs N] [--out <file.json>]...
+               [--mathlib-cache auto|never] [--mathlib-from <name or path>]
 lean-bench compare <base.json> <other.json> [--metric wall|user|rss]
-lean-bench setup --toolchain <name or path>      # prepare a toolchain without timing anything
+lean-bench setup --toolchain <name or path>...   # prepare toolchains without timing anything
 lean-bench list                                  # the programs
 lean-bench table <results.json>                  # the Markdown table above
 ```
@@ -111,7 +111,9 @@ lean-bench table <results.json>                  # the Markdown table above
 `run` times each selected program `N` times (default 1) and reports, for the run with the lowest
 wall time, the wall time, the user and system CPU time of the process and all its children, and
 the peak resident set size of the largest process (from `wait4`). Programs run one at a time.
-How each kind of program is run:
+With several `--toolchain`s (and one `--out` per toolchain), `run` alternates between the
+toolchains for every program and run, so that changes in the machine's load affect them alike;
+that is the most reliable way to compare two toolchains. How each kind of program is run:
 
 | kind | timed command |
 |---|---|
@@ -175,15 +177,22 @@ that `bin/` first on `PATH`, clears `LEAN_PATH`, `LEAN_SYSROOT` and related vari
 invokes `lean` and `lake` from it directly, so the `lean-toolchain` files are not consulted.
 
 The Mathlib programs need Mathlib built by the toolchain under test, because `.olean` files are
-only valid for the Lean build that wrote them (Lean and Lake check its githash). By default
-(`--mathlib-cache auto`) the runner first tries Mathlib's prebuilt oleans (`lake exe cache
-get`), which exist for the githashes of Lean releases: a release, or a fork built with its
-checkout at a release commit, gets them, and for anything else Lake builds Mathlib from source,
-which takes much longer than the suite itself (`--mathlib-cache never` forces that,
-`--mathlib-cache always` makes a failed download an error). Either way the vendored grh library
-is built by the toolchain under test. The toolchain must be able to build Mathlib at the pinned
-commit, so the Mathlib programs are for toolchains close to v4.35.0. The core programs also run
-unchanged on v4.34.0.
+only valid for the Lean build that wrote them (Lean and Lake check its githash). There are three
+ways to get it:
+
+- `--mathlib-cache auto` (the default) downloads Mathlib's prebuilt oleans with `lake exe cache
+  get`. They exist for the githashes of Lean releases, so this works for releases and for forks
+  built with their checkout at a release commit (which keeps the release's githash), as long as
+  the toolchain can build Mathlib's cache tool; setup stops with an error otherwise.
+- `--mathlib-from <toolchain>` copies Mathlib (and its dependencies), built or downloaded for
+  another toolchain with the same githash, into the toolchain's own work directory. Use it for a
+  fork built at a release commit that cannot link executables on this machine.
+- `--mathlib-cache never` builds Mathlib from source with the toolchain under test, which takes
+  much longer than the suite itself; this is the only option for a toolchain with a new githash.
+
+In every case the vendored grh library is built by the toolchain under test. The toolchain must
+be able to build Mathlib at the pinned commit, so the Mathlib programs are for toolchains close to
+v4.35.0; the core programs also run unchanged on v4.34.0.
 
 A custom toolchain can also be registered with elan
 (`elan toolchain link my-fork /path/to/toolchain`) and passed by name (`--toolchain my-fork`).
