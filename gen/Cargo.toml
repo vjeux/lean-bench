@@ -1,0 +1,13 @@
+[package]
+name = "lean-bench-gen"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Generates the large, repetitive benchmark sources of lean-bench"
+publish = false
+
+[[bin]]
+name = "lean-bench-gen"
+path = "src/main.rs"
+
+[dependencies]
