@@ -1,0 +1,625 @@
+{
+  "suite": "lean-bench",
+  "format": 1,
+  "toolchain": {
+    "spec": "/home/vjeux/lean-perf-tc/grh-perf",
+    "dir": "/home/vjeux/lean-perf-tc/grh-perf",
+    "version": "Lean (version 4.35.0, x86_64-redhat-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+  },
+  "machine": {
+    "cpu": "AMD EPYC-Genoa Processor",
+    "logical_cpus": 40,
+    "physical_cores": 40,
+    "memory_gib": 98.1,
+    "os": "CentOS Stream 9",
+    "kernel": "6.16.1"
+  },
+  "started_utc": "2026-12-07T20:38:41Z",
+  "runs": 3,
+  "elapsed_s": 2382.677657173,
+  "total_wall_s": 349.7749702660001,
+  "benchmarks": [
+    {
+      "name": "core/simp",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 16.075806712,
+      "user_s": 15.839682,
+      "sys_s": 0.158029,
+      "max_rss_mib": 789.6,
+      "samples": [
+        {
+          "wall_s": 16.795807018,
+          "user_s": 16.527001,
+          "sys_s": 0.169567,
+          "max_rss_mib": 792.3
+        },
+        {
+          "wall_s": 16.540220615,
+          "user_s": 16.30413,
+          "sys_s": 0.154076,
+          "max_rss_mib": 794.4
+        },
+        {
+          "wall_s": 16.075806712,
+          "user_s": 15.839682,
+          "sys_s": 0.158029,
+          "max_rss_mib": 789.6
+        }
+      ]
+    },
+    {
+      "name": "core/grind",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 10.401883106,
+      "user_s": 10.22413,
+      "sys_s": 0.159042,
+      "max_rss_mib": 726.4,
+      "samples": [
+        {
+          "wall_s": 10.401883106,
+          "user_s": 10.22413,
+          "sys_s": 0.159042,
+          "max_rss_mib": 726.4
+        },
+        {
+          "wall_s": 10.884568031,
+          "user_s": 10.705356,
+          "sys_s": 0.15491,
+          "max_rss_mib": 723.1
+        },
+        {
+          "wall_s": 10.442074104,
+          "user_s": 10.261379,
+          "sys_s": 0.157528,
+          "max_rss_mib": 726.7
+        }
+      ]
+    },
+    {
+      "name": "core/omega",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 14.780667561,
+      "user_s": 14.498847,
+      "sys_s": 0.182663,
+      "max_rss_mib": 1498.6,
+      "samples": [
+        {
+          "wall_s": 14.887771181,
+          "user_s": 14.611225,
+          "sys_s": 0.173771,
+          "max_rss_mib": 1498.6
+        },
+        {
+          "wall_s": 14.980642852999999,
+          "user_s": 14.726996,
+          "sys_s": 0.14777,
+          "max_rss_mib": 1498.6
+        },
+        {
+          "wall_s": 14.780667561,
+          "user_s": 14.498847,
+          "sys_s": 0.182663,
+          "max_rss_mib": 1498.6
+        }
+      ]
+    },
+    {
+      "name": "core/decide",
+      "category": "kernel",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 17.523961174,
+      "user_s": 17.199686,
+      "sys_s": 0.221613,
+      "max_rss_mib": 1595.6,
+      "samples": [
+        {
+          "wall_s": 18.389021193,
+          "user_s": 17.999553,
+          "sys_s": 0.253584,
+          "max_rss_mib": 1595.6
+        },
+        {
+          "wall_s": 18.522673017,
+          "user_s": 18.154553,
+          "sys_s": 0.236207,
+          "max_rss_mib": 1595.7
+        },
+        {
+          "wall_s": 17.523961174,
+          "user_s": 17.199686,
+          "sys_s": 0.221613,
+          "max_rss_mib": 1595.6
+        }
+      ]
+    },
+    {
+      "name": "core/bv-decide",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 17.934419209,
+      "user_s": 17.214687,
+      "sys_s": 0.431396,
+      "max_rss_mib": 1032.0,
+      "samples": [
+        {
+          "wall_s": 18.038216257,
+          "user_s": 17.243076,
+          "sys_s": 0.395298,
+          "max_rss_mib": 1032.0
+        },
+        {
+          "wall_s": 17.934419209,
+          "user_s": 17.214687,
+          "sys_s": 0.431396,
+          "max_rss_mib": 1032.0
+        },
+        {
+          "wall_s": 17.982939541,
+          "user_s": 17.131322,
+          "sys_s": 0.42629,
+          "max_rss_mib": 1034.4
+        }
+      ]
+    },
+    {
+      "name": "core/interpreter",
+      "category": "runtime",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 16.33600093,
+      "user_s": 16.047663,
+      "sys_s": 0.381649,
+      "max_rss_mib": 1394.6,
+      "samples": [
+        {
+          "wall_s": 16.603873,
+          "user_s": 16.293133,
+          "sys_s": 0.412193,
+          "max_rss_mib": 1392.4
+        },
+        {
+          "wall_s": 16.33600093,
+          "user_s": 16.047663,
+          "sys_s": 0.381649,
+          "max_rss_mib": 1394.6
+        },
+        {
+          "wall_s": 16.647915566,
+          "user_s": 16.36323,
+          "sys_s": 0.388232,
+          "max_rss_mib": 1392.7
+        }
+      ]
+    },
+    {
+      "name": "core/compiled",
+      "category": "runtime",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 12.322259616,
+      "user_s": 12.161744,
+      "sys_s": 0.099494,
+      "max_rss_mib": 539.1,
+      "samples": [
+        {
+          "wall_s": 12.370251805,
+          "user_s": 12.22973,
+          "sys_s": 0.070408,
+          "max_rss_mib": 539.2
+        },
+        {
+          "wall_s": 12.322259616,
+          "user_s": 12.161744,
+          "sys_s": 0.099494,
+          "max_rss_mib": 539.1
+        },
+        {
+          "wall_s": 12.401462894,
+          "user_s": 12.248388,
+          "sys_s": 0.085356,
+          "max_rss_mib": 439.2
+        }
+      ],
+      "setup_s": 3.345268642
+    },
+    {
+      "name": "core/codegen",
+      "category": "compiler",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 16.760145069,
+      "user_s": 16.543344,
+      "sys_s": 0.147863,
+      "max_rss_mib": 776.8,
+      "samples": [
+        {
+          "wall_s": 17.119082868,
+          "user_s": 16.90277,
+          "sys_s": 0.137112,
+          "max_rss_mib": 775.2
+        },
+        {
+          "wall_s": 16.760145069,
+          "user_s": 16.543344,
+          "sys_s": 0.147863,
+          "max_rss_mib": 776.8
+        },
+        {
+          "wall_s": 17.200057429,
+          "user_s": 16.99205,
+          "sys_s": 0.12915,
+          "max_rss_mib": 775.3
+        }
+      ]
+    },
+    {
+      "name": "core/wf-recursion",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 10.808986947,
+      "user_s": 11.954872,
+      "sys_s": 0.399114,
+      "max_rss_mib": 1779.3,
+      "samples": [
+        {
+          "wall_s": 13.586507298,
+          "user_s": 11.639386,
+          "sys_s": 0.495153,
+          "max_rss_mib": 1775.0
+        },
+        {
+          "wall_s": 10.86606399,
+          "user_s": 11.991018,
+          "sys_s": 0.383588,
+          "max_rss_mib": 1783.7
+        },
+        {
+          "wall_s": 10.808986947,
+          "user_s": 11.954872,
+          "sys_s": 0.399114,
+          "max_rss_mib": 1779.3
+        }
+      ]
+    },
+    {
+      "name": "core/structural",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 13.679414554,
+      "user_s": 13.559221,
+      "sys_s": 0.340169,
+      "max_rss_mib": 1860.5,
+      "samples": [
+        {
+          "wall_s": 13.977852507,
+          "user_s": 13.844765,
+          "sys_s": 0.350931,
+          "max_rss_mib": 1864.4
+        },
+        {
+          "wall_s": 13.866752004,
+          "user_s": 13.769903,
+          "sys_s": 0.351003,
+          "max_rss_mib": 1864.5
+        },
+        {
+          "wall_s": 13.679414554,
+          "user_s": 13.559221,
+          "sys_s": 0.340169,
+          "max_rss_mib": 1860.5
+        }
+      ]
+    },
+    {
+      "name": "core/deriving",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 15.081728612,
+      "user_s": 14.703047,
+      "sys_s": 0.344526,
+      "max_rss_mib": 1854.4,
+      "samples": [
+        {
+          "wall_s": 15.081728612,
+          "user_s": 14.703047,
+          "sys_s": 0.344526,
+          "max_rss_mib": 1854.4
+        },
+        {
+          "wall_s": 15.538423996,
+          "user_s": 15.139454,
+          "sys_s": 0.36784,
+          "max_rss_mib": 1855.9
+        },
+        {
+          "wall_s": 15.286585643,
+          "user_s": 14.85697,
+          "sys_s": 0.382676,
+          "max_rss_mib": 1854.3
+        }
+      ]
+    },
+    {
+      "name": "core/parser-macro",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 19.459475549,
+      "user_s": 19.394552,
+      "sys_s": 0.223733,
+      "max_rss_mib": 1179.9,
+      "samples": [
+        {
+          "wall_s": 19.459475549,
+          "user_s": 19.394552,
+          "sys_s": 0.223733,
+          "max_rss_mib": 1179.9
+        },
+        {
+          "wall_s": 19.491574988,
+          "user_s": 19.449566,
+          "sys_s": 0.230528,
+          "max_rss_mib": 1179.8
+        },
+        {
+          "wall_s": 19.485543406,
+          "user_s": 19.436103,
+          "sys_s": 0.234724,
+          "max_rss_mib": 1179.6
+        }
+      ]
+    },
+    {
+      "name": "core/structures",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 12.009585818,
+      "user_s": 11.840735,
+      "sys_s": 0.114432,
+      "max_rss_mib": 532.2,
+      "samples": [
+        {
+          "wall_s": 12.198029863,
+          "user_s": 12.011514,
+          "sys_s": 0.120261,
+          "max_rss_mib": 532.2
+        },
+        {
+          "wall_s": 12.325900192,
+          "user_s": 12.118222,
+          "sys_s": 0.130667,
+          "max_rss_mib": 529.9
+        },
+        {
+          "wall_s": 12.009585818,
+          "user_s": 11.840735,
+          "sys_s": 0.114432,
+          "max_rss_mib": 532.2
+        }
+      ]
+    },
+    {
+      "name": "core/lake-parallel",
+      "category": "build",
+      "kind": "lake-build",
+      "ok": true,
+      "wall_s": 7.568789098,
+      "user_s": 161.409509,
+      "sys_s": 9.056937,
+      "max_rss_mib": 640.7,
+      "samples": [
+        {
+          "wall_s": 7.992679112,
+          "user_s": 170.137647,
+          "sys_s": 10.146338,
+          "max_rss_mib": 611.6
+        },
+        {
+          "wall_s": 7.909582875,
+          "user_s": 164.377231,
+          "sys_s": 9.263652,
+          "max_rss_mib": 629.7
+        },
+        {
+          "wall_s": 7.568789098,
+          "user_s": 161.409509,
+          "sys_s": 9.056937,
+          "max_rss_mib": 640.7
+        }
+      ]
+    },
+    {
+      "name": "mathlib/startup",
+      "category": "build",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 3.6760848619999997,
+      "user_s": 2.004999,
+      "sys_s": 1.676285,
+      "max_rss_mib": 6791.1,
+      "samples": [
+        {
+          "wall_s": 3.948530333,
+          "user_s": 2.205262,
+          "sys_s": 1.744048,
+          "max_rss_mib": 6790.5
+        },
+        {
+          "wall_s": 3.800667103,
+          "user_s": 2.133892,
+          "sys_s": 1.680153,
+          "max_rss_mib": 6790.7
+        },
+        {
+          "wall_s": 3.6760848619999997,
+          "user_s": 2.004999,
+          "sys_s": 1.676285,
+          "max_rss_mib": 6791.1
+        }
+      ]
+    },
+    {
+      "name": "mathlib/typeclass-grh",
+      "category": "elaboration",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 58.167271745,
+      "user_s": 58.66509,
+      "sys_s": 1.748256,
+      "max_rss_mib": 6940.9,
+      "samples": [
+        {
+          "wall_s": 58.167271745,
+          "user_s": 58.66509,
+          "sys_s": 1.748256,
+          "max_rss_mib": 6940.9
+        },
+        {
+          "wall_s": 58.214707102,
+          "user_s": 58.718908,
+          "sys_s": 1.725492,
+          "max_rss_mib": 6931.7
+        },
+        {
+          "wall_s": 58.677317204,
+          "user_s": 59.071743,
+          "sys_s": 1.758643,
+          "max_rss_mib": 6923.5
+        }
+      ]
+    },
+    {
+      "name": "mathlib/kernel-grh",
+      "category": "kernel",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 24.914250428,
+      "user_s": 22.979635000000002,
+      "sys_s": 1.792922,
+      "max_rss_mib": 8880.3,
+      "samples": [
+        {
+          "wall_s": 25.924910649,
+          "user_s": 23.868315,
+          "sys_s": 1.854089,
+          "max_rss_mib": 8881.4
+        },
+        {
+          "wall_s": 25.321455695,
+          "user_s": 23.320328,
+          "sys_s": 1.8327849999999999,
+          "max_rss_mib": 8880.7
+        },
+        {
+          "wall_s": 24.914250428,
+          "user_s": 22.979635000000002,
+          "sys_s": 1.792922,
+          "max_rss_mib": 8880.3
+        }
+      ]
+    },
+    {
+      "name": "mathlib/linter-grh",
+      "category": "elaboration",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 37.351497051,
+      "user_s": 35.516685,
+      "sys_s": 1.7502849999999999,
+      "max_rss_mib": 7044.2,
+      "samples": [
+        {
+          "wall_s": 37.351497051,
+          "user_s": 35.516685,
+          "sys_s": 1.7502849999999999,
+          "max_rss_mib": 7044.2
+        },
+        {
+          "wall_s": 37.784467942,
+          "user_s": 35.884229,
+          "sys_s": 1.7924259999999999,
+          "max_rss_mib": 7044.5
+        },
+        {
+          "wall_s": 37.700829915,
+          "user_s": 35.824818,
+          "sys_s": 1.759314,
+          "max_rss_mib": 7037.2
+        }
+      ]
+    },
+    {
+      "name": "mathlib/aesop",
+      "category": "tactics",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 15.139306802,
+      "user_s": 13.319105,
+      "sys_s": 1.7630219999999999,
+      "max_rss_mib": 7034.1,
+      "samples": [
+        {
+          "wall_s": 15.598896786,
+          "user_s": 13.753793,
+          "sys_s": 1.7766220000000001,
+          "max_rss_mib": 7033.3
+        },
+        {
+          "wall_s": 15.139306802,
+          "user_s": 13.319105,
+          "sys_s": 1.7630219999999999,
+          "max_rss_mib": 7034.1
+        },
+        {
+          "wall_s": 15.407190951,
+          "user_s": 13.525611,
+          "sys_s": 1.817584,
+          "max_rss_mib": 7033.9
+        }
+      ]
+    },
+    {
+      "name": "mathlib/tactics",
+      "category": "tactics",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 9.783435423,
+      "user_s": 7.993168,
+      "sys_s": 1.720806,
+      "max_rss_mib": 7123.4,
+      "samples": [
+        {
+          "wall_s": 9.948421014000001,
+          "user_s": 8.18332,
+          "sys_s": 1.695892,
+          "max_rss_mib": 7130.9
+        },
+        {
+          "wall_s": 9.962056601,
+          "user_s": 8.158211,
+          "sys_s": 1.7311619999999999,
+          "max_rss_mib": 7129.4
+        },
+        {
+          "wall_s": 9.783435423,
+          "user_s": 7.993168,
+          "sys_s": 1.720806,
+          "max_rss_mib": 7123.4
+        }
+      ]
+    }
+  ]
+}

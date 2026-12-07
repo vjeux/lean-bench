@@ -13,7 +13,7 @@ programs.
   [compact Lean proof of the Riemann Hypothesis](https://github.com/lsernau/grh-lean), whose
   slowest files hit hot spots of Lean itself.
 - `runner/`: the `lean-bench` command.
-- `results/`: committed results, starting with the stock `v4.35.0` baseline.
+- `results/`: committed results: the stock `v4.35.0` baseline, v4.34.0, and the `grh-perf` fork.
 
 ## Quick start
 
@@ -167,6 +167,81 @@ not compared: mathlib/startup (not in other), mathlib/typeclass-grh (not in othe
 v4.34.0 is 11% slower over the core programs, and much slower on `bv_decide` and on evaluation
 by `decide`. The Mathlib programs need Mathlib built by the toolchain under test, so they only
 run with toolchains that can build the pinned Mathlib.
+
+## Example: the grh-perf fork against v4.35.0
+
+[`results/grh-perf.json`](results/grh-perf.json) is
+[vjeux/lean4@`grh-perf`](https://github.com/vjeux/lean4/tree/grh-perf) (`016be87`), six commits on
+top of v4.35.0, built with the checkout at the v4.35.0 commit so that its githash is v4.35.0's
+and Mathlib's oleans are valid for it:
+
+- perf: check unused section variables without revisiting shared subterms
+- perf: use a flat hash table for the cache of kernel expression replacement
+- perf: cache interpreter symbol lookups by name address
+- perf: remember the search path entry of each package root when importing
+- perf: skip persistent children when marking objects persistent
+- chore: add CMake options for profile-guided optimization of the Lean binaries
+
+It was run interleaved with stock v4.35.0 on the same machine, three runs each
+([`results/v4.35.0-run2.json`](results/v4.35.0-run2.json) is the stock side):
+
+```sh
+lean-bench run --toolchain leanprover/lean4:v4.35.0 --toolchain /path/to/grh-perf \
+  --mathlib-from leanprover/lean4:v4.35.0 --runs 3 \
+  --out results/v4.35.0-run2.json --out results/grh-perf.json
+```
+
+`lean-bench compare results/v4.35.0-run2.json results/grh-perf.json`:
+
+```
+ratio = other / base (wall time; below 1 means other is better)
+
+benchmark              category         base s     other s    ratio
+core/simp              tactics           16.38       16.08    0.982
+core/grind             tactics           11.21       10.40    0.928
+core/omega             tactics           15.97       14.78    0.926
+core/decide            kernel            19.05       17.52    0.920
+core/bv-decide         tactics           18.26       17.93    0.982
+core/interpreter       runtime           19.29       16.34    0.847
+core/compiled          runtime           12.51       12.32    0.985
+core/codegen           compiler          16.41       16.76    1.022
+core/wf-recursion      elaboration       11.23       10.81    0.963
+core/structural        elaboration       14.52       13.68    0.942
+core/deriving          elaboration       15.73       15.08    0.959
+core/parser-macro      elaboration       19.98       19.46    0.974
+core/structures        elaboration       12.12       12.01    0.991
+core/lake-parallel     build              8.47        7.57    0.894
+mathlib/startup        build              4.06        3.68    0.905
+mathlib/typeclass-grh  elaboration       61.80       58.17    0.941
+mathlib/kernel-grh     kernel            26.72       24.91    0.932
+mathlib/linter-grh     elaboration       96.18       37.35    0.388
+mathlib/aesop          tactics           16.66       15.14    0.909
+mathlib/tactics        tactics           11.13        9.78    0.879
+
+geometric mean per category:
+  build          0.899  (2 programs)
+  compiler       1.022  (1 program)
+  elaboration    0.845  (7 programs)
+  kernel         0.926  (2 programs)
+  runtime        0.913  (2 programs)
+  tactics        0.934  (6 programs)
+
+geometric mean ratio over 20 programs: 0.899
+```
+
+The unused-section-variables check of `mathlib/linter-grh` takes 37 s instead of 96 s, and the
+interpreter benchmark is 15% faster; over all 20 programs the fork is 10% faster. Things to keep
+in mind when reading these numbers:
+
+- The fork was built on another machine with its own compiler and flags (`lean --version` says
+  `x86_64-redhat-linux-gnu`; the official release is built by Lean's CI), so the ratios include
+  the build configuration as well as the six commits.
+- The fork's runtime library needs a newer `libstdc++` than this machine's GCC 11, so the
+  executable of `core/compiled` was linked with GCC 15 (`gcc-toolset-15` first on `PATH`), which
+  also compiled its C code, while stock `leanc` uses the clang shipped with the release: that row
+  compares C compilers as much as Lean.
+- Run at another time, stock v4.35.0 took 1.4% longer over the suite than in the baseline run
+  (`core/decide` 10% longer), which is why toolchains should be compared in one interleaved run.
 
 ## Adding a toolchain
 
