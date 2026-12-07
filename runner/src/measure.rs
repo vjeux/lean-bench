@@ -8,6 +8,32 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
+use std::sync::atomic::{AtomicI32, Ordering};
+
+/// Process group of the program being run, so that the signal handler can stop it: children
+/// run in their own process group (for timeouts), which a Ctrl-C would not reach.
+static CHILD_PGID: AtomicI32 = AtomicI32::new(0);
+
+extern "C" fn on_signal(sig: libc::c_int) {
+    let pgid = CHILD_PGID.load(Ordering::SeqCst);
+    // SAFETY: kill and _exit are async-signal-safe.
+    unsafe {
+        if pgid > 0 {
+            libc::kill(-pgid, libc::SIGKILL);
+        }
+        libc::_exit(128 + sig);
+    }
+}
+
+/// Makes SIGINT, SIGTERM and SIGHUP stop the running program along with the runner.
+pub fn install_signal_handlers() {
+    for sig in [libc::SIGINT, libc::SIGTERM, libc::SIGHUP] {
+        // SAFETY: installs a handler that only calls async-signal-safe functions.
+        unsafe {
+            libc::signal(sig, on_signal as *const () as libc::sighandler_t);
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Exit {
@@ -48,6 +74,7 @@ pub fn run(cmd: &mut Command, timeout: Duration, log: &Path) -> Result<Sample, S
     let start = Instant::now();
     let child = cmd.spawn().map_err(|e| format!("cannot start {cmd:?}: {e}"))?;
     let pid = child.id() as libc::pid_t;
+    CHILD_PGID.store(pid, Ordering::SeqCst);
     let (done_tx, done_rx) = mpsc::channel::<()>();
     let (fired_tx, fired_rx) = mpsc::channel::<()>();
     let watchdog = std::thread::spawn(move || {
@@ -78,6 +105,7 @@ pub fn run(cmd: &mut Command, timeout: Duration, log: &Path) -> Result<Sample, S
     let _ = watchdog.join();
     // The child is reaped; dropping the handle neither waits nor kills.
     drop(child);
+    CHILD_PGID.store(0, Ordering::SeqCst);
     // Make sure nothing the program left behind in its group keeps running.
     // SAFETY: plain syscall on the (now leaderless) process group.
     unsafe {

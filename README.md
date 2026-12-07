@@ -175,12 +175,18 @@ that `bin/` first on `PATH`, clears `LEAN_PATH`, `LEAN_SYSROOT` and related vari
 invokes `lean` and `lake` from it directly, so the `lean-toolchain` files are not consulted.
 
 The Mathlib programs need Mathlib built by the toolchain under test, because `.olean` files are
-only valid for the Lean build that wrote them. For elan release toolchains the runner downloads
-Mathlib's prebuilt oleans (`lake exe cache get`); for a toolchain given as a path it builds
-Mathlib from source (that is what the default `--mathlib-cache auto` does for paths), which
-takes much longer than the suite itself. The toolchain must be able to build Mathlib at the
-pinned commit, so the Mathlib programs are for toolchains close to v4.35.0. The core programs
-also run unchanged on v4.34.0.
+only valid for the Lean build that wrote them (Lean and Lake check its githash). By default
+(`--mathlib-cache auto`) the runner first tries Mathlib's prebuilt oleans (`lake exe cache
+get`), which exist for the githashes of Lean releases: a release, or a fork built with its
+checkout at a release commit, gets them, and for anything else Lake builds Mathlib from source,
+which takes much longer than the suite itself (`--mathlib-cache never` forces that,
+`--mathlib-cache always` makes a failed download an error). Either way the vendored grh library
+is built by the toolchain under test. The toolchain must be able to build Mathlib at the pinned
+commit, so the Mathlib programs are for toolchains close to v4.35.0. The core programs also run
+unchanged on v4.34.0.
+
+A custom toolchain can also be registered with elan
+(`elan toolchain link my-fork /path/to/toolchain`) and passed by name (`--toolchain my-fork`).
 
 To add a toolchain to the committed results, run the whole suite with `--runs 3` on a quiet
 machine and commit the JSON file under `results/`.

@@ -13,10 +13,10 @@ use std::time::{Duration, Instant};
 
 #[derive(clap::ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CacheMode {
-    /// Download Mathlib's prebuilt oleans (`lake exe cache get`) for elan
-    /// `leanprover/lean4` releases; build Mathlib from source for anything else.
+    /// Try Mathlib's prebuilt oleans (`lake exe cache get`), which exist for toolchains with
+    /// the githash of a Lean release; build Mathlib from source if there are none.
     Auto,
-    /// Always download Mathlib's prebuilt oleans first.
+    /// Require Mathlib's prebuilt oleans; fail if they cannot be downloaded.
     Always,
     /// Always build Mathlib from source.
     Never,
@@ -202,17 +202,31 @@ fn prepare_mathlib(
         remove_tree(&ws.join(d))?;
         copy_tree(&src.join(d), &ws.join(d))?;
     }
-    let use_cache = match cache {
-        CacheMode::Always => true,
-        CacheMode::Never => false,
-        CacheMode::Auto => tc.elan_release,
-    };
-    if use_cache {
+    // Mathlib's cache is keyed by the Lean githash: a toolchain with the githash of a Lean
+    // release (an elan release, or a fork built at a release commit) gets prebuilt oleans, any
+    // other toolchain gets none and Lake builds Mathlib from source below.
+    if cache != CacheMode::Never {
         eprintln!("lean-bench: downloading Mathlib oleans (lake exe cache get) in {}", ws.display());
+        let log = logs.join("setup-mathlib-cache.log");
         let mut cmd = Command::new(tc.bin("lake"));
         cmd.args(["exe", "cache", "get"]).current_dir(&ws);
         toolchain_env(&mut cmd, tc);
-        measure::run_checked(&mut cmd, SETUP_TIMEOUT, &logs.join("setup-mathlib-cache.log"), "lake exe cache get")?;
+        let s = measure::run(&mut cmd, SETUP_TIMEOUT, &log)?;
+        if s.exit != Exit::Code(0) {
+            if cache == CacheMode::Always {
+                return Err(format!(
+                    "lake exe cache get failed ({}); log {}:\n{}",
+                    s.exit,
+                    log.display(),
+                    measure::tail(&log, 40)
+                ));
+            }
+            eprintln!(
+                "lean-bench: no usable Mathlib cache for this toolchain ({}, log {}); Lake builds Mathlib from source",
+                s.exit,
+                log.display()
+            );
+        }
     } else {
         eprintln!(
             "lean-bench: building Mathlib from source with this toolchain in {} (this takes long)",

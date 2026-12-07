@@ -73,6 +73,7 @@ fn find_suite(explicit: Option<PathBuf>) -> Result<PathBuf, String> {
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
+    measure::install_signal_handlers();
     let result = match cli.cmd {
         Cmd::Compare(args) => compare::compare(&args),
         cmd => find_suite(cli.suite).and_then(|suite| match cmd {

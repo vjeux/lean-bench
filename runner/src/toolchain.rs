@@ -14,9 +14,6 @@ pub struct Toolchain {
     pub version: String,
     /// `lean --githash`.
     pub githash: String,
-    /// Whether the toolchain is an elan-managed `leanprover/lean4` release
-    /// (and so has prebuilt Mathlib oleans in the Mathlib cache).
-    pub elan_release: bool,
     /// Directory name under `work/` for this toolchain's build products.
     #[serde(skip)]
     pub id: String,
@@ -70,7 +67,7 @@ fn output(cmd: &mut Command) -> Result<String, String> {
 
 pub fn resolve(spec: &str) -> Result<Toolchain, String> {
     let as_path = Path::new(spec);
-    let (dir, elan_release, id_base) = if as_path.join("bin").join("lean").is_file() {
+    let (dir, id_base) = if as_path.join("bin").join("lean").is_file() {
         let dir = as_path
             .canonicalize()
             .map_err(|e| format!("{spec}: {e}"))?;
@@ -79,11 +76,18 @@ pub fn resolve(spec: &str) -> Result<Toolchain, String> {
             .map(|s| s.to_string_lossy().to_string())
             .unwrap_or_else(|| "toolchain".into());
         let id_base = format!("{}-{:08x}", sanitize(&base), fnv1a(&dir.to_string_lossy()) as u32);
-        (dir, false, id_base)
+        (dir, id_base)
     } else if spec.contains('/') && !spec.contains(':') {
         return Err(format!(
             "{spec}: not a toolchain directory (no bin/lean) and not an elan toolchain name"
         ));
+    } else if elan_home().join("toolchains").join(elan_dir_name(spec)).join("bin").join("lean").is_file() {
+        // An installed elan toolchain under exactly this name, including custom toolchains
+        // made with `elan toolchain link <name> <dir>`. Resolve the link so that the work
+        // directory follows the actual toolchain.
+        let link = elan_home().join("toolchains").join(elan_dir_name(spec));
+        let dir = link.canonicalize().map_err(|e| format!("{}: {e}", link.display()))?;
+        (dir, sanitize(&elan_dir_name(spec)))
     } else {
         // An elan toolchain name; a bare version such as `v4.35.0` means `leanprover/lean4:v4.35.0`.
         let name = if spec.contains(':') { spec.to_string() } else { format!("leanprover/lean4:{spec}") };
@@ -98,8 +102,7 @@ pub fn resolve(spec: &str) -> Result<Toolchain, String> {
                 return Err(format!("elan toolchain install {name} failed ({status})"));
             }
         }
-        let release = name.starts_with("leanprover/lean4:v");
-        (dir, release, sanitize(&elan_dir_name(&name)))
+        (dir, sanitize(&elan_dir_name(&name)))
     };
     for tool in ["lean", "lake"] {
         if !dir.join("bin").join(tool).is_file() {
@@ -116,6 +119,5 @@ pub fn resolve(spec: &str) -> Result<Toolchain, String> {
         dir,
         version,
         githash,
-        elan_release,
     })
 }
