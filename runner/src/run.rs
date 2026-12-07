@@ -31,6 +31,9 @@ pub struct SetupArgs {
     /// Only consider benchmarks whose name contains one of these substrings.
     #[arg(long)]
     pub filter: Vec<String>,
+    /// Skip benchmarks whose name contains one of these substrings.
+    #[arg(long)]
+    pub exclude: Vec<String>,
     /// Where Mathlib's oleans come from.
     #[arg(long, value_enum, default_value_t = CacheMode::Auto)]
     pub mathlib_cache: CacheMode,
@@ -134,10 +137,11 @@ fn toolchain_env(cmd: &mut Command, tc: &Toolchain) {
     cmd.env("PATH", path);
 }
 
-fn select<'a>(benches: &'a [Bench], filter: &[String]) -> Vec<&'a Bench> {
+fn select<'a>(benches: &'a [Bench], args: &SetupArgs) -> Vec<&'a Bench> {
     benches
         .iter()
-        .filter(|b| filter.is_empty() || filter.iter().any(|f| b.name.contains(f.as_str())))
+        .filter(|b| args.filter.is_empty() || args.filter.iter().any(|f| b.name.contains(f.as_str())))
+        .filter(|b| !args.exclude.iter().any(|f| b.name.contains(f.as_str())))
         .collect()
 }
 
@@ -315,7 +319,7 @@ fn prepare_mathlib(
 
 pub fn setup(suite: &Path, args: &SetupArgs) -> Result<(), String> {
     let m = manifest::load(suite)?;
-    let benches = select(&m.bench, &args.filter);
+    let benches = select(&m.bench, args);
     for p in prepare_all(suite, args, &benches)? {
         for b in benches.iter().filter(|b| b.kind == Kind::LakeExe) {
             let s = build_lake_exe(suite, &p, b)?;
@@ -505,9 +509,9 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
         return Err(format!("give one --out per --toolchain ({n} toolchains, {} outputs)", args.out.len()));
     };
     let m = manifest::load(suite)?;
-    let benches = select(&m.bench, &args.setup.filter);
+    let benches = select(&m.bench, &args.setup);
     if benches.is_empty() {
-        return Err("no benchmark matches --filter".into());
+        return Err("no benchmark matches --filter and --exclude".into());
     }
     let preps = prepare_all(suite, &args.setup, &benches)?;
     let (_, started_utc) = machine::now_utc();

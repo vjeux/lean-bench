@@ -1,10 +1,12 @@
 //! `compare base.json other.json`.
 
-use crate::run::{BenchResult, Results};
+use crate::run::{BenchResult, Results, ToolchainInfo};
+use serde::Serialize;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-#[derive(clap::ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(clap::ValueEnum, Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Metric {
     /// Wall-clock time of the best run.
     Wall,
@@ -23,6 +25,42 @@ pub struct CompareArgs {
     /// What to compare.
     #[arg(long, value_enum, default_value_t = Metric::Wall)]
     pub metric: Metric,
+    /// Also write the comparison as JSON to this file.
+    #[arg(long)]
+    pub json: Option<PathBuf>,
+}
+
+/// The comparison, as written by `--json`.
+#[derive(Serialize)]
+struct Comparison {
+    base_file: String,
+    other_file: String,
+    base: ToolchainInfo,
+    other: ToolchainInfo,
+    metric: Metric,
+    /// One row per program that succeeded in both files; `ratio` is `other / base`.
+    programs: Vec<Row>,
+    /// Geometric mean of the ratios per category.
+    categories: BTreeMap<String, CategoryMean>,
+    /// Geometric mean of all ratios.
+    geomean: f64,
+    /// Programs that are missing from a file or failed in one.
+    not_compared: Vec<String>,
+}
+
+#[derive(Serialize)]
+struct Row {
+    name: String,
+    category: String,
+    base: f64,
+    other: f64,
+    ratio: f64,
+}
+
+#[derive(Serialize)]
+struct CategoryMean {
+    geomean: f64,
+    programs: usize,
 }
 
 fn load(p: &PathBuf) -> Result<Results, String> {
@@ -65,22 +103,17 @@ pub fn compare(args: &CompareArgs) -> Result<(), String> {
         Metric::User => "user time",
         Metric::Rss => "peak RSS",
     });
-    let w = base
-        .benchmarks
-        .iter()
-        .map(|b| b.name.len())
-        .max()
-        .unwrap_or(9)
-        .max(9);
-    let wc = base
-        .benchmarks
-        .iter()
-        .map(|b| b.category.len())
-        .max()
-        .unwrap_or(8)
-        .max(8);
-    println!("{:w$}  {:wc$}  {:>10}  {:>10}  {:>7}", "benchmark", "category", format!("base {unit}"), format!("other {unit}"), "ratio");
-    let mut all = vec![];
+    let w = base.benchmarks.iter().map(|b| b.name.len()).max().unwrap_or(9).max(9);
+    let wc = base.benchmarks.iter().map(|b| b.category.len()).max().unwrap_or(8).max(8);
+    println!(
+        "{:w$}  {:wc$}  {:>10}  {:>10}  {:>7}",
+        "benchmark",
+        "category",
+        format!("base {unit}"),
+        format!("other {unit}"),
+        "ratio"
+    );
+    let mut rows = vec![];
     let mut per_cat: BTreeMap<String, Vec<f64>> = BTreeMap::new();
     let mut skipped = vec![];
     for b in &base.benchmarks {
@@ -96,7 +129,13 @@ pub fn compare(args: &CompareArgs) -> Result<(), String> {
                     value(o, args.metric),
                     ratio
                 );
-                all.push(ratio);
+                rows.push(Row {
+                    name: b.name.clone(),
+                    category: b.category.clone(),
+                    base: value(b, args.metric),
+                    other: value(o, args.metric),
+                    ratio,
+                });
                 per_cat.entry(b.category.clone()).or_default().push(ratio);
             }
             Some(o) => skipped.push(format!(
@@ -113,18 +152,43 @@ pub fn compare(args: &CompareArgs) -> Result<(), String> {
             skipped.push(format!("{} (not in base)", o.name));
         }
     }
-    if all.is_empty() {
+    if rows.is_empty() {
         return Err("no benchmark succeeded in both files".into());
     }
+    let ratios: Vec<f64> = rows.iter().map(|r| r.ratio).collect();
     if per_cat.len() > 1 {
         println!("\ngeometric mean per category:");
         for (c, rs) in &per_cat {
-            println!("  {:wc$}  {:7.3}  ({} program{})", c, geomean(rs), rs.len(), if rs.len() == 1 { "" } else { "s" });
+            println!(
+                "  {:wc$}  {:7.3}  ({} program{})",
+                c,
+                geomean(rs),
+                rs.len(),
+                if rs.len() == 1 { "" } else { "s" }
+            );
         }
     }
-    println!("\ngeometric mean ratio over {} programs: {:.3}", all.len(), geomean(&all));
+    println!("\ngeometric mean ratio over {} programs: {:.3}", ratios.len(), geomean(&ratios));
     if !skipped.is_empty() {
         println!("not compared: {}", skipped.join(", "));
+    }
+    if let Some(path) = &args.json {
+        let c = Comparison {
+            base_file: args.base.display().to_string(),
+            other_file: args.other.display().to_string(),
+            base: base.toolchain.clone(),
+            other: other.toolchain.clone(),
+            metric: args.metric,
+            programs: rows,
+            categories: per_cat
+                .iter()
+                .map(|(c, rs)| (c.clone(), CategoryMean { geomean: geomean(rs), programs: rs.len() }))
+                .collect(),
+            geomean: geomean(&ratios),
+            not_compared: skipped,
+        };
+        let json = serde_json::to_string_pretty(&c).map_err(|e| e.to_string())?;
+        std::fs::write(path, json + "\n").map_err(|e| format!("{}: {e}", path.display()))?;
     }
     Ok(())
 }
