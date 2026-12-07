@@ -1,5 +1,15 @@
 import Lib.General.NumberTheory.ZeroSymmetry
 
+-- lean-bench: grh-compact's src/Lib/Cyclotomic/Voronoi/StickelbergerInteger.lean
+-- (https://github.com/lsernau/grh-lean; Copyright 2026 Anthropic, PBC; Apache License 2.0;
+-- see NOTICE). Changed: these options, which grh-compact's lakefile.toml sets for every file,
+-- are set here.
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option maxSynthPendingDepth 3
+set_option pp.unicode.fun true
+set_option maxHeartbeats 4000000
+
 /-! Known result: Voronoi's congruence for twisted power sums and trivial zeros of Dirichlet
 L-functions. The form here is twisted by a possibly imprimitive character and stated for power sums.
 One non-zero integer with an explicit size bound is divisible by the Stickelberger elements for all
