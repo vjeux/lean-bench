@@ -4,7 +4,9 @@ mod compare;
 mod fsutil;
 mod machine;
 mod manifest;
+mod matrix;
 mod measure;
+mod merge;
 mod run;
 mod table;
 mod toolchain;
@@ -39,6 +41,10 @@ enum Cmd {
     Compare(compare::CompareArgs),
     /// List the benchmarks of the suite.
     List,
+    /// Merge result files of one toolchain whose programs ran on different machines.
+    Merge(merge::MergeArgs),
+    /// Compare many result files with one: a Markdown table, one row per file.
+    Matrix(matrix::MatrixArgs),
     /// Print the suite as a Markdown table with the times of a result file.
     Table(table::TableArgs),
 }
@@ -76,12 +82,14 @@ fn main() -> ExitCode {
     measure::install_signal_handlers();
     let result = match cli.cmd {
         Cmd::Compare(args) => compare::compare(&args),
+        Cmd::Matrix(args) => matrix::matrix(&args),
+        Cmd::Merge(args) => merge::merge(find_suite(cli.suite).ok().as_deref(), &args),
         cmd => find_suite(cli.suite).and_then(|suite| match cmd {
             Cmd::Run(args) => run::run(&suite, &args),
             Cmd::Setup(args) => run::setup(&suite, &args),
             Cmd::List => manifest::list(&suite),
             Cmd::Table(args) => table::table(&suite, &args),
-            Cmd::Compare(_) => unreachable!(),
+            Cmd::Compare(_) | Cmd::Matrix(_) | Cmd::Merge(_) => unreachable!(),
         }),
     };
     match result {

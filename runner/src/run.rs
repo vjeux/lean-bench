@@ -42,6 +42,11 @@ pub struct SetupArgs {
     /// release commit that cannot run Mathlib's cache tool.
     #[arg(long)]
     pub mathlib_from: Option<String>,
+    /// The Mathlib Lake project to use instead of `mathlib/`, for a toolchain that needs
+    /// another Mathlib: once for every toolchain, or once per `--toolchain`, in the same order.
+    /// The `mathlib/…` programs are then run from the same paths in this directory.
+    #[arg(long)]
+    pub mathlib_dir: Vec<String>,
 }
 
 #[derive(clap::Args)]
@@ -55,6 +60,17 @@ pub struct RunArgs {
     /// (default `results.json` for a single toolchain).
     #[arg(long)]
     pub out: Vec<PathBuf>,
+    /// Write the results of each toolchain to `<dir>/<label>.json` instead, where the label
+    /// is the version of an elan toolchain (`v4.35.0`, `nightly-2026-12-07`) or the name of a
+    /// toolchain directory.
+    #[arg(long, conflicts_with = "out")]
+    pub out_dir: Option<PathBuf>,
+    /// A name for this machine, recorded with every program (see `merge`).
+    #[arg(long)]
+    pub machine_id: Option<String>,
+    /// Per-run timeout in seconds for every program, instead of each program's `timeout_s`.
+    #[arg(long)]
+    pub timeout: Option<u64>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -81,6 +97,9 @@ pub struct BenchResult {
     pub ok: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
+    /// For a failed program, the first error line of its output (or why it was stopped).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_error: Option<String>,
     /// The best run (lowest wall time).
     pub wall_s: f64,
     pub user_s: f64,
@@ -88,6 +107,10 @@ pub struct BenchResult {
     pub max_rss_mib: f64,
     /// Every run, in order.
     pub samples: Vec<SampleOut>,
+    /// The machine this program ran on (programs of one result file can come from different
+    /// machines when results are merged).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub machine: Option<Machine>,
     /// Untimed preparation (the `lake build` of a `lake-exe` benchmark).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub setup_s: Option<f64>,
@@ -101,6 +124,9 @@ pub struct Results {
     pub machine: Machine,
     pub started_utc: String,
     pub runs: u32,
+    /// The Mathlib Lake project the `mathlib/…` programs ran in, if not `mathlib/`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mathlib_dir: Option<String>,
     /// Wall time of the whole `run` command after setup (all runs of all benchmarks).
     pub elapsed_s: f64,
     /// Sum of the best wall times of the benchmarks that succeeded.
@@ -151,8 +177,12 @@ fn log_name(name: &str) -> String {
 
 struct Prepared {
     tc: Toolchain,
+    /// Short name of the toolchain (see `toolchain::label`).
+    label: String,
     work: PathBuf,
     logs: PathBuf,
+    /// The Mathlib Lake project of this toolchain, relative to the suite (`mathlib` by default).
+    mathlib_dir: String,
     /// `LEAN_PATH` of the Mathlib Lake project, if a selected benchmark needs it.
     mathlib_lean_path: Option<String>,
 }
@@ -160,6 +190,8 @@ struct Prepared {
 fn prepare(
     suite: &Path,
     tc: Toolchain,
+    label: String,
+    mathlib_dir: String,
     cache: CacheMode,
     mathlib_from: Option<&Path>,
     benches: &[&Bench],
@@ -169,15 +201,27 @@ fn prepare(
     let logs = work.join("logs");
     std::fs::create_dir_all(&logs).map_err(|e| format!("{}: {e}", logs.display()))?;
     let mathlib_lean_path = if benches.iter().any(|b| b.kind == Kind::Mathlib) {
-        Some(prepare_mathlib(suite, &tc, &work, &logs, cache, mathlib_from)?)
+        Some(prepare_mathlib(suite, &tc, &work, &logs, &mathlib_dir, cache, mathlib_from)?)
     } else {
         None
     };
-    Ok(Prepared { tc, work, logs, mathlib_lean_path })
+    Ok(Prepared { tc, label, work, logs, mathlib_dir, mathlib_lean_path })
 }
 
 /// Prepares every toolchain of `args`, the `--mathlib-from` one first.
 fn prepare_all(suite: &Path, args: &SetupArgs, benches: &[&Bench]) -> Result<Vec<Prepared>, String> {
+    let n = args.toolchain.len();
+    let dirs: Vec<String> = match args.mathlib_dir.len() {
+        0 => vec!["mathlib".to_string(); n],
+        1 => vec![args.mathlib_dir[0].trim_end_matches('/').to_string(); n],
+        k if k == n => args.mathlib_dir.iter().map(|d| d.trim_end_matches('/').to_string()).collect(),
+        k => return Err(format!("give --mathlib-dir once or once per --toolchain ({n} toolchains, {k} directories)")),
+    };
+    for d in &dirs {
+        if d.contains('/') || !suite.join(d).join("lakefile.toml").is_file() {
+            return Err(format!("--mathlib-dir {d}: not a Lake project directory at the top of the suite"));
+        }
+    }
     let tcs = args
         .toolchain
         .iter()
@@ -190,38 +234,46 @@ fn prepare_all(suite: &Path, args: &SetupArgs, benches: &[&Bench]) -> Result<Vec
             if !tcs.iter().any(|t| t.githash == ftc.githash && t.id != ftc.id) {
                 return Err(format!("--mathlib-from {spec}: no other toolchain has its githash {}", ftc.githash));
             }
+            // The source toolchain uses the Mathlib project of the first toolchain sharing its
+            // githash.
+            let dir = tcs
+                .iter()
+                .zip(&dirs)
+                .find(|(t, _)| t.githash == ftc.githash)
+                .map(|(_, d)| d.clone())
+                .unwrap_or_else(|| "mathlib".into());
             let githash = ftc.githash.clone();
-            Some((githash, prepare(suite, ftc, args.mathlib_cache, None, benches)?))
+            let label = toolchain::label(spec);
+            Some((githash, prepare(suite, ftc, label, dir, args.mathlib_cache, None, benches)?))
         }
     };
     let mut preps = vec![];
-    for tc in tcs {
+    for ((tc, spec), dir) in tcs.into_iter().zip(&args.toolchain).zip(dirs) {
+        let label = toolchain::label(spec);
         let p = match &from {
-            Some((_, fp)) if fp.tc.id == tc.id => {
-                prepare(suite, tc, args.mathlib_cache, None, benches)?
+            Some((githash, fp)) if *githash == tc.githash && fp.tc.id != tc.id && fp.mathlib_dir == dir => {
+                prepare(suite, tc, label, dir, args.mathlib_cache, Some(&fp.work), benches)?
             }
-            Some((githash, fp)) if *githash == tc.githash => {
-                prepare(suite, tc, args.mathlib_cache, Some(&fp.work), benches)?
-            }
-            _ => prepare(suite, tc, args.mathlib_cache, None, benches)?,
+            _ => prepare(suite, tc, label, dir, args.mathlib_cache, None, benches)?,
         };
         preps.push(p);
     }
     Ok(preps)
 }
 
-/// Makes `work/<toolchain>/mathlib` a built copy of the suite's Mathlib Lake
-/// project (Mathlib and the vendored libraries) and returns its `LEAN_PATH`.
+/// Makes `work/<toolchain>/<mathlib_dir>` a built copy of the suite's Mathlib Lake project
+/// `<mathlib_dir>` (Mathlib and the vendored libraries) and returns its `LEAN_PATH`.
 fn prepare_mathlib(
     suite: &Path,
     tc: &Toolchain,
     work: &Path,
     logs: &Path,
+    mathlib_dir: &str,
     cache: CacheMode,
     mathlib_from: Option<&Path>,
 ) -> Result<String, String> {
-    let src = suite.join("mathlib");
-    let ws = work.join("mathlib");
+    let src = suite.join(mathlib_dir);
+    let ws = work.join(mathlib_dir);
     let stamp_path = ws.join(".lean-bench-ready");
     // Only the project files and the vendored libraries determine what setup builds; the
     // benchmark files under bench/ are run from the suite directory.
@@ -260,7 +312,7 @@ fn prepare_mathlib(
         // (Lean and Lake only check the githash), so copy its packages instead of downloading.
         let pkgs = ws.join(".lake").join("packages");
         if !pkgs.exists() {
-            let src_pkgs = from.join("mathlib").join(".lake").join("packages");
+            let src_pkgs = from.join(mathlib_dir).join(".lake").join("packages");
             eprintln!("lean-bench: copying Mathlib's packages from {}", src_pkgs.display());
             std::fs::create_dir_all(ws.join(".lake")).map_err(|e| e.to_string())?;
             let mut cmd = Command::new("cp");
@@ -349,10 +401,19 @@ fn build_lake_exe(suite: &Path, p: &Prepared, b: &Bench) -> Result<f64, String> 
     Ok(s.wall_s)
 }
 
+/// The file or project of `b` for the toolchain of `p`: `mathlib/…` programs come from the
+/// toolchain's Mathlib project directory.
+fn bench_path(suite: &Path, p: &Prepared, b: &Bench) -> PathBuf {
+    match (b.kind, b.path.strip_prefix("mathlib/")) {
+        (Kind::Mathlib, Some(rest)) => suite.join(&p.mathlib_dir).join(rest),
+        _ => suite.join(&b.path),
+    }
+}
+
 /// The command for one timed run (preparing a fresh project copy first for
 /// `lake-build`).
 fn timed_command(suite: &Path, p: &Prepared, b: &Bench) -> Result<Command, String> {
-    let file = suite.join(&b.path);
+    let file = bench_path(suite, p, b);
     let mut cmd;
     match b.kind {
         Kind::Lean => {
@@ -361,8 +422,11 @@ fn timed_command(suite: &Path, p: &Prepared, b: &Bench) -> Result<Command, Strin
             toolchain_env(&mut cmd, &p.tc);
         }
         Kind::Mathlib => {
+            if !file.is_file() {
+                return Err(format!("{}: no such file", file.display()));
+            }
             cmd = Command::new(p.tc.bin("lean"));
-            cmd.args(&b.args).arg(&file).current_dir(p.work.join("mathlib"));
+            cmd.args(&b.args).arg(&file).current_dir(p.work.join(&p.mathlib_dir));
             toolchain_env(&mut cmd, &p.tc);
             cmd.env("LEAN_PATH", p.mathlib_lean_path.as_deref().unwrap_or_default());
         }
@@ -383,21 +447,34 @@ fn timed_command(suite: &Path, p: &Prepared, b: &Bench) -> Result<Command, Strin
     Ok(cmd)
 }
 
-/// Why a finished run does not count, if it does not.
-fn check_run(b: &Bench, s: &Sample, log: &Path) -> Option<String> {
+/// The first error line of a log, with the suite directory removed from paths.
+fn first_error_line(suite: &Path, log: &Path) -> Option<String> {
+    let text = String::from_utf8_lossy(&std::fs::read(log).ok()?).to_string();
+    let prefix = format!("{}/", suite.display());
+    text.lines()
+        .find(|l| l.contains(": error") || l.trim_start().starts_with("error"))
+        .map(|l| l.trim().replace(&prefix, ""))
+}
+
+/// Why a finished run does not count, if it does not: the full explanation and a one-line
+/// summary.
+fn check_run(suite: &Path, b: &Bench, s: &Sample, log: &Path) -> Option<(String, String)> {
     if s.exit != Exit::Code(0) {
-        return Some(format!("{}; log {}:\n{}", s.exit, log.display(), measure::tail(log, 30)));
+        let first = match s.exit {
+            Exit::Code(_) => first_error_line(suite, log).unwrap_or_else(|| s.exit.to_string()),
+            _ => s.exit.to_string(),
+        };
+        return Some((format!("{}; log {}:\n{}", s.exit, log.display(), measure::tail(log, 30)), first));
     }
     let out = String::from_utf8_lossy(&std::fs::read(log).unwrap_or_default()).to_string();
     if out.contains("declaration uses 'sorry'") || out.contains("declaration uses `sorry`") {
-        return Some(format!("the program uses sorry; log {}", log.display()));
+        return Some((format!("the program uses sorry; log {}", log.display()), "declaration uses 'sorry'".into()));
     }
     for e in &b.expect {
         if !out.contains(e.as_str()) {
-            return Some(format!(
-                "expected output {e:?} missing; log {}:\n{}",
-                log.display(),
-                measure::tail(log, 30)
+            return Some((
+                format!("expected output {e:?} missing; log {}:\n{}", log.display(), measure::tail(log, 30)),
+                format!("expected output {e:?} missing"),
             ));
         }
     }
@@ -415,36 +492,55 @@ fn new_result(b: &Bench) -> BenchResult {
         kind: b.kind.as_str().to_string(),
         ok: false,
         error: None,
+        first_error: None,
         wall_s: 0.0,
         user_s: 0.0,
         sys_s: 0.0,
         max_rss_mib: 0.0,
         samples: vec![],
+        machine: None,
         setup_s: None,
     }
 }
 
-/// One timed run of `b` with the toolchain of `p`; the error says why it does not count.
-fn measure_once(suite: &Path, p: &Prepared, b: &Bench, round: u32) -> Result<Sample, String> {
+/// One timed run of `b` with the toolchain of `p`; the error (full, one line) says why it
+/// does not count.
+fn measure_once(
+    suite: &Path,
+    p: &Prepared,
+    b: &Bench,
+    round: u32,
+    timeout: Option<u64>,
+) -> Result<Sample, (String, String)> {
     let log = p.logs.join(format!("{}.{}.log", log_name(&b.name), round + 1));
-    let mut cmd = timed_command(suite, p, b)?;
-    let s = measure::run(&mut cmd, Duration::from_secs(b.timeout_s), &log)?;
-    match check_run(b, &s, &log) {
-        Some(e) => Err(format!("run {}: {e}", round + 1)),
+    let mut cmd = timed_command(suite, p, b).map_err(|e| (e.clone(), e))?;
+    let secs = timeout.unwrap_or(b.timeout_s);
+    let s = measure::run(&mut cmd, Duration::from_secs(secs), &log).map_err(|e| (e.clone(), e))?;
+    if s.exit == Exit::Timeout {
+        return Err((
+            format!("run {}: timed out after {secs} s; log {}", round + 1, log.display()),
+            format!("timed out after {secs} s"),
+        ));
+    }
+    match check_run(suite, b, &s, &log) {
+        Some((e, first)) => Err((format!("run {}: {e}", round + 1), first)),
         None => Ok(s),
     }
 }
 
 /// Runs `b` `runs` times with every toolchain, alternating between the toolchains, so that
 /// slow drifts of the machine affect them alike.
-fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32) -> Vec<BenchResult> {
+fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, timeout: Option<u64>) -> Vec<BenchResult> {
     let mut results: Vec<BenchResult> = preps.iter().map(|_| new_result(b)).collect();
     let mut best: Vec<Option<Sample>> = vec![None; preps.len()];
     if b.kind == Kind::LakeExe {
         for (p, r) in preps.iter().zip(results.iter_mut()) {
             match build_lake_exe(suite, p, b) {
                 Ok(s) => r.setup_s = Some(s),
-                Err(e) => r.error = Some(e),
+                Err(e) => {
+                    r.first_error = Some(e.lines().next().unwrap_or("").to_string());
+                    r.error = Some(e);
+                }
             }
         }
     }
@@ -453,7 +549,7 @@ fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32) -> Vec<Benc
             if results[k].error.is_some() {
                 continue;
             }
-            match measure_once(suite, p, b, round) {
+            match measure_once(suite, p, b, round, timeout) {
                 Ok(s) => {
                     results[k].samples.push(SampleOut {
                         wall_s: s.wall_s,
@@ -465,7 +561,10 @@ fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32) -> Vec<Benc
                         best[k] = Some(s);
                     }
                 }
-                Err(e) => results[k].error = Some(e),
+                Err((e, first)) => {
+                    results[k].error = Some(e);
+                    results[k].first_error = Some(first);
+                }
             }
         }
     }
@@ -501,7 +600,16 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
         return Err("--runs must be at least 1".into());
     }
     let n = args.setup.toolchain.len();
-    let outs: Vec<PathBuf> = if args.out.is_empty() && n == 1 {
+    let outs: Vec<PathBuf> = if let Some(dir) = &args.out_dir {
+        std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        let labels: Vec<String> = args.setup.toolchain.iter().map(|s| toolchain::label(s)).collect();
+        for (i, l) in labels.iter().enumerate() {
+            if labels[..i].contains(l) {
+                return Err(format!("two toolchains have the label {l}; use --out"));
+            }
+        }
+        labels.iter().map(|l| dir.join(format!("{l}.json"))).collect()
+    } else if args.out.is_empty() && n == 1 {
         vec![PathBuf::from("results.json")]
     } else if args.out.len() == n {
         args.out.clone()
@@ -518,15 +626,16 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
     let start = Instant::now();
     let mut results: Vec<Vec<BenchResult>> = preps.iter().map(|_| vec![]).collect();
     let width = benches.iter().map(|b| b.name.len()).max().unwrap_or(0);
-    let label_width = args.setup.toolchain.iter().map(|s| s.len()).max().unwrap_or(0);
+    let label_width = preps.iter().map(|p| p.label.len()).max().unwrap_or(0);
+    let uses_mathlib = benches.iter().any(|b| b.kind == Kind::Mathlib);
     for (i, b) in benches.iter().enumerate() {
-        let rs = run_bench(suite, &preps, b, args.runs);
+        let rs = run_bench(suite, &preps, b, args.runs, args.timeout);
         if n == 1 {
             eprintln!("[{:2}/{}] {:width$} {}", i + 1, benches.len(), b.name, report_line(&rs[0]));
         } else {
             eprintln!("[{:2}/{}] {}", i + 1, benches.len(), b.name);
-            for (spec, r) in args.setup.toolchain.iter().zip(&rs) {
-                eprintln!("    {:label_width$}  {}", spec, report_line(r));
+            for (p, r) in preps.iter().zip(&rs) {
+                eprintln!("    {:label_width$}  {}", p.label, report_line(r));
             }
         }
         for (acc, r) in results.iter_mut().zip(rs) {
@@ -534,12 +643,16 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
         }
     }
     let elapsed_s = start.elapsed().as_secs_f64();
-    let machine = machine::describe();
+    let mut machine = machine::describe();
+    machine.id = args.machine_id.clone();
     let mut failed = vec![];
-    for ((p, rs), out_path) in preps.iter().zip(results).zip(&outs) {
-        let total_wall_s = rs.iter().filter(|r| r.ok).map(|r| r.wall_s).sum();
+    for ((p, mut rs), out_path) in preps.iter().zip(results).zip(&outs) {
+        for r in rs.iter_mut() {
+            r.machine = Some(machine.clone());
+        }
+        let total_wall_s = rs.iter().filter(|r| r.ok).map(|r| r.wall_s).sum::<f64>() + 0.0;
         for r in rs.iter().filter(|r| !r.ok) {
-            failed.push(format!("{} with {}", r.name, p.tc.spec));
+            failed.push(format!("{} with {}", r.name, p.label));
         }
         let out = Results {
             suite: "lean-bench".into(),
@@ -553,6 +666,7 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
             machine: machine.clone(),
             started_utc: started_utc.clone(),
             runs: args.runs,
+            mathlib_dir: if uses_mathlib && p.mathlib_dir != "mathlib" { Some(p.mathlib_dir.clone()) } else { None },
             elapsed_s,
             total_wall_s,
             benchmarks: rs,
@@ -561,7 +675,7 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
         std::fs::write(out_path, json + "\n").map_err(|e| format!("{}: {e}", out_path.display()))?;
         eprintln!(
             "lean-bench: {}: {} benchmarks, sum of best wall times {:.1} s; wrote {}",
-            p.tc.spec,
+            p.label,
             out.benchmarks.len(),
             total_wall_s,
             out_path.display()
@@ -569,7 +683,7 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
     }
     eprintln!("lean-bench: elapsed {elapsed_s:.1} s");
     if !failed.is_empty() {
-        return Err(format!("{} run(s) failed: {}", failed.len(), failed.join(", ")));
+        return Err(format!("{} program run(s) failed: {}", failed.len(), failed.join(", ")));
     }
     Ok(())
 }

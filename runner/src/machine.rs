@@ -5,6 +5,10 @@ use std::collections::HashSet;
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Machine {
+    /// A name for the machine given with `run --machine-id`, to tell machines apart in
+    /// results merged from several of them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     pub cpu: String,
     pub logical_cpus: usize,
     pub physical_cores: usize,
@@ -46,6 +50,7 @@ pub fn describe() -> Machine {
         .map(|v| v.trim_matches('"').to_string())
         .unwrap_or_else(|| std::env::consts::OS.to_string());
     Machine {
+        id: None,
         cpu,
         logical_cpus: logical,
         physical_cores: if cores.is_empty() { logical } else { cores.len() },

@@ -65,6 +65,17 @@ fn output(cmd: &mut Command) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
 }
 
+/// A short name for a toolchain spec, used for result file names and in reports:
+/// `leanprover/lean4:v4.35.0` → `v4.35.0`, `leanprover/lean4-nightly:nightly-2026-12-07` →
+/// `nightly-2026-12-07`, a directory → its name.
+pub fn label(spec: &str) -> String {
+    let s = spec.trim_end_matches('/');
+    if Path::new(s).join("bin").join("lean").is_file() {
+        return sanitize(&Path::new(s).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default());
+    }
+    sanitize(s.rsplit(':').next().unwrap_or(s))
+}
+
 pub fn resolve(spec: &str) -> Result<Toolchain, String> {
     let as_path = Path::new(spec);
     let (dir, id_base) = if as_path.join("bin").join("lean").is_file() {
