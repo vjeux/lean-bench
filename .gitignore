@@ -1,0 +1,7 @@
+# Lake build state (per-toolchain builds live under work/)
+.lake/
+# Per-toolchain build products and logs of `lean-bench run`/`setup`
+/work/
+# Rust build output
+/runner/target/
+/target/

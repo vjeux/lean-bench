@@ -1,0 +1,89 @@
+//! `lean-bench`: times Lean 4 toolchains on the programs listed in `bench.toml`.
+
+mod compare;
+mod fsutil;
+mod machine;
+mod manifest;
+mod measure;
+mod run;
+mod toolchain;
+
+use clap::{Parser, Subcommand};
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+#[derive(Parser)]
+#[command(
+    name = "lean-bench",
+    version,
+    about = "Benchmark Lean 4 toolchains on a fixed set of Lean programs"
+)]
+struct Cli {
+    /// Root of the lean-bench checkout (the directory holding bench.toml).
+    /// Defaults to the nearest ancestor of the current directory holding one.
+    #[arg(long, global = true)]
+    suite: Option<PathBuf>,
+    #[command(subcommand)]
+    cmd: Cmd,
+}
+
+#[derive(Subcommand)]
+enum Cmd {
+    /// Time the benchmarks with a toolchain and write the results as JSON.
+    Run(run::RunArgs),
+    /// Prepare a toolchain (Mathlib oleans, vendored libraries, compiled
+    /// executables) without timing anything. `run` does this on its own.
+    Setup(run::SetupArgs),
+    /// Compare two result files: per-program ratios and geometric means.
+    Compare(compare::CompareArgs),
+    /// List the benchmarks of the suite.
+    List,
+}
+
+fn find_suite(explicit: Option<PathBuf>) -> Result<PathBuf, String> {
+    if let Some(p) = explicit {
+        let p = p
+            .canonicalize()
+            .map_err(|e| format!("--suite {}: {e}", p.display()))?;
+        if !p.join("bench.toml").is_file() {
+            return Err(format!("{} holds no bench.toml", p.display()));
+        }
+        return Ok(p);
+    }
+    let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
+    let mut dir: &Path = &cwd;
+    loop {
+        if dir.join("bench.toml").is_file() {
+            return Ok(dir.to_path_buf());
+        }
+        match dir.parent() {
+            Some(p) => dir = p,
+            None => {
+                return Err(
+                    "no bench.toml in the current directory or its ancestors; pass --suite"
+                        .to_string(),
+                )
+            }
+        }
+    }
+}
+
+fn main() -> ExitCode {
+    let cli = Cli::parse();
+    let result = match cli.cmd {
+        Cmd::Compare(args) => compare::compare(&args),
+        cmd => find_suite(cli.suite).and_then(|suite| match cmd {
+            Cmd::Run(args) => run::run(&suite, &args),
+            Cmd::Setup(args) => run::setup(&suite, &args),
+            Cmd::List => manifest::list(&suite),
+            Cmd::Compare(_) => unreachable!(),
+        }),
+    };
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("lean-bench: error: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
