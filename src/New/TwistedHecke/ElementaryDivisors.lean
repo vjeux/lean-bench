@@ -57,7 +57,7 @@ lemma of_pairing a z {w G B} (hR : R * Q = 1) (hw : ¬IsUnit w) (h : ∀ i j, a 
   choose W _ using h
   let A := β * U * (diagonal (a • w • s) - diagonal t)
   refine ⟨_, (T.card_le_finrank_translatesIn (Q.fromCols U) (R.fromRows (V - V * Q * R))
-    (by simp_all [V.mul_apply, Q.mul_apply, one_apply, by
+    (by simp_all [V.mul_apply, Q.mul_apply, Matrix.one_apply, by
     simpa [← ext_iff, ← Matrix.mul_assoc, hR, or_iff_not_imp_right] using
       congr(R * $e)]) ?_).trans_eq' (card_disjSum _ {i | t i ∣ a * w ∧ t i ≠ 0}), .trans
     (.of_det_dvd (A := A * G.1 * Q + β * Q * R * M) ?_ ?_) (.map (.of_det_dvd (by rw [det_diagonal,
@@ -111,7 +111,7 @@ lemma exists_depth_factorization (ha : a < r) {x} (hm : ∀ β, T.depth k n r β
     set m := #_
     grind [@card_le_card _ (range (m + 1))]]
   erw [prod_pow_eq_pow_sum, sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow]
-  gcongr; exact T.card_le_finrank_translatesIn P.2 P.1 (by simp [one_apply]) fun i hi y γ _ β hβ e ↦
+  gcongr; exact T.card_le_finrank_translatesIn P.2 P.1 (by simp [Matrix.one_apply]) fun i hi y γ _ β hβ e ↦
     (mem_filter.1 hi).2 ((e.dvd_mul_right.1 (h0 ..)).trans (pow_dvd_pow _ hβ.le))
   -- `J` takes `P⁻¹ t' K⁻¹ j` to `w ^ x` times the value at `j` of the primitive factor
   have hφ := congr($e *ᵥ P.2 *ᵥ diagonal t' *ᵥ K.2 *ᵥ j)
@@ -185,7 +185,7 @@ lemma exists_projector (hp : ¬IsUnit (T.p : O)) (ha : a + 1 = r.1) {ℓ} θ (e 
     (T.indexWeight ℓ a r) (P ∨ θ - (2 * c + 1) < ·)
   use b, Z (-κ False + κ True) * diagonal b', fun F g hg β ⟨i, hi⟩ ↦ mulVec_mulVec F (Z _) _ ▸
     key (i - ℓ) (-κ False + κ True) hg (by simp [h0 _ _ g hg]) (by
-    simp [one_apply]
+    simp [Matrix.one_apply]
     clear * - h1 h2 hi; grind [zero_mem]), fun y hy F ↦ ?_, ?ρ
   have := ?ρ
   let Y := (dotProductBilin O O (b * y) ∘ₗ toLin'.1.flip (b' * F)).compMultilinearMap Z
@@ -196,7 +196,7 @@ lemma exists_projector (hp : ¬IsUnit (T.p : O)) (ha : a + 1 = r.1) {ℓ} θ (e 
     simp [Z, hν, eval_eq']; congr! 1
     simp [h1, T.degree_le_of_coeff_frobOperator (mem_support_iff.1 ‹_›), eval_monomial]
     rw [mul_left_comm]
-  simp [↓T.frobOperator_map _ (one_mem _), frobOperator, one_apply,
+  simp [↓T.frobOperator_map _ (one_mem _), frobOperator, Matrix.one_apply,
     T.prime.ne_zero, ite_apply, ← diagonal.eq_1, @eq_comm (Fin k)] at hz hb'
   convert (mem_span_singleton.1 (sum_mem (Finset.induction (by simp) fun s t _ _ _ ↦ ?_))).trans
     (sub_eq_of_eq_add' ((Y.map_add_univ (-κ False) (κ True)).trans
@@ -242,7 +242,7 @@ lemma hasType_twisted_hecke (hp : ¬IsUnit (T.p : O)) {r ℓ κ y z} (big : Heck
     grw [← pow_succ, one_le_two]
     convert univ.dvd_sum fun y _ ↦ hZ' _ (hQ' (Pi.single i 1) y (by bound)) (R' j ⟨y, ·⟩)
     simp [← transpose_eq_one.2 hR', ← (_ ⊗ₖ _).mul_assoc, ← mul_kronecker_mul, w_sq,
-      ← blockDiagonal_mul, Matrix.mul_apply, diagonal, blockDiagonal_apply, one_apply, mul_assoc, pow_mul])
+      ← blockDiagonal_mul, Matrix.mul_apply, diagonal, blockDiagonal_apply, Matrix.one_apply, mul_assoc, pow_mul])
       fun v _ _ h x γ hγ β hβ e ↦ by simpa [← pow_succ, pow_dvd_pow_iff T.w_ne_zero hu, c, e,
       mem_span_singleton, Pi.smul_comp, -mulVec] using (Set.mem_of_eq_of_mem (congr($h
       ∘ (x, ·)).symm.trans (by

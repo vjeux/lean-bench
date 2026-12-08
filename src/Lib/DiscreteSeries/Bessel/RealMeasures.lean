@@ -71,7 +71,7 @@ lemma measurePreserving_conj_bessel {μ s} [IsHaarMeasure μ] (n : besselS ≤ n
       ).le.trans' (mul_le_mul' (mod_cast (fun v w d ↦ show χ (v * w) ≤ χ (w * (d⁻¹ * v * d)) by
       simp [mul_comm (χ v)]) ⟨_, n (mem_unitriGroup_of_mem_besselU h)⟩ ⟨_,
       n (mem_unitriGroup_of_mem_floorGroup (toBesselH_mem w))⟩ ⟨d, mem_normalizer_iff''.2 fun v ↦ by
-     simp_rw [hS, a, one_apply]; congr! 3; split <;> simp [*, zpow_ne_zero]⟩) (μ.mono fun y k ↦ ?_))
+     simp_rw [hS, a, Matrix.one_apply]; congr! 3; split <;> simp [*, zpow_ne_zero]⟩) (μ.mono fun y k ↦ ?_))
     specialize b _ h; grw [div_self_le_one, ← norm_embedH_mul] at b
     exact norm_mul_le_of_le (norm_mul_le_of_le b k) ((U.norm_inv _).trans_le b)))).1 (.trans (by
     simp [mul_iSup]) (Equiv.mulLeft ⟨s, h⟩).iSup_comp) ▸ mulEquivHaarChar_smul_map ..)
@@ -185,13 +185,16 @@ lemma exists_tube (hM : 8 * 𝔰.r ≤ T) : ∃ B Ω, IsCompact B ∧ Measurable
       simp [j]; fun_prop), k.measure_ne_top, fun y ⟨u, h, z, c, f⟩ ↦ f ▸ (norm_mul_le ..).trans (by
       grw [(by simp [j] : u.1.1.1 = d * j u * d⁻¹), norm_mul₃_le, U.norm_inv, hd, hd, h.out, r,
         c.out]
-      ring_nf; bound), fun u a ↦ (⟨u, a, ·, ·, rfl⟩), fun y ↦ (lintegral_indicator_one_le _).trans
-      (h.trans' (measure_le_of_div_mem fun u ⟨s, _, z, c, f⟩ ↦
-      ⟨s⁻¹ * u, fun v ⟨q, h, w, k, l⟩ ↦ le_trans
-      (by simp [j, division_def]) ((norm_mul_le_of_le h (e _ (q⁻¹ * v * u⁻¹ * s).2.1)).trans ?_)⟩))⟩
-    grw [(le_div_iff₀' _).2 hM, (_ : Units.val _ = w.1.1 * z⁻¹), norm_mul_le, U.norm_inv,
-      c.out, k.out] <;> simp [field, eq_inv_mul_of_mul_eq f, eq_inv_mul_of_mul_eq l]
-    nlinarith
+      ring_nf; bound), fun u a ↦ (⟨u, a, ·, ·, rfl⟩), fun y ↦ by
+      simp only [← Set.indicator_comp_right fun u : ↥besselU0 ↦ u.1 * y, Pi.one_comp]
+      exact (lintegral_indicator_one_le _).trans
+        (h.trans' (measure_le_of_div_mem fun u hu ↦ by
+          obtain ⟨s, _, z, c, f⟩ := hu
+          refine ⟨s⁻¹ * u, fun v ⟨q, h, w, k, l⟩ ↦ le_trans
+            (by simp [j, division_def]) ((norm_mul_le_of_le h (e _ (q⁻¹ * v * u⁻¹ * s).2.1)).trans ?_)⟩
+          grw [(le_div_iff₀' _).2 hM, (_ : Units.val _ = w.1.1 * z⁻¹), norm_mul_le, U.norm_inv,
+            c.out, k.out] <;> simp [field, eq_inv_mul_of_mul_eq f, eq_inv_mul_of_mul_eq l]
+          nlinarith))⟩
 
 /-- The free entries (`freeEntries` at `IsFreeEntry`) carry the measure `Shape.besselHaar` on 𝖴 to
 Lebesgue measure.

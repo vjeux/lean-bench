@@ -127,7 +127,7 @@ lemma two_mul_paramAddRho : 2 * paramAddRho l i =
 @[local grind .] lemma two_mul_lowestKType : 2 * l.lowestKType i =
   l i + twoRho l (ε · ≠ ε ·) i - twoRho l (ε · = ε ·)
   i := by simp [lowestKType, twoRho, filter_and, filter_not,
-  sdiff_inter_right_comm]; grind [two_mul_paramAddRho]
+  sdiff_inter_right_comm, Finset.univ_inter]; grind [two_mul_paramAddRho]
 
 /-- If l = 2λ is a parameter of some gap g for the signs ε and |l_a| ≤ L for all a, then every
 entry of Λ = λ+ρ−2ρ_c satisfies |Λ_a| ≤ L + n. -/
@@ -166,7 +166,7 @@ attribute [local simp] HCParam.casimirKValue HCParam.IsKHighest filter_and filte
 
 lemma HCParam.IsKHighest.casimirK_eq_smul [hg : l.HasGap g] (hx : l.IsKHighest σ ν x) : σ.casimirK ε
   x = (l.casimirKValue ν : ℂ) • x := by simp_all [↓casimir_eq_diag_add_twoRho_add (ε · = ε ·) hg.1,
-  casimir, sum_eq_zero, mul_add, add_smul, mul_comm]
+  casimir, sum_eq_zero, mul_add, add_smul, mul_comm, Finset.singleton_inter_of_mem]
 
 include h
 

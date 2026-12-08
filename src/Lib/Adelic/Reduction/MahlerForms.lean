@@ -36,7 +36,8 @@ lemma isCompact_setOf_le_ideleAbs_det {M} (hM : IsCompact M) {c} (hc : 0 < c) :
   ((hM.image_auto (det · * twoAtInfinity E ^ N)).mul isCompact_closedBall_prod_integral)).image
   (toAdele ·⁻¹)).isCompact)).image_auto fun (A, b) ↦ (A, .op ((twoAtInfinity E ^ N * b) •
   A.adjugate)))).of_isClosed_subset (.and hM.isClosed.preimage_of_continuous
-  (.preimage_of_continuous isClosed_Ici)) fun (A : GL n _) ⟨a, d⟩ ↦ (exists_ne_zero_inv_mulVec_mem
+  (.preimage_of_continuous (f := fun A : GL n (𝔸 E) ↦ ideleAbs A.det) isClosed_Ici)) fun (A : GL n _)
+  ⟨a, d⟩ ↦ (exists_ne_zero_inv_mulVec_mem
   (.scalar (Fin 1) A.det * dyadicDiag N) (by simp [ideleAbs_det_dyadicDiag]; grw [← d,
   ← div_lt_iff₀' hc, hN])).elim fun ξ h ↦ have z := (h.1 0).imp_left (·.out.le); ⟨(_, _), ⟨a,
     mul_mem_mul z ⟨ξ 0, ⟨_, ⟨_, a, rfl⟩, _, z, ?_⟩, rfl⟩⟩, ?_⟩) <;> simp_all [dyadicDiag,

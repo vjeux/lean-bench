@@ -101,7 +101,7 @@ omit [PrimeSevenModEight d] in
 lemma map_sqrt_neg_sq : ιₚ (I * √d) ^ 2 = -d := by simpa using congr(ιₚ $(sqrtNegD_sq d))
 
 /-- The closure in ℂ_p × ℂ_p of the set of pairs (ι(a), ι(a ā)), for a in ℤ[(1 + √−d)/2]. -/
-def normPairClosure := closure {(ιₚ a, ιₚ (a * conj a)) | a ∈ quadInt d}
+noncomputable def normPairClosure := closure {(ιₚ a, ιₚ (a * conj a)) | a ∈ quadInt d}
 
 lemma sqrt_neg_mem_quadInt : I * √d ∈ quadInt d := ⟨sqrtNegDInt d, by simp [two_mul]⟩
 

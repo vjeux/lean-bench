@@ -35,7 +35,7 @@ lemma finiteEquiv_inclX a : h.finiteEquiv (Y.inclX a).2 = S.inclHFin a.2 := by
 lemma adelicToInf_inclX a : S.adelicToInf (h.adelicEquiv (Y.inclX a)) = (toBesselH 𝔰 1 ⟨a.1 ·,
   @signMatrix_one .. ▸ (a.1 _).2⟩) := by
   ext _ (_ | (_ | _) | _) (_ | (_ | _) | _) <;>
-    simp [h.index_eq, adelicToInf_apply, one_apply, apply_ite Prod.fst, ite_apply] <;>
+    simp [h.index_eq, adelicToInf_apply, Matrix.one_apply, apply_ite Prod.fst, ite_apply] <;>
     first | rfl | lia | (split_ifs <;> simp_all; lia)
 
 /-- A linear isomorphism A from Weyl coordinates of type kw to Bessel coordinates with Av·W(gy)

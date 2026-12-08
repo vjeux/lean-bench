@@ -132,7 +132,7 @@ variable {p : ℕ} [ThePrime p] {Γ R T : Type*} [Group Γ] [CommRing R] [AddCom
 then the (i,l) entry of P⁻¹N is χ(g)^{−k_i} times g applied to the (i,l) entry of P⁻¹. -/
 lemma inv_mul_apply_of_isHodgeTateFrame {N k g} {P : GL ι _} (h : IsHodgeTateFrame N P.1 k g) i l :
   (P⁻¹.1 * N) i l = (cyclotomicGp g ^ (-k i)).1 • g • P⁻¹ i l := by simpa [↓mulVec_mulVec,
-  one_apply, mulVec_apply_eq_sum] using congr((P.2 *ᵥ $(h (P.2 *ᵥ col 1 l))) i).symm
+  Matrix.one_apply, mulVec_apply_eq_sum] using congr((P.2 *ᵥ $(h (P.2 *ᵥ col 1 l))) i).symm
 
 /-- For j of open image, R algebraic over Z_p, T with finite basis e: if Q is invertible over
 C_p and Q·γ(ρ(g)) = diag(χ(g)^(−k_i))·gQ near 1, the k_i are the jumps at γ and the rows of

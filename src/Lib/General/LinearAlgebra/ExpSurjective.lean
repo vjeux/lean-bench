@@ -171,7 +171,7 @@ noncomputable abbrev diagTorusK t :=
   (⟨diagTorus ε t, mem_maxCompactU.2 (diagonal_mem_blockDiagAlg _)⟩ : maxCompactU ε)
 
 @[fun_prop] lemma continuous_diagTorus : Continuous (diagTorus ε) :=
-  continuous_U_iff_matrix.2 (by fun_prop)
+  continuous_U_iff_matrix.2 (by simp only [diagTorus, IsUnit.unit_spec]; fun_prop)
 
 instance : IsProbabilityMeasure (haarK ε) := ⟨haarMeasure_self⟩
 

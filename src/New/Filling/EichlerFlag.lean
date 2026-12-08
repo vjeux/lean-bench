@@ -33,13 +33,16 @@ variable {R} [CommRing R] (𝔰 : Shape) [StarRing R] (p : Rˣ)
 z, where v = x_{k₀}/p̄ + z/(p p̄). -/
 def middleBaseChange := (scaleAt (star p.1) 𝔰.k₀).fromRows (of fun () j ↦ ite (j = 𝔰.k₀) (-p⁻¹) 0)
 
+-- `entrywise` is a local simp lemma above; its private `_simp_1` auxiliary lemmas cannot be used
+-- in this exposed definition, so it is passed as a term instead.
+attribute [-simp] entrywise in
 /-- The invertible matrix whose columns are the basis e_a; x_i (i ≠ k₀), v, z; e*_a in standard
 coordinates, where v = x_{k₀}/p̄ + z/(p p̄). -/
 def besselLatticeBasis : GL 𝔰.BesselIndex
   R := by use fromBlocks 1 0 0 (((scaleAt (star p⁻¹.1) 𝔰.k₀).fromBlocks 0 (of fun _ j ↦ ite (j =
   𝔰.k₀) ↑(p * star p)⁻¹ 0) 1).fromBlocks 0 0 1), fromBlocks 1 0 0 (((middleBaseChange 𝔰 p).fromCols
   (fromRows 0 1)).fromBlocks 0 0 1) <;> simp [middleBaseChange, ← star_mul,
-  mul_right_comm _ p⁻¹.1] <;> grind
+  mul_right_comm _ p⁻¹.1, (entrywise)] <;> grind
 
 variable {𝔰} (N : R) {T : 𝔰.Form R} (γ : T.G)
 
@@ -152,7 +155,8 @@ def finHeadWeight {A} [SemilocalField A] K i (p : ℕ → Aˣ) := ∏ l ∈ .ran
 
 lemma isUnimodular_latMiddleGram [StarRing A] 𝔰 {N : A} (h : N ∈ R ∧ star N = N) : IsUnimodular R
   (latMiddleGram 𝔰 N) := by use ?_, ⟨latMiddleGram 𝔰 N, latMiddleGram 𝔰 0 + diagonal (Pi.single
-  (inl 𝔰.k₀) N), ?_, ?_⟩ <;> aesop (add simp [latMiddleGram, Matrix.mul_apply, diagonal, mem_intGL])
+  (inl 𝔰.k₀) N), ?_, ?_⟩ <;> aesop (add simp [latMiddleGram, Matrix.mul_apply, diagonal, mem_intGL,
+    Function.swap])
 
 lemma frameImage_one_mulVec : @frameImage A 𝔰 1 *ᵥ i' = init i' ⊕ᵥ ((0 ⊕ᵥ fun _ ↦ i' 𝔰.top) ⊕ᵥ 0) :=
   funext (by simp [init, mulVec_eq_sum, sum_univ_castSucc])

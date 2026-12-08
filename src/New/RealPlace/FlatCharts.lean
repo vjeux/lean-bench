@@ -67,7 +67,8 @@ lemma Level.floorValues_mul (h : ξ ∈ unitriGroup (a + 1)) : F.floorValues a (
 @[simp] lemma Level.volume_floorValues_ne_zero_ne_top : volume (F.floorValues a x y) ≠ 0 ∧
   volume (F.floorValues a x y) ≠ ∞ := ⟨(isOpen_floorValues.preimage (.prodMk_right (x,
   y))).measure_ne_zero _ ⟨0, 0, by simp [ball_spec]⟩, (((F.ball_spec.2.2.preimage_smul x⁻¹).image
-  (by fun_prop)).measure_ne_top <| measure_mono_top (image_mono fun _ ↦ (subset_closure ·.1.1)) ·)⟩
+  (f := (· (eStar a))) (by fun_prop)).measure_ne_top <| measure_mono_top
+  (by exact Set.image_mono fun _ ↦ (subset_closure ·.1.1)) ·)⟩
 
 lemma Level.floorWeight_succ : F.floorWeight (a + 1) x y =
   F.floorWeight a x y * volume (F.floorValues a x y) ^ F.volumeExponent := by

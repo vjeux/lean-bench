@@ -153,7 +153,7 @@ left inverse, to automorphic functions on
 U(X), equivariantly at S up to ρ(det), with values fixed by K₀ away from S. -/
 structure IsEquivariantLift X (ρ : MulChar (LocProd 𝔠.S) ℂ) (M :
   Submodule ℂ (Matrix m b (LocProd 𝔠.S) → ℂ)) (𝒟 : (_ → ℂ) →ₗ[ℂ] G E r → ℂ) where
-  le_schwartzBruhat : M ≤ schwartzBruhat HasLeftInv
+  le_schwartzBruhat : M ≤ schwartzBruhat {x | HasLeftInv x}
   isAutFunction {Ψ} : Ψ ∈ M → _root_.IsAutFunction X (𝒟 Ψ)
   law_on {Ψ} : Ψ ∈ M → ∀ g ∈ Gf.supportedOn m 𝔠.S, let Φ := (Ψ <| (atPlaces 𝔠.S g).1 * ·); Φ ∈ M ∧
       ∀ x, 𝒟 Φ (x * g) = ρ (atPlaces _ g).1.det * 𝒟 Ψ x

@@ -40,7 +40,7 @@ def localSection :=
 /-- Pairs of Schwartz–Bruhat functions Φ on surjective, Ψ on injective matrices whose
 χ(det)-averages over GL_a(F), GL_b(F) satisfy Φˇ(x_k) = χ(det k)Ψˇ(y_k) for all k in
 GL_n(F), x_k the rows of k⁻¹ indexed by a, y_k the columns of k indexed by b. -/
-def matchingPairs := .prod (schwartzBruhat (HasLeftInv ·ᵀ)) (schwartzBruhat HasLeftInv) ⊓
+def matchingPairs := .prod (schwartzBruhat {x | HasLeftInv xᵀ}) (schwartzBruhat {x | HasLeftInv x}) ⊓
   (LinearMap.pi fun k ↦ (localSection χ (invLastRows e k)ᵀ ∘ₗ .funLeft ℂ ℂ transpose).coprod
   (-(χ k.1.det • localSection χ (firstCols e k)))).ker
 
@@ -72,7 +72,7 @@ lemma TameLocalChar.isClopen_primitive (_ : TameLocalChar χ) (e : b ⊕ a ≃ n
 Schwartz–Bruhat Φ supported on surjective matrices. Then some linear T has T(Ψ) = Λ(Φ) for
 all pairs (Φ,Ψ) in `matchingPairs`. -/
 lemma matchingPairs.exists_linear_factor {X} (hχ : TameLocalChar χ) (Λ : _ →ₗ[ℂ] X → ℂ) (hΛ :
-  ∀ g : GL a F, ∀ Φ ∈ schwartzBruhat (HasLeftInv ·ᵀ), χ g.1.det • Λ (Φ <| g.1 * ·) = Λ Φ) : ∃ T :
+  ∀ g : GL a F, ∀ Φ ∈ schwartzBruhat {x | HasLeftInv xᵀ}, χ g.1.det • Λ (Φ <| g.1 * ·) = Λ Φ) : ∃ T :
   _ →ₗ[ℂ] _, ∀ p ∈ matchingPairs χ e, T p.2 = Λ p.1 := by
   choose! k _ K using
     (exists_invLastRows_iff_transpose e (x := ·).2 ∘ ((@valPair F _).exists_firstCols_iff _).2)

@@ -83,6 +83,6 @@ lemma IsTargetBounded.isAutFunction_thetaIntegral : IsTargetBounded S T f → _r
   (by fun_prop)), by simp_all [thetaIntegral, pairTheta, (pairThetaKer ..).theta_rat_mul]⟩
 
 lemma ReadsAt.isTargetBounded [Nontrivial F] (hv : IsRapidDatum v) (hφ :
-  φ ∈ schwartzBruhat (HasLeftInv ·ᵀ)) : IsTargetBounded S T (localDatum S T v φ r) :=
+  φ ∈ schwartzBruhat {x | HasLeftInv xᵀ}) : IsTargetBounded S T (localDatum S T v φ r) :=
   (pairTheta_decay_of_onto S T 1 1 π r.1 (r.isSchwartzBruhat hφ) (fun _ ↦ @hφ.2.2 _) 0).imp
   fun _ ⟨_, _, h⟩ ↦ ⟨_, by simpa [pairWeil, pairTheta, hv _] using h v⟩
