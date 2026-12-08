@@ -65,7 +65,7 @@ lemma IsPeriodMatrix.exists_frame {U h v} (hU : c.IsPeriodMatrix U h v) : ∃ (Q
     w * ainfToBPlus (m • c.E.1) = ainfToBPlus (c.E.1 * r)) : U * w ^ h • (F * m • Z) =
     c.E.1 ^ h • (r ^ h • ρ * m • Q).map ainfToBPlus := by
     erw [mul_smul_comm, ← mul_assoc, ← h₁, mul_assoc, ← map_mul (toRingHom _ _ m).mapMatrix]
-    ext; simp [@smul_def _ BPlus, mul_apply, Finset.mul_sum, mul_left_comm (ainfToBPlus _), *]
+    ext; simp [@smul_def _ BPlus, Matrix.mul_apply, Finset.mul_sum, mul_left_comm (ainfToBPlus _), *]
   choose b o using (hN _ _ (fun i ↦ mul_mem (pow_mem (mul_mem (ainfToBPlus_mem_bicommutant _) hu) h)
     (sum_mem fun _ _ ↦ by apply_rules [mul_mem, frobEnd_mem_bicommutant])) congr(col $(act _
     (v⁻¹ • 1) F _ 1 (congr(_ * $eF).trans (by simp)) (by simpa using! congr(_ * $eu))) ·))

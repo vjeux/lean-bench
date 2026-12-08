@@ -40,6 +40,6 @@ lemma IsLatticeIn.span_eq_top_of_tame_pair {G n} [Group G] [Fintype n] {γ φ q 
     (eigenvectors_linearIndependent' _ _ ?i _ (he ·)) (∑ k, c ⟨·, k⟩ * _ ^ k.1) (I l ?_) a) b))))).2
   exact .of_lt_imp_ne (by simp_all [← sub_ne_zero, ← map_pow, ← map_sub, O.isUnit_iff_norm_eq_one,
     ne_of_lt])
-  simpa [sum_prod_type, Finset.sum_smul, mul_smul, (he l).pow_apply, ← mul_apply (_ ^ l.1),
+  simpa [sum_prod_type, Finset.sum_smul, mul_smul, (he l).pow_apply, ← Matrix.mul_apply (_ ^ l.1),
     pow_mul_comm _ l] using congr($(((by ext; simpa [τ] using! congr($H (equivFin _ _,
     equivFin _ _)) : ∑ p, c p • τ _ = 0) :)) ((τ φ ^ l.1) v))

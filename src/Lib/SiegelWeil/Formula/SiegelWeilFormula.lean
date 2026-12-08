@@ -90,7 +90,7 @@ lemma siegel_weil {E n m p} [Field E] [CMType E]
       squeeze_zero_norm (fun x ↦ .trans ?_ ((h 1 rfl x.1 (indicator {ι}ᶜ x.1) ?_ _).trans (by
       grw [hR _ x.2.2]))) ?_ <;> simp [indicator, kAdelic, dyadicDiag, ← Finset.sum_sub_distrib,
       apply_ite, ite_sub, ← ext_iff, ← Matrix.mul_assoc, ← Matrix.map_mul,
-      mul_apply.trans congr($hv _), by simpa [← ext_iff_mulVec] using (congr($hY ⟨_, ·, rfl⟩))]
+      Matrix.mul_apply.trans congr($hv _), by simpa [← ext_iff_mulVec] using (congr($hY ⟨_, ·, rfl⟩))]
     apply ((tendsto_pow_atTop hm.ne_bot).comp ((tendsto_pow_atTop_atTop_of_one_lt
       (mod_cast by simp)).comp tendsto_comap)).const_div_atTop
   refine (sub_eq_zero.1 (hℓ _ ▸ eq_zero_of_le_tsum_zeroTerm P hm ?_ sm fun f ↦ ?_)).symm

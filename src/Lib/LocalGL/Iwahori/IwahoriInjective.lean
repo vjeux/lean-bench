@@ -37,7 +37,7 @@ lemma conj_monomial_mem_blockParahoric {c d : ℕ → ℕ} t (σ : Equiv.Perm (F
   log (v (t b).1) + ite (c b < c a) 1 0 ≤ log (v (t a).1) + ite (d (σ b) < d (σ a)) 1 0) : let k :=
     (permGL σ * diagGL t)⁻¹ * g * (permGL σ * diagGL t); k ∈ blockParahoric c ∧ ∀ i, k i i ∈ S := by
   simp_all only [mem_blockParahoric, mem_intGL_iff_det]; erw [det_units_conj']
-  simp [← map_inv, mul_apply, symm_apply_eq, diagonal, mul_assoc]; grind [ne_zero, one_pos,
+  simp [← map_inv, Matrix.mul_apply, symm_apply_eq, diagonal, mul_assoc]; grind [ne_zero, one_pos,
     =_ log_le_log, =_ log_lt_log, map_eq_zero, log_mul, log_inv, mul_eq_zero]
 
 omit [CompactSpace 𝒪[F]] [IsSmoothRep ρ.ρ] in

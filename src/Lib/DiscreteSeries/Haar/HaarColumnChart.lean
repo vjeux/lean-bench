@@ -39,7 +39,7 @@ lemma cayleyChart_col_injective :
   (fun θ ↦ (cayleyChart 1 (skewColumnEquiv k₀ (θ, 0))).1.1.col k₀).Injective := fun _ _ ↦ by
   have a θ := (and_forall_ne k₀).2 (congrFun₂
     (mul_nonsing_inv _ (det_cayleyDenom_one_ne_zero (skewColumnEquiv k₀ (θ, 0))).isUnit) · k₀)
-  simp_all [sum_eq_add_sum_subtype_ne _ k₀, mul_apply, funext_iff, -Prod.forall,
+  simp_all [sum_eq_add_sum_subtype_ne _ k₀, Matrix.mul_apply, funext_iff, -Prod.forall,
     val_cayleyChart_coe, Subtype.forall', -Subtype.forall, cayleyDenom, Subtype.val_inj]
   grind +extAll [ofReal_inj, I_ne_zero, sum_eq_zero]
 

@@ -238,7 +238,7 @@ lemma exists_isCuspidalType N [NeZero N] : ∃ θ, IsCuspidalType (localCongruen
     (mem_localCongruence_zero.1 ⟨transvectionGL_mem_intGL (a := d i * t) (by
     lia : i ≠ j) (by simp_all +decide [v.mem_integer_iff]), by aesop⟩).2 ⟨_, k, hk⟩⟩⟩, q⁻¹ * s * K⁻¹
   simp [mul_add, add_mul, mul_sub, mul_assoc, ← s.mul_assoc, -coe_units_inv, *]
-  simpa [s, ← hk, ← mul_assoc, trace_mul_cycle _ s, trace_mul_single, mul_apply, ← map_inv,
+  simpa [s, ← hk, ← mul_assoc, trace_mul_cycle _ s, trace_mul_single, Matrix.mul_apply, ← map_inv,
     Matrix.diagonal] using! hu
 
 /-- Let the open H contain the integral points trivial at S, each w in S having w or w̄ in B.

@@ -69,8 +69,8 @@ lemma det_fromRows_invLastRows [Fintype a] s :
   ((fromRows s (invLastRows e k)).submatrix e.symm id).det * k.1.det = (s * firstCols e k).det := by
   rw [← det_mul, ← det_submatrix_equiv_self e]
   convert (s * firstCols e k).det_fromBlocks_one₂₂
-    (s * k.1.submatrix id e).toCols₂ 0 <;> simp [mul_apply]
-  simp [← mul_apply]
+    (s * k.1.submatrix id e).toCols₂ 0 <;> simp [Matrix.mul_apply]
+  simp [← Matrix.mul_apply]
 
 omit [Fintype b] in
 lemma invLastRows_mul_firstCols : invLastRows e k * firstCols e k = 0 := by simp
@@ -79,12 +79,12 @@ variable [Fintype a]
 
 lemma firstCols_mul_invFirstRows (h : invLastRows e k * y = 0) :
   firstCols e k * (invFirstRows e k * y) = y :=
-  .trans (by simp_all [mul_apply, reindex_equiv e, -coe_units_inv]) (k.1.mul_invOf_cancel_left y)
+  .trans (by simp_all [Matrix.mul_apply, reindex_equiv e, -coe_units_inv]) (k.1.mul_invOf_cancel_left y)
 
 lemma exists_firstCols_eq_mul O g (hg : g ∈ intGL b O) f (hf : f ∈ intGL a O) (hk : k ∈ intGL n O) :
   ∃ j ∈ intGL n O, firstCols e j = firstCols e k * g.1 ∧ invLastRows e j = f.1 * invLastRows e k ∧
   j.1.det * f.1.det = k.1.det * g.1.det := ⟨k * reindexGL e (blockGL (g, f⁻¹)), by simp_all
-  [mul_mem, mul_apply, reindex_equiv e, mul_assoc, Ring.inverse_mul_cancel]⟩
+  [mul_mem, Matrix.mul_apply, reindex_equiv e, mul_assoc, Ring.inverse_mul_cancel]⟩
 
 namespace IsPartner
 

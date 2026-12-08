@@ -84,7 +84,7 @@ omit [Fintype X] in
 lemma Grading.map_gradedGram_mul_apply {R κ : Type} {M} [CommRing R] (f : E →+* R) (A :
   Matrix ι' κ R) : ∀ i p, ((gradedGram Y'.indexEquiv M).map f * A) i p =
   f (gradedGram Y'.indexEquiv M i (Y'.stringReversal i)) * A (Y'.stringReversal i) p := by
-  simp [gradedGram, mul_apply, reindex_equiv Y'.indexEquiv, apply_ite f, ← Fin.rev_eq_iff]
+  simp [gradedGram, Matrix.mul_apply, reindex_equiv Y'.indexEquiv, apply_ite f, ← Fin.rev_eq_iff]
 
 lemma Grading.vecMul_J_apply y : ∀ a, (y ᵥ* V.J.map toAdele) a =
   y (Y.stringReversal a) * gradedGram Y.indexEquiv N (Y.stringReversal a) a := by
@@ -138,7 +138,7 @@ lemma Space.ratCoordMatrixFin_snd g : V.ratCoordMatrixFin g.2 =
   (V.ratCoordMatrix g).map (RingHom.snd ..) := by simp_rw [ratCoordMatrix_eq, Matrix.map_mul]; rfl
 
 lemma Space.ratCoordMatrix_inr g a b : V.ratCoordMatrix (1, g) a b = ((1 : Matrix ..) a b,
-  V.ratCoordMatrixFin g a b) := by simpa [ratCoordMatrix_eq, mul_apply, Prod.fst_sum, funext_iff,
+  V.ratCoordMatrixFin g a b) := by simpa [ratCoordMatrix_eq, Matrix.mul_apply, Prod.fst_sum, funext_iff,
   apply_ite, Prod.ext_iff, ratCoordMatrixFin_snd (1, g)] using congr(($V.x.mul_inv a b).1)
 
 /-- For a hermitian space (J, x), the finite part x_f of x satisfies x_fᴴ J x_f = 1 over the

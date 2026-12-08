@@ -147,7 +147,7 @@ lemma exists_uniform_trace_sum_eq_jump {p} [ThePrime p] Γ [Group Γ] [𝒥 : Ov
     simpa [F, Finset.mul_sum, mul_assoc, P.1.trace_mul_comm, D, o, hJ w, Multiset.count_map,
       ← isUnit_iff, NeZero.ne, AddMonoidHom.map_trace] using! congr((P * $this).trace)
   ext i c; simp [D, Matrix.sum_apply, -ite_mul, -mulVec_single, show ∀ y, F y i c = b i (u y *ᵥ
-    Pi.single c 1) by simp [pi_eq_sum_univ' (col _ c), F, ← eb, ↓mul_apply, mul_comm]]
+    Pi.single c 1) by simp [pi_eq_sum_univ' (col _ c), F, ← eb, ↓Matrix.mul_apply, mul_comm]]
   refine (LinearMap.eqOn_span (f := dotProductBilin ℤ _ _ ∘ₗ .pi (.flip .id ∘ ε)) (g := .mulLeft
     .. ∘ₗ .flip .id x) (Set.forall_mem_image.2 fun l e ↦ ?_) (hodgeTateMaps.mem_span_same_weight hβ
     (hodgeTateMaps.pull (φ :=

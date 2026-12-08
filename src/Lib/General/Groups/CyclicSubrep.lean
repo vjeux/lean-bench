@@ -27,8 +27,9 @@ lemma compactMean_mem_cyclicSpan {ρ : Representation ℂ G V} {y} {K : Subgroup
 /-- The subrepresentation of ρ on its smooth vectors, those fixed by all g in some neighbourhood
 of 1. -/
 def smoothVectorRep [TopologicalSpace G] [IsTopologicalGroup G] := ρ.subrepresentation ⟨⟨⟨{x | ∀ᶠ
-  g in _, ρ g x = x}, (·.mp <| ·.mono (by grind))⟩, by simp⟩, fun _ _ ↦ (·.mono (by simp_all))⟩
-  fun a _ _ ↦ .mono ((continuous_const_mul a⁻¹).mul_const a |>.tendsto 1 (by simpa)) (by simp)
+  g in nhds 1, ρ g x = x}, (·.mp <| ·.mono (by grind))⟩, by simp⟩, fun _ _ ↦ (·.mono (by simp_all))⟩
+  fun a v hv ↦ .mono ((continuous_const_mul a⁻¹).mul_const a |>.tendsto 1
+    (show ∀ᶠ g in nhds (a⁻¹ * 1 * a), ρ g v = v by simpa using hv)) (by simp)
 
 instance [TopologicalSpace G] [IsTopologicalGroup G] : IsSmoothRep (smoothVectorRep ρ) :=
   ⟨(·.2.mono (by aesop))⟩

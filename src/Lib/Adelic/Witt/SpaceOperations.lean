@@ -55,7 +55,7 @@ lemma witt_Ô (hX : IsPrimitiveMatrix (Ô E) X) (hY : IsPrimitiveMatrix (Ô E) Y
       (diagonal _) (diagonal _), Finset.prod_eq_zero_iff, ite_eq_right_iff.2, idem_mul_self]
     grind
   obtain ⟨⟨X, ⟨L, l⟩, ⟨⟩⟩, Y, ⟨M, m⟩, ⟨⟩⟩ := hX.exists_map_subtype_eq, hY.exists_map_subtype_eq
-  have : Xᴴ * X = Yᴴ * Y := by ext; simp_all [← ext_iff, mul_apply]
+  have : Xᴴ * X = Yᴴ * Y := by ext; simp_all [← ext_iff, Matrix.mul_apply]
   have ⟨c, a, e⟩ := A (Y * L + Mᴴ * Xᴴ * (1 - X * L)) (Lᴴ * Yᴴ) (X * M)
   refine (exists_fixed_orthonormal_frame isProfiniteRing_intAdeles isTameAtLevel_one rfl
     exists_isUnit_sub_star_Ohat.choose_spec ?_ (star a * a).isUnit (by

@@ -81,7 +81,7 @@ lemma isCocompact_ratBessel : (Y.ratBessel.subgroupOf Y.besselGroup).Cocpt := by
   have ⟨x, e⟩ := (isUnit_iff_isUnit_det _).2 (det_eq_one_of_unitriangular t ▸ isUnit_one)
   have ⟨β, b, c⟩ := H _ ⟨x, mem_agreeWithOneOn.2 (e ▸ t)⟩ (fun i ↦ by
     clear_value n; clear * - a hn hq e; simp at hn
-    simp +contextual [↓← congrFun₂ e, ite_eq_left_iff.2, sub_mul, mul_apply, *, -e] at a ⊢
+    simp +contextual [↓← congrFun₂ e, ite_eq_left_iff.2, sub_mul, Matrix.mul_apply, *, -e] at a ⊢
     grind [sum_eq_single i] : n * _ ∈ _)
   have m := Y.ratBessel.mul_mem ⟨⟨β, rfl⟩, by clear * - c; simp_all [mem_besselGroup_iff, ratEmbed,
     U.map, ratCoordMatrix]⟩ s

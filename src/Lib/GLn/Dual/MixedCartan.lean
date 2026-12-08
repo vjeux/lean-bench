@@ -39,7 +39,7 @@ lemma nonempty_mixedCartanEmbedding :
   Nonempty (MixedCartanEmbedding n kp km (mixedWeight n kp km)) := by
   obtain ⟨J, J', _⟩ := exists_dual_isometry (κ := km) (rowPos n) _ rfl (by tauto)
   let K R [CommRing R] := mulLinearMap R (kronecker (diagonal 1) (J.map (↑))) (comulMatrix R _ kp _)
-  have _ R [CommRing R] : (K ℤ).map (↑) = K R := by aesop (add simp mul_apply)
+  have _ R [CommRing R] : (K ℤ).map (↑) = K R := by aesop (add simp Matrix.mul_apply)
   refine ⟨.mk (l := _ + _) (K ℤ) (hasLeftInv_comulMatrix.imp' (mulLinearMap ℤ · (1 ⊗ₖ J')) ?_)
     (.trans ?_ (comulMatrix_isometry_and_equivariant 1).1) ?_ ?_⟩ <;> simp_all [K, weylRep,
     ← (_ ⊗ₖ _).mul_assoc, ← mul_kronecker_mul, ← comulMatrix_isometry_and_equivariant,

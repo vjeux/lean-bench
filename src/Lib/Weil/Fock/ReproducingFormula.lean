@@ -75,7 +75,7 @@ lemma realPairWeil_mem_span_pairedDetProd i {Y : Matrix n' n' E} (hY : IsUnit Y)
     M w (i a) c • fun b ↦ ∑ k, C (Φ w (Y c k)) * X (w, k, inl b))]
   simp_rw [MultilinearMap.map_smul_univ, Fintype.prod_sum, prod_smul]
   aesop (add safe sum_mem)
-  simp [← ext_iff, mul_apply] at *; congr with
+  simp [← ext_iff, Matrix.mul_apply] at *; congr with
   all_goals simp [← e, sum_smul, mul_smul, C_mul', smul_sum] <;> rw [sum_comm]
 
 include ho

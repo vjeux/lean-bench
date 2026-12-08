@@ -119,7 +119,7 @@ lemma realPairWeil_schurCoeffPoly {ea} x y (A : WeylIndex n' κ → ℂ) (ξ : W
     conjWeylRep, weylRep, -map_inv, mul_smul, coe_map_conj_inv_eq_transpose,
     Units.smul_def, -val_map_apply, _root_.zpow_add, -det_transpose,
     -map_smul, h, dotProduct_mulVec, ← by simpa [schurDetExp, l] using schur_mul_right h (R := ℂ)]
-  simp [vecMul_smul, field, ← submatrix_id_id (_ * _), submatrix, mul_apply, mul_sum, mul_comm]
+  simp [vecMul_smul, field, ← submatrix_id_id (_ * _), submatrix, Matrix.mul_apply, mul_sum, mul_comm]
 
 seal Finset.univ Finset.sum Finset.prod in
 /-- Let κ satisfy `IsLiftWeight`. For f in 𝒮(Hom(I_n, I_n′)), the matrix of jets of the scaled

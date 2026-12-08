@@ -97,7 +97,7 @@ variable {T} [StarRing A] (u : T.G)
 lemma trace_besselCharMatrix_mul : (besselCharMatrix T * u.1.1).trace =
   simpleRootSum u + star (simpleRootSum u⁻¹) := by
   have := congrFun₂ (U.form_mul_inv_eq u⁻¹)
-  simp_all [mul_apply, sum_mul, add_mul, simpleRootSum, @Finset.sum_comm (Fin _), -Sum.forall,
+  simp_all [Matrix.mul_apply, sum_mul, add_mul, simpleRootSum, @Finset.sum_comm (Fin _), -Sum.forall,
     besselCharMatrix, trace]
 
 lemma simpleRootSum_inv : u ∈ besselS → simpleRootSum u⁻¹ = -simpleRootSum u := by simp_all
@@ -257,7 +257,7 @@ lemma measurePreserving_inclMatrix (g : n ≃ k) : MeasurePreserving (inclMatrix
 
 omit [TopologicalSpace A] [MeasureSpace A] [Place A] in
 lemma gram_inclMatrix {n} (g : n → k) (J : Matrix k k A) : (inclMatrix A g)ᴴ * J * inclMatrix A g =
-  J.submatrix g g := by simp [inclMatrix, mul_apply]
+  J.submatrix g g := by simp [inclMatrix, Matrix.mul_apply]
 
 lemma map_inclMatrix_eq_floorVolume (f : n → 𝔰.BesselIndex) (hf : Injective f := by intro; simp)
   (h : ∀ i, i ∈ Set.range f ↔ l ≤ floorOf i := by simp) : volume.map (inclMatrix A f *ᵥ ·) =

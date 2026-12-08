@@ -31,4 +31,4 @@ lemma exists_rows_addVal_det_le {O ι A d : Type} [CommRing O] [DVR O] [Fintype 
   use of (∑ c, E (updateRow 0 c 1) • t · c), fun k ↦ sum_mem (by bound)
   rwa [(addVal O).map_eq_of_lt_sub]
   simp [↓k.trans_lt, hb.trans_le, addVal_le_iff_dvd, ← Quotient.eq_zero_iff_dvd, det_apply, ← ht',
-    *, mul_apply, Matrix.sum_apply, updateRow_apply]
+    *, Matrix.mul_apply, Matrix.sum_apply, updateRow_apply]

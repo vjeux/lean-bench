@@ -144,7 +144,7 @@ lemma hasJumps_of_rows {γ} (Q : GL ι _) k (h : ∀ᶠ g in nearOne Γ, ∀ i l
     _ := congr($((evalOnBasis e).4 _) l).trans (by simp)
   (fun H ↦ ⟨hasJumps_of_basis (F := .of_basis e) H, _, H, he⟩) fun i ↦
     mem_hodgeTateMaps_of_span e.span_eq
-  fun l ↦ h.mono fun g ↦ toLin_toMatrix e e (ρ g) ▸ by simp_all [↓toLin_self, mul_apply, mul_comm]
+  fun l ↦ h.mono fun g ↦ toLin_toMatrix e e (ρ g) ▸ by simp_all [↓toLin_self, Matrix.mul_apply, mul_comm]
 
 variable [Module ℤ_[p] T] [IsScalarTower ℤ_[p] R T]
 

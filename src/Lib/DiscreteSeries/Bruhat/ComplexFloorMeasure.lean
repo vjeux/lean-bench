@@ -54,7 +54,7 @@ lemma ascConv_heisenbergMeasure_eq_besselHaar : ascConv Place.heisenbergMeasure 
     ascConv_heisenbergMeasure_invariant, lintegral_freeGaussian_ascConv]
   erw [freeGaussian, U.coe_inv IsHermInvolution.mul_self,
     ← sum_toFinset_eq_subtype _ (‖y.1.1.1.toRows₁ · ·‖ ^ 2).uncurry]
-  simp [sum_filter, sum_prod_type, splitGram, middleGram, mul_apply]; ring
+  simp [sum_filter, sum_prod_type, splitGram, middleGram, Matrix.mul_apply]; ring
 
 lemma exists_chart_ascConv_cellLaw j : ∃ g : (Fin j → ℂ) → 𝔰.G₁, Measurable g ∧ (∀ p : ℕ → ℂˣ, j ≤
   𝔰.n → g (p ·) = if j ≤ 𝔰.ϱ then weylElem j p else weylElem 𝔰.ϱ p * cellChart 𝔰 𝔰.ϱ (p 𝔰.ϱ)) ∧ ∀ X,

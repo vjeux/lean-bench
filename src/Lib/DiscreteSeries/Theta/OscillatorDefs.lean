@@ -69,7 +69,7 @@ def oscRows : GlModule R (MvPolynomial ι ℂ) := let U a b := ((if ε a = ε b 
           ∑ c, glOp T.η (T.varEquiv (a, c)) (T.varEquiv (b, c)) + if a = b then ↑T.γ else 0)
   .mk (liftLinear ℂ (.smulRight .id <| U · ·)) (by
         repeat intro; induction ‹_› using Matrix.induction_on' <;> simp_all [add_sub_add_comm]
-        simp [liftLinear_apply, mul_apply, mul_comm]
+        simp [liftLinear_apply, Matrix.mul_apply, mul_comm]
         simp [U, canonical_commutation, apply_ite (raiseOp ..), -ite_smul,
           DFunLike.ext_iff, -zsmul_eq_mul, ← ite_zero_smul, ite_add_zero, ← smul_sum]
         intro; rw [sum_comm]; match_scalars <;> norm_cast <;> aesop)

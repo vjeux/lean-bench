@@ -78,7 +78,7 @@ lemma residueOrZero_coe y : residueOrZero y.1 = residue (LocInt w) y := dite_eq_
 set_option synthInstance.maxHeartbeats 200000 in
 lemma map_residueOrZero_mul {y : Matrix n n (LocField w)} (hz : ∀ i j, v (z i j) ≤ 1) (hy : ∀ i j,
   v (y i j) ≤ 1) : (z * y).map residueOrZero = z.map residueOrZero * y.map residueOrZero :=
-  ext (by simpa [mul_apply, residueOrZero, *] using residueOrZero_coe (w := w) <| ∑ k,
+  ext (by simpa [Matrix.mul_apply, residueOrZero, *] using residueOrZero_coe (w := w) <| ∑ k,
   ⟨_, hz · k⟩ * ⟨_, hy k ·⟩)
 
 lemma card_sub_rank {k} [Field k] (x : Matrix m n k) : Fintype.card n - x.rank = finrank k

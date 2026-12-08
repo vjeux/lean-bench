@@ -104,7 +104,7 @@ def unitriMatrix (x : UpperEntries j) := of fun a b ↦ dite (a < b) (x ⟨(a, b
   Continuous (@unitriMatrix j) := by unfold unitriMatrix; continuity
 
 instance isHermInvolution_J₁ : IsHermInvolution 𝔰.J₁ := by constructor <;> apply
-  ext <;> simp [eq_comm, splitGram, middleGram, mul_apply]
+  ext <;> simp [eq_comm, splitGram, middleGram, Matrix.mul_apply]
 
 instance : IsHermUnit 𝔰.J₁ := ⟨IsHermInvolution.isHermitian, IsHermInvolution.isUnit⟩
 
@@ -137,7 +137,7 @@ lemma lintegral_bruhat_coords {n f} (hf : Measurable f) : ∫⁻ c : Fin n → �
     (⟨⟨0, succ ·⟩, by simp⟩)) (.of_existsUnique _ ?_))).trans (A _)).symm)).lintegral_comp
     (α := UpperEntries _ × _)]
   congr!
-  all_goals first | fun_prop [row] | simp [funext_iff, diagonal, sumPiEquivProdPi, mul_apply,
+  all_goals first | fun_prop [row] | simp [funext_iff, diagonal, sumPiEquivProdPi, Matrix.mul_apply,
     unitriMatrix,
     piCongrLeft, arrowProdEquivProdArrow, forall_fin_succ, sum_univ_succ, ExistsUnique]; grind
 

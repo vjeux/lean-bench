@@ -137,11 +137,11 @@ lemma besselHaar₀_spec : (Injective fun u : (𝔰.middleGram 1).besselU0 ↦
     rify; simpa [Module.finrank_matrix] using (t 2 1 (by bound)).symm)
   let c a := E.symm.1 (freeEntries IsFreeEntry₀ (unipotentOf (a, 0)).1.1)
   have e q : E (q.1, q.2 + (c q.1).2) = freeEntries IsFreeEntry₀ (unipotentOf
-    q) := have : E (c q.1) = _ := E.4 _; by simp_all [E, g, unipotentOf, mul_apply, sub_eq_add_neg]
+    q) := have : E (c q.1) = _ := E.4 _; by simp_all [E, g, unipotentOf, Matrix.mul_apply, sub_eq_add_neg]
   have hc : Continuous c := E.symm.1.continuous_of_finiteDimensional.comp (by fun_prop)
   by refine ⟨by simp +contextual [mem_besselU0_iff_unipotentOf, ← e, -Prod.ext_iff], .map_of_comp
     (.congr ((HasGaussianIntegral.measurePreserving E fun q ↦ by
-    convert t (‖uncurry (g q) ·‖ ^ 2) (q.2ᵀ · · ^ 2) _ <;> simp [E, g, mul_apply, uncurry,
+    convert t (‖uncurry (g q) ·‖ ^ 2) (q.2ᵀ · · ^ 2) _ <;> simp [E, g, Matrix.mul_apply, uncurry,
       skewOfReal, div_pow, RCLike.norm_sq_eq_def]; grind).comp (.skew_product (.id _) ?_ (.of_forall
     (map_add_right_eq_self _ <| c · |>.2)))) ?_ (.of_forall e)) ?_ ?_⟩ <;> first
       | exact Continuous.measurable (by fun_prop) | fun_prop

@@ -166,8 +166,8 @@ products equals the hook number times the identity matrix.
 Known result: Contravariant form on Weyl's lattice, Fischer product, irreducibility under U(n). -/
 lemma weylGram_mul_fockPairing : weylGram n κ * (of fun i j ↦ fockPairing ℤ (nablaBasis ℤ n κ i)
   (nablaBasis ℤ n κ j)) = hookNumber κ (rankAt n) • 1 := ext (by simpa [-zsmul_eq_mul, toPoly,
-  weylGram_isSymm.apply, eq_comm, Function.swap] using
-  fockPairing_toPoly_nablaBasis <| Pi.single · (1 : ℤ))
+  weylGram_isSymm.apply, eq_comm,
+  Function.swap] using fockPairing_toPoly_nablaBasis <| Pi.single · (1 : ℤ))
 
 /-- Over a domain of characteristic zero, for square matrices g_τ, G·S_κ(g) = S_κ(gᵀ)ᵀ·G with G
 the Gram matrix: the Schur matrices of g and gᵀ are adjoint for the bilinear form given by

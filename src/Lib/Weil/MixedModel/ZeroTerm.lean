@@ -344,7 +344,7 @@ lemma realVec_realMatrix_mulVec y : realVec (realMatrix A *ᵥ y) = A *ᵥ realV
 
 omit [WeilData E] [Fintype p] in
 lemma realMatrix_orthonormal (h : IsOrthoIntegral A) : (realMatrix A)ᴴ * realMatrix A = 1 := by
-  simp_all [realMatrix, ← ext_iff, mul_apply, IsOrthoIntegral]; aesop
+  simp_all [realMatrix, ← ext_iff, Matrix.mul_apply, IsOrthoIntegral]; aesop
 
 /-- For a splitting of V over V₀, write y = la + ιw + kb and y' = la' + ιw' + kb'. Then β(y,y')
 = ψ(½ȷ(a'*b + b'*a)) β₀(w,w'), with β₀ the bicharacter for the signs of V₀. -/

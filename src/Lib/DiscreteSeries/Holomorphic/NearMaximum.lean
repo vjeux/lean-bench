@@ -116,7 +116,7 @@ lemma exists_near_max {E n} [Field E] [CMType E] [Fintype n] {s : n → _} [None
   rw [show _ * _ = cᴴ * (signMatrix s * (c - (τ : ℂ) • vecMulVec v β)) by
     simp [← show star v ᵥ* (signMatrix s * c) = β by
       ext; simp [vecMul_eq_sum, signMatrix, c, p, ← mul_assoc, *]
-      ring, *, τ, t.re_eq_add_conj]; module, mul_apply, sum_eq_single l] <;> simp [c, signMatrix,
+      ring, *, τ, t.re_eq_add_conj]; module, Matrix.mul_apply, sum_eq_single l] <;> simp [c, signMatrix,
     diagonal_apply, β, apply_ite conj] <;> grind -zetaDelta [(mod_cast by simp [r, L,
     exp_sub, p0, ← pq] : (r l * p (o l) * r l * (p (o l) - τ * x l) : ℂ) = 1)]
   grind [BlockTriangular, of_apply]

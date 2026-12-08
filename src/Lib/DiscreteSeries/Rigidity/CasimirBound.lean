@@ -70,9 +70,9 @@ lemma commute_E_casimirK : ε a = ε b → Commute (ρ.E a b) (ρ.casimirK ε) :
   simpa [casimir, sum_filter] using (ρ.commute_E_sum_E_mul_mul_E (diagonal 1) · (.one_right _))
 
 lemma casimirK_one_adTwist g : (ρ.adTwist g).casimirK 1 = ρ.casimirK 1 := by
-  simp [casimir, adTwist, E, ρ.apply_eq_sum (_ * _), mul_apply, single, ite_and, smul_smul,
+  simp [casimir, adTwist, E, ρ.apply_eq_sum (_ * _), Matrix.mul_apply, single, ite_and, smul_smul,
     sum_mul_sum, mul_right_comm _ _ (_ * _)]; conv_lhs => repeat rw [sum_comm_cycle]; enter [2, _]
-  simp [mul_left_comm, ← sum_smul, ← mul_sum, ← sum_mul, ← mul_apply]
+  simp [mul_left_comm, ← sum_smul, ← mul_sum, ← sum_mul, ← Matrix.mul_apply]
 
 lemma filtration_mono : Monotone (ρ.filtration ε x) := monotone_nat_of_le_succ (by simp!)
 

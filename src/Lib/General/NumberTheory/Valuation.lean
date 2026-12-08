@@ -44,7 +44,7 @@ variable {O : CoeffRing ℓ} (x : ↑O) (k : ℕ)
 
 lemma ellVal_natCast (h : f ≠ 0) : @ellVal ℓ _ f =
   padicValNat ℓ f := have := PadicAlgCl.norm_extends ℓ f
-  by simp_all [Padic.norm_eq_zpow_neg_valuation, Fact.out]
+  by simp_all [Padic.norm_eq_zpow_neg_valuation, Fact.out, Nat.padicValNat_def]
 
 @[simp] lemma ellVal_ell : @ellVal ℓ _ ℓ = 1 := by simp [norm_p_eq_inv, Fact.out]
 

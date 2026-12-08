@@ -84,9 +84,9 @@ lemma weylNormSq_cartanProduct (y : WeylIndex N kp → ℂ) (η : WeylIndex m km
   weylNormSq y * weylNormSq η := have h := mixedCartan_mulVec_cartanProduct hN hm ε y η
   by convert congr((star $h ⬝ᵥ weylGramOver ⊗ₖ weylGramOver *ᵥ $h).re)
      simp [weylNormSq, star_mulVec, dotProduct_mulVec, ← (mixedCartan ..).3, -mulVec_mulVec]
-     congr 3 with; simp [mul_apply]
+     congr 3 with; simp [Matrix.mul_apply]
      simp_all [↓map_vecMulVec_star, star_mulVec, ← dotProduct_mulVec, ← coe_weylNormSq,
-       schur_conjTranspose_weylGram_schur, mul_comm, inclMatrix, ← ext_iff, mul_apply]
+       schur_conjTranspose_weylGram_schur, mul_comm, inclMatrix, ← ext_iff, Matrix.mul_apply]
 
 attribute [local simp] Finset.smul_sum classSum smul_smul
 
