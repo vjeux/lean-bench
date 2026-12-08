@@ -39,7 +39,8 @@ instance {k} [Field k] [IsAlgClosed k] (A : Over (Spec ⟨k⟩)) [i : IsAbelianS
   have := (@finite_irreducibleComponents_of_isNoetherian _
     { isLocallyNoetherian A.hom, compactSpace_of_universallyClosed A.hom with }).to_subtype
   let G := (@AddAction.toPermHom _ (irreducibleComponents A.1) _ (by refine' { vadd g C := ⟨_,
-    preimage_mem_irreducibleComponents C.2 (translation g).1.isOpenEmbedding (by simp [C.2.1.1])⟩,
+    preimage_mem_irreducibleComponents C.2 (translation g).1.isOpenEmbedding
+    (by simp [C.2.1.1, Set.inter_univ])⟩,
     .. } <;> simp [(· +ᵥ ·), preimage, ← Scheme.Hom.comp_apply, ← Over.comp_left, add_assoc])).ker
   exact (exists_point_mem _ (isClosed_irreducibleComponent.1.isLocallyClosed.preimage
     (by fun_prop)) (h.preimage (i.nsmul_surjective _ G.index_ne_zero_of_finite).1)).elim fun x : _ ⟶

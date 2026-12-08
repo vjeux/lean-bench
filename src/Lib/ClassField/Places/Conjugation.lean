@@ -85,8 +85,9 @@ the decomposition group of every place A of Ω lying over a place v in S. -/
 lemma IsFromU1.eq_one_of_mem_decompGroup (a : v ∈ S) (hA : IsPlaceOver A v) (c :
   g ∈ decompGroup _ A) : χ g = 1 := by
   obtain ⟨⟨φ, -, b, e⟩, x, s, hs, E⟩ := h.2, hA.denseRange_localArtin.exists_mem_open
-    (QuotientGroup.isOpenMap_coe _ (h.1 _).preimage_val) ⟨_, ⟨g, c⟩, rfl, rfl⟩
-  rw [hs, e (locIdele v x), b] <;> simp +contextual (disch := grind [star_star]) [idelesUnitOff,
+    (QuotientGroup.isOpenMap_coe _ (h.1 {x | χ g = x}).preimage_val) ⟨_, ⟨g, c⟩, rfl, rfl⟩
+  rw [show χ g = _ from hs, e (locIdele v x), b] <;> simp +contextual (disch := grind [star_star])
+    [idelesUnitOff,
     hA.artinAt_eq_of_localArtin_eq E.symm, star_locIdele]
 
 /-- If χ satisfies `IsFromU1` for S and I (anticyclotomic of modulus I), then χ is unramified

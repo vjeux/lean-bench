@@ -156,7 +156,9 @@ lemma line_mayer_vietoris [IsDomain A] [IsDomain D] {ℓ} [ThePrime ℓ] (u : Is
   obtain ⟨⟨_, w, rfl⟩, z, o⟩ := mem_sup'.1 (hN (j * ⟨_, c⟩ ^ n - l * ⟨_, d⟩ ^ n).2)
   have r : φ (1 - (1 - (x, y) ^ n) ^ n - ϖ ^ n • w) = ϖ ^ n • z
   · have := congr($p ^ n)
-    simp [φ, mul_pow, Prod.ext_iff, Subtype.ext_iff, smul_def'] at e o this ⊢; grind
+    simp [φ, mul_pow, Prod.ext_iff, Subtype.ext_iff, smul_def'] at e o this ⊢
+    -- was `grind` (fails on v4.36 on the same goal: repro/grind/KummerLine.lean)
+    linear_combination -algebraMap A D ϖ ^ n * o + j.1 * this.1 - l.1 * this.2 + e.1 - e.2
   exact (not_lt_iff_le_imp_ge.1 h (fun _ ↦ .imp' (ϖ • ·) (by simp_all [pow_succ', mul_smul]))
     ⟨_, r⟩).elim fun v j ↦ (hA _ _ (eq_of_add_neg_eq_zero (φ.sub_mem_ker_iff (y := ϖ • v).2
     (r.trans (by simp [n, pow_succ', mul_smul, j]))))).imp (by simp +contextual [← mk_algebraMap,

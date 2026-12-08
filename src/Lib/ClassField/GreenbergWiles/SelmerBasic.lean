@@ -37,7 +37,9 @@ lemma exists_isTameGeneratorFor (h : IsPlaceOver B v) : ∃ γ : G, IsTameGenera
 together with the infinite places. -/
 def PlaceAboveS := {B : ClosurePlace // B N < 1} ⊕ InfinitePlace Ω deriving Nonempty
 
-instance : MulAction G (PlaceAboveS N) := @Sum.instMulAction _ _ _ _ (SubMulAction.mk _ fun g ↦
+instance : MulAction G (PlaceAboveS N) := @Sum.instMulAction _ _ _ _ (SubMulAction.mk
+  {B : ClosurePlace | B N < 1}
+  fun g ↦
   (by simpa using! (val_smul_lt_one g).2 ·)).mulAction (.compHom _ (toAlgAut G ℚ Ω))
 
 instance (Q : Subgroup G) [Q.Normal] : MulAction (G ⧸ Q) (MulAction.orbitRel.Quotient Q X) := {
@@ -68,7 +70,8 @@ lemma selmerZ1.finite_unramified_cocycles [Finite V] {S} (hS : S.Finite := by to
   apply (finite_univ.prod (.pi' fun w : T ↦
     (w.1.isPlaceOver_placeOver.decompGroup_spec U).1.finite_Z1_local ((V.restrictTo _).restrictTo
     _))).of_injOn (f := AddMonoidHom.mk' (fun z ↦ ((z ·.out⁻¹ : _ ⧸ U → _), fun _ ↦ (z ·))) (by
-    tauto)) fun _ ↦ (by use ⟨⟩, fun _ ↦ ·.1.imp (by fun_prop) (by tauto))
+    tauto)) fun _ ↦
+    (by use ⟨⟩, fun _ ↦ ·.1.imp (by simp only [AddMonoidHom.mk'_apply]; fun_prop) (by tauto))
   exact (injOn_iff_map_eq_zero (F := _ →+ _) _ (Z1 V.ρ ⊓ .pi (inertiaAbove Sᶜ) ⊥)).2
     fun z ⟨c, n⟩ h ↦ funext ((cocycleKer V.ρ c.2
     ).mul_mem_cancel_left congr($h.1 ·) |>.1 (QZChar.eq_zero_of_unramified_off _ e ⟨(z ·),
@@ -157,5 +160,6 @@ def SplitPlaces.liftToSubgroup (B : OpenSubgroup G) (Q : OpenNormalSubgroup B.1)
 include s
 
 lemma SplitPlaces.mem_and_conj_mem g : g ∈ I → g ∈ U ∧ ∀ t, t⁻¹ * g * t ∈ I :=
-  ext s.mem_inertia_iff ▸ fun ⟨w, a, b, _, c, d⟩ ↦
-  ⟨s.inertiaGroup_le a c d, (⟨w, a, b, _, c.smul _, inv_inv · ▸ d.conj _⟩)⟩
+  fun h ↦ (s.mem_inertia_iff g).1 h |>.elim fun w ⟨a, b, _, c, d⟩ ↦
+  ⟨s.inertiaGroup_le a c d, fun t ↦ (s.mem_inertia_iff _).2
+    ⟨w, a, b, _, c.smul _, inv_inv t ▸ d.conj _⟩⟩
