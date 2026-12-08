@@ -95,9 +95,12 @@ lemma integrable_theta_mul φ h : Integrable (fun g ↦ K.θ (K.ω (g, h) φ) * 
 /-- The theta lift (φ, y) ↦ `Space.lift` K φ y as a ℂ-bilinear map from X and rapidly
 decaying automorphic functions for S to functions on the group of T. -/
 def liftBilin : X →ₗ[ℂ] S.rapidFunctions.1 →ₗ[ℂ] G E t → ℂ := by
+  -- reversed local simp lemmas passed as terms: their private `_simp` aux lemmas cannot be used
+  -- in this exposed def
   refine' .mk₂ ℂ (lift K · ·) .. <;> simp [add_mul, funext_iff, mul_add, integral_add,
+    -integral_const_mul, -mul_assoc, (integral_const_mul ..).symm, (mul_assoc ..).symm,
     integrable_theta_mul]
-  ac_nf; simp
+  ac_nf; simp [-integral_const_mul, -mul_assoc, (integral_const_mul ..).symm, (mul_assoc ..).symm]
 
 /-- For y automorphic of rapid decay for S and each h in the group of T, the value at h of the
 theta lift of y is a continuous linear functional of the datum φ. -/
