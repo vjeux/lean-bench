@@ -219,11 +219,12 @@ attribute [local simp] IsUnit.pow smul_xi_mem_span NeZero.ne IsUnit.map
 instance actAmax : MulSemiringAction FrobGal Amax :=
   extendAction _ _ _ (fun _ ↦ (exists_lift ((algebraMap ..).comp (toRingHom ..)) _ (@pow_one .. ▸
   p_pow_dvd_of_mem_pow (by simp)).choose_spec).choose_spec.1) fun h ↦ ringHom_ext_of_approx
-  (exists_algebraMap_eq_p_pow_mul_sub · · |>.rec fun _ ⟨a, _, e⟩ ↦ ⟨_, by simpa [e, pow_mem,
-  mul_cancel_left_mem_nonZeroDivisors, p_mem_nonZeroDivisors] using (h a), _, sub_sub_self ..⟩)
+  fun y n ↦ (exists_algebraMap_eq_p_pow_mul_sub y n).rec fun _ ⟨a, w, e⟩ ↦ ⟨y - p ^ n * w, by
+  simpa [e, pow_mem, mul_cancel_left_mem_nonZeroDivisors, p_mem_nonZeroDivisors] using (h a), w,
+  sub_sub_self ..⟩
 
 instance : SMulDistribClass FrobGal Ainf Amax :=
-  smulDistribClass_of_tower (by delta actAmax; generalize_proofs; tauto)
+  smulDistribClass_of_tower (B := Ainf) (by delta actAmax; generalize_proofs; tauto)
 
 /-- Frobenius and `G_p` act on `B⁺`. -/
 instance actBPlus : MulSemiringAction FrobGal BPlus := locAction _ (p : Amax) (by simp)
@@ -298,7 +299,7 @@ lemma exists_reduction_mod_p : ∃ F : _ →+* _,
     obtain ⟨a, b, rfl⟩ := mem_span_pair.1 (by simpa [*, Polynomial.ext_iff, eq_zero_iff_mem,
       ← mem_map_C_iff, image_pair] using map_dvd F hP)
     simp_all [mul_left_comm, dvd_sub_left, dvd_add]⟩)⟩)
-    (by simp [*, aeval_def, eval₂, sum, Polynomial.map])
+    (by simp [*, aeval_def, eval₂_eq_sum, sum, Polynomial.map])
 
 lemma p_pow_dvd_of_monic_mul (h : f.Monic) y m : p.cast ^ m ∣ aeval X f * y → p.cast ^ m ∣ y :=
   pow_dvd_of_map

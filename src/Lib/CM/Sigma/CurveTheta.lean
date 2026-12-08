@@ -61,7 +61,7 @@ lemma deriv_derivWeierstrassP : deriv ℘'[L] z = 6 * ℘[L] z ^ 2 - L.g₂ / 2 
   have ⟨o⟩ := L.isClosed_lattice
   have e := (EqOn.deriv · o) L.derivWeierstrassP_sq
   simp +contextual (disch := fun_prop) [EqOn] at e
-  rcases EqOn.deriv e o hz, EqOn.deriv (@sigma_two_mul L) o hz
+  rcases EqOn.deriv (fun _ hx ↦ e hx) o hz, EqOn.deriv (fun _ hx ↦ sigma_two_mul (L := L) hx) o hz
   simp (disch := fun_prop) [deriv_comp_mul_left] at *
   grind [thetaSpace_two_eq_span sigma_mem_thetaSpace L.σ_ne_zero sigma_apply_zero, sigma_two_mul]
 
@@ -351,7 +351,8 @@ lemma phiThetaCube_spec : ∀ z, z + C.t ∉ C.Λ → C.σ z ^ 2 = C.translatedW
     (EqOn.deriv · C.isClosed_lattice.1.preimage_of_continuous) x
   simp [phiThetaCube]; grind [exp_ne_zero, by
     simpa (disch := fun_prop) using
-      EqOn.deriv e C.isClosed_lattice.1.preimage_of_continuous (by simp : 0 + C.t ∉ _)]
+      EqOn.deriv (fun _ hx ↦ e hx) C.isClosed_lattice.1.preimage_of_continuous
+      (by simp : 0 + C.t ∉ _)]
 
 /-- For a CM datum, G² + a₁σ²θG = σ⁶ + σ²θ⁴ on ℂ, where G is `CMLattice.phiThetaCube`: the cubic φ²
 + a₁ξφ = ξ³ + ξ multiplied by θ⁶, with G in the role of φθ³. -/

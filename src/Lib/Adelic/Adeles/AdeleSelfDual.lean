@@ -40,5 +40,5 @@ instance isDualFamily_ratMatrices :
   IsDualFamily (ratMatrices E m n) (stdAddChar E <| trace <| @map n m E _ · toAdele * ·) := by
   refine' {periodic _ := ⟨by fun_prop, _⟩, mem_of_forall_eq_one x h := mem_ratMatrices.2 fun i j ↦
     mem_ratAdeles_of_psi _, eq_zero_of_forall_eq_one a h := ext fun i j ↦
-    isDualFamily_ratAdeles.6 _ _, ..} <;> try simp [mul_apply]
-  all_goals simpa [mul_apply] using (h <| .single j i ·)
+    isDualFamily_ratAdeles.6 _ _, ..} <;> try simp [Matrix.mul_apply]
+  all_goals simpa [Matrix.mul_apply] using (h <| .single j i ·)

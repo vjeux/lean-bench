@@ -64,7 +64,7 @@ variable {p} [ThePrime p] (c : PadicTest)
 ∏ W_i, over O_C through B, with the point (y_i): B → ∏ W_i. -/
 noncomputable def cellPoint B {I} [n : Nonempty I] {W : I → _} [∀ i, CommRing (W i)]
     [∀ i, IsCell p (W i)] (y : ∀ i, B.1 →+* W i) : Sigma (PadicTest.algFunctor ⋙ reprBy B) :=
-  ⟨⟨I, W, .comp (.pi y) _⟩, ⟨ConcreteCategory.ofHom ⟨.pi y, by tauto⟩⟩⟩
+  ⟨⟨I, W, .comp (.pi y) (algebraMap _ _)⟩, ⟨ConcreteCategory.ofHom ⟨.pi y, by tauto⟩⟩⟩
 
 /-- The product ring of a p-adic test c is a test ring: reduced, absolutely integrally closed,
 and any a, b admit an idempotent e with a ∣ eb and b ∣ (1 − e)a. -/
