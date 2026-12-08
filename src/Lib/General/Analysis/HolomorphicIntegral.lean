@@ -1,6 +1,7 @@
 module
 
 public import Lib.General.Analysis.OstrowskiTaussky
+import all Mathlib.NumberTheory.Padics.Measure.Basic
 
 /-! General lemmas of real and complex analysis (textbook or folklore).
 

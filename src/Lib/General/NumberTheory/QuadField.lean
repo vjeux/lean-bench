@@ -78,7 +78,7 @@ lemma minpoly_sqrtNegD : X ^ 2 - C (-d : ℚ) = minpoly ℚ (I * √d) :=
   (sq_nonneg · |>.not_gt <| by simp [·])) (by simp) (by monicity!)
 
 lemma finrank_K : finrank ℚ (QuadField d) = 2 :=
-  adjoin.finrank (isIntegral_sqrtNegD d) ▸ minpoly_sqrtNegD d ▸ natDegree_X_pow_sub_C
+  adjoin.finrank (isIntegral_sqrtNegD d) ▸ minpoly_sqrtNegD d ▸ natDegree_X_pow_sub_C _
 
 instance : IsTotallyComplex (QuadField d) := ⟨fun _ ↦ not_isReal_iff_isComplex.1
   (by simpa [← map_pow] using sq_nonneg <| embedding_of_isReal · (sqrtNegD d))⟩
@@ -96,8 +96,10 @@ open Subalgebra Int Algebra Ideal ZMod
 /-- For a prime d ≡ 3 mod 4, the field ℚ(√−d) embeds in every field M of characteristic zero
 that contains a primitive d-th root of unity (quadratic Gauss sum). -/
 def nonempty_algHom_of_isPrimitiveRoot [Fact d.Prime] (hx : IsPrimitiveRoot x d) : QuadField d →ₐ[ℚ]
-  M := embOfSqrt d (by rw [gaussSum_sq (MulChar.ne_one_iff.2 ⟨-1, _⟩) ((quadraticChar_isQuadratic
-  _).comp (castRingHom _)) (zmodChar_primitive_of_primitive_root _ hx)] <;>
+  M := embOfSqrt d (y := gaussSum ((quadraticChar (ZMod d)).ringHomComp (castRingHom M))
+  (zmodChar d ((IsPrimitiveRoot.iff_def x d).mp hx).1)) (by rw [gaussSum_sq (MulChar.ne_one_iff.2
+  ⟨-1, _⟩) ((quadraticChar_isQuadratic _).comp (castRingHom _))
+  (zmodChar_primitive_of_primitive_root _ hx)] <;>
   simp [quadraticCharFun, exists_sq_eq_neg_one_iff, h.1])
 
 @[simp] lemma four_dvd_d_add_one : 4 ∣ d + 1 := by grind [Fact]

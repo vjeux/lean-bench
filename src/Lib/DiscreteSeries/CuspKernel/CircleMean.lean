@@ -143,8 +143,9 @@ lemma integral_idem_mul_eq_zero [IsTopologicalGroup G] [SecondCountableTopology 
     norm_add_le_of_le (norm_mul_le_of_le w (refl ‖S ^ n‖)) (norm_mul_le_of_le le_rfl w)
   refine congr($((Function.Injective.of_ker S fun ⟨f, k, _⟩ h ↦ Subtype.ext (norm_le_zero_iff.1
     (le_imp_le_of_lt_imp_lt (mul_lt_mul_of_pos_right hn) ((le_div_iff₀' (by simpa)).1
-    (norm_le_of_nonempty.2 fun x ↦ .trans (b := ‖T (m * f - m x • f) x‖) ?_ ?_))))).iterate _ ((this
-    _ ⟨V f, by simp_all [T]⟩).trans (iterate_map_zero ..).symm)).1 x)
+    (norm_le_of_nonempty.2 fun x ↦ .trans (b := ‖T (m * f - m x • f) x‖) ?_ ?_))))).iterate _
+    ((pow_apply_eq_iterate ..).symm.trans <| (this _ ⟨V f, by simp_all [T]⟩).trans
+    (iterate_map_zero ..).symm)).1 x)
   simpa [(congr($h) : T (m * f) = 0), m] using congr(‖$k x‖).ge
   rw [← mul_div, mul_right_comm, ← integral_const_mul]
   apply norm_integral_le_of_norm_le; fun_prop; simp [← sub_mul, m]
