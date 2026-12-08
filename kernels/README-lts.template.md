@@ -24,9 +24,10 @@ times faster than the official checker with 0.07–0.09× its instructions, `rpy
 (keeping 16 cores busy), `pestka` 53 s, `nanoclo` 56 s, `lazylean` 74 s, and `alien`, on one
 thread, 135 s with 0.11× the instructions. `sokonanoda` and `mathgraph` need about 0.28× the
 instructions but take 3 and 6 minutes, with a peak memory of 17–18 GB. `tenet` runs out of stack
-on `searchAfterSeven_spec` and reports it as a rejection, `lean4lean` rejects the export because
-its prelude is that of Lean v4.33.1 (it checks the prelude against the Lean it is built with),
-and `kiota` declines a `Nat` literal of more than 256 bits. `oxilean` declines (9 declarations
+on `searchAfterSeven_spec` and reports it as a rejection. `lean4lean`'s rejection is a version
+mismatch, not a kernel verdict: lean4lean checks the prelude against the Lean it is built with,
+and this export's prelude is that of Lean v4.33.1 (`unknown constant 'Bool.Reflects'`). `kiota`
+declines a `Nat` literal of more than 256 bits. `oxilean` declines (9 declarations
 over its budget), and so do `canonical-min`, `evmlean`, `mini` and `metalean-slow`. The official
 checker's own variants (`official-nightly`, `official-paranoid`, `lake check` with and without
 `--paranoid`), `ind-models`, `tenet-hs`, `eink0rn` and `lean4cobol` take more than 600 s, and

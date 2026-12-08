@@ -116,10 +116,14 @@ Instructions relative to the official checker, per program (✗ rejected, – de
   `core/lake-parallel` (42 modules of `decide` proofs) and 14 s on `core/decide`. `gruszka` needs
   3.1 s, 0.32 s and 1.4 s for them, and `rpylean` 3.7 s, 0.27 s and 0.59 s; `alien`, on one
   thread, needs 39 G instructions for `mathlib/kernel-grh` against the official checker's
-  1677 G.
-  `core/decide` is the program where the fast checkers gain least: `nano-lean` needs 0.17× the
-  official checker's instructions there, against about 0.06× elsewhere, and `alien` 1.55×, its
-  only program slower than the official checker.
+  1677 G. `core/decide` is the program where the fast checkers gain least: `nano-lean` needs
+  0.17× the official checker's instructions there, against about 0.06× elsewhere, and `alien`
+  1.55×, its only program slower than the official checker.
+- **A decide-heavy proof.** On the Left to Solve proof arxiv-2609.15081
+  ([below](#a-computation-heavy-proof-left-to-solves-arxiv-260915081)), the official checker
+  takes 1136 s, `gruszka` 21.4 s and `nano-lean` 22.3 s. `lean4lean`'s rejection of that proof
+  is a version mismatch, not a kernel verdict: lean4lean checks the prelude against the Lean it
+  is built with, and the export's prelude is that of Lean v4.33.1.
 - **Lean's own variants.** The nightly of 2026-11-14 needs 0.83× the instructions of v4.35.0's
   checker (0.85× the time). The hardened build `leanchecker-paranoid` needs 1.34× (1.16× the
   time). `lake check` needs 1.32×, but the same as the official checker on `core/decide`, whose
