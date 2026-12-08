@@ -79,7 +79,9 @@ lemma norm_pairHom_le g h : ‖(pairHom ε ε' (g, h)).1.1‖ ≤ ‖g.1.1‖ * 
   let k := (kroneckerStarAlgEquiv R C ℂ).toStarAlgHom
   convert! norm_mul_le_of_le ((norm_apply_le (k.comp ⟨includeRight.comp (transposeAlgEquiv
     ..).symm.toAlgHom, ?_⟩) _).trans_eq (U.norm_inv g)) (norm_apply_le (k.comp ⟨includeLeft, ?_⟩) _)
-  erw [← mul_kronecker_mul]; repeat aesop
+  · show _ = k (1 ⊗ₜ (↑g : (Matrix C C ℂ)ˣ).invᵀ) * k ((↑↑h : Matrix R R ℂ) ⊗ₜ 1)
+    simp [k, ← mul_kronecker_mul]
+  all_goals aesop
 
 variable {ε ε'} (f : USign ε →* USign ε') (γ : ℤ)
 
@@ -144,9 +146,13 @@ structure OscillatorPair π' extends OscillatorRep T π where
 ω(x ↦ hx) of U(ε) and g ↦ (det g)^γ′ ω(x ↦ xg⁻¹) of U(ε′) form a `OscillatorPair` with σ = 1 and
 constants γ, γ′ + |R| (`FockDualPair.std`). -/
 lemma oscillatorPair_detTwist {γ'} : OscillatorPair (.std ε ε' γ γ') (detTwist ((pairHom ..).comp
-  (.inr ..)) γ) (detTwist ((pairHom ..).comp (.inl ..)) γ') := by use ⟨isUnitaryRep_detTwist
+  (.inr ..)) γ) (detTwist ((pairHom ..).comp (.inl ..)) γ') := by
+  have hc : Continuous (pairHom ε ε') := continuous_U_iff_matrix.2 (by
+    simp only [pairHom, U.val_kron_apply_coe, ← Matrix.coe_units_inv]; fun_prop [kroneckerMap])
+  use ⟨isUnitaryRep_detTwist (hf := hc.comp (continuous_const.prodMk continuous_id))
   (norm_pairHom_le ..), isDerivedAction_detTwist (kroneckerBilinear.flip 1) 1 (ext_linearMap _ ?_)
-  ?_, fun _ _ _ _ _ ↦ realInner_detTwist_pos (·.2) ?_⟩, ⟨isUnitaryRep_detTwist ((norm_pairHom_le
+  ?_, fun _ _ _ _ _ ↦ realInner_detTwist_pos (·.2) ?_⟩, ⟨isUnitaryRep_detTwist
+  (hf := hc.comp (continuous_id.prodMk continuous_const)) ((norm_pairHom_le
   ..).trans_eq (by ring)), isDerivedAction_detTwist (-kroneckerBilinear 1 ∘ₗ (transposeLinearEquiv
   ..).1) (-1) (ext_linearMap _ ?_) ?_, fun _ _ _ _ _ ↦ realInner_detTwist_pos (·.1) ?_⟩ <;> simp_all
   [swap_oscRows_E, weilDeriv, LinearMap.ext_ring_iff, commute_iff_eq, mul_comm, ← map_mul, exp_neg,

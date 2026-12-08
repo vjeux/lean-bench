@@ -62,7 +62,7 @@ lemma exists_eq_smul_omega_vacElem {g} (hf : f ∈ V.finitePart) (h : ∀ y ∈ 
   V.finHeisOp (g.1.1 *ᵥ y) f = f) : ∃ c : ℂ, f =
   c • V.ω (1, g) V.vacElem := ⟨V.dataInner V.vacElem (V.ω g⁻¹ f), by simp +contextual [← map_smul,
   dataInner_vacElem_smul_vacElem, hf, map_projOn_eq_const, omega_mem_finitePart,
-  rep_apply_apply, by simpa using (congrArg (V.ω g⁻¹) <| h · ·)]⟩
+  rep_apply_apply, Set.univ_union, by simpa using (congrArg (V.ω g⁻¹) <| h · ·)]⟩
 
 /-- Vectors of the finite part are smooth: for f in 𝒲_f, ω(1,k)f = f for all k in a
 neighbourhood of 1 in the finite adelic unitary group. -/

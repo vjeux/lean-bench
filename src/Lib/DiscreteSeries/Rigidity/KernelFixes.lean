@@ -87,6 +87,7 @@ lemma exists_integration_by_parts : ∃ P : _ →ₗ[ℂ] _, integratedRep π l.
   let P : (-l).DsModule →ₗ[ℂ] _ := by use! (integratedRep π ·.1) <;> simp [DFunLike.ext_iff,
     integratedRep, i, add_smul, mul_smul, Integrable.fun_smul]
   have k Y (f : (-l).DsModule) v := by simpa [i, add_eq_zero_iff_eq_neg, -map_mul, integral_sub,
+    Set.univ_inter,
     (i ..).comp_mul_right, integral_mul_right_eq_self fun g ↦ f.1.1 g • π g (ι v)] using
     ((integral_skew_product (map_mul_right_eq_self _ <|
     expU <| · • Y) (((i ..).add (i ((-l).dsAction Y f) _)).comp_snd _)).2.symm
