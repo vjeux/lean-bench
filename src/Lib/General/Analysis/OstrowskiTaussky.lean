@@ -80,7 +80,7 @@ lemma strongIntegral_apply [CompleteSpace X] [CompleteSpace Z] (h : ∀ x, Integ
   ⟨⟨(h · |>.toL1), by aesop⟩, by aesop⟩) fun _ x _ hu hg ↦ have ⟨_, a, b⟩ :=
     ((tendstoInMeasure_of_tendsto_Lp hg).congr_left fun _ ↦ (h _).coeFn_toL1).exists_seq_tendsto_ae'
   Lp.ext (.symm ((h x).coeFn_toL1.trans (b.mono fun y ↦ tendsto_nhds_unique
-  ((F y).2.seqContinuous (hu.comp a))))), by simp [integral, *, L1.integral_eq' ℂ]; rfl⟩) x
+  ((F y).2.seqContinuous (hu.comp a))))), by simp [integral_eq, *, L1.integral_eq' ℂ]; rfl⟩) x
 
 open Norms.L2Operator ComplexOrder Fintype
 variable {m n} [Fintype m] [Fintype n] {A : Matrix m n ℂ}
