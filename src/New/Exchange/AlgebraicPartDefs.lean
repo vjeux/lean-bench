@@ -1,11 +1,16 @@
-import New.Forms.AuxiliaryPair
-import New.Trace.GoodIdempotent
+module
+
+public import New.Forms.AuxiliaryPair
+public import New.Trace.GoodIdempotent
 
 /-! Set-up for this proof: general results applied to the objects of this proof.
 
 This file: Weights, Harish-Chandra parameters and ranks of the spaces fit the lift hypotheses. Theta
 lift of the trivial character of U(1); the splitting carries the Hecke character. Names for the lift
 of a pair's character, its denominator and normalised norm. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Finset PolyRep Matrix MvPolynomial Space

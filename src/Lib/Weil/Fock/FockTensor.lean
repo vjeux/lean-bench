@@ -1,5 +1,7 @@
-import Lib.General.Analysis.HolomorphicIntegral
-import Lib.Weil.Fock.FockAction
+module
+
+public import Lib.General.Analysis.HolomorphicIntegral
+public import Lib.Weil.Fock.FockAction
 
 /-! Part of: Bargmann–Fock model of the harmonic (oscillator) representation of U(p,q) (known
 result; see Lib.Weil.Fock.OscillatorPair).
@@ -7,6 +9,8 @@ result; see Lib.Weil.Fock.OscillatorPair).
 This file: L1 Fock space, polynomial vectors, derivative of the Heisenberg action on them. Transport
 of the coefficient model along linear or conjugate-linear isomorphisms. Tensor products of Fock
 vectors and block diagonal action over places. -/
+
+@[expose] public section
 
 noncomputable section
 

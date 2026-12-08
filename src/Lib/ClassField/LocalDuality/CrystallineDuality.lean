@@ -1,6 +1,8 @@
-import Lib.PadicHodge.BlochKato.BlochKato
-import Lib.CM.FormalGroup.FormalHeight
-import Lib.Weil.Construction.FockThetaFunctions
+module
+
+public import Lib.PadicHodge.BlochKato.BlochKato
+public import Lib.CM.FormalGroup.FormalHeight
+public import Lib.Weil.Construction.FockThetaFunctions
 
 /-! Known result: Local Tate duality in degree 1, as an upper bound for orthogonal groups of
 cocycles. Only the inequality is proved, not perfectness or the Euler characteristic formula. It is
@@ -11,6 +13,8 @@ Arithmetic Duality Theorems (2nd ed. 2006), I 2.3, 2.8.
 
 This file: Dual crystalline lattices have complementary cocycle counts; index form of the local
 duality inequality. -/
+
+@[expose] public section
 
 open Lift Module LE Submodule Function crysCocycles NeZero AddSubgroup Multiset Topology Nat Algebra
   LinearMap IsDiscreteValuationRing PadicInt MulAction Equiv DFunLike IsLocalGalois

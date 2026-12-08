@@ -1,4 +1,6 @@
-import Lib.PadicHodge.WachKisin.HodgeFrame
+module
+
+public import Lib.PadicHodge.WachKisin.HodgeFrame
 
 /-! Part of: Potentially crystalline representations, Hodge–Tate weights, Weil–Deligne Frobenius
 (known result; see Lib.PadicHodge.Crystalline.RegularityFrobenius).
@@ -6,6 +8,8 @@ import Lib.PadicHodge.WachKisin.HodgeFrame
 This file: Base change of a bilinear pairing and its naturality. Admissibility passes to cyclotomic
 twists, subgroups, images; basic rules of the period action. Potentially crystalline representations
 are Hodge–Tate: frame over C_p and rank-many jumps. -/
+
+@[expose] public section
 
 open Module Filter Finset LinearMap Matrix Multiplicative Submodule TensorProduct
 

@@ -1,6 +1,8 @@
-import Lib.PadicHodge.Crystalline.GoodCriterion
-import New.Lift.SparseThickLetters
-import New.Lift.FewLowJumps
+module
+
+public import Lib.PadicHodge.Crystalline.GoodCriterion
+public import New.Lift.SparseThickLetters
+public import New.Lift.FewLowJumps
 
 /-! (In the statements a jump is a Hodge–Tate weight, and Z_f the crystalline cocycles.) An exponent
 independent of the ramification index for tame types. Over Q_ℓ, for potentially
@@ -24,6 +26,8 @@ Exactness of Breuil–Kisin functors, 2026; Gao–Liu, Integral filtered Sen the
 
 This file: Final exponent and length bounds for crystalline classes against congruent dual
 lattices. The prime ℓ of this comment is p in the code. -/
+
+@[expose] public section
 
 namespace Lift
 

@@ -1,6 +1,8 @@
-import New.Seesaw.DoubleLiftValue
-import Lib.SiegelWeil.RallisInner.SharpData
-import New.Exchange.AlgebraicPartDefs
+module
+
+public import New.Seesaw.DoubleLiftValue
+public import Lib.SiegelWeil.RallisInner.SharpData
+public import New.Exchange.AlgebraicPartDefs
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -9,6 +11,8 @@ Set-up for this proof: general results applied to the objects of this proof.
 This file: Levels, finite data, Weil actions and tame characters of the row lifts. Defines the
 indefinite chain of theta lifts, its levels, character and equivariance law. Gradings of the spaces
 Y_k and evaluated finite data for each pair. -/
+
+@[expose] public section
 
 noncomputable section
 

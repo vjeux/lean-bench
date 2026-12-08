@@ -1,9 +1,13 @@
-import Lib.DiscreteSeries.CuspKernel.BesselSchurBound
+module
+
+public import Lib.DiscreteSeries.CuspKernel.BesselSchurBound
 
 /-! Part of: Bessel subgroup of a real unitary group: coordinates, Haar measure, Bessel functions
 (known result; see Lib.DiscreteSeries.Bessel.RealMeasures).
 
 This file: Norms of a Bessel function and of its means are invariant under Bessel subgroup. -/
+
+@[expose] public section
 
 namespace IsBesselFunction
 

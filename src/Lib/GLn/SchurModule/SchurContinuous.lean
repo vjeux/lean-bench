@@ -1,9 +1,13 @@
-import Lib.GLn.Branching.Branching
+module
+
+public import Lib.GLn.Branching.Branching
 
 /-! Part of: Standard basis theorem for Schur (dual Weyl) modules over any ring, with character
 (known result; see Lib.GLn.SchurModule.MinorBasis).
 
 This file: Continuity of the Schur matrix in its argument. -/
+
+@[expose] public section
 
 /-- Over a topological commutative ring R, the map sending a tuple g of square matrices to its
 Schur matrix S_κ(g) is continuous. -/

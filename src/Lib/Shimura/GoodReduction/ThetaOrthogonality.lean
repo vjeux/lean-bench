@@ -1,4 +1,6 @@
-import Lib.CM.Sigma.SigmaFunction
+module
+
+public import Lib.CM.Sigma.SigmaFunction
 
 /-! Part of: Good reduction of unitary PEL abelian varieties, in analytic form (no toric
 degeneration) (known result; see Lib.Shimura.GoodReduction.ArcReduction).
@@ -6,6 +8,8 @@ degeneration) (known result; see Lib.Shimura.GoodReduction.ArcReduction).
 This file: Valuations of theta values at torsion points, sup norm, boundedness, peak-shifting
 defects. Orthogonality of translates of theta functions; stable integral lattices are
 proportional. -/
+
+@[expose] public section
 
 open Complex Filter Module NNReal QuotientAddGroup Set Submodule thetaSpace ZSpan
 

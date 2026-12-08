@@ -1,6 +1,8 @@
-import Lib.Cohomology.Etale.TestRings
-import Lib.General.Geometry.ConstantFunctions
-import Lib.Shimura.IntegralModel.GroupBaseChange
+module
+
+public import Lib.Cohomology.Etale.TestRings
+public import Lib.General.Geometry.ConstantFunctions
+public import Lib.Shimura.IntegralModel.GroupBaseChange
 
 /-! Part of: Theta group of an ample line bundle: span of sections, K(L), symmetric theta structures
 (known result; see Lib.Shimura.ThetaGroup.RigidFibres).
@@ -12,6 +14,8 @@ This file: Quasi-finiteness from ample pull-backs; identities for the pairing: �
 2⟨x, z⟩, ⟨mx, y⟩ = m⟨x, y⟩ for natural m, symmetry, and compatibility with additive maps; [m]*L =
 L^(m²). Maps on
 sections induced by isomorphisms of pulled-back line bundles; composition, uniqueness. -/
+
+@[expose] public section
 
 open CategoryTheory Over AlgebraicGeometry MonoidalCategory CartesianMonoidalCategory AffineSpace
   LineBundle Pic IsFinite MorphismProperty

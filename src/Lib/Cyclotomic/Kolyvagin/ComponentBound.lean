@@ -1,5 +1,7 @@
-import Lib.PadicHodge.Crystalline.RegularityFrobenius
-import Lib.ClassField.GaloisCohomology.TameCocycles
+module
+
+public import Lib.PadicHodge.Crystalline.RegularityFrobenius
+public import Lib.ClassField.GaloisCohomology.TameCocycles
 
 /-! Known result: Stickelberger annihilation and the Kolyvagin–Rubin bound for odd twisted
 components. Here the value is taken at a negative integer in place of zero. For an integer X
@@ -19,6 +21,8 @@ This file: Kolyvagin derivative cocycles of Gauss sums: ramification and the Fro
 relation. Artin reciprocity and Kummer duality relations for twisted cocycles over cyclotomic
 fields. Stickelberger annihilation of odd twisted classes; Kolyvagin-Rubin bound on detecting
 elements. -/
+
+@[expose] public section
 
 open Classical Finset Function HasEnoughRootsOfUnity MonoidHom MulAut Multiplicative NeZero
   Pointwise QZ Representation Submodule DiscreteUnits ZMod Ideal.Quotient

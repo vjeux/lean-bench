@@ -1,4 +1,6 @@
-import Lib.General.Geometry.EtaleCharts
+module
+
+public import Lib.General.Geometry.EtaleCharts
 
 /-! Part of: Hodge–Tate images of point classes are non-zero and detect degrees of zero-cycles
 (known result; see Lib.Cohomology.PointClass.GaloisRep).
@@ -8,6 +10,8 @@ Part of: Class of the diagonal and Künneth surjectivity in Hodge cohomology (Gr
 
 This file: Projective space as functor with standard atlas; a map P^d×P¹ to P^{d+1}. Functions
 cutting out the locus where two points agree; basic properties. -/
+
+@[expose] public section
 
 open CategoryTheory CommAlgCat Fin Ideal MvPolynomial Set MonoidalCategory RingHom
 

@@ -1,5 +1,7 @@
-import Lib.ClassField.Places.CyclotomicRamification
-import Lib.PadicHodge.Crystalline.Defs
+module
+
+public import Lib.ClassField.Places.CyclotomicRamification
+public import Lib.PadicHodge.Crystalline.Defs
 
 /-! Known result: Ax–Sen–Tate theorem and Tate's vanishing of the invariants of C_p(i). Ax's theorem
 is given for any subgroup, without the constant, and Tate's for H⁰ only, on any open subgroup, from
@@ -13,6 +15,8 @@ result; see Lib.PadicHodge.Crystalline.RegularityFrobenius).
 
 This file: Tate: normalised trace bounded on cyclotomic tower; H^0 of C_p(i) vanishes. Filter near
 1, fixed field, embeddings of Q̄_p into C_p are Galois elements. -/
+
+@[expose] public section
 
 section
 

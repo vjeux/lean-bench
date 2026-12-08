@@ -1,6 +1,8 @@
-import Lib.Weil.CompactLift.RallisFormula
-import New.Seesaw.GradingsOfY
-import New.Selmer.FitTwists
+module
+
+public import Lib.Weil.CompactLift.RallisFormula
+public import New.Seesaw.GradingsOfY
+public import New.Selmer.FitTwists
 
 /-! Set-up for this proof: general results applied to the objects of this proof.
 
@@ -19,6 +21,9 @@ squared norms of theta lifts from U(1) (known result; see Lib.SiegelWeil.RallisI
 
 This file: Norm of the adjoint lift from W_j: twist-free constant, explicit count, Hecke sum.
 Squared norm of the theta lift from U(1) is a Hecke L-value. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Fin AutChar Finset Fint Fintype Function Matrix AuxPair LevelPlaces Space Sum

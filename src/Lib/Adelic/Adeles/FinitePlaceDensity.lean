@@ -1,6 +1,8 @@
-import Lib.DiscreteSeries.Bruhat.BigCell
-import Lib.SiegelWeil.Mass.TorusMajorant
-import Lib.Adelic.Adeles.ExtensionByZero
+module
+
+public import Lib.DiscreteSeries.Bruhat.BigCell
+public import Lib.SiegelWeil.Mass.TorusMajorant
+public import Lib.Adelic.Adeles.ExtensionByZero
 
 /-! Part of: Adeles of a number field: base change, discreteness and compact quotient, modulus
 (known result; see Lib.Adelic.Adeles.IdeleHilbert90).
@@ -10,6 +12,8 @@ result; see Lib.SiegelWeil.OneVector.OneVector).
 
 This file: Product of completions at finite set S: projection, section, measure, modulus, product
 formula. Finite place as one ring: volumes, content moments, cone mass bound, slab densities. -/
+
+@[expose] public section
 
 open Function Pi Sum ENNReal Fintype stdLattice Matrix MeasureTheory Place Pointwise Ring
   SemilocalField Set Valued MeasureTheory.Measure NumberField.FinitePlace

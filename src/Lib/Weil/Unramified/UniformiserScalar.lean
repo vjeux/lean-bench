@@ -1,9 +1,13 @@
-import Lib.ClassField.HeckeL.AutCharLFunction
+module
+
+public import Lib.ClassField.HeckeL.AutCharLFunction
 
 /-! Part of: Commutativity of the spherical Hecke algebra of GL_n; Eichler commutation relation
 (known result; see Lib.General.LinearAlgebra.ColumnLattices).
 
 This file: Scalar by which a uniformiser acts in the Weil representation. -/
+
+@[expose] public section
 
 /-- The complex number χ(ϖ_w)·q_w^{k/2}, where χ = `AutChar.spaceChar` a k is the Hecke character x
 ↦ a(x/x̄)υ(x)^{−k} and ϖ_w the chosen uniformiser at w. -/

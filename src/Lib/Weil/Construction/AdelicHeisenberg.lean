@@ -1,11 +1,15 @@
-import Lib.General.NumberTheory.UpsilonValues
-import Lib.Adelic.Adeles.AdeleSelfDual
-import Lib.General.LinearAlgebra.ElementOfMatrix
+module
+
+public import Lib.General.NumberTheory.UpsilonValues
+public import Lib.Adelic.Adeles.AdeleSelfDual
+public import Lib.General.LinearAlgebra.ElementOfMatrix
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
 
 This file: Adelic vacuum function and Heisenberg cocycle of the standard hermitian form. -/
+
+@[expose] public section
 
 open Matrix Real WeilData
 

@@ -1,9 +1,13 @@
-import Lib.DiscreteSeries.FlenstedJensen.FlenstedJensenInvariance
+module
+
+public import Lib.DiscreteSeries.FlenstedJensen.FlenstedJensenInvariance
 
 /-! Part of: Flensted-Jensen's function: coefficient of the lowest K-type of a discrete series
 (known result; see Lib.DiscreteSeries.FlenstedJensen.KTypeProjection).
 
 This file: The coefficient as a smooth function on the group; continuity. -/
+
+@[expose] public section
 
 open Set Matrix.Norms.L2Operator
 

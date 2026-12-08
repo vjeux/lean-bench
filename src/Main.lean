@@ -1,5 +1,9 @@
-import New.Main
+module
+
+public import New.Main
 -- The proof is Levent Alpöge's, with Claude.
+
+@[expose] public section
 
 theorem riemannHypothesis : RiemannHypothesis := New.zeta_zeros_on_line New.grh
 

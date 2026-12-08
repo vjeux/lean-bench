@@ -1,10 +1,14 @@
-import Lib.CM.LocalHeight.EulerAdditionFormula
-import New.Curve.FormalParameter
+module
+
+public import Lib.CM.LocalHeight.EulerAdditionFormula
+public import New.Curve.FormalParameter
 
 /-! Known results stated on this proof's data: Sharpness of Katz's divisibility for invariant
 derivatives on a CM formal group (known result; see Lib.General.Algebra.DepthBounds).
 
 This file: Sharpness of Katz's divisibility, by a multiplicative inequality between jets. -/
+
+@[expose] public section
 
 open Nat Finset IsLocalRing PowerSeries Real
 

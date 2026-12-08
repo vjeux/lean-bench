@@ -1,5 +1,7 @@
-import Lib.GaloisRep.Main.HeckeOperatorOfFunction
-import Lib.PadicHodge.Characters.LocalCharacters
+module
+
+public import Lib.GaloisRep.Main.HeckeOperatorOfFunction
+public import Lib.PadicHodge.Characters.LocalCharacters
 
 /-! In one step of a known theorem
 (Galois representations for definite unitary groups),
@@ -19,6 +21,8 @@ This file: Degree-n killing polynomials and free cocharacter weights force rank 
 polynomials. Twisting a Galois representation by an algebraic Hecke character shifts weights and
 Hecke polynomials. Sum of distinct irreducible constituents keeps goodness, occurring weights and
 killing polynomial. -/
+
+@[expose] public section
 
 section
 

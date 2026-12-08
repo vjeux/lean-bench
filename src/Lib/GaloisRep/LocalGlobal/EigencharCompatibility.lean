@@ -1,9 +1,13 @@
-import Lib.GaloisRep.Main.SphericalAllRanks
+module
+
+public import Lib.GaloisRep.Main.SphericalAllRanks
 
 /-! Part of: Local-global compatibility at tame level, away from and at l (known result; see
 Lib.GaloisRep.LocalGlobal.LabelCompatibility).
 
 This file: Local-global compatibility for sorted tame Iwahori eigencharacters at split places. -/
+
+@[expose] public section
 
 open Algebra QZChar ComplexOrder Fintype Ideal MonoidHom Polynomial QuotientGroup Set Subgroup
   Valued WithZero

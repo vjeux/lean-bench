@@ -1,10 +1,14 @@
-import Lib.General.Measure.HaarModulus
-import Lib.DiscreteSeries.Bruhat.EichlerMaps
+module
+
+public import Lib.General.Measure.HaarModulus
+public import Lib.DiscreteSeries.Bruhat.EichlerMaps
 
 /-! General lemmas of measure and integration (textbook or folklore).
 
 This file: Leray measures on hermitian quadrics disintegrate volume, uniquely, over an axiomatised
 place (`Place`). -/
+
+@[expose] public section
 
 
 /-- A choice of an element τ with τ + τ̄ = 1 in a commutative ring with involution. -/

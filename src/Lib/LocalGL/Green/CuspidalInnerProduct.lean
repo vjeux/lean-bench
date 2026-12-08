@@ -1,4 +1,6 @@
-import Lib.LocalGL.Green.CuspidalAtScalars
+module
+
+public import Lib.LocalGL.Green.CuspidalAtScalars
 
 /-! Known result: The Brauer lift is a virtual character, and cuspidal times Steinberg is induced
 from a torus. Without Brauer induction, the character induced from the Coxeter torus is divided by
@@ -14,6 +16,8 @@ Lib.LocalGL.Green.LabelDegree).
 
 This file: Naming characters of F_Q^× by field elements; multiplicativity and norm compatibility.
 Cuspidal character times Steinberg is induced from the Coxeter torus. -/
+
+@[expose] public section
 
 open IntermediateField Complex ComplexConjugate Finset Hall IsGalois LinearEquiv Module MulChar
   Polynomial Units LinearMap.GeneralLinearGroup

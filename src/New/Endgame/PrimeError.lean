@@ -1,4 +1,6 @@
-import Lib.Analytic.Landau.PolarLandau
+module
+
+public import Lib.Analytic.Landau.PolarLandau
 
 /-! The remainder `primeError` written as an exact finite prime sum. For an integer a and 0 < z ≤ a,
 the normalised error at z in the class 1 mod M equals the sum over ν ≤ a, ν ≡ 1, of
@@ -12,6 +14,8 @@ New.Endgame.OneSidedCriterion).
 
 This file: Weighted non-split prime sums; their Mellin transform has poles at zeros of
 L-functions. -/
+
+@[expose] public section
 
 noncomputable section
 

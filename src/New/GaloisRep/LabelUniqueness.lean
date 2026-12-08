@@ -1,11 +1,15 @@
-import Lib.GaloisRep.LocalGlobal.LabelCompatibility
-import New.Selmer.LevelPlacesChosen
+module
+
+public import Lib.GaloisRep.LocalGlobal.LabelCompatibility
+public import New.Selmer.LevelPlacesChosen
 
 /-! Part of: Good forms on different unitary groups have equal traces (see
 New.Trace.GoodFormTransfer).
 
 This file: Given an injective lift to forms on a definite group, a Hecke eigensystem has at most one
 primitive label at a chosen place over g. -/
+
+@[expose] public section
 
 open Matrix Polynomial Finset minpoly
 variable {P n} (D : Data P) {s : D.RowIndex → ℤˣ} (V : Space D.E _ s) [Fintype n]

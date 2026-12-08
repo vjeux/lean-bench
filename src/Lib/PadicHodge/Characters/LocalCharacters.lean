@@ -1,6 +1,8 @@
-import Lib.ClassField.Global.Avatars
-import Lib.ClassField.HeckeL.AutCharLFunction
-import Lib.PadicHodge.Characters.UnramifiedPeriods
+module
+
+public import Lib.ClassField.Global.Avatars
+public import Lib.ClassField.HeckeL.AutCharLFunction
+public import Lib.PadicHodge.Characters.UnramifiedPeriods
 
 /-! Known result: Characters with finite image on inertia are potentially crystalline of weight 0.
 This file treats only the potentially unramified case of the theorem on locally algebraic
@@ -10,6 +12,8 @@ Lifting global representations with local properties (preprint 2011), Appendix B
 Abelian l-adic representations (1968), III, Appendix.
 
 This file: Local behaviour of l-adic avatars and of characters with finite inertia image. -/
+
+@[expose] public section
 
 
 open NumberField Matrix.GeneralLinearGroup Polynomial QuotientGroup AlgHeckeChar

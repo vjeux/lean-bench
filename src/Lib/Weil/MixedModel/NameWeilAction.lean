@@ -1,5 +1,7 @@
-import Lib.Weil.MixedModel.Names
-import Lib.Weil.Construction.FinitePart
+module
+
+public import Lib.Weil.MixedModel.Names
+public import Lib.Weil.Construction.FinitePart
 
 /-! Part of: Schrödinger and mixed models of the Weil representation; action of parabolic subgroups
 (known result; see Lib.Weil.MixedModel.ZeroTermLaw).
@@ -10,6 +12,8 @@ result; see Lib.Weil.DualPair.PairSplitting).
 This file: Coordinate changes keeping the vacuum intertwine Heisenberg and Weil operators (negation,
 conjugation). Schrödinger data are compatible with direct sums and changes of space. Weil action in
 the Schrödinger model at split finite places; products over disjoint places. -/
+
+@[expose] public section
 
 open Heisenberg stdLattice Matrix IsVacuum NumberField Finset Submodule Space
 

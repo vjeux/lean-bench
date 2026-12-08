@@ -1,5 +1,7 @@
-import Lib.Weil.MixedModel.HyperbolicSpace
-import Lib.Weil.MixedModel.NameWeilAction
+module
+
+public import Lib.Weil.MixedModel.HyperbolicSpace
+public import Lib.Weil.MixedModel.NameWeilAction
 
 /-! Part of: Schrödinger and mixed models of the Weil representation; action of parabolic subgroups
 (known result; see Lib.Weil.MixedModel.ZeroTermLaw).
@@ -8,6 +10,8 @@ This file: Splittings along isotropic subspaces, Levi and unipotent radical of t
 adapted points. Heisenberg law in split coordinates; real vacuum becomes the Gaussian of the mixed
 model. Finite vacuum and Schwartz-Bruhat data in the mixed model: partial Fourier transform. Zero
 term and mixed Schrödinger model; theta expansion; vacuum is Gaussian times lattice indicator. -/
+
+@[expose] public section
 
 noncomputable section
 

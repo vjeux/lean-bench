@@ -1,11 +1,15 @@
-import Lib.Shimura.GoodReduction.ThetaOrthogonality
-import Lib.Shimura.AbelianScheme.ThetaFamily
+module
+
+public import Lib.Shimura.GoodReduction.ThetaOrthogonality
+public import Lib.Shimura.AbelianScheme.ThetaFamily
 
 /-! Part of: Good reduction of unitary PEL abelian varieties, in analytic form (no toric
 degeneration) (known result; see Lib.Shimura.GoodReduction.ArcReduction).
 
 This file: Polarised torus with multiplications: canonical multiplier, normalised translations,
 isogeny kernels and degree. -/
+
+@[expose] public section
 
 noncomputable section
 

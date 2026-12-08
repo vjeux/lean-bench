@@ -1,4 +1,6 @@
-import Lib.PadicHodge.Comparison.CrystallineLimit
+module
+
+public import Lib.PadicHodge.Comparison.CrystallineLimit
 
 /-! Part of: Limits of crystalline representations with bounded weights are crystalline (known
 result; see Lib.PadicHodge.Limit.LocalLimit).
@@ -9,6 +11,8 @@ see Lib.PadicHodge.BlochKato.BlochKato).
 This file: Crystalline cocycles modulo p^m: continuity, kernel of reduction, stability under
 corestriction. Hodge–Tate projectors of crystalline lattices with bounded weights have rank-free
 bounded denominators. -/
+
+@[expose] public section
 
 noncomputable section
 

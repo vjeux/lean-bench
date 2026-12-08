@@ -1,4 +1,6 @@
-import Lib.Shimura.Uniformisation.RiemannFormAdelic
+module
+
+public import Lib.Shimura.Uniformisation.RiemannFormAdelic
 
 /-! Known result: Hecke algebra of a pair and its action by correspondences on the base of a tower.
 Here only a semigroup acts, and only far enough up the tower. The algebra is a subalgebra of the
@@ -12,6 +14,8 @@ Part of: Density of algebraic vectors, congruences to supercuspidal types; limit
 This file: Local GL_n at split places, spherical Hecke elements, commuting operators on base
 cohomology. Existence of a wild supercuspidal-type character; principal level inside an open
 subgroup. -/
+
+@[expose] public section
 
 noncomputable section
 

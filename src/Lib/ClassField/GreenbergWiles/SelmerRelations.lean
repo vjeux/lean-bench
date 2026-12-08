@@ -1,10 +1,14 @@
-import Lib.ClassField.GreenbergWiles.GreenbergWilesBound
+module
+
+public import Lib.ClassField.GreenbergWiles.GreenbergWilesBound
 
 /-! Part of: Greenberg–Wiles formula, as a lower bound for the dual side (known result; see
 Lib.ClassField.GreenbergWiles.GreenbergWilesBound).
 
 This file: Selmer conditions against trivialisations; many relations at split primes:
 Greenberg–Wiles lower bound. -/
+
+@[expose] public section
 
 namespace selmerZ1
 

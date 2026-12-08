@@ -1,5 +1,7 @@
-import New.Curve.ConjugatesOfJets
-import New.Columns.ColumnDefs
+module
+
+public import New.Curve.ConjugatesOfJets
+public import New.Columns.ColumnDefs
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -12,6 +14,8 @@ This file: Kernels, data and the definite chain B of the proof, named. The level
 is the product of the chosen primes. Marked primes above a served prime, integral forms, even
 places, counts of low columns. Functions modulo a modulus give crude data, by finite Fourier
 expansion. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,10 +1,15 @@
-import Lib.GLn.SchurModule.MinorBasis
+module
+
+public import Lib.GLn.SchurModule.MinorBasis
 
 /-! Part of: Standard basis theorem for Schur (dual Weyl) modules over any ring, with character
 (known result; see Lib.GLn.SchurModule.MinorBasis).
 
 This file: Universal basis, Schur matrices with functoriality and base change, Weyl character
 formula. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 

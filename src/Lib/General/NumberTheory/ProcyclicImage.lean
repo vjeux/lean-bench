@@ -1,8 +1,12 @@
-import Lib.General.Analysis.OstrowskiTaussky
+module
+
+public import Lib.General.Analysis.OstrowskiTaussky
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
 This file: Compact subgroups of l-adic units (1 mod 4) are procyclic. -/
+
+@[expose] public section
 
 open PadicInt Filter Subgroup ZMod Nat Units
 

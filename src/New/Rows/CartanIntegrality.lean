@@ -1,9 +1,14 @@
-import New.Rows.MemberOrthogonality
+module
+
+public import New.Rows.MemberOrthogonality
 
 /-! Part of: Integral comparison forms seeing the twist through one number (see
 New.Rows.ComparisonForms).
 
 This file: Denominator lost by the Cartan product at the glued lattice. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 namespace DividedSplitting

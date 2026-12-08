@@ -1,10 +1,14 @@
-import New.Curve.ThetaProducts
-import New.Curve.FrameSections
+module
+
+public import New.Curve.ThetaProducts
+public import New.Curve.FrameSections
 
 /-! Known results stated on this proof's data: Galois action on CM theta functions and on the finite
 Weil representation (known result; see Lib.CM.Reciprocity.SemilinearWeilLaw).
 
 This file: Galois action on translates of a theta product; integral bounded scaled vacuum values. -/
+
+@[expose] public section
 
 namespace Parameters
 

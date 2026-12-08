@@ -1,10 +1,14 @@
-import Lib.DiscreteSeries.FlenstedJensen.TailBounds
+module
+
+public import Lib.DiscreteSeries.FlenstedJensen.TailBounds
 
 /-! Part of: Holomorphic discrete series: highest coefficient and reproducing property (known
 result; see Lib.DiscreteSeries.Holomorphic.HolomorphicExtension).
 
 This file: Highest coefficient is holomorphic; circle mean and reproducing property of holomorphic
 functions. -/
+
+@[expose] public section
 
 
 open Finset Int MeasureTheory ComplexConjugate Complex Circle

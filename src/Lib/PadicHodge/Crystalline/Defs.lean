@@ -1,10 +1,14 @@
-import Lib.PadicHodge.PeriodRings.BdR
+module
+
+public import Lib.PadicHodge.PeriodRings.BdR
 
 /-! Part of: Potentially crystalline representations, Hodge–Tate weights, Weil–Deligne Frobenius
 (known result; see Lib.PadicHodge.Crystalline.RegularityFrobenius).
 
 This file: Definitions: (potentially) crystalline, Hodge–Tate jumps, Weil pairs, linear Frobenius,
 crystalline cocycles. -/
+
+@[expose] public section
 
 noncomputable section
 

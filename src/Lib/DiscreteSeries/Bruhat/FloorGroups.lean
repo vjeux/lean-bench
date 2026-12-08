@@ -1,10 +1,14 @@
-import Lib.Adelic.Witt.FrameAction
+module
+
+public import Lib.Adelic.Witt.FrameAction
 
 /-! Part of: Isotropic flags in unitary groups: Heisenberg radicals, big Bruhat cell, Haar measure
 (known result; see Lib.DiscreteSeries.Bruhat.ComplexPlace).
 
 This file: Flag stabilisers, unipotent radicals, Levi factors and Weyl-torus elements of a unitary
 group. -/
+
+@[expose] public section
 
 noncomputable section
 

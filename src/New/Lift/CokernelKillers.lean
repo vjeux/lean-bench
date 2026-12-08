@@ -1,5 +1,7 @@
-import New.Lift.CupProductBound
-import New.Lift.HodgeExpansion
+module
+
+public import New.Lift.CupProductBound
+public import New.Lift.HodgeExpansion
 
 /-! Part of: Cokernel bounds and vanishing cup products for Kisin modules (see New.Lift.LongGap).
 
@@ -7,6 +9,8 @@ This file: Low and far weight windows, gap condition, sum of valuations over two
 Annihilators p^κ E^s of cokernels of Kisin modules on crystalline extensions. S ⊂ A_inf is the
 power series ring of the Kummer chart, z its variable, E = z^e·(unit) + p; a letter is a unit of
 the field with p^f elements (`Lift.KummerChart.Letter`). -/
+
+@[expose] public section
 
 open Finset Int Ideal Submodule Lift.KummerChart.JumpLattice
 

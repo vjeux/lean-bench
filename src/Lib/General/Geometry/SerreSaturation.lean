@@ -1,9 +1,13 @@
-import Lib.Shimura.ThetaNormality.NormalGeneration
-import Lib.Shimura.ThetaGroup.ThetaStructure
+module
+
+public import Lib.Shimura.ThetaNormality.NormalGeneration
+public import Lib.Shimura.ThetaGroup.ThetaStructure
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
 This file: Serre: sections of high powers of a very ample bundle are forms. -/
+
+@[expose] public section
 
 
 open MvPolynomial AlgebraicGeometry Scheme CategoryTheory MorphismProperty Filter Set Submodule

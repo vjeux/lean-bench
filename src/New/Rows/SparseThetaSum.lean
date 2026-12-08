@@ -1,11 +1,15 @@
-import New.Weil.FockCoeffDecay
-import Lib.DiscreteSeries.Holomorphic.NearMaximum
+module
+
+public import New.Weil.FockCoeffDecay
+public import Lib.DiscreteSeries.Holomorphic.NearMaximum
 
 /-! Part of: Products of theta forms detect all good forms (see New.Rows.Separation).
 
 This file: Crude formal degree bound; rotation argument isolating a value at a point where |F| is at
 least half its supremum. Sparse
 theta sums approximate a matrix coefficient; first minimum of Hom lattices. -/
+
+@[expose] public section
 
 open MeasureTheory Matrix Norms.L2Operator Finset Fintype AddCircle NumberField
 variable {E n} [Field E] [NumberField E] [Fintype n] [Nonempty n] {s m} {B : ℝ} (hn :

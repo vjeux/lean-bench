@@ -1,4 +1,6 @@
-import Lib.LocalGL.Iwahori.HeckeOnLineStabiliser
+module
+
+public import Lib.LocalGL.Iwahori.HeckeOnLineStabiliser
 
 /-! Known result: Satake parameters of unitary unramified representations of GL_n come in strings.
 There is no classification here, and for a spherical Hecke eigenvector in a smooth unitary
@@ -18,6 +20,8 @@ Görtz–Haines–Kottwitz–Reuman, Compositio 146 (2010), Thm 1.1.5 (conjugacy
 
 This file: An unramified exponent with sorted roots is non-zero on spherical vectors. Chain lemma:
 spherical vector orthogonal to a polynomial in U; strings of Satake roots. -/
+
+@[expose] public section
 
 open WithZero Valued Finset Equiv Pi Function Complex ComplexOrder Module Polynomial
 

@@ -1,4 +1,6 @@
-import Lib.General.Geometry.SeparatingPoints
+module
+
+public import Lib.General.Geometry.SeparatingPoints
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
@@ -7,6 +9,8 @@ result; see Lib.Shimura.AbelianScheme.ThetaFamily).
 
 This file: Geometric points in locally closed sets; homogeneity and dimension of group schemes.
 Properties at geometric specialisations; flat maps are injective on stalks. -/
+
+@[expose] public section
 
 open CategoryTheory AlgebraicGeometry MonoidalCategory Scheme Over Limits.pullback Pullback Set
 variable {k X} [Field k] [IsAlgClosed k] (s : X ⟶ Spec ⟨k⟩) [l : LocallyOfFiniteType s]

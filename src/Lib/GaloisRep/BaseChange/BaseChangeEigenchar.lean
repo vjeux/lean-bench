@@ -1,6 +1,8 @@
-import Lib.GaloisRep.BaseChange.WeilDataExtension
-import Lib.GaloisRep.BaseChange.ParahoricColumns
-import Lib.GaloisRep.BaseChange.BaseChangeLevel
+module
+
+public import Lib.GaloisRep.BaseChange.WeilDataExtension
+public import Lib.GaloisRep.BaseChange.ParahoricColumns
+public import Lib.GaloisRep.BaseChange.BaseChangeLevel
 
 /-! Known result: cyclic base change of prime degree for definite unitary groups (weak lift, local
 matching). Only existence is proved, for a lift from U(n) over E to U(n) over E' (not GL_n), with
@@ -17,6 +19,8 @@ changement de base stable, Duke Math. J. 61, 1990.
 This file: Twisted trace over E' is proportional to trace over E for matching functions. Existence
 of weak prime-degree base change for definite unitary groups with matched local data. Base change
 keeps a pro-p Iwahori eigencharacter, composed with the norm. -/
+
+@[expose] public section
 
 open Module Filter Matrix Polynomial Space U Matrix.Module
 

@@ -1,4 +1,6 @@
-import Lib.General.Geometry.TensorPowers
+module
+
+public import Lib.General.Geometry.TensorPowers
 
 /-! Part of: Abelian schemes: isogenies finite flat, [m]*L = L^{m²}, Cartier, unramified torsion
 (known result; see Lib.Shimura.AbelianScheme.ThetaFamily).
@@ -6,6 +8,8 @@ import Lib.General.Geometry.TensorPowers
 This file: Abelian schemes with ring action, translations, Picard pairing, parallelogram law:
 definitions. Spec of algebras as schemes over a ring; full faithfulness. Kernel of a finite
 homomorphism is the spectrum of a finite algebra. -/
+
+@[expose] public section
 
 noncomputable section
 

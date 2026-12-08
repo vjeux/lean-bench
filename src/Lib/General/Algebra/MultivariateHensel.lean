@@ -1,8 +1,12 @@
-import Lib.Cohomology.Etale.TestRings
+module
+
+public import Lib.Cohomology.Etale.TestRings
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
 This file: Multivariable Hensel lemma over an absolutely integrally closed local domain. -/
+
+@[expose] public section
 
 open IsLocalization.Away IsLocalRing MvPolynomial Algebra Localization PreSubmersivePresentation
 

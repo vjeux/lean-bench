@@ -1,9 +1,13 @@
-import Lib.DiscreteSeries.Holomorphic.HolomorphicMinor
+module
+
+public import Lib.DiscreteSeries.Holomorphic.HolomorphicMinor
 
 /-! Part of: Holomorphic discrete series: highest coefficient and reproducing property (known
 result; see Lib.DiscreteSeries.Holomorphic.HolomorphicExtension).
 
 This file: Discrete series coefficient equals a product of minors in the holomorphic chamber. -/
+
+@[expose] public section
 
 
 open Finset Fintype GlModule HCParam.IsKHighest Int Finite

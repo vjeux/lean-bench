@@ -1,4 +1,6 @@
-import Lib.General.LinearAlgebra.Base
+module
+
+public import Lib.General.LinearAlgebra.Base
 
 /-! General lemmas of group theory (textbook or folklore).
 
@@ -6,6 +8,8 @@ This file: Unitary group of a form over a star ring; integral, congruence subgro
 instances. Abstract Heisenberg bicharacter, representation, vacuum function and group action with
 cocycle. Twisted norm and its basic laws, tame cyclic actions, profinite rings. Ring pairs behaving
 as valuation rings after patching along idempotents. -/
+
+@[expose] public section
 
 noncomputable section
 

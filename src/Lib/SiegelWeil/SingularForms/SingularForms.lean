@@ -1,5 +1,7 @@
-import Lib.Weil.DualPair.PairSumNegation
-import Lib.SiegelWeil.SingularForms.AdaptedHom
+module
+
+public import Lib.Weil.DualPair.PairSumNegation
+public import Lib.SiegelWeil.SingularForms.AdaptedHom
 
 /-! Known result: Singular forms are governed by their coefficients at unimodular indices. The
 setting here is adelic, unitary and not holomorphic, and singularity comes from one split place.
@@ -11,6 +13,8 @@ This file: Adapted hyperbolic splittings compose, reindex and factor in stages. 
 degenerate index; definition of invariance under the radical at split places. Fourier expansion
 along a larger isotropic space; coefficient vanishes with singular-index ones. Singular forms:
 coefficients vanish if unimodular ones do, by induction on lattice index. -/
+
+@[expose] public section
 
 noncomputable section
 

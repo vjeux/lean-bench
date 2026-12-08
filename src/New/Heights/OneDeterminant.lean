@@ -1,4 +1,6 @@
-import New.Heights.Heights
+module
+
+public import New.Heights.Heights
 
 /-! Few translates nearly span; height of one Gram determinant. If translates of a linear map spread
 modulo every subspace, a logarithm times the least possible number of them nearly span the target,
@@ -13,6 +15,8 @@ Part of: Second moment of the Poincaré series with constant one (see New.Fillin
 
 This file: Positive-type functions avoid singular minors; Hilbert-Schmidt variance inequality giving
 spread. Few translates nearly span; height bound for a ratio of Gram determinants. -/
+
+@[expose] public section
 
 open Module InnerProductSpace Finset EuclideanSpace Complex Matrix WithLp Fintype AddChar Submodule
   OrthonormalBasis LinearMap

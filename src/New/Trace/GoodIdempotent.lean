@@ -1,6 +1,8 @@
-import New.Seesaw.FramesForY
-import New.Exchange.GridParameters
-import New.Columns.ColumnDefs
+module
+
+public import New.Seesaw.FramesForY
+public import New.Exchange.GridParameters
+public import New.Columns.ColumnDefs
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -8,6 +10,8 @@ Set-up for this proof: general results applied to the objects of this proof.
 
 This file: Spaces Y_j, W_j, ideles, levels, rows, auxiliary pairs on the proof's data. Signs and
 weight gaps of the data; cusp kernel and finite-dimensionality instances. -/
+
+@[expose] public section
 
 noncomputable section
 

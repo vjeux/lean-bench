@@ -1,4 +1,6 @@
-import Lib.DiscreteSeries.Bessel.UnipotentCoords
+module
+
+public import Lib.DiscreteSeries.Bessel.UnipotentCoords
 
 /-! General lemmas of measure and integration (textbook or folklore).
 
@@ -7,6 +9,8 @@ result; see Lib.DiscreteSeries.CuspKernel.CircleMean).
 
 This file: Definitions: convolution, Bessel functions, unitary action of U(κ).
 Schur orthogonality: convolution with reproduced functions is an isometry up to the degree. -/
+
+@[expose] public section
 
 open Matrix MeasureTheory ContinuousLinearMap ENNReal InnerProductSpace
 

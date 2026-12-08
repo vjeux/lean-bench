@@ -1,10 +1,14 @@
-import Lib.Weil.MixedModel.RapidSections
-import New.Exchange.LowRankIdentity
+module
+
+public import Lib.Weil.MixedModel.RapidSections
+public import New.Exchange.LowRankIdentity
 
 /-! Part of: Exchange theorem for theta integrals of complementary rank (see
 New.Exchange.ExchangeTheorem).
 
 This file: Matched real data giving the exchange identity at the top of the tower. -/
+
+@[expose] public section
 
 
 open Matrix NumberField MeasureTheory Complex Space Filter ContDiff Norms.Elementwise Finset

@@ -1,4 +1,6 @@
-import Lib.Weil.DualPair.DescentsVanishDef
+module
+
+public import Lib.Weil.DualPair.DescentsVanishDef
 
 /-! Known result: Functoriality, seesaw, growth and rapid decay for theta kernels of unitary dual
 pairs. Here both spaces are hermitian and act on the maps between them. Decay is proved for data
@@ -9,6 +11,8 @@ Harris, Kudla, Sweet, Theta dichotomy for unitary groups, J. Amer. Math. Soc. 9 
 formula: the first term identity, Ann. Math. 140 (1994).
 
 This file: Rapid decay of theta kernels for data supported on full-rank maps at split places. -/
+
+@[expose] public section
 
 
 open MeasureTheory Matrix Kronecker WeilData Space Prod G IsDualFamily Heisenberg ENNReal MatMul

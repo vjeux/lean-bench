@@ -1,6 +1,8 @@
-import Lib.GaloisRep.LocalGlobal.TameExponent
-import Lib.GaloisRep.Main.SeedRepresentation
-import Lib.GaloisRep.Main.AttachedDeterminant
+module
+
+public import Lib.GaloisRep.LocalGlobal.TameExponent
+public import Lib.GaloisRep.Main.SeedRepresentation
+public import Lib.GaloisRep.Main.AttachedDeterminant
 
 /-! Known result: Galois representations attached to forms on definite unitary groups. For the
 standard definite form and a CM field with enough roots of unity, Hecke polynomials are l-adically
@@ -21,6 +23,8 @@ B. Conrad, Lifting global representations with local properties, App. B (crystal
 This file: Galois representations for all eigenforms of odd rank, by l-adic limits of seeds. Descent
 of the Galois representation along quadratic steps, replacing the patching lemma. Local-global
 compatibility of l-adic avatars of algebraic Hecke characters at all finite places. -/
+
+@[expose] public section
 
 open Matrix Polynomial Filter Finset Metric Nat Gf NumberField Ideal Subgroup Module.End
 

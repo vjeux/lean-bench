@@ -1,10 +1,15 @@
-import Lib.GLn.SchurModule.Hook
+module
+
+public import Lib.GLn.SchurModule.Hook
 
 /-! Part of: Contravariant form on Weyl's lattice, Fischer product, irreducibility under U(n) (known
 result; see Lib.Adelic.CuspForms.DeltaForms).
 
 This file: Contravariant form on Weyl's lattice: symmetric, positive, invariant, inverse to the
 Fischer product up to the hook number. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open MvPolynomial Module PolyRep ComplexOrder Sigma Function Fintype Equiv Finset Matrix

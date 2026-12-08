@@ -1,5 +1,7 @@
-import New.Exchange.OneSquare
-import New.Exchange.CostOfSquares
+module
+
+public import New.Exchange.OneSquare
+public import New.Exchange.CostOfSquares
 
 /-! Injectivity and norm of a chain of theta lifts. The chain of m theta lifts from U(Y_0) to the
 definite U(Y_m), mostly outside the range of Rallis's formula, is injective at level g, and on rows
@@ -12,6 +14,8 @@ Kudla–Millson lift, 2010; He, Compositions of theta correspondences, 2005.
 Set-up for this proof: general results applied to the objects of this proof.
 
 This file: The lifts and descents of the data form a triangle with two laws. -/
+
+@[expose] public section
 
 noncomputable section
 

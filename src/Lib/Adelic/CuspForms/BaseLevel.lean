@@ -1,4 +1,6 @@
-import Lib.GaloisRep.Main.SphericalAllRanks
+module
+
+public import Lib.GaloisRep.Main.SphericalAllRanks
 
 /-! Part of: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular forms
 (known result; see Lib.Adelic.CuspForms.Petersson).
@@ -11,6 +13,8 @@ Set-up used by: Cusp forms: rapid decay, finite dimension, Poincaré series; alg
 This file: Isotypic spaces of Hecke eigenvalues at almost all places: independence, attached Galois
 representation. Records for auxiliary Taylor-Wiles places, base level, integral lattices and
 eigensystems of forms. -/
+
+@[expose] public section
 
 noncomputable section
 

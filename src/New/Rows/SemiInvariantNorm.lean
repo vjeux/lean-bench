@@ -1,8 +1,12 @@
-import Lib.Adelic.CuspForms.DeltaForms
+module
+
+public import Lib.Adelic.CuspForms.DeltaForms
 
 /-! Part of: Twisted theta forms lie on one line (see New.Rows.LineArithmetic).
 
 This file: for products of polynomials, weights add and norm bounds multiply. -/
+
+@[expose] public section
 
 variable {Φ n : Type} [Fintype Φ] [Fintype n]
 

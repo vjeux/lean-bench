@@ -1,11 +1,15 @@
-import Lib.Shimura.IntegralModel.NeatLevel
-import New.Seesaw.IndexTypes
-import Lib.SiegelWeil.Formula.SiegelWeilFormula
+module
+
+public import Lib.Shimura.IntegralModel.NeatLevel
+public import New.Seesaw.IndexTypes
+public import Lib.SiegelWeil.Formula.SiegelWeilFormula
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 This file: Chosen places above g, the integer `Data.chosenGroupOrder`, principal level, trivial
 stabilisers, sizes. -/
+
+@[expose] public section
 
 noncomputable section
 

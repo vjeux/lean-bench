@@ -1,9 +1,13 @@
-import Lib.Cohomology.Etale.Partitions
+module
+
+public import Lib.Cohomology.Etale.Partitions
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
 
 This file: Closed classes of functors: stable under bijections, finite unions and exact functors. -/
+
+@[expose] public section
 
 open CategoryTheory ShortComplex Subfunctor Splitting Equiv
 

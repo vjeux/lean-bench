@@ -1,11 +1,15 @@
-import Lib.General.NumberTheory.FundamentalDomains
-import New.RealPlace.BesselOrthonormal
-import New.Filling.BoxPartition
+module
+
+public import Lib.General.NumberTheory.FundamentalDomains
+public import New.RealPlace.BesselOrthonormal
+public import New.Filling.BoxPartition
 
 /-! Set-up for this proof: size bookkeeping for the data of this proof.
 
 This file: Explicit covolume of the level-g arithmetic unipotent group in scaled real
 coordinates. -/
+
+@[expose] public section
 
 open Classical ENNReal Finset Fintype Function Matrix MeasureTheory NumberField Sum
 

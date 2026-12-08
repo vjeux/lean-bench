@@ -1,5 +1,7 @@
-import Lib.Adelic.Unitary.SpaceDefs
-import Lib.General.Analysis.FundamentalDomain
+module
+
+public import Lib.Adelic.Unitary.SpaceDefs
+public import Lib.General.Analysis.FundamentalDomain
 
 /-! Part of: Adeles of a number field: base change, discreteness and compact quotient, modulus
 (known result; see Lib.Adelic.Adeles.IdeleHilbert90).
@@ -7,6 +9,8 @@ import Lib.General.Analysis.FundamentalDomain
 This file: Number field is a discrete cocompact lattice of covolume one in its adeles. Relative
 different and discriminant of CM fields with 5040th roots; trace, norm, real embedding. Rational
 points embed injectively and discretely in the adelic unitary group. -/
+
+@[expose] public section
 
 open NumberField InfinitePlace Algebra Classical Finset MeasureTheory Metric IsCMField
   IsTotallyComplex IsTotallyReal

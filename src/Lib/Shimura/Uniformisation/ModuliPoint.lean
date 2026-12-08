@@ -1,5 +1,7 @@
-import Lib.Shimura.ComplexTheta.CanonicalMultiplier
-import Lib.Shimura.Uniformisation.Frames
+module
+
+public import Lib.Shimura.ComplexTheta.CanonicalMultiplier
+public import Lib.Shimura.Uniformisation.Frames
 
 /-! Part of: Complex uniformisation of PEL abelian varieties; Appell–Humbert; finite class number
 (known result; see Lib.Shimura.Uniformisation.AppellHumbert).
@@ -9,6 +11,8 @@ number.
 
 This file: Finite adelic vectors modulo integral ones give the torsion module (E/O)^n. Complex
 points of the unitary Shimura datum, lattices, periods, polarised tori, isomorphisms. -/
+
+@[expose] public section
 
 open Matrix NumberField QuotientAddGroup
 

@@ -1,11 +1,15 @@
-import Lib.Weil.DualPair.PairReal
-import Lib.ClassField.HeckeCharacter.LineParabolic
+module
+
+public import Lib.Weil.DualPair.PairReal
+public import Lib.ClassField.HeckeCharacter.LineParabolic
 
 /-! Part of: Algebraic Hecke characters (type A₀); extension of the quadratic character of a CM
 field (known result; see Lib.ClassField.HeckeCharacter.SplittingCharExists).
 
 This file: Tame Hecke character on determinants of integral adelic points is product of residue
 characters. -/
+
+@[expose] public section
 
 namespace AutChar.HasWeight
 

@@ -1,9 +1,13 @@
-import New.RealPlace.LevelGauge
+module
+
+public import New.RealPlace.LevelGauge
 
 /-! Part of: Tower method: pairings of kernels bounded floor by floor (see
 New.RealPlace.LocalTheorem).
 
 This file: Gauge estimates: flat charts, fibre masses, nearness, supports and weights on floors. -/
+
+@[expose] public section
 
 open Finset Sum HyperbolicBasis ENNReal Function Level Matrix MeasureTheory Place Set Size TraceOne
   MeasureTheory.Measure

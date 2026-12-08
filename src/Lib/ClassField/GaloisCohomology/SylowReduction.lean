@@ -1,5 +1,7 @@
-import Lib.ClassField.GaloisCohomology.CupProduct
-import Lib.ClassField.Places.UnramifiedCharacters
+module
+
+public import Lib.ClassField.GaloisCohomology.CupProduct
+public import Lib.ClassField.Places.UnramifiedCharacters
 
 /-! Part of: Galois cohomology in degrees ≤ 2: Shapiro, Hilbert 90, Kummer, symbols, Herbrand
 quotient (known result; see Lib.ClassField.GaloisCohomology.CyclicNorm).
@@ -7,6 +9,8 @@ quotient (known result; see Lib.ClassField.GaloisCohomology.CyclicNorm).
 This file: Shapiro's lemma in degrees 0–2, corestriction, cor∘res = index, projection formula for
 symbols. Hilbert 90 for continuous cocycles, Kummer cocycles, cup product as cyclic symbol. Sylow
 reduction of H² statements to cyclic steps of prime degree. -/
+
+@[expose] public section
 
 open DFunLike DiscreteModule DistribSMul Fintype Function MulAction NeZero QZ QuotientGroup Set
   Subgroup DiscreteUnits

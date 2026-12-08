@@ -1,4 +1,6 @@
-import Lib.Shimura.IntegralModel.GroupBaseChange
+module
+
+public import Lib.Shimura.IntegralModel.GroupBaseChange
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
@@ -7,6 +9,8 @@ result; see Lib.Shimura.AbelianScheme.ThetaFamily).
 
 This file: Lie algebra via étale charts and square-zero extensions; action matrices; signature
 condition. -/
+
+@[expose] public section
 
 noncomputable section
 

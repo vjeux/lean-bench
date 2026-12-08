@@ -1,5 +1,7 @@
-import Lib.DiscreteSeries.Bessel.UnipotentCoords
-import Lib.DiscreteSeries.Haar.RegularRepL2
+module
+
+public import Lib.DiscreteSeries.Bessel.UnipotentCoords
+public import Lib.DiscreteSeries.Haar.RegularRepL2
 
 /-! Known result: Bessel subgroup of a real unitary group, with coordinates, Haar measure and Bessel
 functions. No Bessel model is constructed in these files. They give only coordinates and
@@ -10,6 +12,8 @@ for the setting, H. Xue, Bessel models for real unitary groups: the tempered cas
 
 This file: Haar measure on unipotent subgroups is Lebesgue in free entries, bi-invariant,
 conjugation-invariant. Haar measures on the real unitary group are σ-finite. -/
+
+@[expose] public section
 
 open Subgroup ENNReal FI Finset Fintype Function Matrix MeasureTheory MeasureTheory.Measure
   Norms.L2Operator

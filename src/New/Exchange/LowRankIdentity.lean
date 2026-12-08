@@ -1,6 +1,8 @@
-import Lib.SiegelWeil.Tower.LargeSideConstantTerm
-import New.Exchange.StandardCoefficients
-import New.Exchange.NonnegativeVanishing
+module
+
+public import Lib.SiegelWeil.Tower.LargeSideConstantTerm
+public import New.Exchange.StandardCoefficients
+public import New.Exchange.NonnegativeVanishing
 
 /-! Part of: Exchange theorem for theta integrals of complementary rank (see
 New.Exchange.ExchangeTheorem).
@@ -8,6 +10,8 @@ New.Exchange.ExchangeTheorem).
 This file: Orbit terms of theta kernel with standard ramified datum at parabolic points. Slice of
 the standard datum factors over the two summands. Equal-rank theta integral is constant; exchange
 identity at top of the tower. -/
+
+@[expose] public section
 
 open Fintype MatMul Matrix MeasureTheory Prod SemilocalField Space WeilData Splitting
 

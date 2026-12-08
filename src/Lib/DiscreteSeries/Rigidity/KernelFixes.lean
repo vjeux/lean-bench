@@ -1,10 +1,14 @@
-import Lib.DiscreteSeries.CuspKernel.SchurOrthogonality
+module
+
+public import Lib.DiscreteSeries.CuspKernel.SchurOrthogonality
 
 /-! Part of: Lowest K-type and Casimir value determine a discrete series coefficient; analytic
 vectors (known result; see Lib.DiscreteSeries.Rigidity.CasimirGrowth).
 
 This file: Discrete series projector on representations: idempotent, fixes highest vectors,
 positivity, kills other K-types. -/
+
+@[expose] public section
 
 open Matrix MeasureTheory ComplexConjugate Complex Norms.L2Operator ComplexOrder GlModule Submodule
   WithLp HCParam

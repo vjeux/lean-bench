@@ -1,5 +1,7 @@
-import New.Exchange.RowsReached
-import New.Exchange.GridFirstColumns
+module
+
+public import New.Exchange.RowsReached
+public import New.Exchange.GridFirstColumns
 
 /-! Crude rows, with integral twisted lifts and bounded conjugates. Forms of level g on the
 indefinite U(Y_0) are spanned by forms whose untwisted chain of
@@ -11,6 +13,8 @@ Integrality of a ratio of Petersson norms, 2006; Grobner–Harris–Lin, Factori
 
 This file: The main result `Data.crude_rows`. Pairings of twisted chains of all rows are multiples
 of the end period. -/
+
+@[expose] public section
 
 open Fintype Function Matrix MeasureTheory Real Space Submodule
 

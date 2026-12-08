@@ -1,4 +1,6 @@
-import Lib.PadicComparison.CrystallineFrobenius.CrystallineCohomology
+module
+
+public import Lib.PadicComparison.CrystallineFrobenius.CrystallineCohomology
 
 /-! Known result: The Hodge–Tate map from Hodge cohomology to p-adic étale cohomology. Only the
 natural multiplicative map into the part of weight h is built here, from the torsor of lifts modulo
@@ -7,6 +9,9 @@ theory for rigid-analytic varieties, Forum Math. Pi 1 (2013), Cor. 1.8; construc
 The Hodge–Tate decomposition via perfectoid spaces, Arizona Winter School 2017, §3.4.
 
 This file: Hodge classes map naturally to vectors of Hodge–Tate weight h in étale cohomology. -/
+
+@[expose] public section
+
 seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
   CategoryTheory.Abelian.Ext.comp CategoryTheory.Abelian.Ext.mk₀ CategoryTheory.Abelian.Ext.homEquiv
   CategoryTheory.Abelian.Ext.mapExactFunctor

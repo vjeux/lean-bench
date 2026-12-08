@@ -1,4 +1,6 @@
-import Lib.Weil.Lift.Staircase
+module
+
+public import Lib.Weil.Lift.Staircase
 
 /-! Set-up for this proof: dictionaries between two encodings of the same objects.
 
@@ -8,6 +10,9 @@ New.Columns.TwistedHeckeType).
 This file: Abstract lift laws mod N; Gauss-sum Hecke operator slides through a chain of lifts.
 Jointly invariant chain of lifts is a plain sum over tuples of classes. Translates with denominator
 N on a pair rewritten as named data modulo N. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 noncomputable section

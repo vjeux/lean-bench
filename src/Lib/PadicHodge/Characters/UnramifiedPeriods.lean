@@ -1,5 +1,7 @@
-import Lib.GaloisRep.Pseudocharacter.FibreSum
-import Lib.PadicHodge.Crystalline.GoodCriterion
+module
+
+public import Lib.GaloisRep.Pseudocharacter.FibreSum
+public import Lib.PadicHodge.Crystalline.GoodCriterion
 
 /-! Part of: Characters with finite image on inertia are potentially crystalline of weight 0 (known
 result; see Lib.PadicHodge.Characters.LocalCharacters).
@@ -10,6 +12,9 @@ This file: Algebra lemma: killing polynomials in all positive degrees give one i
 Finite type, weights, killing polynomials pass to retracts and along open embeddings. Twisting by a
 character keeps goodness, shifts weights, rescales killing polynomials. Potentially unramified
 characters are potentially crystalline, with jumps and Frobenius; Lang for GL_1. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Polynomial Finset Ideal Quotient PiTensorProduct Matrix Topology Multiset

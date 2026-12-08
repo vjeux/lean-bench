@@ -1,8 +1,12 @@
-import Lib.Adelic.Adeles.CoprimeValuation
+module
+
+public import Lib.Adelic.Adeles.CoprimeValuation
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
 This file: Complex embeddings of a totally complex field come in conjugate pairs. -/
+
+@[expose] public section
 
 open NumberField Polynomial ComplexEmbedding InfinitePlace Finset IsTotallyComplex
 

@@ -1,9 +1,13 @@
-import New.Curve.ConjugateGenerator
+module
+
+public import New.Curve.ConjugateGenerator
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 This file: Record of admissible data; names for ranks, weights, the prime sum, the error budget and
 the cost of one direction. -/
+
+@[expose] public section
 
 noncomputable section
 

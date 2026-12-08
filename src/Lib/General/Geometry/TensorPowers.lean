@@ -1,9 +1,13 @@
-import Lib.General.Geometry.ProjectiveSpace
+module
+
+public import Lib.General.Geometry.ProjectiveSpace
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
 This file: Projective embeddings by linear systems: properness, closed immersions, Segre, affine
 charts. Tensor products and powers of line bundles; Segre and Veronese embeddings. -/
+
+@[expose] public section
 
 open AlgebraicGeometry CategoryTheory CommRingCat Finset PointFn Function MvPolynomial ProjSpace
   TopologicalSpace Over

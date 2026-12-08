@@ -1,4 +1,6 @@
-import New.Seesaw.PairTensorData
+module
+
+public import New.Seesaw.PairTensorData
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -6,6 +8,8 @@ Part of: Crude rows: integral twisted lifts and bounded conjugates (see New.Exch
 
 This file: Tuples of matrices, tidy data on paths, and the periods of the staircase. Weights,
 levels, kernels and final period along the definite edges of the grids. -/
+
+@[expose] public section
 
 noncomputable section
 

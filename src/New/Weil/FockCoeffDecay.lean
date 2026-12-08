@@ -1,9 +1,13 @@
-import Lib.Weil.Fock.OscillatorPair
+module
+
+public import Lib.Weil.Fock.OscillatorPair
 
 /-! Part of: Products of theta forms detect all good forms (see New.Rows.Separation).
 
 This file: Explicit degree-uniform decay of Heisenberg matrix coefficients of homogeneous Fock
 vectors. -/
+
+@[expose] public section
 
 open MeasureTheory Real Fintype MvPolynomial Matrix.Norms.L2Operator Heisenberg IsVacuum Rep WithLp
 

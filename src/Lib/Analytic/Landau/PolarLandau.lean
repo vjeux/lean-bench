@@ -1,4 +1,6 @@
-import Lib.General.NumberTheory.QuadFieldSplitting
+module
+
+public import Lib.General.NumberTheory.QuadFieldSplitting
 
 /-! Known result: Landau's lemma on Dirichlet integrals of one sign. The form here allows real
 simple poles of non-negative residue. It concludes that no pole lies right of the exponent of the
@@ -8,6 +10,8 @@ one-sided bound. Source: Montgomery and Vaughan, Multiplicative Number Theory I,
 This file: Landau's lemma for one-sided bounds; Laplace transforms of
 powers; logarithmic derivatives of
 L-functions. -/
+
+@[expose] public section
 
 open ArithmeticFunction DirichletCharacter Complex Set Filter MeasureTheory Metric ProbabilityTheory
   Nat Topology ComplexOrder AnalyticOnNhd Real Calc

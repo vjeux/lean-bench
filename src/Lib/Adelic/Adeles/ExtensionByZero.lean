@@ -1,5 +1,7 @@
-import Lib.Weil.MixedModel.AdelicSum
-import Lib.General.NumberTheory.LocalProduct
+module
+
+public import Lib.Weil.MixedModel.AdelicSum
+public import Lib.General.NumberTheory.LocalProduct
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
@@ -7,6 +9,8 @@ Part of: Adeles of a number field: base change, discreteness and compact quotien
 result; see Lib.Adelic.Adeles.IdeleHilbert90).
 
 This file: Projection of finite adeles to finitely many places has a continuous additive section. -/
+
+@[expose] public section
 
 
 open RestrictedProduct

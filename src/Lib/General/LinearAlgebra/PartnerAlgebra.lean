@@ -1,5 +1,7 @@
-import Lib.General.Topology.LocalDefs
-import Lib.Adelic.Witt.SpaceOperations
+module
+
+public import Lib.General.Topology.LocalDefs
+public import Lib.Adelic.Witt.SpaceOperations
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -8,6 +10,8 @@ Lib.SiegelWeil.Tower.LargeSideConstantTerm).
 
 This file: Primitive matrices extend to bases; partner data and their laws under integral
 matrices. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import Lib.General.Measure.SubgroupIntegral
+module
+
+public import Lib.General.Measure.SubgroupIntegral
 
 /-! Known result: Abstract Hecke operators of a pair (G,K), level eigenspaces and weighted class
 sums. Here the operator of any function on finitely many cosets gK acts on any representation over
@@ -10,6 +12,8 @@ on classical groups, arXiv 1209.2460.
 
 This file: Integral over double cosets as automorphism-weighted class sum; level change; smooth
 vectors. -/
+
+@[expose] public section
 
 noncomputable section
 

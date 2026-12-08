@@ -1,5 +1,7 @@
-import New.Endgame.OneSidedCriterion
-import New.Seesaw.IndexTypes
+module
+
+public import New.Endgame.OneSidedCriterion
+public import New.Seesaw.IndexTypes
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -9,6 +11,8 @@ explicit count of points on a sphere. Source: Shapira, Behrend-type construction
 equations, Acta Arith. 2006, Thm 1 (after Behrend, PNAS 32, 1946).
 
 This file: Admissible data exist for large x; Behrend sets and class-group pigeonhole as inputs. -/
+
+@[expose] public section
 
 
 open Finset Behrend Real Filter NumberField ClassGroup NeZero QuadField

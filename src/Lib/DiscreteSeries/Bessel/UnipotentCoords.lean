@@ -1,5 +1,7 @@
-import Lib.Adelic.Poincare.MiddleGroupEmbedding
-import Lib.DiscreteSeries.Haar.HaarMass
+module
+
+public import Lib.Adelic.Poincare.MiddleGroupEmbedding
+public import Lib.DiscreteSeries.Haar.HaarMass
 
 /-! General lemmas of measure and integration (textbook or folklore).
 
@@ -9,6 +11,8 @@ result; see Lib.DiscreteSeries.Bessel.RealMeasures).
 This file: Names for the real unitary group, frames, coordinates and measures on unipotent
 subgroups. Lebesgue measure on complex matrices in Gauss (LDU) coordinates, with its Jacobian.
 Matrix coordinates for the unipotent and compact subgroups fixing the frame. -/
+
+@[expose] public section
 
 noncomputable section
 

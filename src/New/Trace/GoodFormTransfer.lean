@@ -1,4 +1,6 @@
-import New.Trace.LabelRigidity
+module
+
+public import New.Trace.LabelRigidity
 
 /-! Good forms on different unitary groups have equal traces. On the unitary groups U(Y₀) of the
 rows and U(W_j), the sources of the single lifts, a Hecke eigensystem admits at most one primitive
@@ -8,6 +10,8 @@ supercuspidal at two split places, multiplicity one and unicity of depth-zero ty
 equal Hecke traces follow by a simple trace formula. Related work: Harris–Labesse, Conditional base
 change for unitary groups, 2004; Labesse, Changement de base CM et séries discrètes, 2011; Latham,
 Unicity of types for depth-zero supercuspidal representations, 2017. -/
+
+@[expose] public section
 
 namespace Data
 

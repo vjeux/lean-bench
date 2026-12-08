@@ -1,6 +1,8 @@
-import New.Selmer.RibetCramer
-import New.Selmer.BlocksAndCocycles
-import Lib.General.Algebra.BlockFittingBound
+module
+
+public import New.Selmer.RibetCramer
+public import New.Selmer.BlocksAndCocycles
+public import Lib.General.Algebra.BlockFittingBound
 
 /-! Part of: Ribet's method with congruent blocks and tied auxiliary primes (see
 New.Selmer.RibetElement).
@@ -8,6 +10,9 @@ New.Selmer.RibetElement).
 This file: Fitting ideal of one character contains ∏X_j times a polynomial with bounded
 constant term. Abstract first-order Ribet lemma with congruent blocks, ties and Fitting ideal
 bound. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Submodule Finset IsDiscreteValuationRing fittingIdeal MvPolynomial

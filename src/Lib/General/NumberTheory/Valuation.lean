@@ -1,10 +1,14 @@
-import Lib.General.NumberTheory.QuadField
-import Lib.ClassField.Places.SelmerDefs
+module
+
+public import Lib.General.NumberTheory.QuadField
+public import Lib.ClassField.Places.SelmerDefs
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
 This file: Inertia at p fixes roots of unity of order prime to p. l-adic valuation on the algebraic
 closure; normalised lengths over integer rings. -/
+
+@[expose] public section
 
 open ENNReal IsDiscreteValuationRing NeZero Real ZMod
 

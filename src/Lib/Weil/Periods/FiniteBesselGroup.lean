@@ -1,5 +1,7 @@
-import Lib.General.NumberTheory.UpsilonValues
-import Lib.Weil.Periods.DegreeAndUnipotent
+module
+
+public import Lib.General.NumberTheory.UpsilonValues
+public import Lib.Weil.Periods.DegreeAndUnipotent
 
 /-! Part of: Transfer of Bessel and Fourier–Jacobi periods under a theta lift (one unfolding step)
 (known result; see Lib.Weil.Periods.UnfoldingStep).
@@ -7,6 +9,9 @@ import Lib.Weil.Periods.DegreeAndUnipotent
 This file: Base point of the surviving orbit, shift character, generic Bessel/Fourier-Jacobi
 functions. Graded hermitian matrices, adjoints; Bessel subgroup is unipotent radical times definite
 unitary group. Rational coordinates of finite adelic points; finite parts of the Bessel subgroup. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Fintype Matrix

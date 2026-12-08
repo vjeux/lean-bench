@@ -1,10 +1,14 @@
-import New.RealPlace.LocalTheorem
-import New.RealPlace.ComplexGauge
+module
+
+public import New.RealPlace.LocalTheorem
+public import New.RealPlace.ComplexGauge
 
 /-! Part of: Real-place Bessel integrals: band limits, energy and open-cell bound (see
 New.Filling.FillingData).
 
 This file: Summing the local theorem over shells at C; explicit band bound for forms. -/
+
+@[expose] public section
 
 noncomputable section
 

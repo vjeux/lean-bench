@@ -1,5 +1,7 @@
-import Lib.General.Geometry.ReducedClosure
-import Lib.Shimura.GoodReduction.ThetaOrthogonality
+module
+
+public import Lib.General.Geometry.ReducedClosure
+public import Lib.Shimura.GoodReduction.ThetaOrthogonality
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
@@ -9,6 +11,8 @@ result; see Lib.Shimura.ThetaNormality.RiemannRelation).
 This file: Every point is centre of a rank-one valuation at a dense complex point. Finite products
 of proper schemes over a base are proper. Sup-norm balls of theta functions: powers of balls are
 balls, rank of reduction. -/
+
+@[expose] public section
 
 open Ideal IsLocalRing AlgebraicGeometry CategoryTheory CommRingCat IsIntegrallyClosed Module
   MvPolynomial NNReal Set Valuation ValuativeRel Scheme AlgebraicGeometry.Spec

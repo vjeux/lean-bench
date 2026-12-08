@@ -1,11 +1,16 @@
-import Lib.LocalGL.TaylorWiles.HeckeAlgebra
-import New.Trace.LabelRigidity
-import New.Selmer.LabelledColumns
+module
+
+public import Lib.LocalGL.TaylorWiles.HeckeAlgebra
+public import New.Trace.LabelRigidity
+public import New.Selmer.LabelledColumns
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 This file: An auxiliary pair with apt labels c gives a `BaseLevel` of forms containing the image of
 the idempotent of c. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Space

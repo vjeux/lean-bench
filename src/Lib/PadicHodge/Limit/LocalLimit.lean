@@ -1,4 +1,6 @@
-import Lib.PadicHodge.Limit.HodgeTateProjectors
+module
+
+public import Lib.PadicHodge.Limit.HodgeTateProjectors
 
 /-! Limits of crystalline representations with bounded weights are crystalline. The hypothesis here
 is a uniform limit of traces with unbounded coefficients and ranks, and crystallinity is Liu's
@@ -11,6 +13,8 @@ Wake, C. Wang-Erickson, Deformation conditions for pseudorepresentations, Forum 
 
 This file: Uniform limits of traces keep crystallinity, Hodge-Tate weights and killing
 polynomials. -/
+
+@[expose] public section
 
 attribute [-simp] map_eq_zero isUnit_map_iff
 open Matrix Polynomial MonoidAlgebra Finset Module Metric IsUltrametricDist Submodule Set

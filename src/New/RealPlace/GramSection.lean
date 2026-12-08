@@ -1,9 +1,13 @@
-import New.RealPlace.GramSectionBounds
+module
+
+public import New.RealPlace.GramSectionBounds
 
 /-! Part of: Real-place Bessel integrals: band limits, energy and open-cell bound (see
 New.Filling.FillingData).
 
 This file: Explicit section is unitary and represents every double coset of the open cell. -/
+
+@[expose] public section
 
 
 open Matrix Complex Fin IsHermInvolution MatMul

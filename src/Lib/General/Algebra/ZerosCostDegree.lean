@@ -1,4 +1,6 @@
-import Lib.General.LinearAlgebra.ColumnLattices
+module
+
+public import Lib.General.LinearAlgebra.ColumnLattices
 
 /-! Known result: Combinatorial Nullstellensatz with multiplicity. Over any field, the grid is
 replaced by a set of at least ∏κ(u) points at which each u^κ(u) agrees with a polynomial of lower
@@ -12,6 +14,8 @@ result; see Lib.GLn.SchurModule.MinorBasis).
 This file: Schur modules, Weyl lattices, Fischer product, kernel, Gram form, symmetric powers:
 definitions. High-order vanishing at all points of a complete intersection forces large weighted
 degree. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,9 +1,13 @@
-import Lib.PadicComparison.HodgeTate.HodgeTatePairs
+module
+
+public import Lib.PadicComparison.HodgeTate.HodgeTatePairs
 
 /-! Part of: Hodge–Tate map from Hodge cohomology to p-adic étale cohomology (known result; see
 Lib.PadicComparison.HodgeTate.HodgeTateVectors).
 
 This file: Hodge–Tate map in weight h: definition, naturality, scaling, multiplicativity. -/
+
+@[expose] public section
 
 open AddCommGrpCat CategoryTheory HodgeTatePair Finset TotalH TensorProduct
 

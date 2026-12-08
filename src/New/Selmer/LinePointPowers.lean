@@ -1,4 +1,6 @@
-import New.Selmer.Corepresentable
+module
+
+public import New.Selmer.Corepresentable
 
 /-! Part of: Tied conditions at new primes shrink Selmer groups (see New.Selmer.TwistTheorem).
 
@@ -8,6 +10,8 @@ New.Selmer.RootsOfUnityPoints).
 This file: Mirror lemma: relations isotropic on a coset are few, killed by a scalar difference. One
 polynomial bounds twisted Selmer lengths everywhere, sharply at a chosen point. Points on the line
 through a root of unity are almost roots of unity. -/
+
+@[expose] public section
 
 open Submodule commutatorElement AddMonoidHom Matrix.Module QuotientAddGroup
 

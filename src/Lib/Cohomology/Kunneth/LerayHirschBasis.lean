@@ -1,4 +1,6 @@
-import Lib.Cohomology.ProperBaseChange.PointwiseTests
+module
+
+public import Lib.Cohomology.ProperBaseChange.PointwiseTests
 
 /-! Known result: The Künneth formula over a field for mod-ℓ étale cohomology, in Leray–Hirsch form.
 Here it is stated only over the special fibre of an absolutely integrally closed local domain. A
@@ -7,6 +9,9 @@ over every test ring of the special fibre. Source: SGA 4; Milne, Étale Cohomolo
 
 This file: Künneth in Leray–Hirsch form over the special fibre, passed from geometric points to
 tests. -/
+
+@[expose] public section
+
 seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
   CategoryTheory.Abelian.Ext.comp CategoryTheory.Abelian.Ext.mk₀ CategoryTheory.Abelian.Ext.homEquiv
   CategoryTheory.Abelian.Ext.mapExactFunctor

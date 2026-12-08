@@ -1,4 +1,6 @@
-import Lib.Shimura.CongruenceRelation.KernelReduction
+module
+
+public import Lib.Shimura.CongruenceRelation.KernelReduction
 
 /-! Part of: Deformations of the PEL object have at most n-1 parameters (known result; see
 Lib.Shimura.Deformation.TangentBound).
@@ -6,6 +8,8 @@ Lib.Shimura.Deformation.TangentBound).
 This file: Linear functions on w-torsion with zero differential span at most n-1 dimensions.
 Absolute Frobenius of a scheme; pull-back of line bundles is a power. Drinfeld's lifting lemma for
 first-order deformations of the abelian object. -/
+
+@[expose] public section
 
 open Algebra Polynomial AlgebraicGeometry CategoryTheory Fintype IsAlgClosed LinearMap minpoly
   specOver Module Submodule RingHom TrivSqZeroExt Ideal Quotient FiniteField IsLocalRing

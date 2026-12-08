@@ -1,5 +1,7 @@
-import Lib.PadicHodge.PeriodRings.CpIntegers
-import Lib.ClassField.Places.UnramifiedCharacters
+module
+
+public import Lib.PadicHodge.PeriodRings.CpIntegers
+public import Lib.ClassField.Places.UnramifiedCharacters
 
 /-! Part of: Hilbert ramification theory for infinite Galois extensions; ideles and ideal classes
 (known result; see Lib.ClassField.Places.LocalFrobenius).
@@ -9,6 +11,8 @@ Lib.PadicHodge.TateSen.NearOne).
 
 This file: Ax-Sen-Tate: fixed points in C_p are limits of fixed algebraic numbers. Decomposition
 group identified with Galois group of the p-adic completion (Krasner). -/
+
+@[expose] public section
 
 open Nat Polynomial Finset InfiniteGalois IntermediateField IsAlgClosed IsPrimitiveRoot
   IsUltrametricDist Multiset Padic PadicComplex Real UniformSpace.Completion

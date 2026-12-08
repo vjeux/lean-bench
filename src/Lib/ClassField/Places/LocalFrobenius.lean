@@ -1,5 +1,7 @@
-import Lib.General.Groups.ArtinDefs
-import Lib.ClassField.Places.Places
+module
+
+public import Lib.General.Groups.ArtinDefs
+public import Lib.ClassField.Places.Places
 
 /-! Known result: Hilbert ramification theory for infinite Galois extensions; ideles and ideal
 classes. Here places are valuation rings of an algebraic closure acted on by an abstract profinite
@@ -10,6 +12,8 @@ Project, tag 09EE.
 
 This file: Uniformisers and the normalised rational valuation on the algebraic closure of a local
 field. Frobenius exists and, with inertia, topologically generates a local Galois group. -/
+
+@[expose] public section
 
 open FiniteField Classical Finset Fint Ideal IsDiscreteValuationRing IsLocalRing MulAction
   MulSemiringAction Subgroup Valuation Ideal.Quotient

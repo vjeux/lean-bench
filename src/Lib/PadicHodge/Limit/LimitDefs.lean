@@ -1,10 +1,14 @@
-import Lib.PadicHodge.Crystalline.HodgeTateFrame
+module
+
+public import Lib.PadicHodge.Crystalline.HodgeTateFrame
 
 /-! Part of: Limits of crystalline representations with bounded weights are crystalline (known
 result; see Lib.PadicHodge.Limit.LocalLimit).
 
 This file: A_max periods embed in B_max periods; crystalline with weights in [0,h]; bundled
 representations. -/
+
+@[expose] public section
 
 
 open TensorProduct Module

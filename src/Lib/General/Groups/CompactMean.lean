@@ -1,8 +1,12 @@
-import Lib.Adelic.Hecke.ClassMean
+module
+
+public import Lib.Adelic.Hecke.ClassMean
 
 /-! General lemmas of group theory (textbook or folklore).
 
 This file: Smooth and unitary representations; averaging projector over a compact subgroup. -/
+
+@[expose] public section
 
 noncomputable section
 

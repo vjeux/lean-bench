@@ -1,4 +1,6 @@
-import Lib.CM.Genus.QuadraticZeta
+module
+
+public import Lib.CM.Genus.QuadraticZeta
 
 /-! Heights of families indexed by ℓ-adic embeddings; product formula. A height bound is defined,
 through one auxiliary nonzero number, for families of complex numbers indexed by the isomorphisms of
@@ -9,6 +11,8 @@ vectoriels adéliques, 2006; Bombieri–Gubler, Heights in Diophantine Geometry,
 Conrad, Zorn's lemma and some applications II, notes.
 
 This file: Heights of families indexed by ℓ-adic embeddings: additivity and product formula. -/
+
+@[expose] public section
 
 open Filter Finset IntermediateField Module Real AdjoinSimple
 

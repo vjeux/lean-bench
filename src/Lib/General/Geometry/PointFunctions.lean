@@ -1,9 +1,13 @@
-import Lib.General.Geometry.ReducedClosure
+module
+
+public import Lib.General.Geometry.ReducedClosure
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
 This file: Regular functions via functor of points: evaluation, gluing, fpqc descent of
 functions. -/
+
+@[expose] public section
 
 
 open CategoryTheory AlgebraicGeometry TopologicalSpace.Opens Scheme TopCat.Presheaf Hom Spec

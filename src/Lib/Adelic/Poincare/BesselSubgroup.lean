@@ -1,4 +1,6 @@
-import Lib.DiscreteSeries.Bruhat.FloorGroups
+module
+
+public import Lib.DiscreteSeries.Bruhat.FloorGroups
 
 /-! Known result: Poincaré series along a Bessel subgroup with unfolding, and unipotent strong
 approximation. Here the series is built from a Bessel function cut off by a weight for the
@@ -9,6 +11,9 @@ number theory (1994) §7.1; for the set-up, W. T. Gan, B. Gross, D. Prasad, Ast�
 
 This file: Bessel subgroup S=UH of a unitary group: normality, factorisation, additive simple-root
 character. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 variable {R : Type} [CommRing R] [StarRing R] {𝔰 : Shape} {T : 𝔰.Form R} {h u : T.G}

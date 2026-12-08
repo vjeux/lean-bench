@@ -1,9 +1,13 @@
-import Lib.Adelic.CuspForms.BaseLevel
+module
+
+public import Lib.Adelic.CuspForms.BaseLevel
 
 /-! Part of: Taylor–Wiles freeness at auxiliary primes, up to the orders of the stabilisers (known
 result; see Lib.LocalGL.TaylorWiles.AuxPlaceOperators).
 
 This file: Algebra of scalar systems preserving integral forms, its action and closedness. -/
+
+@[expose] public section
 
 open Gf LinearMap Module Submodule
 

@@ -1,4 +1,6 @@
-import Lib.Shimura.Uniformisation.UniformisationExists
+module
+
+public import Lib.Shimura.Uniformisation.UniformisationExists
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
@@ -8,6 +10,8 @@ result; see Lib.Shimura.ThetaModuli.UniversalFamily).
 This file: Schematic density of points passes to stalks and to fibre products. Coordinates locally
 regular combinations of a linear system form a system of same class. Closure of theta points over
 the base is flat with reduced fibres. -/
+
+@[expose] public section
 
 section
 

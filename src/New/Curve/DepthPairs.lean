@@ -1,10 +1,14 @@
-import New.Data.Weights
-import New.Curve.LiveSum
+module
+
+public import New.Data.Weights
+public import New.Curve.LiveSum
 
 /-! Part of: Some jet is no more divisible than predicted (see New.Rows.GluedFormTheta).
 
 This file: Choice of admissible pairs and numerical bound against the predicted valuation F(p).
 Pairs construction: Frobenius couplings force a large coefficient on six copies. -/
+
+@[expose] public section
 
 open Nat Finset Parameters Real
 variable {P} (D : Data P) {p : ℕ}

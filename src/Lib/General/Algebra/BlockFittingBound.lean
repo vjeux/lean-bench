@@ -1,10 +1,14 @@
-import Lib.General.Algebra.GeneralisedIndex
-import Lib.General.Algebra.FittingDuality
-import Lib.CM.LocalHeight.IsogenyIntegrality
+module
+
+public import Lib.General.Algebra.GeneralisedIndex
+public import Lib.General.Algebra.FittingDuality
+public import Lib.CM.LocalHeight.IsogenyIntegrality
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
 This file: Fitting ideal bounded by a length over a DVR, through a matrix algebra quotient. -/
+
+@[expose] public section
 
 open IsDiscreteValuationRing Matrix Module Submodule Fintype Ideal LinearMap
 

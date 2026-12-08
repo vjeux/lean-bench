@@ -1,5 +1,7 @@
-import New.Curve.JetDivisibility
-import New.Columns.ChainValuation
+module
+
+public import New.Curve.JetDivisibility
+public import New.Columns.ChainValuation
 
 /-! Set-up for this proof: dictionaries between two encodings of the same objects.
 
@@ -9,6 +11,9 @@ New.Columns.TwistedHeckeType).
 This file: Column level at N read as conjugated mirabolic group; restriction keeps valuation, size.
 Index bound at N for preimage of the lattice under the Gauss-sum operator power. Splitting
 characters of the chain: unramified above the level prime, double splitting. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Finset Fintype Gf IsSplitLevel Matrix NeZero Valued WithZero Equiv

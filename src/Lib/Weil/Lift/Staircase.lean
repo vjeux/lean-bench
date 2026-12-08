@@ -1,5 +1,7 @@
-import Lib.Weil.Lift.Edge
-import Lib.ClassField.HeckeCharacter.LevelModulus
+module
+
+public import Lib.Weil.Lift.Edge
+public import Lib.ClassField.HeckeCharacter.LevelModulus
 
 /-! Known result: harmonic highest vectors for (U(p,q), U(n)) give holomorphic vectors. Only one
 direction is proved, namely that harmonic highest vectors, such as products of leading minors, have
@@ -14,6 +16,8 @@ This file: Holomorphic Fock vectors and kernels; automorphic functions of a leve
 Dictionary between residue-matrix functions, moduli and named Weil data; finite Fourier expansion. A
 rapidly decreasing function of a level times a theta kernel keeps both properties. Products of
 minors are joint harmonic highest vectors for (U(p,q), U(n)), Kashiwara–Vergne. -/
+
+@[expose] public section
 
 open Ideal Int Finset Function MeasureTheory Modulus NumberField FockDualPair Space
 

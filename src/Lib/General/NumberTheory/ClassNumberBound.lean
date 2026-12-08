@@ -1,8 +1,12 @@
-import Lib.General.NumberTheory.ProcyclicImage
+module
+
+public import Lib.General.NumberTheory.ProcyclicImage
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
 This file: Crude bound for the class number by degree and discriminant. -/
+
+@[expose] public section
 
 open NumberField Ideal Module Set Real Nat
 

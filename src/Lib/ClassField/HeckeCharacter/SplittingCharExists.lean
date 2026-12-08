@@ -1,4 +1,6 @@
-import Lib.ClassField.Global.CMNorms
+module
+
+public import Lib.ClassField.Global.CMNorms
 
 /-! Known result: Algebraic Hecke characters (type A₀) and the extension of the quadratic character
 of a CM field. The result is stated here for tamely ramified characters of the norm-one torus of a
@@ -8,6 +10,8 @@ of the idèle-class group of an algebraic number-field, Tokyo–Nikko symposium 
 A. Raghuram, Notes on the arithmetic of Hecke L-functions, arXiv:2207.03399, §4.
 
 This file: Existence of an unramified splitting Hecke character of a CM field. -/
+
+@[expose] public section
 
 open NumberField Units Finset Complex ComplexOrder Embeddings Circle Function Submonoid
 

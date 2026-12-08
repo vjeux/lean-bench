@@ -1,4 +1,6 @@
-import Lib.ClassField.GreenbergWiles.ProjectiveCount
+module
+
+public import Lib.ClassField.GreenbergWiles.ProjectiveCount
 
 /-! Known result: Greenberg–Wiles formula, as a lower bound for the dual side. Only this lower bound
 is proved, under a hypothesis of a central element acting without fixed vectors. The dual Selmer
@@ -8,6 +10,8 @@ Thm 2.18–2.19; A. Wiles, Ann. of Math. 141 (1995), Prop. 1.6; J. S. Milne, Ari
 Theorems, I 4.10, 5.1; L. Washington, Galois cohomology (1997), Thm 2.
 
 This file: Bound on trivialised cocycles when a central element acts without fixed vectors. -/
+
+@[expose] public section
 
 open NumberField Function Set Classical Nat DiscreteModule trivialisedCocycles Quotient Subgroup
   commutatorElement Fint

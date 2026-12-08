@@ -1,8 +1,12 @@
-import New.Exchange.TriangleArrows
+module
+
+public import New.Exchange.TriangleArrows
 
 /-! Part of: Injectivity and norm of a chain of theta lifts (see New.Exchange.TriangleArrows).
 
 This file: Chain of theta lifts is injective; its inner product and level index count. -/
+
+@[expose] public section
 
 namespace Data
 

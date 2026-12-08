@@ -1,12 +1,16 @@
-import New.Exchange.CrudeRows
-import New.Endgame.ShortAndEnough
-import New.Selmer.FitTwistsExist
-import New.Rows.LiftVolumeHeight
+module
+
+public import New.Exchange.CrudeRows
+public import New.Endgame.ShortAndEnough
+public import New.Selmer.FitTwistsExist
+public import New.Rows.LiftVolumeHeight
 
 /-! Part of: The inequality (⋆): upper bound for weighted non-split primes (see New.Main).
 
 This file: Theorem C (`Data.integral_forms_long`: a lower bound for the covolume of the lifts of an
 almost spanning family of small index), and the family given by Theorems A and B. -/
+
+@[expose] public section
 
 open Finset LinearMap Real Submodule LevelPlaces.LevelForm
 

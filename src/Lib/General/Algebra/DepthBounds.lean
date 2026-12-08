@@ -1,4 +1,6 @@
-import Lib.General.Algebra.JetChainRule
+module
+
+public import Lib.General.Algebra.JetChainRule
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
@@ -7,6 +9,8 @@ group.
 
 This file: Coefficients of substituted p-adic series; bounds by products over columns; lowest
 terms. -/
+
+@[expose] public section
 
 open Finset _root_.Nat Fin Finsupp IsUltrametricDist MvPowerSeries
 

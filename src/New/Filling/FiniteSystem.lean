@@ -1,10 +1,15 @@
-import New.Filling.FixedLines
-import Lib.SiegelWeil.OneVector.OneVector
+module
+
+public import New.Filling.FixedLines
+public import Lib.SiegelWeil.OneVector.OneVector
 
 /-! Part of: Phase sums are sharply dominated by local Bessel kernels (see New.Filling.Moments).
 
 This file: One-sided Siegel formula at T; top kernel dominates phase sums nearly sharply. Finite
 places carry a local system with sharp bottom value and frequency bounds. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Complex ENNReal Filter Finset Matrix MeasureTheory NNReal OpenAddSubgroup IntegralPlace

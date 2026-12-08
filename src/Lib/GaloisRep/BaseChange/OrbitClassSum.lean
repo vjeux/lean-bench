@@ -1,6 +1,8 @@
-import Lib.Adelic.Hecke.ClassMean
-import Lib.GaloisRep.Hilbert90.UnitaryHilbert90
-import Lib.Adelic.Adeles.LocalComponents
+module
+
+public import Lib.Adelic.Hecke.ClassMean
+public import Lib.GaloisRep.Hilbert90.UnitaryHilbert90
+public import Lib.Adelic.Adeles.LocalComponents
 
 /-! Auxiliary definitions and lemmas for base change (norm roots, matching pairs and cocycle
 splitting for unitary matrices, a CM-field lemma), plus one general group-action lemma on class sums
@@ -12,6 +14,9 @@ Part of: Cyclic base change of prime degree for definite unitary groups (weak li
 This file: Polynomial roots inverting the norm, matched pairs of test functions, splitting of
 cocycles. Matching of unit functions at a principal tame level. Units with invertible skew part.
 Class sum of orbit counts equals the mass of the stabiliser's classes. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 section

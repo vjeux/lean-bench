@@ -1,4 +1,6 @@
-import Lib.PadicHodge.Limit.LimitDefs
+module
+
+public import Lib.PadicHodge.Limit.LimitDefs
 
 /-! Part of: Potentially crystalline representations, Hodge–Tate weights, Weil–Deligne Frobenius
 (known result; see Lib.PadicHodge.Crystalline.RegularityFrobenius).
@@ -6,6 +8,8 @@ import Lib.PadicHodge.Limit.LimitDefs
 This file: Diagonal Galois action on B tensor T written in matrix coordinates. Crystalline cocycles:
 functoriality, coboundaries, cocycle rule, saturation. Hodge–Tate weights under base change, twists,
 duals, subobjects, restriction of scalars. -/
+
+@[expose] public section
 
 noncomputable section
 

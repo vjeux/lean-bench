@@ -1,4 +1,6 @@
-import Lib.LocalGL.Green.InductionMean
+module
+
+public import Lib.LocalGL.Green.InductionMean
 
 /-! Part of: The Brauer lift is a virtual character; cuspidal times Steinberg is induced from a
 torus (known result; see Lib.LocalGL.Green.CuspidalInnerProduct).
@@ -9,6 +11,8 @@ Lib.LocalGL.Green.LabelDegree).
 This file: Adjoint of multiplication; it is a derivation for cuspidal functions (Zelevinsky). Möbius
 function (Steinberg) lives on semisimple classes; minus the Brauer lift divided by `constOne` is
 cuspidal. -/
+
+@[expose] public section
 
 attribute [local simp] Finset.mul_sum Hall.IsCuspidal Hall.blockAverage_of_dim_eq_zero
   Hall.rankInner Hall.skew

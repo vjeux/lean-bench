@@ -1,11 +1,15 @@
-import Lib.General.Geometry.LocalTerms
-import Lib.PadicHodge.PeriodRings.Ainf
+module
+
+public import Lib.General.Geometry.LocalTerms
+public import Lib.PadicHodge.PeriodRings.Ainf
 
 /-! Part of: Crystalline comparison: p-adic étale cohomology with good reduction is crystalline
 (known result; see Lib.PadicComparison.Crystalline.CrystallineClasses).
 
 This file: Divided power ideal, p-complete torsion-free algebras, reduction modulo divided
 powers. -/
+
+@[expose] public section
 
 
 open CategoryTheory ObjectProperty Ideal Nat Finset

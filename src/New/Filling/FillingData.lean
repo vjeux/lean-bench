@@ -1,8 +1,10 @@
-import New.RealPlace.BandLimits
-import New.RealPlace.BesselCut
-import New.Exchange.SteepParameters
-import New.Filling.ColumnCoords
-import New.Rows.LineCoordinates
+module
+
+public import New.RealPlace.BandLimits
+public import New.RealPlace.BesselCut
+public import New.Exchange.SteepParameters
+public import New.Filling.ColumnCoords
+public import New.Rows.LineCoordinates
 
 /-! Band limits, energy and open-cell bound for real-place Bessel integrals. At a real place,
 integrals of a Bessel function on an indefinite unitary group against its translates have bounded
@@ -17,6 +19,8 @@ This file: A polynomial identity that splits a product of determinants (used in
 New.Rows.Separation). Existence of a Bessel
 system with tail, Schur and band bounds for the data. Builds the filling record from the global
 data, with chosen Bessel systems. -/
+
+@[expose] public section
 
 open Matrix MvPolynomial Finset Filling MatrixOrder MeasureTheory Norms.L2Operator
 

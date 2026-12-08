@@ -1,5 +1,7 @@
-import Lib.General.LinearAlgebra.CommonEigenvectors
-import Lib.Weil.Unramified.HeckeGL
+module
+
+public import Lib.General.LinearAlgebra.CommonEigenvectors
+public import Lib.Weil.Unramified.HeckeGL
 
 /-! Part of: Commutativity of the spherical Hecke algebra of GL_n; Eichler commutation relation
 (known result; see Lib.General.LinearAlgebra.ColumnLattices).
@@ -8,6 +10,8 @@ This file: Spherical Hecke operators at split places commute, are adjoint, and a
 diagonalisable. Weights, Hecke polynomials, eigenforms, labels and expected Hodge-Tate jumps. Hecke
 polynomial at a split place, as operator; spherical eigenvectors. Lifts of finite reductions to K;
 action of normalising finite group on level vectors. -/
+
+@[expose] public section
 
 section
 

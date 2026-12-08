@@ -1,8 +1,12 @@
-import Lib.Adelic.Unitary.CongruenceLevel
+module
+
+public import Lib.Adelic.Unitary.CongruenceLevel
 
 /-! General lemmas of group theory (textbook or folklore).
 
 This file: Cyclic subrepresentation of a vector; subrepresentation of smooth vectors. -/
+
+@[expose] public section
 
 variable {G V} [Group G] [AddCommGroup V] [Module ℂ V] (ρ : Representation ℂ G V)
 

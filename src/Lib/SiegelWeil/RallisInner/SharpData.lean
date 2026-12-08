@@ -1,7 +1,9 @@
-import Lib.General.Groups.IndexOfProduct
-import Lib.Weil.DualPair.Flip
-import Lib.Weil.Lift.Staircase
-import Lib.SiegelWeil.Formula.SiegelWeilFormula
+module
+
+public import Lib.General.Groups.IndexOfProduct
+public import Lib.Weil.DualPair.Flip
+public import Lib.Weil.Lift.Staircase
+public import Lib.SiegelWeil.Formula.SiegelWeilFormula
 
 /-! Known result: Rallis inner product formula by doubling. Only Weil's range is treated here, and
 the forms are rapidly decreasing, not cuspidal. The boundary orbits are removed by the test datum,
@@ -31,6 +33,9 @@ This file: Doubling: inner product of theta lifts as integral of matrix coeffici
 Reversing a pair: kernel equals reversed kernel with finite Fourier transformed datum. Lifts and
 descents between discrete series types for families of characters; other polynomials scale. Rank-one
 unramified doubling sum as Euler factor; sharpness of level data. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 noncomputable section

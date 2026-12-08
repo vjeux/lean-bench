@@ -1,4 +1,6 @@
-import Lib.General.Groups.IrreducibleCharacters
+module
+
+public import Lib.General.Groups.IrreducibleCharacters
 
 /-! Part of: Green's characters of GL_n(F_q) and the parabolic-induction ring (known result; see
 Lib.LocalGL.Green.LabelDegree).
@@ -8,6 +10,8 @@ means. Class functions under parabolic induction form a commutative ring; consta
 invertible. Block means (coproduct), cuspidality, inner product, adjoints, Brauer lift, cuspidal
 function. Group order times a central idempotent of the group algebra is a character. Mackey
 formula: block means are multiplicative for parabolic induction. -/
+
+@[expose] public section
 
 noncomputable section
 

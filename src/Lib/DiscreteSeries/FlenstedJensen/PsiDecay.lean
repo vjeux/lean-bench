@@ -1,9 +1,13 @@
-import Lib.General.LinearAlgebra.BlockDiagonalDet
+module
+
+public import Lib.General.LinearAlgebra.BlockDiagonalDet
 
 /-! Part of: Flensted-Jensen's function: coefficient of the lowest K-type of a discrete series
 (known result; see Lib.DiscreteSeries.FlenstedJensen.KTypeProjection).
 
 This file: Decay of the coefficient like (2/‖g‖)^h, constant free of the parameter. -/
+
+@[expose] public section
 
 
 open Matrix MeasureTheory Finset Real ComplexOrder Norms.L2Operator PosDef U

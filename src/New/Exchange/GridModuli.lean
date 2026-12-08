@@ -1,11 +1,15 @@
-import New.Selmer.FitTwists
-import New.Rows.LineCoordinates
+module
+
+public import New.Selmer.FitTwists
+public import New.Rows.LineCoordinates
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 This file: Lifts are killed by the Hecke polynomial at smallest root; real data exist. Orders,
 weights, gaps and numerical bounds for the proof's spaces. Support of the proof's moduli and
 tameness of its characters. -/
+
+@[expose] public section
 
 variable {E r n} [Field E] [CMType E] [Fintype r] [Fintype n] {O : AuxPair E r n} {w}
   (hw : _ ≠ w) (hS : w ∉ O.places.conjClosure) {P} (D : Data P) (j :

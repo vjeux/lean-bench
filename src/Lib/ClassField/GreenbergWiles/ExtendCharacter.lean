@@ -1,5 +1,7 @@
-import Lib.ClassField.Places.CyclotomicCharacter
-import Lib.ClassField.GaloisCohomology.CupProduct
+module
+
+public import Lib.ClassField.Places.CyclotomicCharacter
+public import Lib.ClassField.GaloisCohomology.CupProduct
 
 /-! Part of: Greenberg–Wiles formula, as a lower bound for the dual side (known result; see
 Lib.ClassField.GreenbergWiles.GreenbergWilesBound).
@@ -9,6 +11,8 @@ Part of: Galois cohomology in degrees ≤ 2: Shapiro, Hilbert 90, Kummer, symbol
 
 This file: Herbrand-type index; counting equivariant maps from a lattice to a projective module.
 Tate's index formula for the Herbrand quotient of a prime-order action. -/
+
+@[expose] public section
 
 open Module Nat Submodule AddSubgroup Fint Function LinearMap Matrix MonoidAlgebra Representation
 

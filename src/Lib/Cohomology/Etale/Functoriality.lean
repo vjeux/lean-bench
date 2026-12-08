@@ -1,9 +1,13 @@
-import Lib.Cohomology.Etale.Defs
+module
+
+public import Lib.Cohomology.Etale.Defs
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
 
 This file: Functoriality of Ext of abelian presheaves in both variables and along exact functors. -/
+
+@[expose] public section
 
 noncomputable section
 

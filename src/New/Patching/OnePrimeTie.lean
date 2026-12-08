@@ -1,7 +1,9 @@
-import New.Patching.OnePrime
-import New.Selmer.RibetFirstOrder
-import Lib.GaloisRep.LocalGlobal.TypeFrobenius
-import Lib.LocalGL.TaylorWiles.AuxPlaceOperators
+module
+
+public import New.Patching.OnePrime
+public import New.Selmer.RibetFirstOrder
+public import Lib.GaloisRep.LocalGlobal.TypeFrobenius
+public import Lib.LocalGL.TaylorWiles.AuxPlaceOperators
 
 /-! Deformed trace at one auxiliary level bounds the denominator. At one deep auxiliary level the
 trace to the old level is deformed in parameters, one per prime, tying tame inertia to Frobenius,
@@ -22,6 +24,8 @@ l-adic lifts (Lemma 3.1.3, §3.4), 2008.
 
 This file: Tie at each new prime; top coefficient of Ribet's element clears the projection's
 denominator. -/
+
+@[expose] public section
 
 open Function Nat Algebra ComplexOrder Fint Fintype Group Module MonoidHom Pi Polynomial Submodule
 

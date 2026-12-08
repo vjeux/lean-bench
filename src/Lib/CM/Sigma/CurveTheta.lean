@@ -1,6 +1,8 @@
-import Lib.Shimura.ComplexTheta.CanonicalMultiplier
-import Lib.General.NumberTheory.QuadFieldSplitting
-import Lib.CM.Sigma.SigmaFunction
+module
+
+public import Lib.Shimura.ComplexTheta.CanonicalMultiplier
+public import Lib.General.NumberTheory.QuadFieldSplitting
+public import Lib.CM.Sigma.SigmaFunction
 
 /-! Known result: sigma and theta functions of a lattice, addition and doubling formulas, and
 uniformisation. Here sigma is the odd section of a canonical factor of automorphy rather than a
@@ -18,6 +20,8 @@ the imaginary quadratic integer ring; stability under conjugation. Lattice invar
 discriminant; uniformisation of elliptic curves. CM lattices correspond to scaled fractional ideals;
 existence and area formula. Theta function shifted by a two-torsion point: cubic, addition,
 doubling, multiplier. -/
+
+@[expose] public section
 
 noncomputable section
 

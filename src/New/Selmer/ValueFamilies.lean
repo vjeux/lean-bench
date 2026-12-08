@@ -1,6 +1,8 @@
-import New.Selmer.Corepresentable
-import New.Rows.Carrier
-import New.Selmer.AptTuples
+module
+
+public import New.Selmer.Corepresentable
+public import New.Rows.Carrier
+public import New.Selmer.AptTuples
 
 /-! Set-up for this proof: general results applied to the objects of this proof.
 
@@ -15,6 +17,8 @@ place multiplies by Euler factors.
 
 This file: Group-ring interpolation of twisted Hecke values, carried to the Galois side as
 families. -/
+
+@[expose] public section
 
 open AutChar AlgHeckeChar Complex Data Finset HeckeChar Matrix
 

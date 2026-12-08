@@ -1,5 +1,7 @@
-import Lib.General.Geometry.ConstantFunctions
-import Lib.Cohomology.ProperBaseChange.ProperBaseChange
+module
+
+public import Lib.General.Geometry.ConstantFunctions
+public import Lib.Cohomology.ProperBaseChange.ProperBaseChange
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
@@ -7,6 +9,8 @@ Part of: Descent of torsion étale cohomology along v-covers; excision, transfer
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
 
 This file: A proper scheme has closed diagonal and valuative lifting from one affine atlas. -/
+
+@[expose] public section
 
 open CategoryTheory Limits AlgebraicGeometry CommRingCat Scheme Spec terminal Ideal TopologicalSpace
   PrimeSpectrum Set Cofan.IsColimit IsOpenImmersion Fintype prod

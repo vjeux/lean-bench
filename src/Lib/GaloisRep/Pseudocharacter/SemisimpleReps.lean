@@ -1,10 +1,14 @@
-import Lib.General.LinearAlgebra.CommonEigenvectors
+module
+
+public import Lib.General.LinearAlgebra.CommonEigenvectors
 
 /-! Part of: Pseudocharacters, Brauer–Nesbitt, Clifford; compact subgroups of GL_n stabilise a
 lattice (known result; see Lib.GaloisRep.Pseudocharacter.FibreSum).
 
 This file: Wedderburn tools, Brauer-Nesbitt, Clifford, representation from a trace, continuity from
 the trace. -/
+
+@[expose] public section
 
 open Algebra ConjAct Fintype IsArtinianRing LinearMap Matrix Pi Submodule Units
 

@@ -1,10 +1,14 @@
-import Lib.Weil.Construction.AdelicHeisenberg
+module
+
+public import Lib.Weil.Construction.AdelicHeisenberg
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
 
 This file: Finite adelic Heisenberg group, self-dual lattice, additive character, semicharacter and
 vacuum. -/
+
+@[expose] public section
 
 noncomputable section
 

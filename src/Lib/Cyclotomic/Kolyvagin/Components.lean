@@ -1,4 +1,6 @@
-import Lib.ClassField.Places.Conjugation
+module
+
+public import Lib.ClassField.Places.Conjugation
 
 /-! Part of: Stickelberger annihilation and Kolyvagin–Rubin bound for odd twisted components (known
 result; see Lib.Cyclotomic.Kolyvagin.ComponentBound).
@@ -8,6 +10,8 @@ Part of: Galois cohomology in degrees ≤ 2: Shapiro, Hilbert 90, Kummer, symbol
 
 This file: Locally constant cocycles for a character with vanishing conditions; the odd
 component. -/
+
+@[expose] public section
 
 variable {O} [CommRing O] {N} (l e : ℕ) [NeZero N] [Fact l.Prime] [Algebra ℤ_[l] O]
   (ψ : DirichletCharacter O N)

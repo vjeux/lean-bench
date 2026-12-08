@@ -1,10 +1,14 @@
-import Lib.DiscreteSeries.FlenstedJensen.PsiSmooth
-import Lib.General.LinearAlgebra.SmoothMatrices
+module
+
+public import Lib.DiscreteSeries.FlenstedJensen.PsiSmooth
+public import Lib.General.LinearAlgebra.SmoothMatrices
 
 /-! Part of: Flensted-Jensen's function: coefficient of the lowest K-type of a discrete series
 (known result; see Lib.DiscreteSeries.FlenstedJensen.KTypeProjection).
 
 This file: Flensted-Jensen's function is a Casimir eigenfunction with value |λ|²−|ρ|². -/
+
+@[expose] public section
 
 
 open Matrix Filter Norms.L2Operator ContinuousMap GlModule U HCParam

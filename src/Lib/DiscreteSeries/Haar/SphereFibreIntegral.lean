@@ -1,9 +1,13 @@
-import Lib.DiscreteSeries.Haar.HaarColumnChart
+module
+
+public import Lib.DiscreteSeries.Haar.HaarColumnChart
 
 /-! Part of: Haar measure of U(J) in Cayley coordinates, volume of U(n), polynomial volume growth
 (known result; see Lib.DiscreteSeries.Haar.RegularRepL2).
 
 This file: Integrating one row and column of the Cayley density gives sphere volume. -/
+
+@[expose] public section
 
 open Matrix MeasureTheory Real Complex Fintype Haar Subtype
 

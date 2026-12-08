@@ -1,10 +1,14 @@
-import Lib.Shimura.Uniformisation.LieExponential
+module
+
+public import Lib.Shimura.Uniformisation.LieExponential
 
 /-! Part of: Frobenius' dimension formula and irreducibility of the theta group (known result; see
 Lib.Shimura.ComplexTheta.ThetaDimension).
 
 This file: Canonical semicharacter from an endomorphism b with b + b* = 1 for the Riemann form;
 normalised translations and their cocycle. -/
+
+@[expose] public section
 
 noncomputable section
 

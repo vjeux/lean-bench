@@ -1,6 +1,8 @@
-import Lib.General.Groups.ArtinDefs
-import Lib.Adelic.Adeles.IdeleHilbert90
-import Lib.Adelic.Adeles.RationalPoints
+module
+
+public import Lib.General.Groups.ArtinDefs
+public import Lib.Adelic.Adeles.IdeleHilbert90
+public import Lib.Adelic.Adeles.RationalPoints
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
@@ -14,6 +16,8 @@ This file: Ideles to ideals and class group; large S; open subgroups that contai
 ideles of totally positive elements have finite index.
 Dirichlet–Chevalley–Hasse S-unit theorem: finite generation and rank. Norm map on finite adeles of
 an extension and its basic properties. -/
+
+@[expose] public section
 
 open Algebra FractionalIdeal Function Module NumberField Subgroup Valued WithZero
   IsDedekindDomain.FiniteAdeleRing IsDedekindDomain.HeightOneSpectrum NumberField.Units

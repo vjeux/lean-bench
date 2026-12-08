@@ -1,4 +1,6 @@
-import Lib.Adelic.Adeles.AdeleSelfDual
+module
+
+public import Lib.Adelic.Adeles.AdeleSelfDual
 
 /-! Known result: self-duality of a number field in its adeles, strong approximation, and the
 Poisson inequality. The file treats totally complex fields, for which the field is its own
@@ -7,6 +9,8 @@ finite places is deduced from duality, and Poisson summation is an inequality fo
 semicontinuous functions. Source: J. Tate, Fourier analysis in number fields and Hecke's
 zeta-functions, thesis 1950, in Cassels-Fröhlich ch. XV, Theorem 4.1.4; for strong approximation,
 Cassels, ch. II §15. -/
+
+@[expose] public section
 
 open MeasureTheory Measure Complex QuotientAddGroup NumberField Finset Circle
 

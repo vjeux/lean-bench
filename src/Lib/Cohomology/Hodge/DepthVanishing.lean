@@ -1,9 +1,13 @@
-import Lib.General.Geometry.ChartedSchemes
+module
+
+public import Lib.General.Geometry.ChartedSchemes
 
 /-! Part of: Class of the diagonal and Künneth surjectivity in Hodge cohomology (Grothendieck
 symbols) (known result; see Lib.Cohomology.Hodge.FixedPointFormula).
 
 This file: Local cohomology vanishes below the depth; Zariski descent for Hodge tests. -/
+
+@[expose] public section
 
 open Localization CategoryTheory Fin Function Ideal IsLocalizedModule LinearMap MvPolynomial RingHom
   ConcreteCategory CategoryTheory.Functor IsLocalization.Away RingTheory.Sequence

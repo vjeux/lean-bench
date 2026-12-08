@@ -1,9 +1,13 @@
-import Lib.General.LinearAlgebra.FramedCoefficient
+module
+
+public import Lib.General.LinearAlgebra.FramedCoefficient
 
 /-! Part of: Discrete series coefficients near 1 and explicitly large Bessel functions (see
 New.DiscreteSeries.RestrictionLemma).
 
 This file: Second-order expansion of log principal minors near 1 with absolute error constants. -/
+
+@[expose] public section
 
 open Ring Matrix Norms.Frobenius Complex intervalIntegral
 

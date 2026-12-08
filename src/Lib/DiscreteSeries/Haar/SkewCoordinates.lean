@@ -1,9 +1,13 @@
-import Lib.DiscreteSeries.Haar.UnitaryNorm
+module
+
+public import Lib.DiscreteSeries.Haar.UnitaryNorm
 
 /-! Part of: Haar measure of U(J) in Cayley coordinates, volume of U(n), polynomial volume growth
 (known result; see Lib.DiscreteSeries.Haar.RegularRepL2).
 
 This file: Real determinant of two-sided multiplication; basic API for U(J) and skew coordinates. -/
+
+@[expose] public section
 
 
 open Matrix LinearMap Algebra Fintype IsHermInvolution Topology

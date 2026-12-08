@@ -1,11 +1,15 @@
-import Lib.Adelic.QuotientMeasure.PeriodicMean
-import Lib.Adelic.QuotientMeasure.Unimodular
+module
+
+public import Lib.Adelic.QuotientMeasure.PeriodicMean
+public import Lib.Adelic.QuotientMeasure.Unimodular
 
 /-! General lemmas of real and complex analysis (textbook or folklore).
 
 This file: Fourier inversion and uniqueness on a compact abelian quotient, via Stone-Weierstrass.
 Mean over compact quotient equals fundamental-domain average; unfolding of sums over a lattice.
 Bounded fundamental domain for a number field in adeles, with its volume. -/
+
+@[expose] public section
 
 open ContinuousMap Set Complex IsDualFamily MeasureTheory NumberField QuotientAddGroup Submodule
   ZSpan nonZeroDivisors MeasureTheory.ContinuousMap MeasureTheory.Measure mixedEmbedding

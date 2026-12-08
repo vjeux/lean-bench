@@ -1,12 +1,16 @@
-import Lib.GLn.SchurModule.Nabla
-import Lib.DiscreteSeries.Theta.OscillatorDefs
-import Lib.DiscreteSeries.Rigidity.HighestVectors
+module
+
+public import Lib.GLn.SchurModule.Nabla
+public import Lib.DiscreteSeries.Theta.OscillatorDefs
+public import Lib.DiscreteSeries.Rigidity.HighestVectors
 
 /-! Part of: Theta correspondence of discrete series for real unitary dual pairs; joint harmonics
 (known result; see Lib.DiscreteSeries.Theta.LocalThetaCorrespondence).
 
 This file: Swap symmetry, vacuum weight, Laplacians and Fischer inner product for Howe's
 argument. -/
+
+@[expose] public section
 
 noncomputable section
 

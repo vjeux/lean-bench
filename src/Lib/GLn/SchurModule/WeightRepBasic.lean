@@ -1,6 +1,8 @@
-import Lib.Adelic.CuspForms.DeltaForms
-import Lib.ClassField.Places.UnramifiedCharacters
-import Lib.Adelic.Adeles.RationalPoints
+module
+
+public import Lib.Adelic.CuspForms.DeltaForms
+public import Lib.ClassField.Places.UnramifiedCharacters
+public import Lib.Adelic.Adeles.RationalPoints
 
 /-! Part of: Contravariant form on Weyl's lattice, Fischer product, irreducibility under U(n) (known
 result; see Lib.Adelic.CuspForms.DeltaForms).
@@ -8,6 +10,8 @@ result; see Lib.Adelic.CuspForms.DeltaForms).
 This file: Unitary groups acting on Weyl modules, invariant metric, extremal vector, Harish-Chandra
 parameter. Algebraic modular forms on the standard definite unitary group; p-adic gauge. Weight
 representation: base change, integrality, unitary invariance of the contravariant form. -/
+
+@[expose] public section
 
 noncomputable section
 

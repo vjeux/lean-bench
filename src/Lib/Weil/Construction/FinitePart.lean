@@ -1,10 +1,14 @@
-import Lib.Weil.Fock.EntireTheta
+module
+
+public import Lib.Weil.Fock.EntireTheta
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
 
 This file: Finite part of the Weil representation: stable, smooth, vacuum characterised by lattice
 invariance. -/
+
+@[expose] public section
 
 open IsLocallyConstant Matrix Submodule
 

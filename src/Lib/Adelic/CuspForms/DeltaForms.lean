@@ -1,5 +1,7 @@
-import Lib.Adelic.Hecke.ClassMean
-import Lib.GLn.Branching.BranchingVector
+module
+
+public import Lib.Adelic.Hecke.ClassMean
+public import Lib.GLn.Branching.BranchingVector
 
 /-! Known result: Contravariant form on Weyl's lattice, Fischer product, irreducibility under U(n).
 Here the form is inverse to the Fischer product up to one positive integer, which is bounded
@@ -14,6 +16,8 @@ result; see Lib.Adelic.CuspForms.Petersson).
 This file: Smooth vector-valued forms for a group pair and their right translation. Operator norm of
 a Schur functor bounded by powers of singular values. Algebraic modular forms: delta forms, values
 at class representatives, dimension at neat level. -/
+
+@[expose] public section
 
 open Complex HasFiniteType ComplexOrder Finset Function PolyRep Matrix MatrixOrder
 

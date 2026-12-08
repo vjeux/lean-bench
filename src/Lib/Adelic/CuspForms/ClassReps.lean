@@ -1,5 +1,7 @@
-import Lib.GLn.SchurModule.WeightRepBasic
-import Lib.Adelic.Landherr.WeakApprox
+module
+
+public import Lib.GLn.SchurModule.WeightRepBasic
+public import Lib.Adelic.Landherr.WeakApprox
 
 /-! Part of: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular forms
 (known result; see Lib.Adelic.CuspForms.Petersson).
@@ -7,6 +9,8 @@ import Lib.Adelic.Landherr.WeakApprox
 This file: p-adic gauge on algebraic forms: invariance, ultrametric, integral module, weak
 approximation. Norm bounded by dual functionals; triangle inequality for finite sums. Class sets,
 p-integral representatives, integrality of forms supported on one class. -/
+
+@[expose] public section
 
 open NormedField Space IsUltrametricDist Matrix Function PolyRep
 variable {E n} [Field E] [CMType E] [Fintype n] {κ e p} [Fact p.Prime] (g d : Gf E n)

@@ -1,9 +1,13 @@
-import Lib.Weil.Construction.ThetaFunctional
+module
+
+public import Lib.Weil.Construction.ThetaFunctional
 
 /-! Part of: Schrödinger and mixed models of the Weil representation; action of parabolic subgroups
 (known result; see Lib.Weil.MixedModel.ZeroTermLaw).
 
 This file: Framed hyperbolic space; matrices unitary at infinity and integral at finite places. -/
+
+@[expose] public section
 
 open stdLattice MatMul Matrix
 

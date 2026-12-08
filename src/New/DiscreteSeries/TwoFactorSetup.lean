@@ -1,9 +1,13 @@
-import New.DiscreteSeries.GaussianShape
+module
+
+public import New.DiscreteSeries.GaussianShape
 
 /-! Part of: Discrete series coefficients near 1 and explicitly large Bessel functions (see
 New.DiscreteSeries.RestrictionLemma).
 
 This file: Steep parameters, phase cancellation; integrand is large only near diagonal U(X). -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import Lib.Weil.MixedModel.NameWeilAction
+module
+
+public import Lib.Weil.MixedModel.NameWeilAction
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
@@ -9,6 +11,8 @@ see Lib.CM.Reciprocity.SemilinearWeilLaw).
 This file: Definition of tight frames in the unimodular lattice, with multiplicities. Definition:
 orthogonality relation between translates of the vacuum and of a finite vector. Relation: jets of
 one vector are Galois conjugates of those of another. -/
+
+@[expose] public section
 
 variable {E I : Type} [Field E] [CMType E] [WeilData E] (w : I → E) [Fintype I]
 

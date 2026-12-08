@@ -1,11 +1,15 @@
-import Lib.GLn.SchurModule.SchurOrthogonality
-import Lib.Adelic.CuspForms.Petersson
+module
+
+public import Lib.GLn.SchurModule.SchurOrthogonality
+public import Lib.Adelic.CuspForms.Petersson
 
 /-! Part of: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular forms
 (known result; see Lib.Adelic.CuspForms.Petersson).
 
 This file: Harish-Chandra parameter versus highest weight; highest coefficient, degree and dimension
 on compact unitary groups. -/
+
+@[expose] public section
 
 open MeasureTheory Complex ComplexConjugate Finset Fintype
 

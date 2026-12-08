@@ -1,9 +1,13 @@
-import Lib.General.Algebra.AdicRingHomExt
+module
+
+public import Lib.General.Algebra.AdicRingHomExt
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
 This file: Successive approximation in adically complete modules; extracting the largest power of an
 element. -/
+
+@[expose] public section
 
 
 open IsHausdorff AdicCompletion Submodule

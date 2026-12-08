@@ -1,5 +1,7 @@
-import Lib.Cyclotomic.Stickelberger.GaussSums
-import Lib.ClassField.GreenbergWiles.SelmerRelations
+module
+
+public import Lib.Cyclotomic.Stickelberger.GaussSums
+public import Lib.ClassField.GreenbergWiles.SelmerRelations
 
 /-! Part of: Greenberg–Wiles formula, as a lower bound for the dual side (known result; see
 Lib.ClassField.GreenbergWiles.GreenbergWilesBound).
@@ -8,6 +10,8 @@ Set-up used by: Greenberg–Wiles formula, as a lower bound for the dual side.
 
 This file: Membership in Selmer groups of cocycles; dropping conditions and places where
 unramified. -/
+
+@[expose] public section
 
 
 open Matrix.Module

@@ -1,12 +1,16 @@
-import Lib.Weil.Unramified.HeckeGL
-import Lib.Adelic.Witt.SpaceOperations
-import Lib.Weil.Construction.FiniteVacuum
+module
+
+public import Lib.Weil.Unramified.HeckeGL
+public import Lib.Adelic.Witt.SpaceOperations
+public import Lib.Weil.Construction.FiniteVacuum
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
 
 This file: Finite multiplier of the splitting through saturating matrices; multiplicativity, phase,
 lattice index. -/
+
+@[expose] public section
 
 noncomputable section
 

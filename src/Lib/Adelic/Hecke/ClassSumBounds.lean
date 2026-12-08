@@ -1,15 +1,19 @@
-import Lib.Weil.Construction.FockThetaFunctions
-import Lib.CM.FormalGroup.FormalHeight
-import Lib.LocalGL.Green.LabelIdempotents
-import Lib.SiegelWeil.Formula.ZeroTermHeight
-import Lib.ClassField.HeckeCharacter.LevelModulus
-import Lib.Cohomology.Etale.TestRings
+module
+
+public import Lib.Weil.Construction.FockThetaFunctions
+public import Lib.CM.FormalGroup.FormalHeight
+public import Lib.LocalGL.Green.LabelIdempotents
+public import Lib.SiegelWeil.Formula.ZeroTermHeight
+public import Lib.ClassField.HeckeCharacter.LevelModulus
+public import Lib.Cohomology.Etale.TestRings
 
 /-! Part of: Abstract Hecke operators of a pair (G,K), level eigenspaces, weighted class sums (known
 result; see Lib.Adelic.Hecke.ClassMean).
 
 This file: Class sums stay integral after clearing automorphism orders; triangle inequality for
 their norms. -/
+
+@[expose] public section
 
 
 open NumberField HasFiniteType Nat

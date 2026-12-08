@@ -1,10 +1,14 @@
-import New.RealPlace.LocalTheorem
-import New.Filling.StandardLevel
+module
+
+public import New.RealPlace.LocalTheorem
+public import New.Filling.StandardLevel
 
 /-! Part of: Phase sums are sharply dominated by local Bessel kernels (see New.Filling.Moments).
 
 This file: Finite Bessel function; shell, frequency and bottom-value bounds for its forms. Top
 kernel of finite system: local constancy, positivity, packet energy bound, transform. -/
+
+@[expose] public section
 
 noncomputable section
 

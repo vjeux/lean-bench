@@ -1,5 +1,7 @@
-import Lib.Adelic.QuotientMeasure.Packing
-import Lib.DiscreteSeries.CuspKernel.CircleMean
+module
+
+public import Lib.Adelic.QuotientMeasure.Packing
+public import Lib.DiscreteSeries.CuspKernel.CircleMean
 
 /-! Known result: invariant integration on a quotient (Weil's formula), unfolding and unimodularity.
 For second countable groups, the quotient integral is integration against a measurable weight of
@@ -20,6 +22,8 @@ This file: Proper actions have cutoff weights; discrete subgroups; unfolding a s
 Covering radius of a subgroup at most n² over the first minimum of its dual. Quotient measure under
 equivariant measure-preserving maps and right translation. Groups with a lattice are unimodular;
 cocompact discrete subgroups have finite covolume. -/
+
+@[expose] public section
 
 open Module Classical ENNReal Matrix MeasureTheory NeZero ProbabilityTheory Set Submodule
   LinearMap.BilinForm MeasureTheory.Measure

@@ -1,12 +1,16 @@
-import Lib.ClassField.Places.PadicDecomposition
-import Lib.PadicHodge.Crystalline.Defs
-import Lib.Weil.Unramified.SphericalHecke
+module
+
+public import Lib.ClassField.Places.PadicDecomposition
+public import Lib.PadicHodge.Crystalline.Defs
+public import Lib.Weil.Unramified.SphericalHecke
 
 /-! Part of: Galois representations attached to forms on definite unitary groups (known result; see
 Lib.GaloisRep.Main.AvatarCompatibility).
 
 This file: Local conditions: unramified or crystalline, finite type, killing polynomials, jumps.
 Decomposition group versus local Galois group: Frobenius, inertia, cyclotomic character agree. -/
+
+@[expose] public section
 
 variable (ℓ) [ThePrime ℓ] (E m : Type) [Fintype m] [Field E] [Algebra E Ω]
 

@@ -1,6 +1,8 @@
-import Lib.GaloisRep.Hilbert90.UnitaryHilbert90
-import Lib.DiscreteSeries.Bruhat.EichlerMaps
-import Lib.Adelic.Adeles.AdelicModulus
+module
+
+public import Lib.GaloisRep.Hilbert90.UnitaryHilbert90
+public import Lib.DiscreteSeries.Bruhat.EichlerMaps
+public import Lib.Adelic.Adeles.AdelicModulus
 
 /-! Part of: Witt's extension theorem for hermitian forms; unimodular lattices; Iwasawa
 decomposition (known result; see Lib.SiegelWeil.SingularForms.AdaptedHom).
@@ -12,6 +14,8 @@ This file: Witt's extension theorem for primitive frames over integral finite ad
 case. Unimodular hermitian forms over integral adeles have orthonormal bases; real units are norms.
 Orthogonal sums, negatives, reindexing, moving of framed hermitian spaces and their adelic
 groups. -/
+
+@[expose] public section
 
 noncomputable section
 

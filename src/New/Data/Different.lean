@@ -1,5 +1,7 @@
-import Lib.ClassField.Places.CyclotomicCharacter
-import New.Endgame.PrimeError
+module
+
+public import Lib.ClassField.Places.CyclotomicCharacter
+public import New.Endgame.PrimeError
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -10,6 +12,8 @@ places, Galois elements and residue classes; counts of all infinite places of E 
 congruent to 1 modulo N₀. Permutation of infinite
 places of E by an automorphism of ℂ over K. Roots of unity of K(ζ) are powers of ζ; the norm to K.
 Different of K(ζ) over K and ℚ, monogenicity, imaginary generator, its size. -/
+
+@[expose] public section
 
 noncomputable section
 

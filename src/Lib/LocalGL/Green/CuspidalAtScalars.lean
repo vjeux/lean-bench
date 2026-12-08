@@ -1,10 +1,14 @@
-import Lib.LocalGL.Green.CuspidalSupport
+module
+
+public import Lib.LocalGL.Green.CuspidalSupport
 
 /-! Part of: Green's characters of GL_n(F_q) and the parabolic-induction ring (known result; see
 Lib.LocalGL.Green.LabelDegree).
 
 This file: Values of Steinberg and cuspidal class functions at field elements, by generating
 series. -/
+
+@[expose] public section
 
 open Module Algebra Finset Fint Hall Lagrange Matrix Polynomial Submodule minpoly
 

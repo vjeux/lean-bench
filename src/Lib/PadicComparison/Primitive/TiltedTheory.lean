@@ -1,10 +1,14 @@
-import Lib.PadicComparison.Descent.AlmostAcyclic
-import Lib.PadicComparison.HodgeTate.HodgeTatePairs
+module
+
+public import Lib.PadicComparison.Descent.AlmostAcyclic
+public import Lib.PadicComparison.HodgeTate.HodgeTatePairs
 
 /-! Part of: Primitive comparison theorem and period isomorphism (known result; see
 Lib.PadicComparison.CrystallineFrobenius.CrystallineCohomology).
 
 This file: Comparison map from F_p to the tilt; tilted coefficients form a theory with supports. -/
+
+@[expose] public section
 
 noncomputable section
 

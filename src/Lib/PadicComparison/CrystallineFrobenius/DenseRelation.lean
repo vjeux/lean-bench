@@ -1,6 +1,8 @@
-import Lib.Shimura.AbelianScheme.Specialisation
-import Lib.Cohomology.Etale.EllAdicCohomology
-import Lib.Cohomology.ProjectiveLine.NormalizationPullback
+module
+
+public import Lib.Shimura.AbelianScheme.Specialisation
+public import Lib.Cohomology.Etale.EllAdicCohomology
+public import Lib.Cohomology.ProjectiveLine.NormalizationPullback
 
 /-! Part of: Congruence relation for the crystalline Frobenius (known result; see
 Lib.PadicComparison.CrystallineFrobenius.CrystallineCohomology).
@@ -10,6 +12,8 @@ result; see Lib.Cohomology.Etale.ContinuityAtlas).
 
 This file: Transfer: rational cohomology of the base is the invariants of a Galois cover. Relation
 among field points of special fibre holds locally modulo z on tests. -/
+
+@[expose] public section
 
 open CategoryTheory AlgebraicGeometry Fintype Set Fint
 

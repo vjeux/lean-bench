@@ -1,9 +1,13 @@
-import New.Seesaw.LatticeAndTorsionDefs
-import New.Seesaw.IndexTypes
+module
+
+public import New.Seesaw.LatticeAndTorsionDefs
+public import New.Seesaw.IndexTypes
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 This file: Glued lattice is unimodular and real frames exist for the spaces Y_j. -/
+
+@[expose] public section
 
 
 open Matrix Fintype

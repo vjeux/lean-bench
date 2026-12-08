@@ -1,11 +1,15 @@
-import Lib.GaloisRep.BaseChange.BaseChangePlaces
-import Lib.GaloisRep.LocalGlobal.LocalTranslates
+module
+
+public import Lib.GaloisRep.BaseChange.BaseChangePlaces
+public import Lib.GaloisRep.LocalGlobal.LocalTranslates
 
 /-! Part of: Cyclic base change of prime degree for definite unitary groups (weak lift, local
 matching) (known result; see Lib.GaloisRep.BaseChange.BaseChangeEigenchar).
 
 This file: Level decomposition and commuting families of local and spherical operators for the trace
 comparison. Twisted trace of Hecke operator on definite unitary group as weighted orbital sum. -/
+
+@[expose] public section
 
 open Finset HasFiniteType DoubleCoset Gf LinearMap Set Subgroup
 

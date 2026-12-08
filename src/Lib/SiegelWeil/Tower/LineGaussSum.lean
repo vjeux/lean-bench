@@ -1,9 +1,13 @@
-import Lib.Weil.MixedModel.EquivariantCoefficients
+module
+
+public import Lib.Weil.MixedModel.EquivariantCoefficients
 
 /-! Part of: Tower property: constant term of a theta lift along an isotropic line (known result;
 see Lib.SiegelWeil.Tower.LargeSideConstantTerm).
 
 This file: Finite part of isotropic-line term for standard ramified data is a Gauss sum. -/
+
+@[expose] public section
 
 
 open Matrix WeilData MeasureTheory SemilocalField Space Splitting Fintype MatMul

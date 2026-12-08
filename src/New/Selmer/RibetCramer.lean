@@ -1,9 +1,14 @@
-import Lib.General.LinearAlgebra.PartialDerivComm
+module
+
+public import Lib.General.LinearAlgebra.PartialDerivComm
 
 /-! Part of: Ribet's method with congruent blocks and tied auxiliary primes (see
 New.Selmer.RibetElement).
 
 This file: Ribet's operator by Cramer's rule twice; normalising element; Amitsur for families. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 

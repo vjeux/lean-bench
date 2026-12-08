@@ -1,10 +1,14 @@
-import Lib.General.LinearAlgebra.PartialDerivComm
+module
+
+public import Lib.General.LinearAlgebra.PartialDerivComm
 
 /-! Part of: Abstract Hecke operators of a pair (G,K), level eigenspaces, weighted class sums (known
 result; see Lib.Adelic.Hecke.ClassMean).
 
 This file: Abstract Hecke operators of (G,K): coset sums, functoriality, composition as
 convolution. -/
+
+@[expose] public section
 
 
 open Set Classical Function HasFiniteSupport DoubleCoset QuotientGroup Finset

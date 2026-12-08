@@ -1,9 +1,13 @@
-import Lib.PadicHodge.WachKisin.ChartScalars
+module
+
+public import Lib.PadicHodge.WachKisin.ChartScalars
 
 /-! Part of: Kisin lattice (Breuil–Kisin module) of a crystalline lattice (known result; see
 Lib.PadicHodge.WachKisin.PeriodMatrixFrame).
 
 This file: Kisin lattice of a period matrix is free and dense up to p-powers. -/
+
+@[expose] public section
 
 attribute [-instance] Subalgebra.moduleLeft
 

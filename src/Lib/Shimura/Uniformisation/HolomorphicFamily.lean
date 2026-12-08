@@ -1,11 +1,16 @@
-import Lib.Shimura.ComplexTheta.CanonicalMultiplier
-import Lib.Shimura.AbelianScheme.TangentCoords
+module
+
+public import Lib.Shimura.ComplexTheta.CanonicalMultiplier
+public import Lib.Shimura.AbelianScheme.TangentCoords
 
 /-! Part of: Complex uniformisation of PEL abelian varieties; Appell–Humbert; finite class number
 (known result; see Lib.Shimura.Uniformisation.AppellHumbert).
 
 This file: Valuation rings of ℂ, holomorphic families of points, jets, uniformisations, theta
 coordinates. Holomorphic maps into complex points of schemes: criteria, jets, tangent vectors. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 noncomputable section

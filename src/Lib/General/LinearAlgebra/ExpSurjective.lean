@@ -1,5 +1,7 @@
-import Lib.General.Analysis.HolomorphicIntegral
-import Lib.DiscreteSeries.Haar.HaarMass
+module
+
+public import Lib.General.Analysis.HolomorphicIntegral
+public import Lib.DiscreteSeries.Haar.HaarMass
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -8,6 +10,8 @@ analyticity. Fischer's inequality for principal minors of positive semidefinite 
 compact subgroup, its complexification, block diagonal part, Haar probability on K. Polar
 decomposition in U(p,q); basic properties of accretive matrices. Exponential is onto K; every
 element of U(p,q) is a product of two exponentials. -/
+
+@[expose] public section
 
 section
 

@@ -1,5 +1,7 @@
-import New.Exchange.SteepParameters
-import New.Exchange.TriangleArrows
+module
+
+public import New.Exchange.SteepParameters
+public import New.Exchange.TriangleArrows
 
 /-! Every row pairs with a restriction of explicit level. Every nonzero form of level g on the
 indefinite U(Y_0) pairs nontrivially with the restriction of a real translate of a form on a unitary
@@ -12,6 +14,8 @@ integrable discrete series, 2015.
 
 This file: Descent chain is the transpose of the lift chain, hence onto. Form orthogonal to
 restrictions of explicit deep level from rank one more vanishes. -/
+
+@[expose] public section
 
 open ComplexConjugate Finset Matrix MeasureTheory Space Submodule U
 

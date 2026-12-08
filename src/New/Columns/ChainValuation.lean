@@ -1,6 +1,8 @@
-import New.Trace.GoodIdempotent
-import New.Columns.JetExponentBound
-import New.Rows.MemberKernels
+module
+
+public import New.Trace.GoodIdempotent
+public import New.Columns.JetExponentBound
+public import New.Rows.MemberKernels
 
 /-! Also holds known results stated on this proof's data: Integral group-ring elements interpolating
 twisted Hecke L-values, with norm relations (known result; see New.Selmer.ValueFamilies).
@@ -12,6 +14,9 @@ Short integral algebraic forms span; ramified columns have nearly full dimension
 finite datum: support, integrality, invariance, shape at N. The chain as a sum over classes;
 good data are standard at p. Valuation gains of single lifts add along the chain with modified
 data. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Module Finset Fintype Matrix MvPolynomial NumberField Representation Space Submodule Valued

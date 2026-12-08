@@ -1,4 +1,6 @@
-import New.Exchange.CrudeModularData
+module
+
+public import New.Exchange.CrudeModularData
 
 /-! Part of: Scaled Hecke operators repair divisibility at inert primes pairing tops (see
 New.Columns.LocalStatement).
@@ -7,6 +9,8 @@ Part of: Divisibility of the chain of theta lifts at each prime (see New.Columns
 
 This file: Marked primes at inert p: orders of -p, parity, balance; scaled Hecke operator. Sum of
 jet exponents along the chain is at least gain minus error. -/
+
+@[expose] public section
 
 open Nat Finset Parameters Real
 

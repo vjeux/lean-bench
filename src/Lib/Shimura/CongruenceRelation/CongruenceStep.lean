@@ -1,4 +1,6 @@
-import Lib.Shimura.IntegralModel.UniversalPoints
+module
+
+public import Lib.Shimura.IntegralModel.UniversalPoints
 
 /-! Known result: the pointwise step of the Eichler–Shimura congruence relation for GU(1,n−1) at a
 split place. Only the geometric step is treated, namely that at each geometric point of the special
@@ -9,6 +11,8 @@ the method, Katz–Mazur 1985 ch. 13, Harris–Taylor 2001 III.4; for Weisner's 
 Cor. 3.9.3.
 
 This file: Frobenius-twisted reduced Hecke neighbours of A depend only on A + W, some W ≠ 0. -/
+
+@[expose] public section
 
 open Matrix _root_.Module ThetaObject AddSubgroup AlgebraicGeometry CategoryTheory FiniteField
   IsGroupBaseChange QuadField NumberField Pic CartesianMonoidalCategory Category Over

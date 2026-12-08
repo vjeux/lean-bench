@@ -1,10 +1,14 @@
-import New.Filling.AmplitudeSums
-import New.RealPlace.VolumeKernel
+module
+
+public import New.Filling.AmplitudeSums
+public import New.RealPlace.VolumeKernel
 
 /-! Part of: Incoherent and degenerate pairs are negligible (see New.Filling.CrudeEnergy).
 
 This file: Energy of terms of the second moment; splitting; passage to cut Bessel functions. Size
 function of a class of terms; open-cell mass fits under it. -/
+
+@[expose] public section
 
 open Subgroup ComplexOrder ENNReal Finset MeasureTheory Real
 

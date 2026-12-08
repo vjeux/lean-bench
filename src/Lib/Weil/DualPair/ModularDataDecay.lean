@@ -1,10 +1,14 @@
-import Lib.Weil.DualPair.KernelDecay
+module
+
+public import Lib.Weil.DualPair.KernelDecay
 
 /-! Part of: Theta kernels of unitary dual pairs: functoriality, seesaw, growth, rapid decay (known
 result; see Lib.Weil.DualPair.KernelDecay).
 
 This file: Operator norm of block diagonal matrices; block embeddings are proper maps. Rapid decay
 of theta kernels for data mod m supported on full-rank matrices. -/
+
+@[expose] public section
 
 open Matrix Norms.L2Operator Function IsLocalRing Space
 variable {n m : Type _} [Fintype n] [Fintype m] {ε : n → _} {ε' : m → _}

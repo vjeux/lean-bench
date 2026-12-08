@@ -1,5 +1,7 @@
-import Lib.Shimura.Deformation.DrinfeldLifting
-import Lib.Shimura.Uniformisation.ModelAlongArc
+module
+
+public import Lib.Shimura.Deformation.DrinfeldLifting
+public import Lib.Shimura.Uniformisation.ModelAlongArc
 
 /-! Part of: Complex uniformisation of PEL abelian varieties; Appell–Humbert; finite class number
 (known result; see Lib.Shimura.Uniformisation.AppellHumbert).
@@ -10,6 +12,9 @@ Lib.Shimura.Deformation.TangentBound).
 This file: Every full complex PEL abelian variety is uniformised by a frame and reflection.
 Polarisation kernel has no p-part; maps respecting level and pairing are identity. Lifts of
 multiplications are isogenies that keep the pairing; division of lifts. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Algebra ThetaObject AlgebraicGeometry CategoryTheory Complex Finset FourierTransform

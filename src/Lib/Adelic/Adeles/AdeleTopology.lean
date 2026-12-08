@@ -1,11 +1,15 @@
-import Lib.Adelic.Adeles.CoprimeValuation
-import Lib.General.Analysis.OstrowskiTaussky
+module
+
+public import Lib.Adelic.Adeles.CoprimeValuation
+public import Lib.General.Analysis.OstrowskiTaussky
 
 /-! Part of: Adeles of a number field: base change, discreteness and compact quotient, modulus
 (known result; see Lib.Adelic.Adeles.IdeleHilbert90).
 
 This file: Topology of completions and finite adeles: local compactness, density of field,
 conjugation. -/
+
+@[expose] public section
 
 open Nat Set Fact IsIntegralClosure IsLocalRing NumberField RestrictedProduct Valued WithZero
   WithZeroTopology IsDedekindDomain.HeightOneSpectrum integer

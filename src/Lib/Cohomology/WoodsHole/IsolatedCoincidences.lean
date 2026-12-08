@@ -1,9 +1,13 @@
-import Lib.Cohomology.PointClass.LocusEquations
+module
+
+public import Lib.Cohomology.PointClass.LocusEquations
 
 /-! Part of: Half of the holomorphic Lefschetz (Woods Hole) formula for h-forms and correspondences
 (known result; see Lib.Cohomology.PointClass.GaloisRep).
 
 This file: Reduced coincidences of two maps are finitely many; local Jacobian terms. -/
+
+@[expose] public section
 
 
 open CategoryTheory Ideal CommAlgCat Algebra TrivSqZeroExt Matrix Set SqZeroExt NatTrans DualNumber

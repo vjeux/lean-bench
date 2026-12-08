@@ -1,9 +1,13 @@
-import New.Filling.CrudeBoundDefs
+module
+
+public import New.Filling.CrudeBoundDefs
 
 /-! Part of: Incoherent and degenerate pairs are negligible (see New.Filling.CrudeEnergy).
 
 This file: Invariance of link, level and discriminant under unipotent groups; link is Lagrangian
 (`link`: classes of the pairs (y, γ⁻¹y), y orthogonal to X and γX, X spanned by e₁, …, e_ϱ). -/
+
+@[expose] public section
 
 open Matrix Fin Fintype Sum Function
 attribute [local simp] fromBlocks_mulVec neg_mulVec comp_def

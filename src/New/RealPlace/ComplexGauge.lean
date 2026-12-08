@@ -1,12 +1,16 @@
-import New.RealPlace.LevelGauge
-import Lib.DiscreteSeries.Bruhat.ComplexFloorMeasure
-import New.Filling.StableCells
-import New.RealPlace.SobolevCell
+module
+
+public import New.RealPlace.LevelGauge
+public import Lib.DiscreteSeries.Bruhat.ComplexFloorMeasure
+public import New.Filling.StableCells
+public import New.RealPlace.SobolevCell
 
 /-! Part of: Tower method: pairings of kernels bounded floor by floor (see
 New.RealPlace.LocalTheorem).
 
 This file: Tower measure at C is Haar with constant bound; level and gauge at C. -/
+
+@[expose] public section
 
 open Fin Sum Complex ComplexOrder ENNReal EuclideanSpace Filling Fintype Level Matrix MeasureTheory
   Metric ProbabilityTheory Real Set Shape Size WithLp Fin.NatCast MeasureTheory.Measure

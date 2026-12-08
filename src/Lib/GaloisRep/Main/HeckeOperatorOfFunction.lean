@@ -1,4 +1,6 @@
-import Lib.Shimura.IntegralModel.NeatLevel
+module
+
+public import Lib.Shimura.IntegralModel.NeatLevel
 
 /-! Part of: Galois representations attached to forms on definite unitary groups (known result; see
 Lib.GaloisRep.Main.AvatarCompatibility).
@@ -8,6 +10,8 @@ Part of: Cyclic base change of prime degree for definite unitary groups (weak li
 
 This file: Hecke polynomial coefficients, monic of degree n; jumps are distinct. Left translation;
 operators attached to test functions and their products with Hecke operators. -/
+
+@[expose] public section
 
 open Polynomial Finset Set
 variable {E n M : Type} [Field E] [CMType E] [Fintype n]

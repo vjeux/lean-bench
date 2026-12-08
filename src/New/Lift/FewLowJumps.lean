@@ -1,10 +1,14 @@
-import New.Lift.LongGap
+module
+
+public import New.Lift.LongGap
 
 /-! Part of: Length bound for crystalline classes with few low weights (see
 New.Lift.ExponentTheorems).
 
 This file: Colength bound for constants lifting to deep points; cup products vanish on that
 submodule. -/
+
+@[expose] public section
 
 open Int Finset Submodule Lift.KummerChart JumpLattice
 

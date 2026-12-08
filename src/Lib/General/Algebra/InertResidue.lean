@@ -1,9 +1,13 @@
-import Lib.Adelic.Adeles.AdeleIdempotent
-import Lib.Weil.Construction.GaussSumSign
+module
+
+public import Lib.Adelic.Adeles.AdeleIdempotent
+public import Lib.Weil.Construction.GaussSumSign
 
 /-! A general count of the fixed points of an involution on a finite field, applied to finite places
 of a stably unramified CM field: a place with w̄ = w has norm r ^ 2 with r ≡ 3 mod 4, so a place of
 prime norm is split. -/
+
+@[expose] public section
 
 open Nat NumberField StablyUnram FiniteField Ideal Quotient Fint selfAdjoint
 

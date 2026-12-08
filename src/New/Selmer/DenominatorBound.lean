@@ -1,8 +1,10 @@
-import New.Selmer.TrianglePrimes
-import New.Patching.OnePrimeTie
-import New.Selmer.HeckeString
-import New.Selmer.RibetElement
-import New.Selmer.BaseLevelOfLabel
+module
+
+public import New.Selmer.TrianglePrimes
+public import New.Patching.OnePrimeTie
+public import New.Selmer.HeckeString
+public import New.Selmer.RibetElement
+public import New.Selmer.BaseLevelOfLabel
 
 /-! Denominator of projection to lifts, without the even part. For a twist with short Selmer groups,
 the ℓ-adic denominator of the projection to theta lifts, read by pairing integral forms with ones
@@ -14,6 +16,8 @@ work: Dasgupta–Kakde–Silliman–Wang, The residually indistinguishable case 
 Martin–Wakatsuki, Mass formulas and Eisenstein congruences in higher rank, 2024.
 
 This file: Denominator of projection to theta lifts bounded without the even classes. -/
+
+@[expose] public section
 
 
 open Polynomial Fintype Module Filter Isotypic Real LinearMap LevelPlaces.LevelForm Submodule IsApt

@@ -1,6 +1,8 @@
-import New.Filling.GlobalSieve
-import New.Filling.TopFloor
-import New.Filling.AmplitudeSums
+module
+
+public import New.Filling.GlobalSieve
+public import New.Filling.TopFloor
+public import New.Filling.AmplitudeSums
 
 /-! Set-up for this proof: dictionaries between two encodings of the same objects.
 
@@ -9,6 +11,8 @@ Set-up for this proof: general results applied to the objects of this proof.
 Part of: Phase sums are sharply dominated by local Bessel kernels (see New.Filling.Moments).
 
 This file: Dictionary between global data and the places in T; phase sums as local integrals. -/
+
+@[expose] public section
 
 open Complex Subgroup Classical ComplexOrder ENNReal Function Matrix MeasureTheory SemilocalField
   Set Valued

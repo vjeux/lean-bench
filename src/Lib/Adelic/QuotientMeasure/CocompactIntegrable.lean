@@ -1,4 +1,6 @@
-import Lib.Adelic.QuotientMeasure.IwasawaIntegration
+module
+
+public import Lib.Adelic.QuotientMeasure.IwasawaIntegration
 
 /-! Part of: Invariant integration on a quotient (Weil's formula), unfolding, unimodularity (known
 result; see Lib.Adelic.QuotientMeasure.Unimodular).
@@ -7,6 +9,8 @@ This file: Unfolding quotient integrals in stages; pushing quotient measures alo
 Unfolding a sum over an orbit or block to the stabiliser quotient. Quotient integral vanishes when
 averaging eigenvalue differs from modulus, or nontrivial phase. Continuous invariant functions for
 cocompact subgroups are integrable; cocompactness of products. -/
+
+@[expose] public section
 
 open Classical ENNReal Function MeasureTheory MulAction ProbabilityTheory Topology
   MeasureTheory.Measure

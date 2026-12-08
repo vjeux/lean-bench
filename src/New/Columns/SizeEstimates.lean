@@ -1,11 +1,15 @@
-import New.Core.ClassCountBound
-import New.Columns.ColumnDefs
+module
+
+public import New.Core.ClassCountBound
+public import New.Columns.ColumnDefs
 
 /-! Set-up for this proof: size bookkeeping for the data of this proof.
 
 Part of: Divisibility of the chain of theta lifts at each prime (see New.Columns.LocalStatement).
 
 This file: Size bookkeeping: row lengths, factorial sizes, class counts, sum of allowed losses. -/
+
+@[expose] public section
 
 open Nat ArithmeticFunction Finset NeZero NumberField Real Space Subgroup
 

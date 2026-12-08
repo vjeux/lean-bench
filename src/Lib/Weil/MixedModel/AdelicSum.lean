@@ -1,11 +1,15 @@
-import Lib.Weil.Construction.FiniteVacuum
-import Lib.Weil.Fock.FockTensor
+module
+
+public import Lib.Weil.Construction.FiniteVacuum
+public import Lib.Weil.Fock.FockTensor
 
 /-! Part of: Schrödinger and mixed models of the Weil representation; action of parabolic subgroups
 (known result; see Lib.Weil.MixedModel.ZeroTermLaw).
 
 This file: Schwartz–Bruhat functions at split places, Schrödinger action, spanned by translates of
 the lattice indicator. Adelic Heisenberg datum with vacuum splits as real part plus finite part. -/
+
+@[expose] public section
 
 noncomputable section
 

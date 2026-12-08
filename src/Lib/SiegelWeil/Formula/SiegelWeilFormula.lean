@@ -1,5 +1,7 @@
-import Lib.SiegelWeil.Formula.SiegelSets
-import Lib.Weil.MixedModel.EquivariantCoefficients
+module
+
+public import Lib.SiegelWeil.Formula.SiegelSets
+public import Lib.Weil.MixedModel.EquivariantCoefficients
 
 /-! Known result: Siegel–Weil formula in the convergent range. Here a split space of rank 2p is
 paired with a hermitian space of rank above 2p, both unimodular at every finite place, over a CM
@@ -8,6 +10,8 @@ uses one Hecke operator at a split place against the positive Eisenstein series.
 Sur la formule de Siegel dans la théorie des groupes classiques, Acta Math. 113 (1965), n° 52 Thm 5;
 method of proof after Andrianov (1979), Harris (1981), P. Garrett, The Siegel-Weil formula in the
 convergent range (notes, 2005). -/
+
+@[expose] public section
 
 open Set Matrix MeasureTheory Filter Fintype Core Space Splitting Lagrangian Metric Subsingleton
   MatMul

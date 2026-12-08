@@ -1,10 +1,14 @@
-import Lib.DiscreteSeries.Rigidity.KernelFixes
+module
+
+public import Lib.DiscreteSeries.Rigidity.KernelFixes
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
 This file: Hilbert-Schmidt estimates, matrix logarithm and integrated Jacobi formula near the
 identity. Lagrange's identity for the top coefficient, with weights at decreasing integer nodes.
 Transport of the coefficient, its measure and product formula through a frame to U(J). -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,5 +1,7 @@
-import Lib.DiscreteSeries.Theta.OscillatorDefs
-import Lib.Weil.Construction.ThetaFunctional
+module
+
+public import Lib.DiscreteSeries.Theta.OscillatorDefs
+public import Lib.Weil.Construction.ThetaFunctional
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
@@ -10,6 +12,8 @@ result; see Lib.Weil.DualPair.KernelDecay).
 This file: Space of data, Heisenberg and Weil operators, vacuum, theta functional, projections.
 Heisenberg law, unitarity, continuity, vacuum coefficients, theta product formula for the Weil
 representation. Space of maps between hermitian spaces, Weil action of the pair, theta kernel. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,5 +1,7 @@
-import Lib.ClassField.Places.SelmerDefs
-import Lib.ClassField.Global.Avatars
+module
+
+public import Lib.ClassField.Places.SelmerDefs
+public import Lib.ClassField.Global.Avatars
 
 /-! Part of: Hilbert ramification theory for infinite Galois extensions; ideles and ideal classes
 (known result; see Lib.ClassField.Places.LocalFrobenius).
@@ -9,6 +11,8 @@ Part of: Algebraic Hecke characters (type A₀); extension of the quadratic char
 
 This file: Complex conjugation on Galois group, places, Frobenius, inertia; anticyclotomic
 characters locally. -/
+
+@[expose] public section
 
 
 variable {ℓ} [ThePrime ℓ] {E : Type} [Field E] [EmbeddedNumberField E] [NumberField.IsCMField E]

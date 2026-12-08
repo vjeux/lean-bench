@@ -1,9 +1,13 @@
-import Lib.Weil.DualPair.PairSumNegation
+module
+
+public import Lib.Weil.DualPair.PairSumNegation
 
 /-! Part of: Theta kernels of unitary dual pairs: functoriality, seesaw, growth, rapid decay (known
 result; see Lib.Weil.DualPair.KernelDecay).
 
 This file: Adjoint map exchanges the two groups of a dual pair, up to a phase. -/
+
+@[expose] public section
 
 open Matrix Fintype G Int stdLattice MvPolynomial NumberField Sgn Std WeilData
 

@@ -1,4 +1,6 @@
-import Lib.General.Measure.SubgroupIntegral
+module
+
+public import Lib.General.Measure.SubgroupIntegral
 
 /-! General lemmas of real and complex analysis (textbook or folklore).
 
@@ -7,6 +9,8 @@ result; see Lib.Adelic.QuotientMeasure.Unimodular).
 
 This file: Quotient integral via weights: independence of the weight and Weil's unfolding
 formula. -/
+
+@[expose] public section
 
 open Classical Filter MeasureTheory Metric Module ProbabilityTheory Real MeasureTheory.Measure
 

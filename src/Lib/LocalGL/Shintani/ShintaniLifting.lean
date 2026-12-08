@@ -1,4 +1,6 @@
-import Lib.LocalGL.Green.LabelIdempotents
+module
+
+public import Lib.LocalGL.Green.LabelIdempotents
 
 /-! Known result: Shintani descent for GL_n(F_q), with the lift named. This file treats only prime
 degree, Green's characters with squarefree labels and characters of the determinant, and it gives no
@@ -10,6 +12,8 @@ Gluck-Isaacs, Illinois J. Math. 27 (1983).
 This file: Occurrence of a parabolically induced character detected on the parabolic (Frobenius
 reciprocity). Lifted Green character times Steinberg is induced from the base-changed torus.
 Shintani lifting in prime degree of Green's characters with squarefree labels. -/
+
+@[expose] public section
 
 open Algebra Algebra.TensorProduct IntermediateField _root_.Subalgebra _root_.TensorProduct
   ComplexConjugate Fin FiniteField Finset Fint Function Hall IsGalois Module Polynomial Units

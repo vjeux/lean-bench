@@ -1,4 +1,6 @@
-import Lib.General.LinearAlgebra.Base
+module
+
+public import Lib.General.LinearAlgebra.Base
 
 /-! Known result: Amitsur's formula for the characteristic polynomial of a sum (integrality
 consequence). Only the integrality consequence is treated, namely that if an algebra is spanned by
@@ -14,6 +16,8 @@ result; see Lib.Adelic.Hecke.ClassMean).
 This file: Characteristic polynomials over a subring pass from spanning elements to the whole
 algebra. Abstract Hecke operators, level eigenspaces, weighted class sums, indices of compact open
 subgroups. Jacobi's formula: derivative of the determinant at the identity is the trace. -/
+
+@[expose] public section
 
 open Polynomial AdjoinRoot ComplexOrder DoubleCoset Fintype Function IsLocallyConstant Matrix
   MeasureTheory Submodule

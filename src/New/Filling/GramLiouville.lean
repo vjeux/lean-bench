@@ -1,10 +1,14 @@
-import Lib.General.Algebra.LatticeComplement
-import New.Filling.LatticeChart
+module
+
+public import Lib.General.Algebra.LatticeComplement
+public import New.Filling.LatticeChart
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
 This file: Discriminant of lattice points in a subspace; Liouville inequality for Gram
 determinants. -/
+
+@[expose] public section
 
 open Module MatMul Matrix
 

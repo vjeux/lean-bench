@@ -1,7 +1,11 @@
-import Lib.DiscreteSeries.Bessel.RealMeasures
-import New.RealPlace.CellNeighbourhood
+module
+
+public import Lib.DiscreteSeries.Bessel.RealMeasures
+public import New.RealPlace.CellNeighbourhood
 
 /-! This file: the coordinates of the full function of a Bessel system are orthonormal. -/
+
+@[expose] public section
 
 open Matrix MeasureTheory Complex Subgroup ComplexConjugate
 

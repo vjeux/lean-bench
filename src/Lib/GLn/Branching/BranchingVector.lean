@@ -1,6 +1,8 @@
-import Lib.General.LinearAlgebra.SubmersionZero
-import Lib.Adelic.Witt.FrameAction
-import Lib.GLn.SchurModule.Gram
+module
+
+public import Lib.General.LinearAlgebra.SubmersionZero
+public import Lib.Adelic.Witt.FrameAction
+public import Lib.GLn.SchurModule.Gram
 
 /-! Part of: Branching from GL(n+1) to GL(n) with multiplicity one (known result; see
 Lib.GLn.Branching.Branching).
@@ -11,6 +13,8 @@ result; see Lib.Adelic.CuspForms.DeltaForms).
 This file: Norm on Weyl's lattice, Zariski density of U(n), hook number clears denominators. Cartan
 multiplication: integral, isometric, equivariant, split; submultiplicativity of norms. Denominator
 of the branching vector bounded by the columns of height at least q. -/
+
+@[expose] public section
 
 open MvPolynomial Matrix Complex ComplexOrder Norms.L2Operator NormedSpace ComplexStarModule Finset
 

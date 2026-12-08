@@ -1,10 +1,14 @@
-import Lib.DiscreteSeries.Haar.LogDerivative
+module
+
+public import Lib.DiscreteSeries.Haar.LogDerivative
 
 /-! Part of: Haar measure of U(J) in Cayley coordinates, volume of U(n), polynomial volume growth
 (known result; see Lib.DiscreteSeries.Haar.RegularRepL2).
 
 This file: Cayley chart density gives Haar measure on U(J); area inequality; invariance under
 isometries. -/
+
+@[expose] public section
 
 noncomputable section
 

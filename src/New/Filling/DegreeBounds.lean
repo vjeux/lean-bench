@@ -1,4 +1,6 @@
-import New.Seesaw.BesselGeneric
+module
+
+public import New.Seesaw.BesselGeneric
 
 /-! Set-up for this proof: size bookkeeping for the data of this proof.
 
@@ -6,6 +8,8 @@ Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheore
 
 This file: Last step: pairing on the top group is a multiple of the branching restriction. Bounds
 on the Bessel degree of the filling and on the number of Bessel coordinates. -/
+
+@[expose] public section
 
 attribute [-simp] Fintype.card_pi
 

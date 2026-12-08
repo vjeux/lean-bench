@@ -1,5 +1,7 @@
-import New.Core.ModuleIndex
-import New.Curve.LiveSum
+module
+
+public import New.Core.ModuleIndex
+public import New.Curve.LiveSum
 
 /-! Divisibility of matrix jets at non-split primes. The jet of a series Θ along a polynomial Q is
 (Q(∂)Θ)(0); the partners of a place σ are the −p^eσ. For p inert or ramified in K, jets of theta
@@ -14,6 +16,8 @@ sigma function, 2017.
 
 This file: Tilting matrices that kill Frobenius pairings at controlled determinant cost. Lower bound
 for valuations of Schur jets when Frobenius couplings are silenced. -/
+
+@[expose] public section
 
 open Finset Real Matrix Valuation MvPolynomial Fintype IsUltrametricDist NormedField PolyRep
 

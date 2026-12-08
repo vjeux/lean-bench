@@ -1,5 +1,7 @@
-import Lib.PadicHodge.PeriodRings.BdR
-import Lib.Cohomology.ProperBaseChange.ValuativeDensity
+module
+
+public import Lib.PadicHodge.PeriodRings.BdR
+public import Lib.Cohomology.ProperBaseChange.ValuativeDensity
 
 /-! Known result: Derived completeness for a principal ideal, with Nakayama, finiteness and
 completed base change. Only a principal ideal, modules and Ext groups are treated here, and
@@ -12,6 +14,8 @@ This file: Derived completeness: Nakayama, retracts, cohomology, comparison mod 
 change. Tilting preserves products of two p-adic tests; product-preserving functors keep bijective
 pairs. Period pairs; period sheaf on p-adic tests is additive; p♭ kills coefficients modulo p.
 Functor of root systems with generator acting through roots of unity. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import Lib.General.Groups.ValuationPair
+module
+
+public import Lib.General.Groups.ValuationPair
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -8,6 +10,8 @@ result; see Lib.Adelic.Poincare.BesselSubgroup).
 This file: Kronecker products, parabolic, unitriangular, Levi, parahoric subgroups; Bessel subgroups
 and frame of the space. Independent columns extend to an invertible matrix; standard inclusion is
 injective. -/
+
+@[expose] public section
 
 noncomputable section
 

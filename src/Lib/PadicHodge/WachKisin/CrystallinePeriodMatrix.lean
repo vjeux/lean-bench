@@ -1,12 +1,16 @@
-import Lib.PadicHodge.Crystalline.RegularityFrobenius
-import Lib.PadicHodge.WachKisin.PeriodMatrixFrame
-import Lib.PadicHodge.PeriodRings.FundamentalKernel
-import Lib.PadicHodge.BlochKato.CocycleContinuity
+module
+
+public import Lib.PadicHodge.Crystalline.RegularityFrobenius
+public import Lib.PadicHodge.WachKisin.PeriodMatrixFrame
+public import Lib.PadicHodge.PeriodRings.FundamentalKernel
+public import Lib.PadicHodge.BlochKato.CocycleContinuity
 
 /-! Part of: Kisin lattice (Breuil–Kisin module) of a crystalline lattice (known result; see
 Lib.PadicHodge.WachKisin.PeriodMatrixFrame).
 
 This file: Period matrix of a crystalline lattice with Frobenius matrix and Hodge basis. -/
+
+@[expose] public section
 
 open RingHom Algebra BdRPlus Function Matrix algebraMap Module.Basis
 

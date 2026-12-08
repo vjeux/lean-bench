@@ -1,6 +1,8 @@
-import Lib.Weil.DualPair.Flip
-import New.Exchange.SquareLawFourier
-import New.Exchange.RealPair
+module
+
+public import Lib.Weil.DualPair.Flip
+public import New.Exchange.SquareLawFourier
+public import New.Exchange.RealPair
 
 /-! Part of: Exchange theorem for theta integrals of complementary rank (see
 New.Exchange.ExchangeTheorem).
@@ -8,6 +10,8 @@ New.Exchange.ExchangeTheorem).
 This file: Removing hyperbolic planes from both sides preserves the exchange identity. Exchange
 identity for all partners, constant known up to the equal-rank constant lambda. Modulus of the
 equal-rank theta constant is a nonzero multiple of Hecke L-values. -/
+
+@[expose] public section
 
 section
 

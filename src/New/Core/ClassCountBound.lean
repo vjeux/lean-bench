@@ -1,10 +1,14 @@
-import Lib.Adelic.CuspForms.ClassReps
-import New.Filling.BoxPartition
+module
+
+public import Lib.Adelic.CuspForms.ClassReps
+public import New.Filling.BoxPartition
 
 /-! Part of: Reduction theory: Mahler-Godement compactness, finite covolume, adelic Minkowski
 theorems (known result; see Lib.Adelic.Reduction.Defs).
 
 This file: Crude explicit bound for the class number of the standard unimodular hermitian genus. -/
+
+@[expose] public section
 
 open NumberField Matrix Fintype DoubleCoset Units
 

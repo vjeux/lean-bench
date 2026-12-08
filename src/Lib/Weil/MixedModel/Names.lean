@@ -1,10 +1,14 @@
-import Lib.Weil.Construction.Projections
+module
+
+public import Lib.Weil.Construction.Projections
 
 /-! Part of: Schrödinger and mixed models of the Weil representation; action of parabolic subgroups
 (known result; see Lib.Weil.MixedModel.ZeroTermLaw).
 
 This file: Schrödinger model at split places embedded in the vacuum model: Heisenberg action, inner
 products. -/
+
+@[expose] public section
 
 noncomputable section
 

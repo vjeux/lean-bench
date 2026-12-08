@@ -1,10 +1,14 @@
-import Lib.Shimura.AbelianScheme.Specialisation
-import Lib.Shimura.ThetaGroup.SectionLifts
+module
+
+public import Lib.Shimura.AbelianScheme.Specialisation
+public import Lib.Shimura.ThetaGroup.SectionLifts
 
 /-! Part of: Theta group of an ample line bundle: span of sections, K(L), symmetric theta structures
 (known result; see Lib.Shimura.ThetaGroup.RigidFibres).
 
 This file: Symmetric theta coordinates are unique; K(L) is killed by the order of the index set. -/
+
+@[expose] public section
 
 open AddChar AlgebraicGeometry CategoryTheory Fint Set Submodule Over
 

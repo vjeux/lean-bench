@@ -1,9 +1,14 @@
-import Lib.Weil.DualPair.ThetaIntegralLaws
+module
+
+public import Lib.Weil.DualPair.ThetaIntegralLaws
 
 /-! Part of: Tower property: constant term of a theta lift along an isotropic line (known result;
 see Lib.SiegelWeil.Tower.LargeSideConstantTerm).
 
 This file: Constant term of a theta integral along an isotropic line, unfolded over orbits. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 noncomputable section

@@ -1,10 +1,14 @@
-import New.Exchange.TriangleNorms
-import New.SiegelWeil.DescentsVanishPlanes
-import New.Exchange.TriangleLevelExponent
+module
+
+public import New.Exchange.TriangleNorms
+public import New.SiegelWeil.DescentsVanishPlanes
+public import New.Exchange.TriangleLevelExponent
 
 /-! Set-up for this proof: general results applied to the objects of this proof.
 
 This file: Cost in squares bookkeeping; exchange constants on the data cost one square. -/
+
+@[expose] public section
 
 namespace Data
 

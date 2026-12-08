@@ -1,12 +1,16 @@
-import Lib.Cohomology.ProjectiveLine.NormalizationPullback
-import Lib.PadicComparison.HodgeTate.GaloisTwist
-import Lib.Cohomology.Hodge.PointClass
+module
+
+public import Lib.Cohomology.ProjectiveLine.NormalizationPullback
+public import Lib.PadicComparison.HodgeTate.GaloisTwist
+public import Lib.Cohomology.Hodge.PointClass
 
 /-! Part of: Hodge–Tate images of point classes are non-zero and detect degrees of zero-cycles
 (known result; see Lib.Cohomology.PointClass.GaloisRep).
 
 This file: Hodge–Tate image of dX/X is the units extension class mod (ker θ)². Cup product with
 the Hodge–Tate image of a point class on P¹ is injective. -/
+
+@[expose] public section
 
 open thickeningOver CategoryTheory CommAlgCat MvPolynomial NNRat TotalH PadicTest WittVector freeAb
   CategoryTheory.Functor

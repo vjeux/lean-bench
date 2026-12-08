@@ -1,6 +1,8 @@
-import Lib.Adelic.Adeles.OneSidedPoisson
-import Lib.General.Algebra.LatticeComplement
-import Lib.Weil.Construction.FiniteVacuum
+module
+
+public import Lib.Adelic.Adeles.OneSidedPoisson
+public import Lib.General.Algebra.LatticeComplement
+public import Lib.Weil.Construction.FiniteVacuum
 
 /-! General lemmas of measure and integration (textbook or folklore).
 
@@ -10,6 +12,8 @@ see Lib.SiegelWeil.Mass.MassRatio).
 This file: Scaled inverse different in self-adjoint finite adeles is a compact open subgroup.
 Hermitian Gauss sums integrable over characters, bounded by a zeta value. Integrable logarithmic
 majorant on a complex torus; principal ideles are discrete. -/
+
+@[expose] public section
 
 open NumberField AddSubgroup AddChar MeasureTheory Measure Ideal
 variable (E : Type _) [Field E] [NumberField E] [IsCMField E] (M : 𝔸f E)

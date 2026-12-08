@@ -1,5 +1,7 @@
-import New.DiscreteSeries.TwoFactorSetup
-import Lib.Weil.DualPair.ModularDataDecay
+module
+
+public import New.DiscreteSeries.TwoFactorSetup
+public import Lib.Weil.DualPair.ModularDataDecay
 
 /-! Discrete series coefficients near 1 and explicitly large Bessel functions. Near 1 a discrete
 series coefficient of U(p,q) is an explicit phase times a real factor in [0,1], with uniform error,
@@ -14,6 +16,8 @@ Part of: Every row pairs with a restriction of explicit level (see New.Exchange.
 This file: Period of deep-level Poincaré series equals main term up to explicit error. Explicit
 lower bound for oscillating integral of two coefficients over a subgroup. Cauchy matrix of
 controlled size at which the phases of a restriction period cancel. -/
+
+@[expose] public section
 
 open MeasureTheory Matrix Space G EuclideanSpace Fintype Set Measure Subtype U Norms.L2Operator
   ComplexConjugate

@@ -1,7 +1,9 @@
-import Lib.Shimura.Eigenspace.EigenQuotient
-import Lib.PadicComparison.HodgeTate.HodgeTateVectors
-import Lib.General.Geometry.Lefschetz
-import Lib.Cohomology.PointClass.ProjectivePointClass
+module
+
+public import Lib.Shimura.Eigenspace.EigenQuotient
+public import Lib.PadicComparison.HodgeTate.HodgeTateVectors
+public import Lib.General.Geometry.Lefschetz
+public import Lib.Cohomology.PointClass.ProjectivePointClass
 
 /-! Known result: Hodge–Tate images of point classes are non-zero and detect degrees of zero-cycles.
 Only non-vanishing and linear independence of the distinct point classes are proved, without duality
@@ -31,6 +33,8 @@ This file: Hodge–Tate images of distinct point classes on a projective variety
 independent. Half of holomorphic Lefschetz formula: killed Hodge–Tate classes force vanishing local
 term sums. Galois representation from cohomology: good reduction, Eichler–Shimura relation,
 Hodge–Tate weights. -/
+
+@[expose] public section
 
 open CategoryTheory Function CommAlgCat CutsOutLocus IsUnimodCoords projSpace MvPolynomial Finset
   RingHom Fin CommAlg IsLocalization Away Field Submodule Algebra Ideal EtaleChart

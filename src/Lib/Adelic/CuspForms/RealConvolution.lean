@@ -1,5 +1,7 @@
-import Lib.Adelic.CuspForms.Definite
-import Lib.DiscreteSeries.Rigidity.KernelFixes
+module
+
+public import Lib.Adelic.CuspForms.Definite
+public import Lib.DiscreteSeries.Rigidity.KernelFixes
 
 /-! Part of: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular forms
 (known result; see Lib.Adelic.CuspForms.Petersson).
@@ -10,6 +12,8 @@ result; see Lib.Adelic.QuotientMeasure.Unimodular).
 This file: Adelic unitary groups unimodular; quotient integral on definite groups equals weighted
 class sum. Right convolution at infinity: continuity, composition; discrete series kernels are cusp
 kernels. -/
+
+@[expose] public section
 
 open MeasureTheory Measure Set DoubleCoset Subgroup HasFiniteType ProbabilityTheory
 

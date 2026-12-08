@@ -1,9 +1,13 @@
-import New.Exchange.AlgebraicPartDefs
+module
+
+public import New.Exchange.AlgebraicPartDefs
 
 /-! Part of: Non-lifts sharing one Hecke root have zero theta periods (see
 New.Rows.MemberOrthogonality).
 
 This file: Vanishing descent for one level datum passes to all data, via reflection sums. -/
+
+@[expose] public section
 
 open Classical Finset Fint Gf IsLocalRing Kf MatMul Matrix Space Valued
 

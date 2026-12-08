@@ -1,5 +1,7 @@
-import Lib.DiscreteSeries.FlenstedJensen.FlenstedJensenInvariance
-import Lib.DiscreteSeries.Theta.JointHarmonicUnique
+module
+
+public import Lib.DiscreteSeries.FlenstedJensen.FlenstedJensenInvariance
+public import Lib.DiscreteSeries.Theta.JointHarmonicUnique
 
 /-! One general lemma (a derivation applied to a product of determinants), then joint harmonics for
 `FockDualPair`.
@@ -8,6 +10,8 @@ Part of: Theta correspondence of discrete series for real unitary dual pairs; jo
 result; see Lib.DiscreteSeries.Theta.LocalThetaCorrespondence).
 
 This file: Products of minors are joint harmonics; existence for matched parameters. -/
+
+@[expose] public section
 
 
 open Matrix MvPolynomial Finset Units Function Fischer

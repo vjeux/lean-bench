@@ -1,4 +1,6 @@
-import New.Data.AdmissibleData
+module
+
+public import New.Data.AdmissibleData
 
 /-! Part of: Divisibility of the chain of theta lifts at each prime (see
 New.Columns.LocalStatement).
@@ -7,6 +9,8 @@ This file: Names for asked divisibility, gain, loss, short and served primes. Co
 exponent of the jet divisibility theorem; weights of the data. The sum of p^{−e} over e ≥ 1,
 e odd or p = d, is
 (1/(p−1) − ρ_p)/ω_p for non-split p, ω_p = (1 − (p/d))/2, ρ_p = `nonsplitWeight`. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,14 +1,18 @@
-import Lib.GLn.Dual.ClassSum
-import Lib.Adelic.CuspForms.ClassReps
-import Lib.Adelic.CuspForms.SmoothFormPairing
-import Lib.Weil.Unramified.UniformiserScalar
-import Lib.DiscreteSeries.Holomorphic.HolomorphicChamber
+module
+
+public import Lib.GLn.Dual.ClassSum
+public import Lib.Adelic.CuspForms.ClassReps
+public import Lib.Adelic.CuspForms.SmoothFormPairing
+public import Lib.Weil.Unramified.UniformiserScalar
+public import Lib.DiscreteSeries.Holomorphic.HolomorphicChamber
 
 /-! Part of: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular forms
 (known result; see Lib.Adelic.CuspForms.Petersson).
 
 This file: Algebraic modular forms on definite unitary groups: inner product, conjugate norms,
 integral lattice. -/
+
+@[expose] public section
 
 noncomputable section
 

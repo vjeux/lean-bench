@@ -1,5 +1,7 @@
-import Lib.CM.Sigma.PadicSeriesDefs
-import Lib.Weil.Periods.DegreeAndUnipotent
+module
+
+public import Lib.CM.Sigma.PadicSeriesDefs
+public import Lib.Weil.Periods.DegreeAndUnipotent
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -7,6 +9,8 @@ Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheore
 
 This file: Lattice basis `gradedLatticeBasis`, admissible combinations of translates with controlled
 denominators and size. -/
+
+@[expose] public section
 
 open Matrix
 

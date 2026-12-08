@@ -1,14 +1,18 @@
-import Lib.GaloisRep.Division.MultiplicityFreeSum
-import Lib.Shimura.Transfer.PELDataExistence
-import Lib.Cohomology.PointClass.GaloisRep
-import Lib.Shimura.IntegralModel.ModelExistence
-import Lib.GaloisRep.HodgeTateCocharacter.HodgeTateCocharacter
+module
+
+public import Lib.GaloisRep.Division.MultiplicityFreeSum
+public import Lib.Shimura.Transfer.PELDataExistence
+public import Lib.Cohomology.PointClass.GaloisRep
+public import Lib.Shimura.IntegralModel.ModelExistence
+public import Lib.GaloisRep.HodgeTateCocharacter.HodgeTateCocharacter
 
 /-! Part of: Galois representations attached to forms on definite unitary groups (known result; see
 Lib.GaloisRep.Main.AvatarCompatibility).
 
 This file: Galois representation from geometry for odd-rank forms of cuspidal type and free
 weights. -/
+
+@[expose] public section
 
 open IsLocalization Subgroup
 

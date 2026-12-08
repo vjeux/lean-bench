@@ -1,8 +1,12 @@
-import Lib.General.NumberTheory.ClassNumberBound
+module
+
+public import Lib.General.NumberTheory.ClassNumberBound
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
 This file: Sum over Z/N, N prime, splits as zero term plus sum over units. -/
+
+@[expose] public section
 
 lemma sum_eq_add_sum_units {N} [Fact N.Prime] {V} [AddCommMonoid V] (f : ZMod N → V) : ∑ c, f c =
   f 0 +

@@ -1,9 +1,13 @@
-import Lib.General.LinearAlgebra.HaarUnique
+module
+
+public import Lib.General.LinearAlgebra.HaarUnique
 
 /-! Part of: Dimension bounds mod p from flags and a cone volume (see New.TwistedHecke.Counting).
 
 This file: Cyclic interlacing cone volume as a signed sum over permutations, via determinant of
 indicators. The cyclic interlacing cone fills the share of one flag in volume. -/
+
+@[expose] public section
 
 open Fin Finset Set ENNReal Equiv Fintype LinearMap Matrix MeasureTheory Tuple
 

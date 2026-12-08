@@ -1,5 +1,7 @@
-import Lib.Weil.DualPair.Flip
-import Lib.Weil.Periods.BesselIntegral
+module
+
+public import Lib.Weil.DualPair.Flip
+public import Lib.Weil.Periods.BesselIntegral
 
 /-! Part of: Theta kernels of unitary dual pairs: functoriality, seesaw, growth, rapid decay (known
 result; see Lib.Weil.DualPair.KernelDecay).
@@ -10,6 +12,9 @@ Part of: Schrödinger and mixed models of the Weil representation; action of par
 This file: Heisenberg group law and its normalisation by the dual pair, in rational coordinates.
 Parabolic elements act on the zero term along an isotropic subspace; determinant bookkeeping. Tensor
 of two Weil representations as one pair via adjoint; theta kernels multiply. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 lemma x_inv_mulVec_matToVec {E ι ι'} [Field E] [CMType E] [Fintype ι] [Fintype ι'] {ε ε'} {V :

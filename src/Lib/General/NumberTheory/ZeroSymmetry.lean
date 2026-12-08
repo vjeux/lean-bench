@@ -1,9 +1,13 @@
-import Lib.General.Algebra.SumOverUnits
+module
+
+public import Lib.General.Algebra.SumOverUnits
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
 This file: Symmetry of zeros of Dirichlet L-functions from the functional equation, imprimitive
 characters included. -/
+
+@[expose] public section
 
 open Complex DirichletCharacter CharZero Nat.Prime
 variable {N} [NeZero N] (χ : DirichletCharacter ℂ N)

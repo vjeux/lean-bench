@@ -1,9 +1,13 @@
-import Lib.Cohomology.ProjectiveLine.LineChernClass
+module
+
+public import Lib.Cohomology.ProjectiveLine.LineChernClass
 
 /-! Part of: Comparison of cohomology theories by duality: a diagonal kernel on products of P¹
 (known result; see Lib.Cohomology.ProjectiveLine.NormalizationPullback).
 
 This file: Moving a supported kernel class between points of (P^1)^d one coordinate at a time. -/
+
+@[expose] public section
 
 open CategoryTheory Fin TotalH
 

@@ -1,10 +1,14 @@
-import Lib.Cohomology.Etale.Defs
-import Lib.General.Algebra.AdicRingHomExt
+module
+
+public import Lib.Cohomology.Etale.Defs
+public import Lib.General.Algebra.AdicRingHomExt
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
 
 This file: Test rings, functors of points, locally constant coefficients, cohomology as Ext. -/
+
+@[expose] public section
 
 open PrimeSpectrum AlgebraicGeometry CategoryTheory
 

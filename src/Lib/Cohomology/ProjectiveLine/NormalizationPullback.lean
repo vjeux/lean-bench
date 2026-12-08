@@ -1,9 +1,11 @@
-import Lib.PadicComparison.Primitive.TiltedTheory
-import Lib.Cohomology.ProjectiveLine.PerfectLine
-import Lib.PadicComparison.Duality.IntegrationOverLine
-import Lib.Cohomology.Kunneth.LerayHirschBasis
-import Lib.Cohomology.PointClass.LocusEquations
-import Lib.Cohomology.PointClass.HomogeneousCoords
+module
+
+public import Lib.PadicComparison.Primitive.TiltedTheory
+public import Lib.Cohomology.ProjectiveLine.PerfectLine
+public import Lib.PadicComparison.Duality.IntegrationOverLine
+public import Lib.Cohomology.Kunneth.LerayHirschBasis
+public import Lib.Cohomology.PointClass.LocusEquations
+public import Lib.Cohomology.PointClass.HomogeneousCoords
 
 /-! Known result: The Kummer sequence, the Chern class of O(1) and the projective line formula
 (tilted O/p coefficients). Here the formula H(P¹×S) = H(S) ⊕ H(S)·η is given in Leray–Hirsch form
@@ -25,6 +27,9 @@ Projective line formula for mod-l cohomology over bases mapping to fields or C_p
 coincidences among finitely many maps to a proper functor form a cover. Comparison property for
 opens of affine space in (P¹)^d and standard étale charts. Pull-back along a finite linear
 projection to projective space is injective (transfer). -/
+
+@[expose] public section
+
 seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
   CategoryTheory.Abelian.Ext.comp CategoryTheory.Abelian.Ext.mk₀ CategoryTheory.Abelian.Ext.homEquiv
   CategoryTheory.Abelian.Ext.mapExactFunctor

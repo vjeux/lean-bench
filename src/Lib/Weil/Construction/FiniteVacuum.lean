@@ -1,9 +1,13 @@
-import Lib.Weil.Construction.FiniteHeisenberg
+module
+
+public import Lib.Weil.Construction.FiniteHeisenberg
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
 
 This file: Self-dual lattice gives a vacuum for the finite Heisenberg group (lattice model). -/
+
+@[expose] public section
 
 namespace stdLattice
 

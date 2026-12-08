@@ -1,7 +1,9 @@
-import Lib.Adelic.Adeles.LocalComponents
-import Lib.General.NumberTheory.StableLattice
-import Lib.ClassField.HeckeCharacter.CharacterLevels
-import Lib.ClassField.Local.ArtinMapAtPlace
+module
+
+public import Lib.Adelic.Adeles.LocalComponents
+public import Lib.General.NumberTheory.StableLattice
+public import Lib.ClassField.HeckeCharacter.CharacterLevels
+public import Lib.ClassField.Local.ArtinMapAtPlace
 
 /-! Part of: Bound for the odd part of a twisted Tate–Shafarevich group of an abelian CM field
 (known result; see Lib.Cyclotomic.OddSha.OddShaBound).
@@ -11,6 +13,8 @@ result; see Lib.ClassField.Places.LocalFrobenius).
 
 This file: Complex conjugation, anticyclotomic characters, Selmer cocycles, Tate twists, odd Sha:
 definitions. -/
+
+@[expose] public section
 
 noncomputable section
 

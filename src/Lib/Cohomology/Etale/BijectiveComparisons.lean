@@ -1,4 +1,6 @@
-import Lib.General.Algebra.DisjointUnions
+module
+
+public import Lib.General.Algebra.DisjointUnions
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
@@ -6,6 +8,8 @@ result; see Lib.Cohomology.Etale.ContinuityAtlas).
 This file: Covers by sums of representables; Ext commutes with products of coefficient functors. A
 pointwise bijection of functors induces isomorphisms on cohomology. Bijectivity criteria for
 comparison maps: representables, Čech descent, fibrewise and universal points. -/
+
+@[expose] public section
 
 open CategoryTheory Abelian.Ext Comparison piAbFunctor LongExactSeq Function AddCommGrpCat Limits
   cech fibreProd Fin

@@ -1,4 +1,6 @@
-import Lib.Weil.Lift.Staircase
+module
+
+public import Lib.Weil.Lift.Staircase
 
 /-! Known result: the Galois action on CM theta functions and on the finite Weil representation. It
 is stated here for Taylor series on a power of one CM curve, and Galois conjugation is a semilinear
@@ -7,6 +9,8 @@ Shimura, Theta functions with complex multiplication, Duke Math. J. 43 (1976) 67
 
 This file: Semilinear map intertwining Heisenberg translations intertwines the finite Weil
 representation. -/
+
+@[expose] public section
 
 
 open Matrix ComplexConjugate WeilData stdLattice Submodule Unitary Complex Space

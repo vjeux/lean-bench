@@ -1,4 +1,6 @@
-import Lib.Analytic.Primes.AuxiliaryPrimes
+module
+
+public import Lib.Analytic.Primes.AuxiliaryPrimes
 
 /-! Known result: Zero density for quadratic twists by mean values over real characters. This file
 only finds one prime in a given class whose quadratic twists have no zero up to a given height right
@@ -7,6 +9,9 @@ of Jacobi symbol sums. Source: Jutila, On mean values of Dirichlet polynomials w
 Acta Arith. 27 (1975) 191-198.
 
 This file: Some prime in a class has quadratic twists zero-free on a half-strip; three lines. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open ArithmeticFunction DirichletCharacter Complex Moebius Finset Real ZMod vonMangoldt LSeries

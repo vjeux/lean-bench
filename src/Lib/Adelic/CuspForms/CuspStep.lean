@@ -1,11 +1,16 @@
-import Lib.Adelic.CuspForms.Petersson
-import Lib.Weil.MixedModel.AdaptedSplitting
+module
+
+public import Lib.Adelic.CuspForms.Petersson
+public import Lib.Weil.MixedModel.AdaptedSplitting
 
 /-! Part of: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular forms
 (known result; see Lib.Adelic.CuspForms.Petersson).
 
 This file: Parametrisation and product rule of the unipotent radical; norm bounds for integral
 matrices. Deep in the cusp a cuspidal function is bounded by its oscillation, explicit depth. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Finset Fintype G Matrix NumberField RightActions Submodule Norms.L2Operator

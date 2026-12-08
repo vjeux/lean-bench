@@ -1,10 +1,15 @@
-import Lib.General.Geometry.ProperSchemes
+module
+
+public import Lib.General.Geometry.ProperSchemes
 
 /-! Part of: Proper base change; invariance under extension of algebraically closed fields (known
 result; see Lib.Cohomology.ProperBaseChange.ProperBaseChange).
 
 This file: Cohomology invariant under algebraically closed field extension; classes detected at
 points. -/
+
+@[expose] public section
+
 seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
   CategoryTheory.Abelian.Ext.comp CategoryTheory.Abelian.Ext.mk₀ CategoryTheory.Abelian.Ext.homEquiv
   CategoryTheory.Abelian.Ext.mapExactFunctor

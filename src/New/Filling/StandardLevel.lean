@@ -1,6 +1,8 @@
-import New.Filling.EichlerFlag
-import New.RealPlace.WeightPlancherel
-import Lib.Adelic.Adeles.FinitePlaceDensity
+module
+
+public import New.Filling.EichlerFlag
+public import New.RealPlace.WeightPlancherel
+public import Lib.Adelic.Adeles.FinitePlaceDensity
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -9,6 +11,8 @@ Set-up for this proof: general results applied to the objects of this proof.
 Part of: Phase sums are sharply dominated by local Bessel kernels (see New.Filling.Moments).
 
 This file: Finite place carries a level and gauges for the tower method; masses of K. -/
+
+@[expose] public section
 
 open Filter Fintype Level MatMul Matrix MeasureTheory NNReal Place Pointwise SemilocalField Sum
   Topology MeasureTheory.Measure

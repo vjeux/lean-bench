@@ -1,9 +1,13 @@
-import Lib.ClassField.HeckeL.EulerProduct
+module
+
+public import Lib.ClassField.HeckeL.EulerProduct
 
 /-! Part of: Algebraic Hecke characters (type A₀); extension of the quadratic character of a CM
 field (known result; see Lib.ClassField.HeckeCharacter.SplittingCharExists).
 
 This file: Unitary Hecke characters, characters of U(1), base change, weight and tame part. -/
+
+@[expose] public section
 
 noncomputable section
 

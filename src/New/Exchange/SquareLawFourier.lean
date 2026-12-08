@@ -1,5 +1,7 @@
-import New.Exchange.BlockPartners
-import New.Exchange.DeterminantVectors
+module
+
+public import New.Exchange.BlockPartners
+public import New.Exchange.DeterminantVectors
 
 /-! Part of: Lift then descent is proportional to descent then lift (see New.Exchange.OneSquare).
 
@@ -8,6 +10,8 @@ Part of: Injectivity and norm of a chain of theta lifts (see New.Exchange.Triang
 This file: Theta integrals under change to an isometric or opposite hermitian space. Finite-ring
 algebra of partner functions: shear identity and kernel with root-of-unity coefficients. Square
 identity for Fourier-transformed data over a finite ring, via matrix Gauss sums. -/
+
+@[expose] public section
 
 noncomputable section
 

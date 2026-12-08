@@ -1,4 +1,6 @@
-import Lib.Adelic.CuspForms.RealConvolution
+module
+
+public import Lib.Adelic.CuspForms.RealConvolution
 
 /-! Known result: rapid decay, finite dimension and Poincaré series for cusp forms, and algebraic
 modular forms. Here a form is a bounded function reproduced by an integrable minimal idempotent,
@@ -20,6 +22,8 @@ This file: Every conjugate of a small ball in U(J) contains a dilation along an 
 After a rational translation, the pair's operator norm is bounded by a height power. Bounded forms
 of integrable discrete series type are cuspidal. Petersson product: invariance, self-adjoint
 projector, rank-one action on real translates of forms. -/
+
+@[expose] public section
 
 open Matrix Submodule U Norms.L2Operator MatMul Space G Prod
 

@@ -1,11 +1,15 @@
-import Lib.Shimura.Transfer.MarkedPairs
-import Lib.Shimura.Uniformisation.ModelAlongArc
+module
+
+public import Lib.Shimura.Transfer.MarkedPairs
+public import Lib.Shimura.Uniformisation.ModelAlongArc
 
 /-! Part of: Complex uniformisation of PEL abelian varieties; Appell–Humbert; finite class number
 (known result; see Lib.Shimura.Uniformisation.AppellHumbert).
 
 This file: Ball model for signature (1,n-1): periods, polarisation, linearised action at fixed
 points. -/
+
+@[expose] public section
 
 noncomputable section
 

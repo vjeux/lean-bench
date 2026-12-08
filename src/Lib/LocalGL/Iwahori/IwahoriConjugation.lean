@@ -1,9 +1,13 @@
-import Lib.General.Groups.CyclicSubrep
+module
+
+public import Lib.General.Groups.CyclicSubrep
 
 /-! Part of: Exponents, U-operators and spherical vectors at pro-p Iwahori level; conjugacy in I t I
 (known result; see Lib.LocalGL.Tadic.ChainLemma).
 
 This file: Elements of I t I, t strictly dominant, are twisted-conjugate into the torus. -/
+
+@[expose] public section
 
 open Matrix WithZero Valued GeneralLinearGroup DoubleCoset Filter
 

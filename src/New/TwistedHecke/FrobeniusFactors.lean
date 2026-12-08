@@ -1,10 +1,14 @@
-import New.TwistedHecke.RootLemma
+module
+
+public import New.TwistedHecke.RootLemma
 
 /-! Part of: An approximate projector from averages over generic matrices (see
 New.TwistedHecke.ElementaryDivisors).
 
 This file: Frobenius-power products of generic matrices: monomial weights track the excess up to
 error. -/
+
+@[expose] public section
 
 noncomputable section
 

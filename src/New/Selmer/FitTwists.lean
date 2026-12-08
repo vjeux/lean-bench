@@ -1,6 +1,8 @@
-import New.Heights.Heights
-import Lib.LocalGL.TraceFormula.ChangingSigns
-import New.Exchange.AlgebraicPartDefs
+module
+
+public import New.Heights.Heights
+public import Lib.LocalGL.TraceFormula.ChangingSigns
+public import New.Exchange.AlgebraicPartDefs
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -11,6 +13,9 @@ Projecting tested forms to lifts does not increase any conjugate norm. Hecke alg
 eigenspaces and their projections on the proof's spaces. Auxiliary theta descent as a map of forms,
 its equivariance and adjoint. Spaces of lifts, ramified and rank-one pairs, budget; what a good
 twist family satisfies. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 /-- For a place w ≠ w̄ at which the Hecke polynomial operators `AuxPair.heckePolyOnForms` are

@@ -1,10 +1,14 @@
-import Lib.GaloisRep.BaseChange.TwistedTraceSum
+module
+
+public import Lib.GaloisRep.BaseChange.TwistedTraceSum
 
 /-! Part of: Cyclic base change of prime degree for definite unitary groups (weak lift, local
 matching) (known result; see Lib.GaloisRep.BaseChange.BaseChangeEigenchar).
 
 This file: Matching of spherical Hecke functions at places splitting completely in the extension.
 Twisted character of base-changed weight equals character at the norm. -/
+
+@[expose] public section
 
 open Set Matrix RingHom Polynomial Gf Module
 variable {E E' n W} [Field E] [CMType E] [Field E'] [CMType E'] [Algebra E E'] [Fintype n] {σ :

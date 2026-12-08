@@ -1,9 +1,14 @@
-import Lib.General.Algebra.CechDescent
+module
+
+public import Lib.General.Algebra.CechDescent
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
 
 This file: Commutation of cohomology with filtered limits descends along Čech covers. -/
+
+@[expose] public section
+
 seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
   CategoryTheory.Abelian.Ext.comp CategoryTheory.Abelian.Ext.mk₀ CategoryTheory.Abelian.Ext.homEquiv
   CategoryTheory.Abelian.Ext.mapExactFunctor

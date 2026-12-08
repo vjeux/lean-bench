@@ -1,10 +1,14 @@
-import Lib.Weil.CompactLift.RallisFormula
-import Lib.Cohomology.Etale.TestRings
+module
+
+public import Lib.Weil.CompactLift.RallisFormula
+public import Lib.Cohomology.Etale.TestRings
 
 /-! Part of: Dual of a Weyl module by Jacobi's complementary minors; Cartan component (known result;
 see Lib.GLn.Branching.Branching).
 
 This file: Integral invariant pairing of opposite weights; it gives the values of `ofAlgForm`. -/
+
+@[expose] public section
 
 open NumberField Matrix Finset Fintype
 

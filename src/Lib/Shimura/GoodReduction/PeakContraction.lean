@@ -1,9 +1,13 @@
-import Lib.Shimura.GoodReduction.GaussUnfolding
+module
+
+public import Lib.Shimura.GoodReduction.GaussUnfolding
 
 /-! Part of: Good reduction of unitary PEL abelian varieties, in analytic form (no toric
 degeneration) (known result; see Lib.Shimura.GoodReduction.ArcReduction).
 
 This file: Theta identity by Schur, kernel of c keeps peaks, descent and contraction of defects. -/
+
+@[expose] public section
 
 namespace IsHermitianAction
 

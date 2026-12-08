@@ -1,4 +1,6 @@
-import Lib.General.LinearAlgebra.CommonEigenvectors
+module
+
+public import Lib.General.LinearAlgebra.CommonEigenvectors
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -8,6 +10,8 @@ This file: A twisted trace identity between commuting families transfers eigensy
 counting of moves between weighted class sums gives proportional traces. Non-stationary phase:
 uniform rapid Fourier decay with polynomial loss in a parameter. Smoothness of matrix operations and
 exponential; global smooth extension of an analytic germ. -/
+
+@[expose] public section
 
 open Module End LinearMap Submodule
 variable {V V' I I' : Type*} [AddCommGroup V] [Module ℂ V] [AddCommGroup V'] [Module ℂ V']

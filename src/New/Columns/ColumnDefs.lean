@@ -1,14 +1,18 @@
-import New.Curve.DepthPairs
-import New.Exchange.LValueRatio
-import New.Seesaw.NamesAtSplitLevel
-import New.Curve.IntegralVacuum
-import New.Data.ChosenPlaceLevels
+module
+
+public import New.Curve.DepthPairs
+public import New.Exchange.LValueRatio
+public import New.Seesaw.NamesAtSplitLevel
+public import New.Curve.IntegralVacuum
+public import New.Data.ChosenPlaceLevels
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 This file: the primes of E dividing π; the levels on the spaces X_j; columns, that is, algebraic
 forms on X_0 (not the columns of a Young diagram, nor `IsColumn`); branching and restriction from
 X_m to Y_m. -/
+
+@[expose] public section
 
 noncomputable section
 

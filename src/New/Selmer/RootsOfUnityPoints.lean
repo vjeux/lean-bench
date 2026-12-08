@@ -1,4 +1,6 @@
-import Lib.General.NumberTheory.Valuation
+module
+
+public import Lib.General.NumberTheory.Valuation
 
 /-! Roots of unity keeping polynomial valuations low, in any degree. One polynomial in the values of
 a twist on tame inertia bounds the twisted Selmer length at all points and is sharp at a chosen one,
@@ -10,6 +12,9 @@ infinitesimal p-adic multiplicative Manin–Mumford conjecture, 2018; Kurihara, 
 Selmer groups of elliptic curves and modular symbols, 2014.
 
 This file: ℓ-power roots of unity keep valuations of polynomials of any degree low. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Polynomial Filter Finset Real IsUltrametricDist NeZero Function Fint CoeffRing

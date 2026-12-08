@@ -1,4 +1,6 @@
-import Lib.Cohomology.Hodge.DiagonalClass
+module
+
+public import Lib.Cohomology.Hodge.DiagonalClass
 
 /-! Known result: Class of the diagonal and Künneth surjectivity in Hodge cohomology (Grothendieck
 symbols). The setting here is smooth separated varieties with a finite atlas in characteristic 0,
@@ -14,6 +16,8 @@ Part of: Hodge–Tate images of point classes are non-zero and detect degrees of
 result; see Lib.Cohomology.PointClass.GaloisRep).
 
 This file: Pull-back of the diagonal class is a weighted sum of point classes. -/
+
+@[expose] public section
 
 open CategoryTheory CommAlgCat Field H HodgeTest Ideal RingHom CartesianMonoidalCategory
   MonoidalCategory

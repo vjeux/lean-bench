@@ -1,4 +1,6 @@
-import Lib.Cohomology.SmoothBaseChange.SmoothBaseChange
+module
+
+public import Lib.Cohomology.SmoothBaseChange.SmoothBaseChange
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
@@ -6,6 +8,9 @@ Part of: Primitive comparison theorem and period isomorphism (known result; see
 Lib.PadicComparison.CrystallineFrobenius.CrystallineCohomology).
 
 This file: Primitive comparison and finiteness of mod p cohomology for smooth proper varieties. -/
+
+@[expose] public section
+
 seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
   CategoryTheory.Abelian.Ext.comp CategoryTheory.Abelian.Ext.mk₀ CategoryTheory.Abelian.Ext.homEquiv
   CategoryTheory.Abelian.Ext.mapExactFunctor

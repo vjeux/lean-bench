@@ -1,6 +1,8 @@
-import New.Columns.SizeEstimates
-import New.Selmer.FitTwists
-import New.Rows.LineCoordinates
+module
+
+public import New.Columns.SizeEstimates
+public import New.Selmer.FitTwists
+public import New.Rows.LineCoordinates
 
 /-! Twisted theta forms lie on one line. Explicit theta forms on U(W_j), whose coefficient vectors
 are integral off the conductor and small when untwisted, are for every twist multiples of one
@@ -12,6 +14,8 @@ attached to Siegel modular forms, 2000; Harris–Li–Skinner, The Rallis inner 
 p-adic L-functions, 2005.
 
 This file: Coefficient vectors are integral off the conductor and small when untwisted. -/
+
+@[expose] public section
 
 open RingHom ComplexConjugate Finset Fintype Ideal Matrix MvPolynomial NeZero Real Sum
 

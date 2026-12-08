@@ -1,5 +1,7 @@
-import Lib.SiegelWeil.SingularForms.AdaptedHom
-import Lib.Weil.DualPair.KernelDecay
+module
+
+public import Lib.SiegelWeil.SingularForms.AdaptedHom
+public import Lib.Weil.DualPair.KernelDecay
 
 /-! Part of: Theta kernels of unitary dual pairs: functoriality, seesaw, growth, rapid decay (known
 result; see Lib.Weil.DualPair.KernelDecay).
@@ -13,6 +15,9 @@ Lib.Shimura.ComplexTheta.PeriodVanishing).
 This file: Real mixed model of an adapted splitting; slices factor into real and finite parts.
 Mixed-model terms of a theta kernel: equivariance, moderate growth, integrability for onto data.
 Fourier coefficient of a theta lift as sum over frames, unfolded by Witt. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 section

@@ -1,10 +1,14 @@
-import Lib.Cyclotomic.Voronoi.StickelbergerInteger
-import Lib.Cyclotomic.Kolyvagin.Components
+module
+
+public import Lib.Cyclotomic.Voronoi.StickelbergerInteger
+public import Lib.Cyclotomic.Kolyvagin.Components
 
 /-! Part of: Hilbert ramification theory for infinite Galois extensions; ideles and ideal classes
 (known result; see Lib.ClassField.Places.LocalFrobenius).
 
 This file: Principal units, places above q, primes 1 mod m split in cyclotomic fields. -/
+
+@[expose] public section
 
 
 variable {q m : ℕ} [NeZero m] {B : ClosurePlace} [Fact q.Prime]

@@ -1,10 +1,14 @@
-import Lib.Cohomology.Hodge.CupProduct
-import Lib.Cohomology.Etale.ClosedClasses
+module
+
+public import Lib.Cohomology.Hodge.CupProduct
+public import Lib.Cohomology.Etale.ClosedClasses
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
 This file: Functor-of-points basics: open and separated subfunctors, étale charts, atlases,
 complements of points. -/
+
+@[expose] public section
 
 open CategoryTheory Function Set MonoidalCategory CommAlgCat RingHom Ideal Quotient
 

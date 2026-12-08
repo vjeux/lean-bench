@@ -1,5 +1,7 @@
-import Lib.PadicHodge.WachKisin.DeRhamValues
-import Lib.PadicHodge.Herr.GaloisLattices
+module
+
+public import Lib.PadicHodge.WachKisin.DeRhamValues
+public import Lib.PadicHodge.Herr.GaloisLattices
 
 /-! Known result: the Artin–Schreier–Witt resolution over the tilt. This file treats only the φ−1
 step of Herr's complex, on Witt vectors of the tilt of C_p modulo p^m, and not the Γ-step. Source:
@@ -14,6 +16,8 @@ Lib.PadicHodge.WachKisin.PeriodMatrixFrame).
 Artin–Schreier–Witt: φ-1 onto on W(C♭)⊗Z/p^m(1);
 φd − d ∈ W(m♭) forces d ∈ Z/p^m(1) + W(m♭); continuity. Kisin module of a
 lattice inside A_inf, invariant forms, decomposition by unramified embeddings. -/
+
+@[expose] public section
 
 noncomputable section
 

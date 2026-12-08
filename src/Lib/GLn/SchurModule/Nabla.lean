@@ -1,10 +1,14 @@
-import Lib.General.Algebra.ZerosCostDegree
+module
+
+public import Lib.General.Algebra.ZerosCostDegree
 
 /-! Part of: Standard basis theorem for Schur (dual Weyl) modules over any ring, with character
 (known result; see Lib.GLn.SchurModule.MinorBasis).
 
 This file: Basic API: Borel semi-invariant polynomials, substitution, Fischer product, base
 change. -/
+
+@[expose] public section
 
 open Finset MvPolynomial Matrix Sigma SetLike
 

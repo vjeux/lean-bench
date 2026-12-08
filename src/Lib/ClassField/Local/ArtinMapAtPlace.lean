@@ -1,5 +1,7 @@
-import Lib.ClassField.Places.AdeleNorm
-import Lib.ClassField.LocalDuality.RealPlaceSymbols
+module
+
+public import Lib.ClassField.Places.AdeleNorm
+public import Lib.ClassField.LocalDuality.RealPlaceSymbols
 
 /-! Known result: Local class field theory, covering the invariant of the Brauer group, the Artin
 map, norms and the tame symbol. It is proved here for henselian fields such as fixed fields of
@@ -9,6 +11,8 @@ quotient. The Artin map sends uniformisers to geometric Frobenii. Source: J.-P. 
 
 This file: Local Artin map: norm functoriality, density, units to inertia, tame symbol, tame
 generator. -/
+
+@[expose] public section
 
 attribute [-simp] map_smul one_apply
 

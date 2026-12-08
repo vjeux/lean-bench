@@ -1,8 +1,12 @@
-import New.Trace.GoodFormTransfer
+module
+
+public import New.Trace.GoodFormTransfer
 
 /-! Part of: The rows repay the cost of the idle directions (see New.Rows.LiftVolumeHeight).
 
 This file: Volume of the chain on rows factors into volumes of single lifts. -/
+
+@[expose] public section
 
 open Finset Fint LinearMap Module
 

@@ -1,4 +1,6 @@
-import Lib.Cohomology.ProperBaseChange.ValuativeDensity
+module
+
+public import Lib.Cohomology.ProperBaseChange.ValuativeDensity
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
@@ -8,6 +10,8 @@ result; see Lib.Cohomology.ProperBaseChange.ProperBaseChange).
 
 This file: Proper functors: fibre products, base change, dense images, cover by the space of
 places. -/
+
+@[expose] public section
 
 namespace IsProperOver
 

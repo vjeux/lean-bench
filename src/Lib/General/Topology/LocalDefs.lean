@@ -1,5 +1,7 @@
-import Lib.Weil.GaussSum.LocalHomUnit
-import Lib.Adelic.Witt.FrameAction
+module
+
+public import Lib.Weil.GaussSum.LocalHomUnit
+public import Lib.Adelic.Witt.FrameAction
 
 /-! General lemmas of topology (textbook or folklore).
 
@@ -9,6 +11,8 @@ Lib.Weil.GaussSum.ShearInvariance).
 Set-up used by: Gauss sums of a character of the determinant over matrix rings.
 
 This file: Schwartz-Bruhat functions, products of local fields, tame and additive characters. -/
+
+@[expose] public section
 
 variable {X} [TopologicalSpace X] {s : Set X} {φ Γ Y Z} {F : Type} [TopologicalSpace Γ]
   [TopologicalSpace Y]

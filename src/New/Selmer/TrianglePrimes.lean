@@ -1,5 +1,7 @@
-import New.Selmer.ReciprocityLaw
-import Lib.Adelic.CuspForms.BaseLevel
+module
+
+public import New.Selmer.ReciprocityLaw
+public import Lib.Adelic.CuspForms.BaseLevel
 
 /-! Triangular Taylor–Wiles primes controlling the even classes. A count over the real subfield
 gives reciprocity laws for even classes in Tate twists, and Taylor–Wiles primes, equally many at
@@ -12,6 +14,8 @@ Ring-theoretic properties of certain Hecke algebras, 1995; Darmon–Diamond–Ta
 Theorem (2.19), 1995; Dotto–Thorne, Residually reducible representations of rank 2, 2026.
 
 This file: Taylor-Wiles primes in triangular form controlling the even classes. -/
+
+@[expose] public section
 
 open Function Finset Fintype Filter PadicInt WellFoundedLT Classical
 

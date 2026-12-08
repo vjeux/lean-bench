@@ -1,10 +1,14 @@
-import Lib.Adelic.Adeles.IdeleHilbert90
-import Lib.Adelic.Adeles.AdeleSelfDual
+module
+
+public import Lib.Adelic.Adeles.IdeleHilbert90
+public import Lib.Adelic.Adeles.AdeleSelfDual
 
 /-! Part of: Self-duality of a number field in its adeles; strong approximation; Poisson inequality
 (known result; see Lib.Adelic.Adeles.OneSidedPoisson).
 
 This file: Additive strong approximation omitting finite places; density at infinite places. -/
+
+@[expose] public section
 
 open Set QuotientAddGroup Rat MeasureTheory IsDualFamily
 variable {E} [Field E] [NumberField E] [NumberField.IsTotallyComplex E] [PlaceEmbedding E]

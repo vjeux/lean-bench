@@ -1,4 +1,6 @@
-import Lib.PadicComparison.Crystalline.TestGenericFibre
+module
+
+public import Lib.PadicComparison.Crystalline.TestGenericFibre
 
 /-! Part of: Crystalline comparison: p-adic étale cohomology with good reduction is crystalline
 (known result; see Lib.PadicComparison.Crystalline.CrystallineClasses).
@@ -8,6 +10,8 @@ Lib.PadicComparison.CrystallineFrobenius.CrystallineCohomology).
 
 This file: Basis of the envelope; gamma-1 is onto with constant invariants (crystalline Poincare
 lemma). Almost comparison modulo p lifts to completed Witt coefficients after inverting tau. -/
+
+@[expose] public section
 
 section
 

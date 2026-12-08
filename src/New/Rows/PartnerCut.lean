@@ -1,4 +1,6 @@
-import Lib.General.LinearAlgebra.BlockMatrices
+module
+
+public import Lib.General.LinearAlgebra.BlockMatrices
 
 /-! Part of: Twisted theta forms lie on one line (see New.Rows.LineArithmetic).
 
@@ -6,6 +8,8 @@ Part of: Integral comparison forms seeing the twist through one number (see
 New.Rows.ComparisonForms).
 
 This file: Stabiliser subgroup, data on columns; on that subgroup the datum is a product. -/
+
+@[expose] public section
 
 open Matrix
 

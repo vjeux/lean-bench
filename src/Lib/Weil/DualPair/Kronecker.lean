@@ -1,9 +1,13 @@
-import Lib.General.LinearAlgebra.ExtendColumns
+module
+
+public import Lib.General.LinearAlgebra.ExtendColumns
 
 /-! Part of: Theta kernels of unitary dual pairs: functoriality, seesaw, growth, rapid decay (known
 result; see Lib.Weil.DualPair.KernelDecay).
 
 This file: The Kronecker product map U(S)×U(T) → unitary group of Hom(S,T). -/
+
+@[expose] public section
 
 open Matrix Kronecker
 

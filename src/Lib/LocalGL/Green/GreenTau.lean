@@ -1,10 +1,14 @@
-import Lib.LocalGL.Green.CuspidalInnerProduct
+module
+
+public import Lib.LocalGL.Green.CuspidalInnerProduct
 
 /-! Part of: Green's characters of GL_n(F_q) and the parabolic-induction ring (known result; see
 Lib.LocalGL.Green.LabelDegree).
 
 This file: Cuspidality, independence of choices and orthogonality of the characters of irreducible
 polynomials. -/
+
+@[expose] public section
 
 
 open Polynomial Hall IsAlgClosed Classical FiniteField LinearMap Finset minpoly Multiset Module

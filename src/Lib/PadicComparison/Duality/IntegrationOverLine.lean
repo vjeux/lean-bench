@@ -1,10 +1,15 @@
-import Lib.PadicComparison.Duality.MovingKernel
+module
+
+public import Lib.PadicComparison.Duality.MovingKernel
 
 /-! Part of: Comparison of cohomology theories by duality: a diagonal kernel on products of P¹
 (known result; see Lib.Cohomology.ProjectiveLine.NormalizationPullback).
 
 This file: Integration along P¹, natural operations, retract argument with the diagonal kernel on
 (P¹)^d. -/
+
+@[expose] public section
+
 seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
   CategoryTheory.Abelian.Ext.comp CategoryTheory.Abelian.Ext.mk₀ CategoryTheory.Abelian.Ext.homEquiv
   CategoryTheory.Abelian.Ext.mapExactFunctor

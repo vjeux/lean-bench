@@ -1,5 +1,7 @@
-import Lib.General.Groups.ValuationPair
-import Lib.General.LinearAlgebra.HaarUnique
+module
+
+public import Lib.General.Groups.ValuationPair
+public import Lib.General.LinearAlgebra.HaarUnique
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -13,6 +15,8 @@ This file: Real Heisenberg bicharacter, Gaussian vacuum, creation and annihilati
 algebra action. Euclidean volume normalised by Gaussian integral one; products and powers. Principal
 minors: norm bound, multiplicativity, Jacobi's complementary minor theorem. Upper bound for Hua's
 determinant integral; beta-type integrals. -/
+
+@[expose] public section
 
 noncomputable section
 

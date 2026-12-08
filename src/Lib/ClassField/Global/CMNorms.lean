@@ -1,12 +1,16 @@
-import Lib.General.NumberTheory.UpsilonValues
-import Lib.Adelic.Reduction.FirstMinimum
-import Lib.ClassField.Global.NormTheorems
+module
+
+public import Lib.General.NumberTheory.UpsilonValues
+public import Lib.Adelic.Reduction.FirstMinimum
+public import Lib.ClassField.Global.NormTheorems
 
 /-! Part of: Global class field theory: Albert–Brauer–Hasse–Noether, reciprocity, existence, norms
 (known result; see Lib.ClassField.Global.AlbertBrauerHasseNoether).
 
 This file: Class field theory of a CM extension: real ideles modulo norms, signs, splitting
 character. -/
+
+@[expose] public section
 
 
 open NumberField InfinitePlace Classical Complex ComplexOrder Finset QZChar IsCMField IsTotallyReal

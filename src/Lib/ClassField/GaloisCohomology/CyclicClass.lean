@@ -1,10 +1,14 @@
-import Lib.ClassField.GaloisCohomology.ContinuousCocycles
-import Lib.ClassField.Places.GaloisDefs
+module
+
+public import Lib.ClassField.GaloisCohomology.ContinuousCocycles
+public import Lib.ClassField.Places.GaloisDefs
 
 /-! Part of: Galois cohomology in degrees ≤ 2: Shapiro, Hilbert 90, Kummer, symbols, Herbrand
 quotient (known result; see Lib.ClassField.GaloisCohomology.CyclicNorm).
 
 This file: Discrete Q/Z, continuous characters and the cyclic symbol δχ ∪ w. -/
+
+@[expose] public section
 
 noncomputable section
 

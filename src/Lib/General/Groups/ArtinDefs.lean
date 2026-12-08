@@ -1,10 +1,14 @@
-import Lib.General.Groups.RatModInt
-import Lib.ClassField.HeckeL.EulerProduct
+module
+
+public import Lib.General.Groups.RatModInt
+public import Lib.ClassField.HeckeL.EulerProduct
 
 /-! General lemmas of group theory (textbook or folklore).
 
 This file: Pontryagin duality for the abelianisation of a profinite group; characters separate
 points. Definitions of algebraic Hecke characters and of the global Artin map. -/
+
+@[expose] public section
 
 open Nat Subgroup Fact QuotientGroup MonoidHom QZ DFunLike
 variable {G C} [Group G] [CommGroup C] [TopologicalSpace G] [IsTopologicalGroup G]

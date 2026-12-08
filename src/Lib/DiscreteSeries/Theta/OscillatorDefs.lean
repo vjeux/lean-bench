@@ -1,9 +1,13 @@
-import Lib.DiscreteSeries.FlenstedJensen.RepresentationDefs
+module
+
+public import Lib.DiscreteSeries.FlenstedJensen.RepresentationDefs
 
 /-! Part of: Theta correspondence of discrete series for real unitary dual pairs; joint harmonics
 (known result; see Lib.DiscreteSeries.Theta.LocalThetaCorrespondence).
 
 This file: Oscillator actions on Fock polynomials, matched parameters, joint harmonics. -/
+
+@[expose] public section
 
 noncomputable section
 

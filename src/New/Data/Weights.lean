@@ -1,8 +1,12 @@
-import New.Data.Magnitudes
+module
+
+public import New.Data.Magnitudes
 
 /-! Set-up for this proof: size bookkeeping for the data of this proof.
 
 This file: Size comparisons among nominal weights and weights of the lifts. -/
+
+@[expose] public section
 
 open Real Set
 

@@ -1,10 +1,14 @@
-import Lib.Weil.DualPair.DatumLevel
-import Lib.Weil.Lift.Edge
+module
+
+public import Lib.Weil.DualPair.DatumLevel
+public import Lib.Weil.Lift.Edge
 
 /-! Part of: Joint harmonics and global theta lifts between discrete series types (known result; see
 Lib.Weil.Lift.Edge).
 
 This file: Theta lift on forms: equivariance, adjoint, matched real data lift types to types. -/
+
+@[expose] public section
 
 noncomputable section
 

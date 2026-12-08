@@ -1,4 +1,6 @@
-import Lib.General.NumberTheory.ZeroSymmetry
+module
+
+public import Lib.General.NumberTheory.ZeroSymmetry
 
 /-! Known result: Voronoi's congruence for twisted power sums and trivial zeros of Dirichlet
 L-functions. The form here is twisted by a possibly imprimitive character and stated for power sums.
@@ -9,6 +11,8 @@ Eberl, Kummer's congruence, Archive of Formal Proofs 2024.
 
 This file: Twisted Voronoi congruence, trivial zeros, one bounded integer divisible by all
 Stickelberger elements. -/
+
+@[expose] public section
 
 open Finset DirichletCharacter Matrix Nat Polynomial Complex NeZero ZMod Real
 

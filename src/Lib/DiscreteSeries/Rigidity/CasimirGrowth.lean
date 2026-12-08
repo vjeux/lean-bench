@@ -1,4 +1,6 @@
-import Lib.DiscreteSeries.Rigidity.HighestVectors
+module
+
+public import Lib.DiscreteSeries.Rigidity.HighestVectors
 
 /-! Known result: Lowest K-type and Casimir value determine a discrete series coefficient; analytic
 vectors. The statement here is for U(p,q) and parameters with large gaps, assumes no irreducibility,
@@ -11,6 +13,8 @@ Ann. of Math. 70 (1959) 572-615.
 
 This file: Casimir bounds and linear growth of the Lie algebra action along the filtration. Compact
 Casimir grows along the filtration, so the lowest K-type occurs once. -/
+
+@[expose] public section
 
 open Int Calc Complex ComplexOrder Finset Fintype GlModule InnerProductSpace Module Sgn Submodule
 

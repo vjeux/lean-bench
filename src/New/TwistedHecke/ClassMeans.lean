@@ -1,4 +1,6 @@
-import New.TwistedHecke.DeepFormCost
+module
+
+public import New.TwistedHecke.DeepFormCost
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
@@ -7,6 +9,8 @@ New.TwistedHecke.ElementaryDivisors).
 
 This file: Integral conjugation-invariant means on generic Levi matrices splitting evaluation at 1
 by weight. -/
+
+@[expose] public section
 
 open IsLocalRing Module Nat Finset Finsupp LinearMap Matrix MvPolynomial Submodule
 

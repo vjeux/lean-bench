@@ -1,4 +1,6 @@
-import Lib.CM.Sigma.CurveTheta
+module
+
+public import Lib.CM.Sigma.CurveTheta
 
 /-! Supporting lemmas (textbook or folklore).
 
@@ -8,6 +10,8 @@ Part of: Sigma and theta functions of a lattice, addition and doubling formulas,
 This file: Sections of degree m on the curve: division and spanning monomials. Taylor series at 0 of
 analytic functions: ring laws and injectivity. Ring of integers of C_p and inclusion of integral
 power series. -/
+
+@[expose] public section
 
 open Complex Nat AnalyticAt ComplexConjugate Finset Function IsAppellHumbert PowerSeries Submodule
 

@@ -1,4 +1,6 @@
-import Lib.Adelic.Witt.FrameAction
+module
+
+public import Lib.Adelic.Witt.FrameAction
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -10,6 +12,8 @@ Part of: Witt's extension theorem for hermitian forms; unimodular lattices; Iwas
 
 This file: Hermitian form, Eichler transformations are isometries; leading minors invariant under
 unitriangular groups. -/
+
+@[expose] public section
 
 open Fin Fintype Matrix
 

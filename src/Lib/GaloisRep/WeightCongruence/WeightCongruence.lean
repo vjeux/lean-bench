@@ -1,5 +1,7 @@
-import Lib.Adelic.CuspForms.ClassReps
-import Lib.GaloisRep.Main.SplitPlaceCount
+module
+
+public import Lib.Adelic.CuspForms.ClassReps
+public import Lib.GaloisRep.Main.SplitPlaceCount
 
 /-! Known result: Density of algebraic vectors, congruences to supercuspidal types, and limits of
 eigensystems. For definite unitary groups, a form is an l-adic uniform limit of forms with very
@@ -20,6 +22,8 @@ This file: Ultrametric Stone-Weierstrass for modules; density of matrix coeffici
 weights. The l-adic model of an algebraic modular form: weight moved to l. Chebotarev uniqueness: a
 Hecke system determines the trace of attached representations. A form is an l-adic uniform limit of
 typed forms with free weights. -/
+
+@[expose] public section
 
 noncomputable section
 

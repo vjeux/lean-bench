@@ -1,6 +1,8 @@
-import Lib.CM.Genus.QuadraticZeta
-import Lib.CM.MainTheorem.ConjugateCurve
-import Lib.CM.KroneckerLimit.LogTheta
+module
+
+public import Lib.CM.Genus.QuadraticZeta
+public import Lib.CM.MainTheorem.ConjugateCurve
+public import Lib.CM.KroneckerLimit.LogTheta
 
 /-! Known result: Height of the formal group of a CM curve. Only upper bounds are given here, over
 the integers of the p-adic complex numbers. An endomorphism of odd degree q has a unit coefficient
@@ -24,6 +26,9 @@ Artin map. Source: G. Shimura, Introduction to the Arithmetic Theory of Automorp
 This file: Chowla-Selberg area formula for conjugates; soft CM main theorem; sums over ideal
 classes. Vanishing Hasse invariant forces a non-split prime and a large coefficient. Endomorphism of
 odd degree q has a unit coefficient in degree at most q. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Nat Complex Finset FractionalIdeal IsAlgClosed IsLocalRing QuadField NumberField PowerSeries

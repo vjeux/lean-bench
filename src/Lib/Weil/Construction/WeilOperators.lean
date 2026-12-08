@@ -1,10 +1,14 @@
-import Lib.Weil.Construction.Model
+module
+
+public import Lib.Weil.Construction.Model
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
 
 This file: Abstract Weil operators on vacuum coefficients: cocycle, unitarity, intertwining of
 Heisenberg action, continuity. -/
+
+@[expose] public section
 
 noncomputable section
 

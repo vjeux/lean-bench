@@ -1,8 +1,12 @@
-import Lib.General.Combinatorics.Average
+module
+
+public import Lib.General.Combinatorics.Average
 
 /-! General lemmas of group theory (textbook or folklore).
 
 This file: Basic properties of characters and virtual characters of finite groups. -/
+
+@[expose] public section
 
 
 open ComplexConjugate Submodule AddChar LinearMap IsMulCommutative Classical Finset Fint Subgroup

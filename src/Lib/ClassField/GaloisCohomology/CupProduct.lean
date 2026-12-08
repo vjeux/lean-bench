@@ -1,4 +1,6 @@
-import Lib.ClassField.GaloisCohomology.DiscreteUnits
+module
+
+public import Lib.ClassField.GaloisCohomology.DiscreteUnits
 
 /-! Part of: Galois cohomology in degrees ≤ 2: Shapiro, Hilbert 90, Kummer, symbols, Herbrand
 quotient (known result; see Lib.ClassField.GaloisCohomology.CyclicNorm).
@@ -7,6 +9,8 @@ Part of: Local Tate duality in degree 1, as an upper bound for orthogonal groups
 result; see Lib.ClassField.LocalDuality.CrystallineDuality).
 
 This file: Cup product on cocycles, Cartier dual module, annihilators and their orders. -/
+
+@[expose] public section
 
 noncomputable section
 

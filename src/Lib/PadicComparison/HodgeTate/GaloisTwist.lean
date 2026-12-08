@@ -1,10 +1,14 @@
-import Lib.PadicComparison.HodgeTate.HodgeTateMap
+module
+
+public import Lib.PadicComparison.HodgeTate.HodgeTateMap
 
 /-! Part of: Hodge–Tate map from Hodge cohomology to p-adic étale cohomology (known result; see
 Lib.PadicComparison.HodgeTate.HodgeTateVectors).
 
 This file: For smooth spaces, forgetting first-order lifts of points preserves cohomology. Galois
 twist of p-adic tests scales μ by the cyclotomic character, preserves contraction class. -/
+
+@[expose] public section
 
 noncomputable section
 

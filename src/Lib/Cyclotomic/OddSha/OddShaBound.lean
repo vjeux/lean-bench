@@ -1,4 +1,6 @@
-import Lib.Cyclotomic.Kolyvagin.ComponentBound
+module
+
+public import Lib.Cyclotomic.Kolyvagin.ComponentBound
 
 /-! Known result: Bound for the odd part of a twisted Tate–Shafarevich group of an abelian CM field.
 Only an upper bound is proved here, without the main conjecture, and small primes are handled by a
@@ -10,6 +12,8 @@ fields of abelian extensions of Q, Invent. Math. 76 (1984); C. Greither, Ann. In
 This file: Ray class group generators detect cocycles unramified off l; crude count by Minkowski.
 One non-zero integer, at most an explicit quantity times the class number, bounds lengths of odd
 Tate-twisted Sha groups at all primes. -/
+
+@[expose] public section
 
 open Function Ideal NeZero IsCyclotomicExtension.Rat IsDedekindDomain.HeightOneSpectrum
 

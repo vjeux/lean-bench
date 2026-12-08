@@ -1,11 +1,15 @@
-import Lib.General.Groups.ValuationPair
-import Lib.Adelic.Adeles.AdeleTopology
+module
+
+public import Lib.General.Groups.ValuationPair
+public import Lib.Adelic.Adeles.AdeleTopology
 
 /-! Part of: Self-duality of a number field in its adeles; strong approximation; Poisson inequality
 (known result; see Lib.Adelic.Adeles.OneSidedPoisson).
 
 This file: Standard additive character of the adeles; normalised Haar measures; topological
 instances. -/
+
+@[expose] public section
 
 noncomputable section
 

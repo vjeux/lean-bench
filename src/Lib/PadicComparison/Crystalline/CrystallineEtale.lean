@@ -1,4 +1,6 @@
-import Lib.General.Geometry.ChartedSchemes
+module
+
+public import Lib.General.Geometry.ChartedSchemes
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
@@ -8,6 +10,8 @@ result; see Lib.PadicComparison.Crystalline.CrystallineClasses).
 This file: A_max as Frobenius-twisted A_inf-algebra; map from O_C to A_max modulo divided powers.
 Étale algebras lift along surjections; étale over perfect is perfect. Crystalline comparison is
 bijective on algebras etale over a perfectoid torus. -/
+
+@[expose] public section
 
 noncomputable section
 

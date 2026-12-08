@@ -1,5 +1,7 @@
-import Lib.GaloisRep.Main.AvatarCompatibility
-import New.Exchange.TriangleLevelExponent
+module
+
+public import Lib.GaloisRep.Main.AvatarCompatibility
+public import New.Exchange.TriangleLevelExponent
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -9,6 +11,8 @@ and its local behaviour (known result; see Lib.GaloisRep.Main.AvatarCompatibilit
 This file: Avatars of algebraic characters: conjugate duality, inertia action; names for Galois
 group and places. Apt tuples sit at chosen places; distinct N-th roots of
 unity in ℚ̄_ℓ are at least ‖N‖ apart. -/
+
+@[expose] public section
 
 open Matrix.GeneralLinearGroup Polynomial Units AlgHeckeChar WeilData AutChar.HasWeight
 variable {P} (D : Data P) (ℓ) [ThePrime ℓ]

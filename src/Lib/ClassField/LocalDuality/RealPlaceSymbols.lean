@@ -1,7 +1,9 @@
-import Lib.Adelic.Cartan.ProjectiveModules
-import Lib.ClassField.GaloisCohomology.CyclicNorm
-import Lib.ClassField.Places.TameInertia
-import Lib.ClassField.Places.DecompositionLocal
+module
+
+public import Lib.Adelic.Cartan.ProjectiveModules
+public import Lib.ClassField.GaloisCohomology.CyclicNorm
+public import Lib.ClassField.Places.TameInertia
+public import Lib.ClassField.Places.DecompositionLocal
 
 /-! Part of: Local Tate duality in degree 1, as an upper bound for orthogonal groups of cocycles
 (known result; see Lib.ClassField.LocalDuality.CrystallineDuality).
@@ -14,6 +16,8 @@ Kummer cocycles; finiteness of local 1-cocycles of finite modules. The local Art
 uniformisers to geometric Frobenius elements. Order bound for orthogonal cocycle groups, the
 inequality for local Tate duality. Complex conjugations; symbol of a totally positive element dies
 keeping real places real. -/
+
+@[expose] public section
 
 namespace IsLocalGalois
 

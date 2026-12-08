@@ -1,8 +1,10 @@
-import New.Selmer.LabelledColumns
-import New.Selmer.OnePlaceDefect
-import New.Selmer.RowBalanced
-import New.Selmer.TateTwistSteps
-import Lib.Cyclotomic.OddSha.OddShaBound
+module
+
+public import New.Selmer.LabelledColumns
+public import New.Selmer.OnePlaceDefect
+public import New.Selmer.RowBalanced
+public import New.Selmer.TateTwistSteps
+public import Lib.Cyclotomic.OddSha.OddShaBound
 
 /-! Ribet's method with congruent blocks and tied auxiliary primes. In any rank the method gives a
 Hecke element, polynomial in the tie parameters, that kills a determinant vanishing on lifts modulo
@@ -23,6 +25,8 @@ Chang–Diamond, Extensions of rank one (φ,Γ)-modules, 2011; T. Liu, Torsion p
 representations and a conjecture of Fontaine, 2007.
 
 This file: Ribet's Hecke element for columns with ties; valuation at the lift within budget. -/
+
+@[expose] public section
 
 open Module CoeffRing ENNReal Filter Finset Fintype Function Lift Matrix NeZero NumberField
   Polynomial Matrix.Module

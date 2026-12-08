@@ -1,4 +1,6 @@
-import Lib.General.LinearAlgebra.PartialDerivComm
+module
+
+public import Lib.General.LinearAlgebra.PartialDerivComm
 
 /-! General lemmas of measure and integration (textbook or folklore).
 
@@ -7,6 +9,8 @@ result; see Lib.Adelic.QuotientMeasure.Unimodular).
 
 This file: Quotient measure defined by a cutoff weight of mass one on each orbit. Haar integrals
 over subgroups: translation, character orthogonality, sums over finite quotients. -/
+
+@[expose] public section
 
 open AddSubgroup MeasureTheory Set
 

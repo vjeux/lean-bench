@@ -1,5 +1,7 @@
-import Lib.General.Algebra.AdicRingHomExt
-import Lib.General.Algebra.JetChainRule
+module
+
+public import Lib.General.Algebra.AdicRingHomExt
+public import Lib.General.Algebra.JetChainRule
 
 /-! Local heights and Tate's trick, and integrality of CM theta functions and torsion translates.
 For prime discriminant with 2 split, all primes are covered here, including 2 and the supersingular
@@ -22,6 +24,8 @@ This file: Exponential of formal series; Legendre bounds for valuations of facto
 cubic has unit discriminant at every prime; ultrametric bounds. Local height of the curve; Tate's
 trick under torsion translation and isogeny. Rings of integral power series in a parameter;
 stability for the curve's parameter. -/
+
+@[expose] public section
 
 open Nat PowerSeries WithPiTopology
 

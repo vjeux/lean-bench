@@ -1,8 +1,12 @@
-import New.Seesaw.IntegralAway
+module
+
+public import New.Seesaw.IntegralAway
 
 /-! Set-up for this proof: size bookkeeping for the data of this proof.
 
 This file: Calculus of finite combinations tracking support, denominator and size of conjugates. -/
+
+@[expose] public section
 
 open Finsupp Function
 variable {α α' Z Z'} [AddCommGroup Z] [Module ℂ Z] [AddCommGroup Z'] [Module ℂ Z'] (v : α → Z)

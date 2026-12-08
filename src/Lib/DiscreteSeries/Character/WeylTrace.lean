@@ -1,5 +1,7 @@
-import Lib.Shimura.TraceFormula.DefiniteTrace
-import Lib.Adelic.CuspForms.WeightParameter
+module
+
+public import Lib.Shimura.TraceFormula.DefiniteTrace
+public import Lib.Adelic.CuspForms.WeightParameter
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -7,6 +9,8 @@ Part of: Weyl character and dimension formulas for U(n) and products of unitary 
 result; see Lib.DiscreteSeries.Character.KTypeMultiplicity).
 
 This file: Weyl character formula at regular semisimple elements of products of GL_n. -/
+
+@[expose] public section
 
 variable {a} {ι : Type} [Fintype ι]
 

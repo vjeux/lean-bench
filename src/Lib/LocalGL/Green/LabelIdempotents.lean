@@ -1,10 +1,14 @@
-import Lib.LocalGL.Shintani.LabelCharacters
+module
+
+public import Lib.LocalGL.Shintani.LabelCharacters
 
 /-! Part of: Green's characters of GL_n(F_q) and the parabolic-induction ring (known result; see
 Lib.LocalGL.Green.LabelDegree).
 
 This file: Twisting a Green character by a determinant character scales the label's roots. Label
 idempotents are orthogonal projections; they kill twisted sums over hyperplane-fixing elements. -/
+
+@[expose] public section
 
 open Nat Finite Function Hall Matrix Polynomial
 

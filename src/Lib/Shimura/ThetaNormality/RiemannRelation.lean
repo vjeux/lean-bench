@@ -1,5 +1,7 @@
-import Lib.Shimura.ThetaModuli.FlatClosure
-import Lib.Shimura.ThetaModuli.ThetaTorus
+module
+
+public import Lib.Shimura.ThetaModuli.FlatClosure
+public import Lib.Shimura.ThetaModuli.ThetaTorus
 
 /-! Known result: Normal generation of sections on abelian varieties, kept under good reduction.
 Only degrees that are powers of one integer r are treated here, over a rank-one valuation ring of
@@ -18,6 +20,8 @@ On the equations defining abelian varieties I, Invent. Math. 1 (1966) §3; G. Ke
 on abelian varieties, Amer. J. Math. 111 (1989) 65–94.
 
 This file: Riemann's theta relation; largest theta constants; reduction cut out by level points. -/
+
+@[expose] public section
 
 open Complex Finite LatticeForm Finset Fint Function Module MvPolynomial NNReal NumberField
   PeriodMap Submodule thetaSpace

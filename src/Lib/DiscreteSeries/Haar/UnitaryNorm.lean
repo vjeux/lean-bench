@@ -1,4 +1,6 @@
-import Lib.General.LinearAlgebra.HuaIntegral
+module
+
+public import Lib.General.LinearAlgebra.HuaIntegral
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -7,6 +9,8 @@ result; see Lib.DiscreteSeries.Haar.RegularRepL2).
 
 This file: Hermitian involutions and real coordinates on skew-hermitian matrices. Operator norm and
 determinant of elements of U(p,q). -/
+
+@[expose] public section
 
 /-- The complex matrix J is a hermitian involution: J* = J and J² = 1. -/
 class IsHermInvolution {n} [Fintype n] (J :

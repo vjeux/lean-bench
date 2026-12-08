@@ -1,4 +1,6 @@
-import Lib.ClassField.GreenbergWiles.SelmerBasic
+module
+
+public import Lib.ClassField.GreenbergWiles.SelmerBasic
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
@@ -9,6 +11,8 @@ Part of: Hilbert ramification theory for infinite Galois extensions; ideles and 
 result; see Lib.ClassField.Places.LocalFrobenius).
 
 This file: Herbrand's equivariant S-unit theorem: units plus Z span permutation module of places. -/
+
+@[expose] public section
 
 open Quot NumberField Pointwise MulAction InfinitePlace Units Matrix NeZero Function Module
   LinearMap Set Ideal

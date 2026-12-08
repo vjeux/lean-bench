@@ -1,4 +1,6 @@
-import Lib.Adelic.Reduction.MinkowskiSecond
+module
+
+public import Lib.Adelic.Reduction.MinkowskiSecond
 
 /-! Supporting lemmas (textbook or folklore).
 
@@ -7,6 +9,8 @@ Lib.Adelic.Reduction.MinkowskiSecond).
 
 This file: Basic API for rational points, block embeddings and vectors of framed hermitian
 spaces. -/
+
+@[expose] public section
 
 open Matrix Topology
 

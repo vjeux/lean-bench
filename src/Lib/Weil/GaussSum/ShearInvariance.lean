@@ -1,4 +1,6 @@
-import Lib.General.LinearAlgebra.PartnerAlgebra
+module
+
+public import Lib.General.LinearAlgebra.PartnerAlgebra
 
 /-! Known result: Gauss sums of a character of the determinant over matrix rings. Only
 one-dimensional ramified characters are treated, and the exact value is not computed. Only the
@@ -14,6 +16,8 @@ inverse character is multiplicative on integers. Standard ramified data given by
 are partners and Schwartz-Bruhat. Local Gauss sum from the residue ring; three-block integral frames
 and standard data. Invariance under block translations implies invariance under shears of standard
 data. -/
+
+@[expose] public section
 
 noncomputable section
 

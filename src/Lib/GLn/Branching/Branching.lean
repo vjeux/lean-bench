@@ -1,5 +1,7 @@
-import Lib.GLn.Branching.BranchingVector
-import Lib.General.LinearAlgebra.ExpSurjective
+module
+
+public import Lib.GLn.Branching.BranchingVector
+public import Lib.General.LinearAlgebra.ExpSurjective
 
 /-! Known result: Branching from GL(n+1) to GL(n) with multiplicity one. For one interlacing pair,
 this file gives an integer matrix with an explicit norm bound, equivariant over every field of
@@ -18,6 +20,8 @@ Jantzen 2003; for Jacobi's identity, Grinberg, An Introduction to Algebraic Comb
 This file: Extremal vector is cyclic; Schur's lemma for U(n) on Weyl modules. Dual of a Weyl module
 by Jacobi complementary minors, as unimodular integral isometry. Multiplicity-one branching GL(n+1)
 to GL(n) as an integral map with explicit norm bound. -/
+
+@[expose] public section
 
 open Finset ComplexOrder Equiv PolyRep Matrix MvPolynomial RingHom SetLike
 

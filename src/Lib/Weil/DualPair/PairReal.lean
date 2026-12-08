@@ -1,6 +1,8 @@
-import Lib.Weil.MixedModel.NameModulus
-import Lib.Adelic.CuspForms.Petersson
-import Lib.Weil.DualPair.PairSplitting
+module
+
+public import Lib.Weil.MixedModel.NameModulus
+public import Lib.Adelic.CuspForms.Petersson
+public import Lib.Weil.DualPair.PairSplitting
 
 /-! Part of: Theta kernels of unitary dual pairs: functoriality, seesaw, growth, rapid decay (known
 result; see Lib.Weil.DualPair.KernelDecay).
@@ -10,6 +12,8 @@ see Lib.Weil.Fock.OscillatorPair).
 
 This file: Real dual pair on Fock space; maximal compact subgroups act by substitution and
 character. -/
+
+@[expose] public section
 
 noncomputable section
 

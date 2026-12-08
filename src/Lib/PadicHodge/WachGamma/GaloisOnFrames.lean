@@ -1,10 +1,14 @@
-import Lib.PadicHodge.WachKisin.FrameTheorem
+module
+
+public import Lib.PadicHodge.WachKisin.FrameTheorem
 
 /-! Part of: Kisin modules: Galois action trivial modulo the variable, Hodge–Tate weights read off
 (known result; see Lib.PadicHodge.WachGamma.Letters).
 
 This file: Galois stability of the Kisin lattice; congruence step towards triviality modulo the
 variable. -/
+
+@[expose] public section
 
 variable {p} [ThePrime p] [Γ : GroupOverGp p] {k : Lift.KummerChart Γ} {O} {L :
   Lift.KummerChart.JumpLattice O} {x μ g} (hg : ∀ h ∈ k.Γ', g * h * g⁻¹ ∈ k.Γ')

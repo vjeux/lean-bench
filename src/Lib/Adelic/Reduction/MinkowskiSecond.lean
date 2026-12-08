@@ -1,5 +1,7 @@
-import Lib.GaloisRep.BaseChange.OrbitClassSum
-import Lib.Adelic.Witt.SpaceOperations
+module
+
+public import Lib.GaloisRep.BaseChange.OrbitClassSum
+public import Lib.Adelic.Witt.SpaceOperations
 
 /-! Known result: adelic points of unitary groups, levels and Haar measures. Here a hermitian space
 comes with an adelic frame to a fixed diagonal form that is the identity at all finite places. Hence
@@ -14,6 +16,8 @@ count and Minkowski's first theorem with multiplicity. First minimum, height, mo
 decay, dilations along an isotropic subspace. Adelic unitary group closed in matrices; definite
 rational points discrete in finite part. Adelic Minkowski second theorem with crude constant;
 counting field points in dilated boxes. -/
+
+@[expose] public section
 
 lemma eq_zero_of_norm_Φ {E} [Field E] [NumberField E] [PlaceEmbedding E] {x : E} (h : IsIntegral ℤ
   x) : (∀ v, ‖Φ v x‖ < 1) → x = 0 := Not.imp_symm (NumberField.one_le_house_of_isIntegral h) ∘ by

@@ -1,5 +1,7 @@
-import New.Seesaw.EdgePair
-import New.Seesaw.IntegralAsCosetSum
+module
+
+public import New.Seesaw.EdgePair
+public import New.Seesaw.IntegralAsCosetSum
 
 /-! Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheorem).
 
@@ -7,6 +9,8 @@ Part of: Theta lift for a definite unitary pair as a class sum on algebraic modu
 result; see Lib.Weil.CompactLift.RallisFormula).
 
 This file: Two unfolding steps equal a double theta lift of the evaluated datum. -/
+
+@[expose] public section
 
 open Grading Matrix MeasureTheory Space Subtype Splitting
 

@@ -1,6 +1,8 @@
-import Lib.ClassField.GreenbergWiles.ExtendCharacter
-import Lib.ClassField.Places.UnramifiedCharacters
-import Lib.ClassField.HeckeCharacter.CharacterLevels
+module
+
+public import Lib.ClassField.GreenbergWiles.ExtendCharacter
+public import Lib.ClassField.Places.UnramifiedCharacters
+public import Lib.ClassField.HeckeCharacter.CharacterLevels
 
 /-! Part of: Algebraic Hecke characters (type A₀); extension of the quadratic character of a CM
 field (known result; see Lib.ClassField.HeckeCharacter.SplittingCharExists).
@@ -8,6 +10,8 @@ field (known result; see Lib.ClassField.HeckeCharacter.SplittingCharExists).
 This file: Existence, finiteness and algebraicity of tame algebraic characters of the norm-one
 torus. p-adic absolute value of an algebraic Hecke character is given by its weights. Conjugates of
 algebraic characters: modulus one, permuted weight, conjugated tame part. -/
+
+@[expose] public section
 
 open NumberField Units QuotientGroup Unitary Subgroup Circle CStarRing Function
 section

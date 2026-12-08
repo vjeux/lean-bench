@@ -1,9 +1,13 @@
-import Lib.ClassField.HeckeCharacter.CharOfDet
+module
+
+public import Lib.ClassField.HeckeCharacter.CharOfDet
 
 /-! Part of: Algebraic Hecke characters (type A₀); extension of the quadratic character of a CM
 field (known result; see Lib.ClassField.HeckeCharacter.SplittingCharExists).
 
 This file: Global characters of the determinant read through local components at chosen places. -/
+
+@[expose] public section
 
 
 open Matrix Fintype WeilData Gf Finset

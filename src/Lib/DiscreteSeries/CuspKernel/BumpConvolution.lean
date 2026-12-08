@@ -1,4 +1,6 @@
-import Lib.DiscreteSeries.Haar.RegularRepL2
+module
+
+public import Lib.DiscreteSeries.Haar.RegularRepL2
 
 /-! General lemmas of real and complex analysis (textbook or folklore).
 
@@ -7,6 +9,8 @@ result; see Lib.DiscreteSeries.CuspKernel.CircleMean).
 
 This file: Convolution with compactly supported smooth functions is smooth; derivatives fall on the
 bump. -/
+
+@[expose] public section
 
 noncomputable section
 

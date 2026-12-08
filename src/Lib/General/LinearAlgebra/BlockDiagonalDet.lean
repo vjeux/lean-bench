@@ -1,8 +1,12 @@
-import Lib.DiscreteSeries.FlenstedJensen.PsiBasic
+module
+
+public import Lib.DiscreteSeries.FlenstedJensen.PsiBasic
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
 This file: |det| of the block diagonal part of g in U(p,q) is at least (‖g‖/2)². -/
+
+@[expose] public section
 
 
 open Matrix Norms.L2Operator MatrixOrder CStarAlgebra Finset Real Unitary Complex U CStarRing Sgn

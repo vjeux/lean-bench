@@ -1,9 +1,14 @@
-import New.Rows.StackedDeterminants
+module
+
+public import New.Rows.StackedDeterminants
 
 /-! Part of: Exchange of theta kernels with explicit determinant polynomials (see New.Rows.Carrier).
 
 This file: Real-place matching of determinant polynomials via invariant functionals on Fock
 space. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 noncomputable section

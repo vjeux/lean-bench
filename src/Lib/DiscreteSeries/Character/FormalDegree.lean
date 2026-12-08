@@ -1,4 +1,6 @@
-import Lib.DiscreteSeries.Character.SectorBound
+module
+
+public import Lib.DiscreteSeries.Character.SectorBound
 
 /-! Known result: Discrete series character on the compact Cartan by orbital integrals, and the
 formal degree. The form here is only for U(p,q) and parameters with large gaps, for the explicit
@@ -12,6 +14,8 @@ This file: Orbital integral times denominators is an antisymmetric Laurent polyn
 K-types. Orbital integral is Weyl's character minus off-orbit part, which lacks low monomials.
 Formal degree equals Weyl's dimension polynomial, and (−1)^{pq} times the sum over permutations of
 elliptic orbital integrals equals p!q! times the conjugate of Weyl's character. -/
+
+@[expose] public section
 
 open Matrix MeasureTheory Finset AddMonoidAlgebra Equiv ConjAct InnerProductSpace ContinuousMap
   CStarRing Norms.L2Operator Fintype Metric Int HCParam

@@ -1,4 +1,6 @@
-import Lib.Shimura.ThetaGroup.ComplexComparison
+module
+
+public import Lib.Shimura.ThetaGroup.ComplexComparison
 
 /-! Known result: Homomorphisms and line bundles of abelian schemes extend from the generic fibre.
 The form here holds over any valuation ring of the complex numbers (not noetherian, any rank), but
@@ -10,6 +12,8 @@ Pinceaux de variétés abéliennes, Astérisque 129 (1985), II.3.5.
 
 This file: Polarisation-multiplying isogenies of complex tori extend to abelian schemes over
 valuation rings. -/
+
+@[expose] public section
 
 
 open CategoryTheory AlgebraicGeometry CartesianMonoidalCategory Over Category LineBundle PointFn

@@ -1,8 +1,12 @@
-import Lib.ClassField.Places.SelmerDefs
+module
+
+public import Lib.ClassField.Places.SelmerDefs
 
 /-! Part of: Crystalline losses above ℓ are affordable (see New.Selmer.RibetElement).
 
 This file: Cocycles obeying relations among u(g)-1, extension by Artin-Rees; blocks of a lift. -/
+
+@[expose] public section
 
 noncomputable section
 

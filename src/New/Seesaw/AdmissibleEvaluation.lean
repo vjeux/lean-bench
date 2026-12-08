@@ -1,11 +1,15 @@
-import New.Seesaw.MovedVacuumComb
-import New.Seesaw.EdgePair
-import New.Seesaw.NamesAtSplitLevel
+module
+
+public import New.Seesaw.MovedVacuumComb
+public import New.Seesaw.EdgePair
+public import New.Seesaw.NamesAtSplitLevel
 
 /-! Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheorem).
 
 This file: Denominator control under adjoints and conjugation; membership in the glued lattice.
 Evaluated vacua are admissible translates of the neighbour-lattice vacuum, the sum τ_N. -/
+
+@[expose] public section
 
 open AddSubgroup Finset Grading Kronecker stdLattice Matrix RingHom Space Valued Weil WeilData
 

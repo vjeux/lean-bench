@@ -1,6 +1,8 @@
-import New.Curve.LiveSum
-import New.Seesaw.AdmissibleComb
-import New.Rows.StackedDeterminants
+module
+
+public import New.Curve.LiveSum
+public import New.Seesaw.AdmissibleComb
+public import New.Rows.StackedDeterminants
 
 /-! Part of: Tight frames and an integral standard theta function (see New.Curve.FrameSections).
 
@@ -9,6 +11,8 @@ Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheore
 This file: Function mod m names an admissible sum of vacuum translates, with explicit denominator.
 Integrally scaled vacuum and the module of standard data at p. Scaled vacuum has integral values
 with bounded conjugates; some value is non-zero. -/
+
+@[expose] public section
 
 open Ideal Fintype Int Modulus NumberField
 

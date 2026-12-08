@@ -1,9 +1,13 @@
-import Lib.LocalGL.Iwahori.IwahoriInjective
+module
+
+public import Lib.LocalGL.Iwahori.IwahoriInjective
 
 /-! Part of: Exponents, U-operators and spherical vectors at pro-p Iwahori level; conjugacy in I t I
 (known result; see Lib.LocalGL.Tadic.ChainLemma).
 
 This file: Degree of I t I; spherical T_j acts on exponents by elementary symmetric functions. -/
+
+@[expose] public section
 
 open Fin Module Nat Pi DoubleCoset Finset Matrix Valued WithZero Function.HasFiniteSupport
   Ideal.Quotient

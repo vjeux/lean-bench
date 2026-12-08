@@ -1,11 +1,16 @@
-import Lib.Adelic.CuspForms.HeckePolyEval
-import Lib.Adelic.CuspForms.WeightParameter
+module
+
+public import Lib.Adelic.CuspForms.HeckePolyEval
+public import Lib.Adelic.CuspForms.WeightParameter
 
 /-! Part of: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular forms
 (known result; see Lib.Adelic.CuspForms.Petersson).
 
 This file: Forms on a definite unitary group are algebraic modular forms; integrals become class
 sums. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 attribute [-simp] Fintype.card_pi

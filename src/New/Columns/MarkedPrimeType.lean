@@ -1,9 +1,13 @@
-import New.Columns.TwistedHeckeType
+module
+
+public import New.Columns.TwistedHeckeType
 
 /-! Part of: Scaled Hecke operators repair divisibility at inert primes pairing tops (see
 New.Columns.LocalStatement).
 
 This file: Scaled Hecke operator at a marked prime has image of small index on columns. -/
+
+@[expose] public section
 
 namespace Data
 

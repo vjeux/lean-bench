@@ -1,11 +1,15 @@
-import Lib.Shimura.ComplexTheta.ThetaDimension
-import Lib.General.LinearAlgebra.HuaIntegral
+module
+
+public import Lib.Shimura.ComplexTheta.ThetaDimension
+public import Lib.General.LinearAlgebra.HuaIntegral
 
 /-! Part of: Sigma and theta functions of a lattice, addition and doubling formulas, uniformisation
 (known result; see Lib.CM.Sigma.CurveTheta).
 
 This file: From degree two on, theta functions have no common zero. Sigma function as odd canonical
 theta function; zeros, dimension, addition formula. -/
+
+@[expose] public section
 
 open AddSubgroup Complex ComplexConjugate IsAppellHumbert Module PeriodPair Set thetaSpace
 

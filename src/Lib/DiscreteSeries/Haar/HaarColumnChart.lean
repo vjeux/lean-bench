@@ -1,9 +1,13 @@
-import Lib.DiscreteSeries.Haar.CompactDualMeasure
+module
+
+public import Lib.DiscreteSeries.Haar.CompactDualMeasure
 
 /-! Part of: Haar measure of U(J) in Cayley coordinates, volume of U(n), polynomial volume growth
 (known result; see Lib.DiscreteSeries.Haar.RegularRepL2).
 
 This file: Splitting a skew matrix into one column and block; Jacobian of column chart. -/
+
+@[expose] public section
 
 
 open Haar Matrix MeasureTheory Complex Fintype Module LinearMap Norms.L2Operator MatMul

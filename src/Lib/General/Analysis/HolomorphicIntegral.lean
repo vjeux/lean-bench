@@ -1,9 +1,13 @@
-import Lib.General.Analysis.OstrowskiTaussky
+module
+
+public import Lib.General.Analysis.OstrowskiTaussky
 
 /-! General lemmas of real and complex analysis (textbook or folklore).
 
 This file: Holomorphic implies analytic in several variables; analyticity of parameter integrals.
 Cauchy estimate, holomorphy of parametric integrals, Mellin integrals on a strip. -/
+
+@[expose] public section
 
 open MeasureTheory Metric ContinuousMap Module Real Finset AbstractMeasure Complex Set
 variable {E F K} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {p : E}

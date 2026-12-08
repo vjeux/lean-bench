@@ -1,9 +1,13 @@
-import Lib.PadicHodge.BlochKato.BlochKato
+module
+
+public import Lib.PadicHodge.BlochKato.BlochKato
 
 /-! Part of: Cokernel bounds and vanishing cup products for Kisin modules (see New.Lift.LongGap).
 
 This file: a cup product of crystalline cocycles is a coboundary if they have lifts to
 W(C^♭)-coefficients whose Galois and Frobenius differences pair into W(𝔪^♭). -/
+
+@[expose] public section
 
 noncomputable section
 

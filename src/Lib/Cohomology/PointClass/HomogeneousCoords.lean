@@ -1,4 +1,6 @@
-import Lib.General.Geometry.ProperAtlas
+module
+
+public import Lib.General.Geometry.ProperAtlas
 
 /-! Part of: Hodge–Tate images of point classes are non-zero and detect degrees of zero-cycles
 (known result; see Lib.Cohomology.PointClass.GaloisRep).
@@ -6,6 +8,8 @@ import Lib.General.Geometry.ProperAtlas
 This file: Homogeneous Noether normalisation and Galois closure of the cone over a variety.
 Homogeneous coordinates of points under a projective embedding; global functions constant on
 components. -/
+
+@[expose] public section
 
 open Fin MvPolynomial Finset Function Finite IsScalarTower FaithfulSMul Algebra Ideal RingHom
 

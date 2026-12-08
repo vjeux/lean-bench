@@ -1,8 +1,12 @@
-import New.Filling.Moments
-import New.Seesaw.UnfoldingStages
-import New.Filling.RowDimension
+module
+
+public import New.Filling.Moments
+public import New.Seesaw.UnfoldingStages
+public import New.Filling.RowDimension
 
 /-! Translates of the columns fill the rows. For every subspace F of the rows, some level translate of the projected Poincaré series keeps, modulo F, ramified columns of dimension at least nearly ½(1 − dim F/dim rows) times that of all columns, so rows exist and few translates span almost all rows, which gives the basis for the Gram determinant. Spanning by Poincaré series and the link between least second moment and tight frames are known. Related work: Petersson, Über die Entwicklungskoeffizienten der automorphen Formen, 1932; Benedetto–Fickus, Finite normalized tight frames, 2003; Muić, Compactly supported Poincaré series and existence of cusp forms, 2010. -/
+
+@[expose] public section
 
 open Filling Module Submodule
 

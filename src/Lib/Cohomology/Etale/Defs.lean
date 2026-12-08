@@ -1,10 +1,14 @@
-import Lib.General.LinearAlgebra.Base
+module
+
+public import Lib.General.LinearAlgebra.Base
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
 
 This file: Cohomology as Ext of presheaves: equivalences, dense subfunctors, comparisons, fibre
 powers, additivity. -/
+
+@[expose] public section
 
 noncomputable section
 

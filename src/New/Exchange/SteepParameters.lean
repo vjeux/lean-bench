@@ -1,9 +1,13 @@
-import New.DiscreteSeries.RestrictionLemma
-import New.Trace.GoodIdempotent
+module
+
+public import New.DiscreteSeries.RestrictionLemma
+public import New.Trace.GoodIdempotent
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 This file: The chosen parameters satisfy the steepness hypothesis of the Laplace-method lemma. -/
+
+@[expose] public section
 
 local grind_pattern Data.w_add_gap_le => D.w a τ, D.w b τ
 

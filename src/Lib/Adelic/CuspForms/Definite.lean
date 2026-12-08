@@ -1,10 +1,14 @@
-import Lib.Adelic.Reduction.Defs
-import Lib.Adelic.Transference.MassBasic
+module
+
+public import Lib.Adelic.Reduction.Defs
+public import Lib.Adelic.Transference.MassBasic
 
 /-! Part of: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular forms
 (known result; see Lib.Adelic.CuspForms.Petersson).
 
 Continuous automorphic functions on definite groups are rapidly decreasing, by compactness. -/
+
+@[expose] public section
 
 open Function Space EuclideanSpace Matrix.Norms.L2Operator
 

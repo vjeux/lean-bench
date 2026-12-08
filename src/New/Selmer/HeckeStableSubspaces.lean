@@ -1,5 +1,7 @@
-import Lib.Adelic.CuspForms.BaseLevel
-import New.Selmer.AptTuples
+module
+
+public import Lib.Adelic.CuspForms.BaseLevel
+public import New.Selmer.AptTuples
 
 /-! This file: the auxiliary pairs have apt labels; representations attached to eigenforms are
 conjugate self-dual, and local conditions pass to the conjugate place; a Hecke-stable space of forms
@@ -11,6 +13,8 @@ Lib.PadicHodge.Crystalline.RegularityFrobenius).
 
 Also holds known results stated on this proof's data: Galois representations attached to forms on
 definite unitary groups (known result; see Lib.GaloisRep.Main.AvatarCompatibility). -/
+
+@[expose] public section
 
 open Finset Fint Fintype Matrix NumberField Polynomial Submodule LevelPlaces.LevelForm
 

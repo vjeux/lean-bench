@@ -1,4 +1,6 @@
-import New.Seesaw.IndexTypes
+module
+
+public import New.Seesaw.IndexTypes
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -7,6 +9,8 @@ Set-up for this proof: general results applied to the objects of this proof.
 This file: Finitely many pairs (character, integer), from finiteness of tame Hecke characters.
 Powers of tame characters, m-fold twists, characters of the chain. Ratio of twisted to untwisted
 Hecke L-value; the trivial twist. -/
+
+@[expose] public section
 
 variable {P : Parameters} {D : Data P}
 

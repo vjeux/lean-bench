@@ -1,5 +1,7 @@
-import New.Selmer.ThickSpacing
-import Lib.ClassField.LocalDuality.CrystallineDuality
+module
+
+public import New.Selmer.ThickSpacing
+public import Lib.ClassField.LocalDuality.CrystallineDuality
 
 /-! Part of: Crystalline losses above ℓ are affordable (see New.Selmer.RibetElement).
 
@@ -9,6 +11,8 @@ see Lib.PadicHodge.BlochKato.BlochKato).
 This file: the rank of the crystalline cocycles Z_f(L) is rk L plus the number of negative
 Hodge–Tate weights; so a power of ℓ that maps Z_f(L) into a submodule bounds the quotient in
 length. -/
+
+@[expose] public section
 
 
 export Lift (InClass)

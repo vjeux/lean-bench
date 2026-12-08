@@ -1,4 +1,6 @@
-import New.Selmer.AptTupleDefs
+module
+
+public import New.Selmer.AptTupleDefs
 
 /-! Set-up for this proof: size bookkeeping for the data of this proof.
 
@@ -6,6 +8,8 @@ Set-up for this proof: records of the data and parameters of this proof, names f
 
 This file: Divisibility and counting bookkeeping at the level; lattice versus representation
 dictionary. Basic properties of apt label tuples and their idempotents; a place off the level. -/
+
+@[expose] public section
 
 open Data Finset Fint Gf LinearMap Matrix NeZero
 

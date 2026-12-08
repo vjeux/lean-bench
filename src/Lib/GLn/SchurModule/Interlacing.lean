@@ -1,9 +1,14 @@
-import Lib.GLn.SchurModule.Bordering
+module
+
+public import Lib.GLn.SchurModule.Bordering
 
 /-! Part of: Standard basis theorem for Schur (dual Weyl) modules over any ring, with character
 (known result; see Lib.GLn.SchurModule.MinorBasis).
 
 This file: Leading exponent in a row interlaces; leading coefficient is again semi-invariant. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 attribute [-instance] IsAddTorsionFree.of_isDomain_charZero

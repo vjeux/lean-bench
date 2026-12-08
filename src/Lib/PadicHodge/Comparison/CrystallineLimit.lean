@@ -1,4 +1,6 @@
-import Lib.PadicHodge.WachKisin.CrystallinePeriodMatrix
+module
+
+public import Lib.PadicHodge.WachKisin.CrystallinePeriodMatrix
 
 /-! Dwork's trick, as an integral crystalline comparison with a uniform denominator. The statement
 here is integral over A_max. It uses one multiplier, invertible in B_max, that depends only on the
@@ -13,6 +15,8 @@ see Lib.PadicHodge.Limit.LocalLimit).
 This file: Dwork's trick: after Frobenius the frame is constant basis times unit over A_max. Uniform
 denominator for the integral crystalline comparison over A_max, independent of rank. Limit of
 crystalline representations of bounded weights is crystalline (Liu), group-ring form. -/
+
+@[expose] public section
 
 namespace Lift.Chart
 

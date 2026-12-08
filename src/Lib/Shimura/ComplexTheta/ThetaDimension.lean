@@ -1,6 +1,8 @@
-import Lib.Adelic.Adeles.AdditiveCharDefs
-import Lib.Shimura.Uniformisation.LieExponential
-import Lib.General.Analysis.FundamentalDomain
+module
+
+public import Lib.Adelic.Adeles.AdditiveCharDefs
+public import Lib.Shimura.Uniformisation.LieExponential
+public import Lib.General.Analysis.FundamentalDomain
 
 /-! Known result: Frobenius' dimension formula and irreducibility of the theta group. The form here
 is basis-free and says that the square of the dimension is the index of the lattice in its dual. It
@@ -12,6 +14,8 @@ Abelian Varieties, 3.2.7, 4.1.5, 6.4; survey of proofs in D. Bump, A. Pekker, Pr
 
 This file: Theta series converge; Frobenius dimension formula, irreducibility and Schur's lemma for
 the theta group. -/
+
+@[expose] public section
 
 
 open FourierTransform Complex Module MeasureTheory QuotientAddGroup Fintype Quotient

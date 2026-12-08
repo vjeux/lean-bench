@@ -1,4 +1,6 @@
-import Lib.Shimura.Uniformisation.ThetaCoords
+module
+
+public import Lib.Shimura.Uniformisation.ThetaCoords
 
 /-! Part of: Theta group of an ample line bundle: span of sections, K(L), symmetric theta structures
 (known result; see Lib.Shimura.ThetaGroup.RigidFibres).
@@ -8,6 +10,8 @@ result; see Lib.Shimura.Uniformisation.AppellHumbert).
 
 This file: Sections over a valuation ring as theta functions; lifted translations, commutators,
 orbit lattices. -/
+
+@[expose] public section
 
 
 open CategoryTheory AlgebraicGeometry Over ValuativeArc Function IsSchemeTheoreticallyDominant

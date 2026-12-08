@@ -1,10 +1,14 @@
-import Lib.Adelic.CuspForms.DeltaForms
-import Lib.GLn.Branching.Branching
+module
+
+public import Lib.Adelic.CuspForms.DeltaForms
+public import Lib.GLn.Branching.Branching
 
 /-! Part of: Dual of a Weyl module by Jacobi's complementary minors; Cartan component (known result;
 see Lib.GLn.Branching.Branching).
 
 This file: Integral isometric Cartan component of a Weyl module tensor a dual Weyl module. -/
+
+@[expose] public section
 
 
 open Finset Matrix Kronecker Fintype PolyRep MatMul

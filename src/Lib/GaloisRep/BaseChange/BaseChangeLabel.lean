@@ -1,10 +1,14 @@
-import Lib.GaloisRep.LocalGlobal.ParahoricTypeLabel
-import Lib.GaloisRep.BaseChange.BaseChangeEigenchar
+module
+
+public import Lib.GaloisRep.LocalGlobal.ParahoricTypeLabel
+public import Lib.GaloisRep.BaseChange.BaseChangeEigenchar
 
 /-! Part of: Cyclic base change of prime degree for definite unitary groups (weak lift, local
 matching) (known result; see Lib.GaloisRep.BaseChange.BaseChangeEigenchar).
 
 This file: Base change keeps a depth-zero label at an inert place via Shintani lift. -/
+
+@[expose] public section
 
 
 open NumberField Representation Function Fint ComplexConjugate FiniteField Module SemidirectProduct

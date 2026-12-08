@@ -1,10 +1,14 @@
-import New.Data.Different
-import Lib.ClassField.HeckeCharacter.SplittingCharExists
+module
+
+public import New.Data.Different
+public import Lib.ClassField.HeckeCharacter.SplittingCharExists
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 This file: Decomposition of primes and Frobenius in a cyclotomic extension of an imaginary quadratic
 field. Weil data for E: cyclotomic unit, idele of half the different, splitting character. -/
+
+@[expose] public section
 
 open Algebra Ideal CharP FiniteField QuadField NeZero NumberField Polynomial ZMod
   IsDedekindDomain.HeightOneSpectrum NumberField.RingOfIntegers

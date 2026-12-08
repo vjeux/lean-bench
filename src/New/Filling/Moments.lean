@@ -1,7 +1,9 @@
-import New.Heights.OneDeterminant
-import New.Trace.BadShare
-import New.Filling.CrudeEnergy
-import New.Filling.FiniteSystem
+module
+
+public import New.Heights.OneDeterminant
+public import New.Trace.BadShare
+public import New.Filling.CrudeEnergy
+public import New.Filling.FiniteSystem
 
 /-! Second moment of the Poincaré series with constant one. For the normalised Poincaré series P on
 columns, the mean over level translates s of the squared Hilbert–Schmidt norm of P*sP is at most
@@ -26,6 +28,8 @@ Part of: Incoherent and degenerate pairs are negligible (see New.Filling.CrudeEn
 This file: Trace of a small central projection on the Bessel-subgroup terms is small. Sharp bound
 for the second moment over elements fixing vectors with unit minors. Moment bounds for the Poincaré
 series and spread of translates modulo any subspace. -/
+
+@[expose] public section
 
 open Module Classical Complex EuclideanSpace Finset Fint Fintype InnerProductSpace Matrix
   MeasureTheory IntegralPlace Real Matrix.Module

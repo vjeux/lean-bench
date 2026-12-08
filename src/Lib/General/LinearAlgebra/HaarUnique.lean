@@ -1,4 +1,6 @@
-import Lib.General.Analysis.OstrowskiTaussky
+module
+
+public import Lib.General.Analysis.OstrowskiTaussky
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -8,6 +10,8 @@ This file: Complex Gaussian integral for matrices of positive real part; linear 
 Determinant is monotone in the semidefinite order; matrix Bessel inequality for contractions.
 Reindexing, currying and flipping product measures preserve measure. Haar measures giving one
 function integral one are equal. -/
+
+@[expose] public section
 
 open CStarAlgebra Complex ComplexOrder Finset Matrix MatrixOrder MeasureTheory PiLp
 

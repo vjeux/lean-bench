@@ -1,4 +1,6 @@
-import New.Lift.LongGap
+module
+
+public import New.Lift.LongGap
 
 /-! Rank-free exponents for crystalline classes at large weights. For crystalline lattices with
 weights in short windows near 0 and near large weights (no small negative weight, two sizes, or
@@ -15,6 +17,8 @@ Part of: Tame types: exponent independent of the ramification index (see New.Lif
 This file: Polynomial in tame generator kills cokernel of Kisin modules independently of
 ramification index. Kummer chart of a tame extension of Q_p with a generator of tame inertia.
 Rank-free exponents killing cup products for two sizes and sparse thick letters. -/
+
+@[expose] public section
 
 namespace Lift
 

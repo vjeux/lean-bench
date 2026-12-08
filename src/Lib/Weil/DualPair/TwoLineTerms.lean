@@ -1,5 +1,7 @@
-import Lib.ClassField.HeckeCharacter.LocalCharacters
-import Lib.Weil.DualPair.PairSumNegation
+module
+
+public import Lib.ClassField.HeckeCharacter.LocalCharacters
+public import Lib.Weil.DualPair.PairSumNegation
 
 /-! Part of: Theta kernels of unitary dual pairs: functoriality, seesaw, growth, rapid decay (known
 result; see Lib.Weil.DualPair.KernelDecay).
@@ -9,6 +11,8 @@ Lib.SiegelWeil.Tower.LargeSideConstantTerm).
 
 This file: Rules for theta kernels with data mod m: twists, level action, sums, conjugation. Two
 mixed models along isotropic lines: Levi action and Poisson equality of sums. -/
+
+@[expose] public section
 
 noncomputable section
 

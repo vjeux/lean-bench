@@ -1,6 +1,8 @@
-import Statements
-import New.Data.DataExist
-import New.Endgame.LongForms
+module
+
+public import Statements
+public import New.Data.DataExist
+public import New.Endgame.LongForms
 
 /-! The inequality (⋆), an upper bound for weighted non-split primes. For admissible data with
 scales x and x₁, the product formula and height bounds for twisted volumes show that the normalised
@@ -21,6 +23,8 @@ algébriques, 1948.
 
 This file: The inequality (⋆) from Theorems A to C; the one-sided bound; GRH. Zeros lie on the
 critical line, given non-vanishing right of one half. -/
+
+@[expose] public section
 
 open DirichletCharacter Real Finset Filter Data Parameters ZMod Module
 

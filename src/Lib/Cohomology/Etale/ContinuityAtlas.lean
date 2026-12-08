@@ -1,5 +1,7 @@
-import Lib.Cohomology.Etale.AcyclicTests
-import Lib.Cohomology.Etale.Partitions
+module
+
+public import Lib.Cohomology.Etale.AcyclicTests
+public import Lib.Cohomology.Etale.Partitions
 
 /-! Known result: Descent of torsion étale cohomology along v-covers, with excision, transfer and
 limits. Here cohomology is defined as Ext of presheaves on rings whose local rings are valuation
@@ -11,6 +13,8 @@ finitary functors on test rings); Bhatt, Mathew, The arc-topology, Duke Math. J.
 
 This file: Cohomology turns filtered limits of relatively affine functors into colimits; base change
 functors. -/
+
+@[expose] public section
 
 open CategoryTheory Limits IsLimit colimit Functor essImage Over Comma Subfunctor Subalgebra Algebra
   CostructuredArrow.CreatesConnected Types FilteredColimit Preorder

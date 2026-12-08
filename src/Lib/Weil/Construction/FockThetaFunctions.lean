@@ -1,12 +1,17 @@
-import Lib.Shimura.GoodReduction.ThetaOrthogonality
-import Lib.Shimura.Uniformisation.PeriodLattice
-import Lib.Weil.Construction.ConjugateJetDefs
+module
+
+public import Lib.Shimura.GoodReduction.ThetaOrthogonality
+public import Lib.Shimura.Uniformisation.PeriodLattice
+public import Lib.Weil.Construction.ConjugateJetDefs
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
 
 This file: Entire canonical theta functions come from finite Weil vectors, with Schur
 orthogonality. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open AddSubgroup Complex ComplexConjugate Heisenberg IsAppellHumbert stdLattice NumberField Space

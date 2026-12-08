@@ -1,10 +1,14 @@
-import New.Selmer.CrystallineRank
-import New.Lift.ExponentTheorems
+module
+
+public import New.Selmer.CrystallineRank
+public import New.Lift.ExponentTheorems
 
 /-! Part of: Crystalline losses above ℓ are affordable (see New.Selmer.RibetElement).
 
 This file: Case analysis on ℓ bounding crystalline classes modulo those orthogonal to congruent
 lattices. -/
+
+@[expose] public section
 
 open Lift Nat Module Finset Real
 

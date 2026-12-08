@@ -1,9 +1,13 @@
-import New.Exchange.PartnersMatch
+module
+
+public import New.Exchange.PartnersMatch
 
 /-! Part of: Exchange theorem for theta integrals of complementary rank (see
 New.Exchange.ExchangeTheorem).
 
 This file: A stable space containing a standard datum contains all partner data. -/
+
+@[expose] public section
 
 
 open Matrix MeasureTheory SemilocalField schwartzBruhat IsIntMatrix Finset Function MatMul Fint

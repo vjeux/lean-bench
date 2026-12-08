@@ -1,5 +1,7 @@
-import Lib.DiscreteSeries.FlenstedJensen.RepresentationDefs
-import Lib.Adelic.Reduction.MahlerForms
+module
+
+public import Lib.DiscreteSeries.FlenstedJensen.RepresentationDefs
+public import Lib.Adelic.Reduction.MahlerForms
 
 /-! Known result: reduction theory, namely Mahler-Godement compactness, finite covolume and adelic
 Minkowski theorems. Only unitary groups over CM fields are treated, by counting reduced bases, and
@@ -15,6 +17,8 @@ result; see Lib.Adelic.CuspForms.Petersson).
 This file: Haar measure on the adelic unitary group and on its automorphic quotient. Finite covolume
 of unitary groups and Weil's convergence criterion for 2t < n. Automorphic functions, forms of a
 type, Petersson product, theta kernels, right convolution at infinity. -/
+
+@[expose] public section
 
 noncomputable section
 

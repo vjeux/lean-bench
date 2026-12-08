@@ -1,9 +1,14 @@
-import Lib.GaloisRep.BaseChange.ParahoricColumns
+module
+
+public import Lib.GaloisRep.BaseChange.ParahoricColumns
 
 /-! Part of: Exponents, U-operators and spherical vectors at pro-p Iwahori level; conjugacy in I t I
 (known result; see Lib.LocalGL.Tadic.ChainLemma).
 
 This file: U operator preserves character eigenspaces of the parahoric stabilising a line. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Valued WithZero Matrix Subgroup Pi

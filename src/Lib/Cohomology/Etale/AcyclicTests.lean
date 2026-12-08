@@ -1,6 +1,8 @@
-import Lib.Cohomology.Etale.TestEnvelope
-import Lib.Cohomology.Etale.FilteredColimits
-import Lib.Cohomology.Etale.BijectiveComparisons
+module
+
+public import Lib.Cohomology.Etale.TestEnvelope
+public import Lib.Cohomology.Etale.FilteredColimits
+public import Lib.Cohomology.Etale.BijectiveComparisons
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
@@ -10,6 +12,8 @@ result; see Lib.Cohomology.ProperBaseChange.ProperBaseChange).
 
 This file: Relatively representable (affine) maps of functors on rings: pullbacks, closed and open
 loci. Tests are acyclic; tests and locally constant functions commute with filtered colimits. -/
+
+@[expose] public section
 
 open CategoryTheory CommRingCat IsLocalization Ideal Quotient
 variable {X Y W V : PointFunctor} {p : X ⟶ Y} {u : W ⟶ Y} {q v R} (s : X ⟶ reprBy R) (I)

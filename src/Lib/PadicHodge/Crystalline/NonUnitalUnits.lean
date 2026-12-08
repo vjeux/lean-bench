@@ -1,4 +1,6 @@
-import Lib.Adelic.Adeles.CoprimeValuation
+module
+
+public import Lib.Adelic.Adeles.CoprimeValuation
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
@@ -8,6 +10,8 @@ result; see Lib.PadicHodge.Crystalline.RegularityFrobenius).
 This file: Sums over coset representatives are invariant under left translation. Galois descent:
 invariants span vectors fixed by a Galois-closed subgroup of finite index (semilinear actions).
 Spanning set contains a basis of columns; units along non-unital ring maps. -/
+
+@[expose] public section
 
 /-- A sum over coset representatives of `G ⧸ H` of a right `H`-invariant function does not
 change under left translation. -/

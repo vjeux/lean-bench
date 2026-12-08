@@ -1,4 +1,6 @@
-import Lib.PadicHodge.WachKisin.PeriodMatrixBasis
+module
+
+public import Lib.PadicHodge.WachKisin.PeriodMatrixBasis
 
 /-! Known result: Kisin lattice (Breuil–Kisin module) of a crystalline lattice. This file proves
 only the existence of a free lattice of finite height inside A_inf that spans the crystalline
@@ -11,6 +13,8 @@ Doc. Math. 21 (2016).
 General lemmas of linear algebra and matrices (textbook or folklore).
 
 This file: Existence of a finite-height Kisin frame in A_inf for a crystalline period matrix. -/
+
+@[expose] public section
 
 namespace Lift.Chart
 

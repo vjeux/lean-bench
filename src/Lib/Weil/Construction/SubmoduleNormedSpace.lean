@@ -1,4 +1,6 @@
-import Lib.General.Groups.ValuationPair
+module
+
+public import Lib.General.Groups.ValuationPair
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
@@ -6,6 +8,8 @@ result; see Lib.Weil.DualPair.PairSplitting).
 This file: Elementary identities for the Heisenberg bicharacter and the vacuum function. Heisenberg
 representation twisted by a group element preserving the cocycle. Shortcut instance: a complex
 subspace of a normed space is normed. -/
+
+@[expose] public section
 
 attribute [simp] Heisenberg.norm_eq_one Heisenberg.self_eq_one Heisenberg.Rep.norm_map
   Heisenberg.Rep.mul Heisenberg.MultiplierAction.Δ_one Heisenberg.MultiplierAction.Δ_inv

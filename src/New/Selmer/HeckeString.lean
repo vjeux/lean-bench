@@ -1,10 +1,14 @@
-import New.Selmer.HeckeStableSubspaces
+module
+
+public import New.Selmer.HeckeStableSubspaces
 
 /-! Strings of roots of Hecke polynomials, from the eigenvalue 1 of a Galois representation.
 
 Part of: Ties hold on forms and weak lifts do not move (see New.Patching.OnePrimeTie).
 
 This file: Weak lifts: Hecke polynomial is the string times a factor integral after normalising. -/
+
+@[expose] public section
 
 
 open Matrix Polynomial Fintype ComplexOrder IsUltrametricDist NormedField

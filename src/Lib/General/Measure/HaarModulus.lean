@@ -1,4 +1,6 @@
-import Lib.General.LinearAlgebra.ColumnLattices
+module
+
+public import Lib.General.LinearAlgebra.ColumnLattices
 
 /-! General lemmas of measure and integration (textbook or folklore).
 
@@ -6,6 +8,8 @@ General lemmas of commutative and general algebra (textbook or folklore).
 
 This file: Haar measure push-forwards, modulus versus index, modulus of GL_n equals modulus of
 determinant. -/
+
+@[expose] public section
 
 open MeasureTheory Measure Set Pointwise ENNReal Function AddSubgroup
 

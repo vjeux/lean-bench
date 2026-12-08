@@ -1,5 +1,7 @@
-import Lib.Cohomology.ProperBaseChange.SubringSplitting
-import Lib.Cohomology.Etale.ProperFunctors
+module
+
+public import Lib.Cohomology.ProperBaseChange.SubringSplitting
+public import Lib.Cohomology.Etale.ProperFunctors
 
 /-! Known result: Proper base change and invariance under extension of algebraically closed fields.
 Here the coefficients are constant F_ℓ, the base is an absolutely integrally closed valuation ring,
@@ -11,6 +13,8 @@ Math. Ann. 295 (1993).
 
 This file: Proper base change: closed fibre over an absolutely integrally closed valuation ring, F_l
 coefficients. -/
+
+@[expose] public section
 
 open CategoryTheory CommRingCat Subfunctor IsLocalRing Ideal Quotient ResiduePlace aicSubrings
   Filter Comparison ULift Functor Subring RingHom

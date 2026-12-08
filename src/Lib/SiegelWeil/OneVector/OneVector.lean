@@ -1,5 +1,7 @@
-import Lib.Analytic.Landau.PolarLandau
-import Lib.SiegelWeil.Formula.SiegelWeilFormula
+module
+
+public import Lib.Analytic.Landau.PolarLandau
+public import Lib.SiegelWeil.Formula.SiegelWeilFormula
 
 /-! Known result: Siegel's formula for representing a number by a hermitian form, and local density
 bounds. The form here is a sum of at least three norms over a CM field with enough roots of unity, a
@@ -10,6 +12,9 @@ one vector; for the classical case, C. L. Siegel, Ann. of Math. 36 (1935); H. Br
 hermitischen Formen, Abh. Math. Sem. Hamburg 14 (1941).
 
 This file: Siegel's mean value formula for representing one number by a sum of norms. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open NumberField Real Matrix MeasureTheory Complex Finset Function WeilData Space Int AddChar

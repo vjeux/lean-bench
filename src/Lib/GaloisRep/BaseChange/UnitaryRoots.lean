@@ -1,6 +1,8 @@
-import Lib.GaloisRep.BaseChange.BaseChangePlaces
-import Lib.Adelic.Landherr.Landherr
-import Lib.ClassField.Global.Avatars
+module
+
+public import Lib.GaloisRep.BaseChange.BaseChangePlaces
+public import Lib.Adelic.Landherr.Landherr
+public import Lib.ClassField.Global.Avatars
 
 /-! Part of: Cyclic base change of prime degree for definite unitary groups (weak lift, local
 matching) (known result; see Lib.GaloisRep.BaseChange.BaseChangeEigenchar).
@@ -11,6 +13,8 @@ Part of: Landherr's Hasse principle for hermitian forms; weak approximation for 
 This file: Hasse principle for norms in one CM field via reciprocity and Hasse's norm theorem.
 Adelically split unitary cocycles split rationally (Landherr); normal matrices are semisimple.
 Polynomial roots inverting the norm map; products of local matching pairs. -/
+
+@[expose] public section
 
 open Subgroup NumberField Algebra IntermediateField IsGalois ComplexEmbedding Finset
 variable {E E' : Type} {L} [Field L] [NumberField L] [IsCMField L] [Field E] [Field E']

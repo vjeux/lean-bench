@@ -1,4 +1,6 @@
-import Lib.Adelic.Witt.FrameAction
+module
+
+public import Lib.Adelic.Witt.FrameAction
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
@@ -6,6 +8,9 @@ This file: Relative lengths, kernels and determinants over a DVR; functions cut 
 Elementary bounds for relative lengths of Z_p-submodules: additivity, torsion layers, generators.
 Fitting ideals: base change, one more relation, iterated along a triangular family. Duality over
 O/p; dividing by a finite-length submodule costs its length in Fitting ideals. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 noncomputable section

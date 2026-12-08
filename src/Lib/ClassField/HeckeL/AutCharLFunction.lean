@@ -1,5 +1,7 @@
-import Lib.ClassField.HeckeL.HeckeContinuation
-import Lib.ClassField.HeckeCharacter.SplittingCharOnU1
+module
+
+public import Lib.ClassField.HeckeL.HeckeContinuation
+public import Lib.ClassField.HeckeCharacter.SplittingCharOnU1
 
 /-! Part of: Hecke L-functions: Euler product, continuation to s = 1, non-vanishing, prime densities
 (known result; see Lib.ClassField.HeckeL.HeckeContinuation).
@@ -11,6 +13,8 @@ Part of: Algebraic Hecke characters (type A₀); extension of the quadratic char
 (known result; see Lib.ClassField.HeckeCharacter.SplittingCharExists).
 
 This file: L-function of a base-changed U(1) character: type, symmetry, non-vanishing for s ≥ 1. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,7 +1,9 @@
-import Lib.DiscreteSeries.Theta.JointHarmonicExists
-import Lib.DiscreteSeries.Theta.LocalThetaCorrespondence
-import Lib.Weil.DualPair.FourierCoefficient
-import Lib.Adelic.CuspForms.ReproducingKernel
+module
+
+public import Lib.DiscreteSeries.Theta.JointHarmonicExists
+public import Lib.DiscreteSeries.Theta.LocalThetaCorrespondence
+public import Lib.Weil.DualPair.FourierCoefficient
+public import Lib.Adelic.CuspForms.ReproducingKernel
 
 /-! Known result: Joint harmonics and global theta lifts between discrete series types. Here the
 parameter has large gaps, and the types are given by integrable projector kernels. The lift is shown
@@ -11,6 +13,8 @@ Math. J. 61 (1990); Howe, JAMS 2 (1989); A. Ichino, arXiv 2002.09148, Lemma 7.8.
 
 This file: Theta lifts with joint harmonic data carry discrete series forms to the corresponding
 type. -/
+
+@[expose] public section
 
 noncomputable section
 

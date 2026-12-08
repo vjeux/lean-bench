@@ -1,7 +1,9 @@
-import New.Exchange.ExchangeTheorem
-import New.Exchange.CharacterLiftNorm
-import New.Rows.LineArithmetic
-import New.Seesaw.PairTensorData
+module
+
+public import New.Exchange.ExchangeTheorem
+public import New.Exchange.CharacterLiftNorm
+public import New.Rows.LineArithmetic
+public import New.Seesaw.PairTensorData
 
 /-! Set-up for this proof: size bookkeeping for the data of this proof.
 
@@ -15,6 +17,8 @@ This file: Integrality of the lift; integral group-ring element interpolating ta
 L-values. Normalised squared norm of a character's theta lift is constant times Hecke L-value.
 Exchange constant for a twist rewritten through L-value ratios and conductor norms. Spaces and
 characters of the triangle of lifts. -/
+
+@[expose] public section
 
 open Circle Complex Finset Fintype LValueData Parameters LevelPlaces
 

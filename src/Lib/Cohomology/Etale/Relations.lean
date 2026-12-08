@@ -1,10 +1,14 @@
-import Lib.Cohomology.Etale.Partitions
+module
+
+public import Lib.Cohomology.Etale.Partitions
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
 
 This file: A relation among maps on a locus with the same cohomology gives a relation among
 pull-backs. -/
+
+@[expose] public section
 
 
 open CategoryTheory Preadditive Subfunctor

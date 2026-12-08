@@ -1,6 +1,8 @@
-import Lib.General.Groups.CompactMean
-import Lib.General.LinearAlgebra.ColumnLattices
-import Lib.Adelic.Adeles.LocalComponents
+module
+
+public import Lib.General.Groups.CompactMean
+public import Lib.General.LinearAlgebra.ColumnLattices
+public import Lib.Adelic.Adeles.LocalComponents
 
 /-! Known result: congruence subgroups and level structures of adelic groups. Here levels are taken
 in the unitary group of the identity form. They are preimages of subgroups of the reductions at
@@ -21,6 +23,9 @@ This file: Reduction maps, principal levels, levels cut out by reductions at spl
 Parahoric and pro-p Iwahori groups, dominant cone, exponents, multiplicativity of U-operators.
 Principal congruence subgroups: neighbourhood basis, index bound, quotients of profinite
 integers. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 noncomputable section

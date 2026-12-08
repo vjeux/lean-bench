@@ -1,5 +1,7 @@
-import Lib.General.Algebra.TangentNakayama
-import Lib.Shimura.AbelianScheme.KernelRing
+module
+
+public import Lib.General.Algebra.TangentNakayama
+public import Lib.Shimura.AbelianScheme.KernelRing
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
@@ -9,6 +11,8 @@ result; see Lib.Shimura.AbelianScheme.ThetaFamily).
 This file: Locus where a point lies in a closed subscheme is an ideal. fpqc descent: a functional
 relation total on a cover is a morphism. Global functions on a base-changed abelian variety are
 constant on fibres. -/
+
+@[expose] public section
 
 open CategoryTheory AlgebraicGeometry Ideal.Quotient Limits.pullback CommRingCat Spec RingHom
 

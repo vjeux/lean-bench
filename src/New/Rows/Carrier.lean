@@ -1,5 +1,7 @@
-import New.Rows.RealMatching
-import New.Exchange.ExchangeTheorem
+module
+
+public import New.Rows.RealMatching
+public import New.Exchange.ExchangeTheorem
 
 /-! Exchange of theta kernels with explicit determinant polynomials. A fixed multiple of a theta
 kernel summed over a definite unitary group equals a kernel integrated over a unitary group of no
@@ -33,6 +35,9 @@ Part of: Twisted theta forms lie on one line (see New.Rows.LineArithmetic).
 This file: Matched identity summed on a square block; datum reduces to one coset's class sum.
 Exchange of theta kernels with explicit determinant polynomials and Hecke L-value constant. Twisted
 theta class sums equal Hecke-value multiples of a constant and of the carrier. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Subgroup Fintype IsLevel MatMul Matrix MeasureTheory Space WeilData Ideal.Quotient

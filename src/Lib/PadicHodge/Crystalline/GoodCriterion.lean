@@ -1,4 +1,6 @@
-import Lib.PadicHodge.Limit.LocalLimit
+module
+
+public import Lib.PadicHodge.Limit.LocalLimit
 
 /-! Part of: Potentially crystalline representations, Hodge–Tate weights, Weil–Deligne Frobenius
 (known result; see Lib.PadicHodge.Crystalline.RegularityFrobenius).
@@ -6,6 +8,8 @@ import Lib.PadicHodge.Limit.LocalLimit
 This file: Potentially crystalline with inertia acting trivially on D_pcris implies crystalline.
 Crystalline iff potentially crystalline with trivial inertia action; a multiple of a killing
 polynomial kills. -/
+
+@[expose] public section
 
 open Submodule Subgroup IsIntegral Module.End NonarchimedeanGroup
 

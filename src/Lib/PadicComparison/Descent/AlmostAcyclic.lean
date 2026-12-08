@@ -1,5 +1,7 @@
-import Lib.PadicComparison.Descent.VDescent
-import Lib.PadicComparison.Crystalline.PeriodLifting
+module
+
+public import Lib.PadicComparison.Descent.VDescent
+public import Lib.PadicComparison.Crystalline.PeriodLifting
 
 /-! Known result: Almost acyclicity of the structure sheaf for the v-topology. It is stated here for
 any perfect algebra over the tilt of O_C, as cohomology on products of complete absolutely
@@ -11,6 +13,8 @@ for the points argument O. Gabber, S. Kelly, Points in algebraic geometry, J. Pu
 (2015), Theorem 2.3.
 
 This file: Almost acyclicity of the tilted structure sheaf for perfect algebras on p-adic tests. -/
+
+@[expose] public section
 
 
 open CategoryTheory ObjectProperty TensorProduct Function Comparison freeAb Category PadicTest

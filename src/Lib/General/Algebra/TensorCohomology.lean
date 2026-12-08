@@ -1,9 +1,14 @@
-import Lib.Cohomology.Etale.BijectiveComparisons
-import Lib.PadicComparison.Descent.ReductionModP
+module
+
+public import Lib.Cohomology.Etale.BijectiveComparisons
+public import Lib.PadicComparison.Descent.ReductionModP
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
 This file: Flat change of coefficients in Ext cohomology is a map of delta-functors. -/
+
+@[expose] public section
+
 seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
   CategoryTheory.Abelian.Ext.comp CategoryTheory.Abelian.Ext.mk₀ CategoryTheory.Abelian.Ext.homEquiv
   CategoryTheory.Abelian.Ext.mapExactFunctor

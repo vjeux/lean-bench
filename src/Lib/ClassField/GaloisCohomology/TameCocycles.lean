@@ -1,4 +1,6 @@
-import Lib.ClassField.GreenbergWiles.SelmerMembership
+module
+
+public import Lib.ClassField.GreenbergWiles.SelmerMembership
 
 /-! Part of: Galois cohomology in degrees ≤ 2: Shapiro, Hilbert 90, Kummer, symbols, Herbrand
 quotient (known result; see Lib.ClassField.GaloisCohomology.CyclicNorm).
@@ -10,6 +12,8 @@ Part of: Hilbert ramification theory for infinite Galois extensions; ideles and 
 result; see Lib.ClassField.Places.LocalFrobenius).
 
 This file: Tame cocycles are determined by a tame generator and Frobenius; local length bound. -/
+
+@[expose] public section
 
 
 open Equiv.Perm Matrix Module MulAction LinearMap

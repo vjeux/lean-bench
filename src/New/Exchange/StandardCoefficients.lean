@@ -1,10 +1,14 @@
-import New.Exchange.ExchangeDifference
-import Lib.Weil.MixedModel.EquivariantCoefficients
+module
+
+public import New.Exchange.ExchangeDifference
+public import Lib.Weil.MixedModel.EquivariantCoefficients
 
 /-! Part of: Exchange theorem for theta integrals of complementary rank (see
 New.Exchange.ExchangeTheorem).
 
 This file: If coefficients at unimodular indices vanish, all standard ramified data are killed. -/
+
+@[expose] public section
 
 open G Gf MatMul Matrix RingHom SemilocalField WeilData Space.Splitting
 

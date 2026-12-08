@@ -1,11 +1,15 @@
-import Lib.GaloisRep.Main.LocalEmbedding
-import Lib.ClassField.Chebotarev.FrobeniusFilter
-import Lib.GaloisRep.LocalGlobal.LocalTranslates
+module
+
+public import Lib.GaloisRep.Main.LocalEmbedding
+public import Lib.ClassField.Chebotarev.FrobeniusFilter
+public import Lib.GaloisRep.LocalGlobal.LocalTranslates
 
 /-! Part of: Galois representations attached to forms on definite unitary groups (known result; see
 Lib.GaloisRep.Main.AvatarCompatibility).
 
 This file: Definition of attached representation and statement of the main theorem. -/
+
+@[expose] public section
 
 
 variable {ℓ : ℕ} [ThePrime ℓ] [PadicIso ℓ] {E : Type} {n} [Field E] [NumberField E] [Algebra E Ω]

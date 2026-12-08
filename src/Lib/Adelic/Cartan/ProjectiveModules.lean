@@ -1,4 +1,6 @@
-import Lib.ClassField.GaloisCohomology.DiscreteUnits
+module
+
+public import Lib.ClassField.GaloisCohomology.DiscreteUnits
 
 /-! Known result: Finiteness of the cokernel of the Cartan map, and Higman's criterion. It is stated
 here for rational multiplicative functions on finite modules killed by a prime on which one element,
@@ -10,6 +12,8 @@ Arithmetic Duality Theorems, I 2.10-2.12.
 
 This file: Multiplicative function trivial on projective modules is trivial; Higman criterion,
 dévissage. -/
+
+@[expose] public section
 
 namespace DiscreteModule
 

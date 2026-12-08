@@ -1,13 +1,17 @@
-import New.Exchange.SquareLawFourier
-import Lib.GLn.Dual.DualWeights
-import New.Seesaw.GradingsOfY
-import New.Columns.ChainValuation
-import New.Exchange.GridModuli
+module
+
+public import New.Exchange.SquareLawFourier
+public import Lib.GLn.Dual.DualWeights
+public import New.Seesaw.GradingsOfY
+public import New.Columns.ChainValuation
+public import New.Exchange.GridModuli
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 This file: Integral branching pairing for interlacing weights; definite periods as class sums, norm
 bound. Names for spaces, characters, levels, lifts and descents on the two grids. -/
+
+@[expose] public section
 
 noncomputable section
 

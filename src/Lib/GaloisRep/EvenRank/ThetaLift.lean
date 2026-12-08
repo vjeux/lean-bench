@@ -1,6 +1,8 @@
-import Lib.LocalGL.Tadic.ChainLemma
-import Lib.GaloisRep.LocalGlobal.LocalTranslates
-import Lib.Weil.CompactLift.RallisFormula
+module
+
+public import Lib.LocalGL.Tadic.ChainLemma
+public import Lib.GaloisRep.LocalGlobal.LocalTranslates
+public import Lib.Weil.CompactLift.RallisFormula
 
 /-! Known result: the theta lift to larger rank, the step that reduces even rank to odd rank. Here a
 non-zero theta lift in the convergent range from definite U(n) to U(n+s), s > n, replaces endoscopic
@@ -10,6 +12,9 @@ character of U(1). Source: Blasius, Rogawski, Motives for Hilbert modular forms,
 Soudry, Taylor, Invent. Math. 112 (1993) for theta lifts with a varying character.
 
 This file: Nonzero theta lift to larger rank; Hecke polynomials twisted and gaining a string. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open AutChar Algebra Filter Fintype G Gf Matrix Polynomial Set Space Valued

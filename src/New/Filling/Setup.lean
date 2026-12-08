@@ -1,5 +1,7 @@
-import New.Filling.BesselSystem
-import Lib.Adelic.Transference.MassBasic
+module
+
+public import New.Filling.BesselSystem
+public import Lib.Adelic.Transference.MassBasic
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -8,6 +10,8 @@ Letters of this folder: f = (e₁, …, e_ϱ, z) is the frame, Z(γ) = (h(f_j, �
 `besselU`, `besselU0`, `besselH`, `besselS`; Gq = 𝖦 = `GRes`; standing hypotheses: `IsAdmissible`.
 This file: Data record for filling, size hypotheses, names for groups, terms, amplitudes and
 constants. -/
+
+@[expose] public section
 
 noncomputable section
 

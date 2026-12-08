@@ -1,7 +1,11 @@
-import New.Exchange.TriangleLevelExponent
+module
+
+public import New.Exchange.TriangleLevelExponent
 
 /-! This file: Galois conjugate of the lift is the lift for the conjugate Hecke character. Galois
 conjugates of the lift's squared norm: factorials over periods, error bounded below. -/
+
+@[expose] public section
 
 open Finset G LValueData Matrix Parameters Prod Real Space
 

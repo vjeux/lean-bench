@@ -1,4 +1,6 @@
-import Lib.General.LinearAlgebra.AdelicRingDefs
+module
+
+public import Lib.General.LinearAlgebra.AdelicRingDefs
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -9,6 +11,8 @@ This file: Finite Fourier inversion on matrices; Gauss sums of primitive determi
 GL_n transitive on unimodular vectors, index of stabiliser; iterated composition of maps. Iterated
 tensor products, pure tensors, multilinear extension of a composite of maps. Local ring
 homomorphisms reflect invertibility of matrices. -/
+
+@[expose] public section
 
 open AddChar Finset Function Matrix MulAction TensorProduct
 

@@ -1,9 +1,13 @@
-import Lib.Weil.MixedModel.ZeroTermLaw
+module
+
+public import Lib.Weil.MixedModel.ZeroTermLaw
 
 /-! Part of: Schrödinger and mixed models of the Weil representation; action of parabolic subgroups
 (known result; see Lib.Weil.MixedModel.ZeroTermLaw).
 
 This file: Standard polarisation of the hyperbolic space as a splitting. -/
+
+@[expose] public section
 
 /-- The splitting of hyperbolic space of rank 2p over the zero space, with l the first p and k
 the last p basis vectors. -/

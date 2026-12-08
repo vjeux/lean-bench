@@ -1,5 +1,7 @@
-import New.Rows.HeckeValueHeight
-import New.Rows.ComparisonForms
+module
+
+public import New.Rows.HeckeValueHeight
+public import New.Rows.ComparisonForms
 
 /-! The rows repay the cost of the idle directions. The volume of the chain of lifts on the D rows
 is a controlled factor times the volumes of m single lifts, and at the chosen twists each
@@ -11,6 +13,8 @@ and Selmer groups of Siegel modular forms of genus 2, 2018; Hida, Congruences of
 special values of their zeta functions, 1981.
 
 This file: Height bound for untwisted over twisted volume of one lift on good forms. -/
+
+@[expose] public section
 
 open Module ComplexConjugate Finset Function PolyRep IsAlgClosed LinearMap Matrix NumberField
   AuxPair Real Space LevelPlaces.LevelForm

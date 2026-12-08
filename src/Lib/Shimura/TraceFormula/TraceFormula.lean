@@ -1,9 +1,13 @@
-import Lib.Shimura.HeckeTower.GroupRingOperators
+module
+
+public import Lib.Shimura.HeckeTower.GroupRingOperators
 
 /-! Part of: Simple trace formula: Hecke trace on a definite group; non-elliptic terms vanish (known
 result; see Lib.Shimura.TraceFormula.MarkedEqDefinite).
 
 This file: Trace of a (twisted) Hecke operator on algebraic forms as sum over representatives. -/
+
+@[expose] public section
 
 open Function LinearMap Finset
 attribute [local simp] cosetFn asAlgebraHom_eq_sum_support sum_mul Finsupp.single_apply

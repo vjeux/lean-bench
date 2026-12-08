@@ -1,10 +1,14 @@
-import Lib.Weil.Periods.FiniteBesselGroup
+module
+
+public import Lib.Weil.Periods.FiniteBesselGroup
 
 /-! Part of: Transfer of Bessel and Fourier–Jacobi periods under a theta lift (one unfolding step)
 (known result; see Lib.Weil.Periods.UnfoldingStep).
 
 This file: Minus the additive valuation, −ord_w, of a finite idele. The base point T: degree,
 invariance modulo degree zero, T*T equals the shift. -/
+
+@[expose] public section
 
 /-- For a finite idele x, the integer −ord_w(x): the logarithm of its multiplicative valuation
 at w, equal to −1 on a uniformiser. -/

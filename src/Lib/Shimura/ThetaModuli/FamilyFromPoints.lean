@@ -1,9 +1,13 @@
-import Lib.Shimura.Uniformisation.ModelAlongArc
+module
+
+public import Lib.Shimura.Uniformisation.ModelAlongArc
 
 /-! Part of: Moduli of abelian varieties by theta values (theta-null embedding, universal family)
 (known result; see Lib.Shimura.ThetaModuli.UniversalFamily).
 
 This file: Closure of theta points is an abelian scheme with action and theta structure. -/
+
+@[expose] public section
 
 
 open CategoryTheory AlgebraicGeometry Limits MonoidalCategory CartesianMonoidalCategory NumberField

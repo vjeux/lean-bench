@@ -1,6 +1,10 @@
-import Lib.General.Analysis.ZpowSum
+module
+
+public import Lib.General.Analysis.ZpowSum
 
 /-! General lemmas of commutative and general algebra (textbook or folklore). -/
+
+@[expose] public section
 
 open DualNumber Module RingHom Algebra FinitePresentation Ideal Quotient TrivSqZeroExt
 

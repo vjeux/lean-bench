@@ -1,9 +1,13 @@
-import New.RealPlace.ComplexShells
+module
+
+public import New.RealPlace.ComplexShells
 
 /-! Part of: Real-place Bessel integrals: band limits, energy and open-cell bound (see
 New.Filling.FillingData).
 
 This file: Band limits and energy bound for cut Bessel function at a real place. -/
+
+@[expose] public section
 
 
 open Matrix MeasureTheory Measure Fintype Real ENNReal InnerProductSpace Finset IsCutBessel Function

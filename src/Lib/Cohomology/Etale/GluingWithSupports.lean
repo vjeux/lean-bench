@@ -1,10 +1,14 @@
-import Lib.Cohomology.Etale.RelativeChains
-import Lib.General.Geometry.OpenSubfunctors
+module
+
+public import Lib.Cohomology.Etale.RelativeChains
+public import Lib.General.Geometry.OpenSubfunctors
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
 
 This file: Compatible classes with supports glue when lower degrees vanish. -/
+
+@[expose] public section
 
 
 open CategoryTheory Subfunctor CartesianMonoidalCategory Fin Comparison LongExactSeq

@@ -1,10 +1,14 @@
-import Lib.General.Algebra.ZerosCostDegree
+module
+
+public import Lib.General.Algebra.ZerosCostDegree
 
 /-! Part of: A Frobenius-twisted Hecke operator has small elementary divisors (see
 New.Columns.TwistedHeckeType).
 
 This file: Frobenius-twisted circle of letters: action, depth, excess, weight conditions, basic
 properties. -/
+
+@[expose] public section
 
 noncomputable section
 

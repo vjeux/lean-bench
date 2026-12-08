@@ -1,5 +1,7 @@
-import Lib.ClassField.HeckeCharacter.CharacterDefs
-import Lib.Adelic.Unitary.CongruenceLevel
+module
+
+public import Lib.ClassField.HeckeCharacter.CharacterDefs
+public import Lib.Adelic.Unitary.CongruenceLevel
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
@@ -12,6 +14,8 @@ Part of: Algebraic Hecke characters (type A₀); extension of the quadratic char
 This file: Splitting character and Weil data: imaginary element, self-dual idele, inert sign. Local
 values of Hecke characters, evaluation of splitting character; ideals principal in integral
 adeles. -/
+
+@[expose] public section
 
 open Ideal NumberField Valued WithZero IsDedekindDomain.HeightOneSpectrum
 

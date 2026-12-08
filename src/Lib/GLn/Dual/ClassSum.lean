@@ -1,5 +1,7 @@
-import Lib.GLn.Dual.MixedCartan
-import Lib.General.LinearAlgebra.BlockMatrices
+module
+
+public import Lib.GLn.Dual.MixedCartan
+public import Lib.General.LinearAlgebra.BlockMatrices
 
 /-! Part of: Dual of a Weyl module by Jacobi's complementary minors; Cartan component (known result;
 see Lib.GLn.Branching.Branching).
@@ -10,6 +12,8 @@ result; see Lib.Adelic.Hecke.ClassMean).
 This file: Tensors on complementary blocks lie in the Cartan component; integral, isometric,
 equivariant product. Linearity, Fubini and integrality of class sums weighted by automorphism
 groups. -/
+
+@[expose] public section
 
 open HasFiniteType Fintype PolyRep Kronecker Matrix Sum
 

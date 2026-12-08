@@ -1,10 +1,14 @@
-import Lib.ClassField.GreenbergWiles.SplitPrimeReciprocity
+module
+
+public import Lib.ClassField.GreenbergWiles.SplitPrimeReciprocity
 
 /-! Part of: Greenberg–Wiles formula, as a lower bound for the dual side (known result; see
 Lib.ClassField.GreenbergWiles.GreenbergWilesBound).
 
 This file: Count of trivialised cocycles for a projective module (Euler characteristic type
 formula). -/
+
+@[expose] public section
 
 open NumberField Classical Nat NeZero Fintype AddSubgroup Finset Submodule AddMonoidHom Fint
 attribute [local simp] funext_iff

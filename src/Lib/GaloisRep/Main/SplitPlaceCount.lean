@@ -1,10 +1,14 @@
-import Lib.Shimura.HeckeTower.WildType
-import Lib.GaloisRep.Main.AttachedDefs
+module
+
+public import Lib.Shimura.HeckeTower.WildType
+public import Lib.GaloisRep.Main.AttachedDefs
 
 /-! Part of: Galois representations attached to forms on definite unitary groups (known result; see
 Lib.GaloisRep.Main.AvatarCompatibility).
 
 This file: Enough places above a split quadratic place, using roots of unity. -/
+
+@[expose] public section
 
 
 open NumberField Filter Ideal IsCyclotomicExtension.Rat Set Finset

@@ -1,7 +1,11 @@
-import Lib.Weil.Construction.Projections
+module
+
+public import Lib.Weil.Construction.Projections
 
 /-! Part of: Bargmann–Fock model of the harmonic (oscillator) representation of U(p,q) (known
 result; see Lib.Weil.Fock.OscillatorPair). -/
+
+@[expose] public section
 
 variable {E n s} [Field E] [CMType E] [WeilData E] [Fintype n] (V : Space E n s) (v w f f')
 

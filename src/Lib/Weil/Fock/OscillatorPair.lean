@@ -1,6 +1,8 @@
-import Lib.Weil.Fock.FockHarmonicCoeff
-import Lib.Weil.DualPair.Kronecker
-import Lib.DiscreteSeries.Rigidity.AnalyticVectors
+module
+
+public import Lib.Weil.Fock.FockHarmonicCoeff
+public import Lib.Weil.DualPair.Kronecker
+public import Lib.DiscreteSeries.Rigidity.AnalyticVectors
 
 /-! Known result: the Bargmann–Fock model of the harmonic (oscillator) representation of U(p,q). The
 space here is the L¹ (Feichtinger) space of vacuum coefficients instead of the Hilbert Fock space.
@@ -13,6 +15,8 @@ Groups and Segal Algebras, LNM 1382 (1989).
 This file: Derivative of oscillator representation on polynomial vectors is the quadratic
 creation-annihilation operator. Real unitary dual pair on Fock space: unitarity, derivative,
 positivity on harmonics. -/
+
+@[expose] public section
 
 open Finset Matrix Heisenberg.IsVacuum Norms.L2Operator
 

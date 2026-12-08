@@ -1,8 +1,12 @@
-import New.Filling.SchurTest
+module
+
+public import New.Filling.SchurTest
 
 /-! Part of: Incoherent and degenerate pairs are negligible (see New.Filling.CrudeEnergy).
 
 This file: Schur-test bound for total amplitude of a thin double-coset class of terms. -/
+
+@[expose] public section
 
 open AddSubgroup Fin DoubleCoset ENNReal Finset Fintype LinearMap MatMul Matrix MeasureTheory Metric
   Pointwise Real Norms.Elementwise

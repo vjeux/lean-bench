@@ -1,5 +1,7 @@
-import Lib.Weil.DualPair.TwoLineTerms
-import Lib.Weil.DualPair.FourierCoefficient
+module
+
+public import Lib.Weil.DualPair.TwoLineTerms
+public import Lib.Weil.DualPair.FourierCoefficient
 
 /-! Part of: Theta kernels of unitary dual pairs: functoriality, seesaw, growth, rapid decay (known
 result; see Lib.Weil.DualPair.KernelDecay).
@@ -10,6 +12,8 @@ Part of: Schrödinger and mixed models of the Weil representation; action of par
 This file: Name for the real slice of a datum in the mixed model. Real part of the slice at an
 isotropic line in the constant term. Basic laws of theta integrals: equivariance, linearity,
 automorphy, boundedness for full-rank data. -/
+
+@[expose] public section
 
 /-- The slice of a real datum for (X,V) at the real part of the adelic matrix x: its value in the
 mixed model of D, a real datum for (W₁,V). -/

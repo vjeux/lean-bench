@@ -1,11 +1,15 @@
-import Lib.Weil.Construction.PairDefs
-import Lib.Weil.Fock.FockHarmonicCoeff
+module
+
+public import Lib.Weil.Construction.PairDefs
+public import Lib.Weil.Fock.FockHarmonicCoeff
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
 
 This file: Lattice vacuum projections at finite places and their interaction with the Weil
 action. -/
+
+@[expose] public section
 
 namespace Space
 

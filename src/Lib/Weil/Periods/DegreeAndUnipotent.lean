@@ -1,10 +1,14 @@
-import Lib.Adelic.Unitary.SpaceBasic
+module
+
+public import Lib.Adelic.Unitary.SpaceBasic
 
 /-! Part of: Transfer of Bessel and Fourier–Jacobi periods under a theta lift (one unfolding step)
 (known result; see Lib.Weil.Periods.UnfoldingStep).
 
 This file: Graded hermitian spaces: definite part plus string, unipotent and Bessel subgroups.
 Degree of graded matrices, adjoints, basic facts on the Bessel subgroup. -/
+
+@[expose] public section
 
 noncomputable section
 

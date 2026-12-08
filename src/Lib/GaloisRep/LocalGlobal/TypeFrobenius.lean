@@ -1,10 +1,14 @@
-import Lib.GaloisRep.LocalGlobal.EigencharCompatibility
-import Lib.Adelic.CuspForms.BaseLevel
+module
+
+public import Lib.GaloisRep.LocalGlobal.EigencharCompatibility
+public import Lib.Adelic.CuspForms.BaseLevel
 
 /-! Part of: Local-global compatibility at tame level, away from and at l (known result; see
 Lib.GaloisRep.LocalGlobal.LabelCompatibility).
 
 This file: With one ramified character, U equals Frobenius where tame inertia acts non-trivially. -/
+
+@[expose] public section
 
 open Nat Pi Algebra Finset Fintype Matrix NumberField Polynomial Valued Finset.Nat Finset.Pi
 

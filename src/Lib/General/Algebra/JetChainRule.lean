@@ -1,9 +1,13 @@
-import Lib.General.Algebra.ZerosCostDegree
-import Lib.CM.Sigma.PadicSeriesDefs
+module
+
+public import Lib.General.Algebra.ZerosCostDegree
+public import Lib.CM.Sigma.PadicSeriesDefs
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
 Chain rule for power series substitution; jets under linear substitution. -/
+
+@[expose] public section
 
 open Finset MvPowerSeries WithPiTopology
 

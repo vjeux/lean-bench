@@ -1,11 +1,15 @@
-import Lib.DiscreteSeries.FlenstedJensen.RightDerivatives
-import Lib.DiscreteSeries.Haar.SphereFibreIntegral
-import Lib.Adelic.QuotientMeasure.CocompactIntegrable
+module
+
+public import Lib.DiscreteSeries.FlenstedJensen.RightDerivatives
+public import Lib.DiscreteSeries.Haar.SphereFibreIntegral
+public import Lib.Adelic.QuotientMeasure.CocompactIntegrable
 
 /-! Part of: Haar measure of U(J) in Cayley coordinates, volume of U(n), polynomial volume growth
 (known result; see Lib.DiscreteSeries.Haar.RegularRepL2).
 
 This file: U(n) has total mass one; the measure on U(J) is right invariant. -/
+
+@[expose] public section
 
 
 open MeasureTheory Measure Fintype

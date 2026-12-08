@@ -1,5 +1,7 @@
-import Lib.GaloisRep.BaseChange.OrbitClassSum
-import Lib.ClassField.Places.AdeleNorm
+module
+
+public import Lib.GaloisRep.BaseChange.OrbitClassSum
+public import Lib.ClassField.Places.AdeleNorm
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
@@ -11,6 +13,8 @@ when roots have constant modulus; its finite adeles as polynomials. Cyclic prime
 with test character; compatible CM types; matched places. Base change map and Galois action on
 finite adelic points of unitary groups. Places above a set, adelic matched pairs, basic
 compatibilities of base change maps. -/
+
+@[expose] public section
 
 open NumberField InfinitePlace Module Fintype Polynomial AdjoinRoot Algebra ComplexConjugate
 

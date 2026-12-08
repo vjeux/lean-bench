@@ -1,9 +1,13 @@
-import New.Trace.GoodFormTransfer
-import New.Rows.Separation
+module
+
+public import New.Trace.GoodFormTransfer
+public import New.Rows.Separation
 
 /-! Set-up for this proof: general results applied to the objects of this proof.
 
 This file: Dimension of rows at most group order times degree times mass. -/
+
+@[expose] public section
 
 variable {P} (D : Data P)
 

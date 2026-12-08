@@ -1,4 +1,6 @@
-import New.RealPlace.BesselOrthonormal
+module
+
+public import New.RealPlace.BesselOrthonormal
 
 /-! Part of: Real-place Bessel integrals: band limits, energy and open-cell bound (see
 New.Filling.FillingData).
@@ -6,6 +8,8 @@ New.Filling.FillingData).
 This file: Lower bound for Haar integral via open-cell double coset chart, explicit constant.
 Unfolding bound over the Bessel unipotent group when frame entries stay bounded. Schur's bound read
 at one section point, via Sobolev chain in derivative words. -/
+
+@[expose] public section
 
 attribute [-instance] MeasurableSingletonClass.toDiscreteMeasurableSpace
 

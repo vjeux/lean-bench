@@ -1,8 +1,13 @@
-import New.Exchange.RowLadder
+module
+
+public import New.Exchange.RowLadder
 
 /-! Part of: Crude rows: integral twisted lifts and bounded conjugates (see New.Exchange.CrudeRows).
 
 This file: Twist-free restriction projected to level g; periods under translation; index ratios. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Finset Equiv Fintype Function Ideal MatMul Matrix MulAction LevelPlaces Pointwise Space

@@ -1,4 +1,6 @@
-import Lib.Weil.Fock.FockTensor
+module
+
+public import Lib.Weil.Fock.FockTensor
 
 /-! Part of: Bargmann–Fock model of the harmonic (oscillator) representation of U(p,q) (known
 result; see Lib.Weil.Fock.OscillatorPair).
@@ -8,6 +10,8 @@ Part of: Schrödinger and mixed models of the Weil representation; action of par
 
 This file: Weighted moments on Fock data; polynomial vectors dense in all moment norms. Mixed
 Schrödinger–Fock model; rapid decay of mixed functions in weighted moment norms. -/
+
+@[expose] public section
 
 open Calc ENNReal Filter Matrix MeasureTheory Real Heisenberg.IsVacuum
 

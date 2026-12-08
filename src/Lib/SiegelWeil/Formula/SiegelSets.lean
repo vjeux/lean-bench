@@ -1,5 +1,7 @@
-import Lib.Weil.Unramified.HeckeTransfer
-import Lib.SiegelWeil.Formula.ZeroTermHeight
+module
+
+public import Lib.Weil.Unramified.HeckeTransfer
+public import Lib.SiegelWeil.Formula.ZeroTermHeight
 
 /-! Part of: Siegel–Weil formula in the convergent range (known result; see
 Lib.SiegelWeil.Formula.SiegelWeilFormula).
@@ -9,6 +11,8 @@ Part of: Reduction theory: Mahler-Godement compactness, finite covolume, adelic 
 
 This file: Invariant functional small against the positive Eisenstein series vanishes, by one Hecke
 operator. Normal form, Siegel sets and uniform convergence of the Siegel Eisenstein series. -/
+
+@[expose] public section
 
 open Finset Matrix Real Fintype ComplexOrder WeilData Space Splitting AutChar HeckeChar Lagrangian G
   Complex

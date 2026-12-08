@@ -1,4 +1,6 @@
-import Lib.Shimura.Uniformisation.LiftedIsogenies
+module
+
+public import Lib.Shimura.Uniformisation.LiftedIsogenies
 
 /-! Known result: the theta group of an ample line bundle, with the span of sections, K(L) and
 symmetric theta structures. Here it is stated for a given system of coordinates with a Heisenberg
@@ -9,6 +11,8 @@ Shin, Abelian varieties and Weil representations, Algebra Number Theory 6 (2012)
 base); M. Bolognesi, A. Massarenti, Comment. Math. Helv. 91 (2016), Lemma 4.1 (odd type).
 
 This file: Theta coordinates span the sections on fibres of a modelled abelian scheme. -/
+
+@[expose] public section
 
 open CategoryTheory AlgebraicGeometry Submodule LineBundle Set Nat IsLocalRing Spec
 attribute [local simp] H0_smul ValuativeArc.genericPt_eq

@@ -1,10 +1,14 @@
-import Lib.Adelic.QuotientMeasure.Unimodular
+module
+
+public import Lib.Adelic.QuotientMeasure.Unimodular
 
 /-! Part of: Invariant integration on a quotient (Weil's formula), unfolding, unimodularity (known
 result; see Lib.Adelic.QuotientMeasure.Unimodular).
 
 This file: Iwasawa integration formula; quotient integral of N-invariant functions in coordinates n
 m k. -/
+
+@[expose] public section
 
 open MeasureTheory Measure ENNReal NeZero ProbabilityTheory Function
 variable {G M} [Group G] [Group M] [TopologicalSpace G] [IsTopologicalGroup G] [PolishSpace G] (w)

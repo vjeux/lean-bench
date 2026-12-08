@@ -1,7 +1,9 @@
-import Lib.PadicHodge.Characters.LocalCharacters
-import Lib.ClassField.Grunwald.Grunwald
-import Lib.GaloisRep.BaseChange.BaseChangeEigenchar
-import Lib.Weil.DualPair.PairSumNegation
+module
+
+public import Lib.PadicHodge.Characters.LocalCharacters
+public import Lib.ClassField.Grunwald.Grunwald
+public import Lib.GaloisRep.BaseChange.BaseChangeEigenchar
+public import Lib.Weil.DualPair.PairSumNegation
 
 /-! Known result: Grunwald–Wang theorem in prime exponent. It is proved here for prime exponent over
 a totally complex field, and the character also agrees with the given one on units at all primes of
@@ -17,6 +19,8 @@ of prime degree with prescribed tame completion at a split place. Auxiliary quad
 containing imaginary quadratic field, split at given places. Local properties descend from the
 base-changed form's representation to the original one. Determinant of an attached Galois
 representation is the avatar of the twisted central character. -/
+
+@[expose] public section
 
 section
 

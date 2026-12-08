@@ -1,8 +1,10 @@
-import New.Rows.NaturalFormNear
-import New.Exchange.AlgebraicPartConjugates
-import New.Filling.DegreeBounds
-import New.Rows.MonomialCoefficientVector
-import New.Selmer.HeckeStableSubspaces
+module
+
+public import New.Rows.NaturalFormNear
+public import New.Exchange.AlgebraicPartConjugates
+public import New.Filling.DegreeBounds
+public import New.Rows.MonomialCoefficientVector
+public import New.Selmer.HeckeStableSubspaces
 
 /-! Products of theta forms detect all good forms. For a finite family of choices with small
 integral data, a good form on U(W_j) orthogonal to all products of the twist-free theta forms with
@@ -21,6 +23,9 @@ pairs and the product of Hecke value ratios. Untwisted Hecke value is large agai
 giving negative height. One twist-free form is a multiple, possibly zero here, of each twisted theta
 form, with L-value
 ratio. Level and holomorphic weight of the twist-free theta form. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open NumberField Multiset Data Int Fintype Real WeilData Data.Pair Additive Function Matrix Sum

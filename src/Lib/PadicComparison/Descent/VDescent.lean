@@ -1,10 +1,15 @@
-import Lib.Cohomology.Etale.RelativeChains
-import Lib.PadicComparison.Descent.TestCover
+module
+
+public import Lib.Cohomology.Etale.RelativeChains
+public import Lib.PadicComparison.Descent.TestCover
 
 /-! Part of: Almost acyclicity of the structure sheaf for the v-topology (known result; see
 Lib.PadicComparison.Descent.AlmostAcyclic).
 
 This file: v-covers of perfect rings descend: follow a class by Zorn to a valuation ring. -/
+
+@[expose] public section
+
 seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
   CategoryTheory.Abelian.Ext.comp CategoryTheory.Abelian.Ext.mk₀ CategoryTheory.Abelian.Ext.homEquiv
   CategoryTheory.Abelian.Ext.mapExactFunctor

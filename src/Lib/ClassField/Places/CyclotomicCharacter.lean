@@ -1,10 +1,14 @@
-import Lib.ClassField.Places.ProfiniteGalois
+module
+
+public import Lib.ClassField.Places.ProfiniteGalois
 
 /-! Part of: Hilbert ramification theory for infinite Galois extensions; ideles and ideal classes
 (known result; see Lib.ClassField.Places.LocalFrobenius).
 
 This file: Basic properties of decomposition groups, inertia groups and Frobenius elements.
 Cyclotomic characters: values on Frobenius and inertia; continuity, surjectivity. -/
+
+@[expose] public section
 
 open Function HasEnoughRootsOfUnity IntermediateField IsCyclotomicExtension MonoidHom NeZero
   PadicInt Subgroup Units ZMod rootsOfUnity

@@ -1,4 +1,6 @@
-import Lib.Adelic.Reduction.MinkowskiSecond
+module
+
+public import Lib.Adelic.Reduction.MinkowskiSecond
 
 /-! Part of: Reduction theory: Mahler-Godement compactness, finite covolume, adelic Minkowski
 theorems (known result; see Lib.Adelic.Reduction.Defs).
@@ -6,6 +8,8 @@ theorems (known result; see Lib.Adelic.Reduction.Defs).
 This file: Field elements with bounded denominators and very small conjugates vanish. Compactness in
 adelic GL_n from determinant bound; reduced bases in a compact set. Mahler-Godement criterion core:
 dual reduced bases have finitely many Gram matrices, form varying. -/
+
+@[expose] public section
 
 open Matrix Set Units
 

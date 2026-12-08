@@ -1,6 +1,8 @@
-import Lib.GaloisRep.BaseChange.BaseChangePlaces
-import Lib.ClassField.Global.CMNorms
-import Lib.Shimura.IntegralModel.NeatLevel
+module
+
+public import Lib.GaloisRep.BaseChange.BaseChangePlaces
+public import Lib.ClassField.Global.CMNorms
+public import Lib.Shimura.IntegralModel.NeatLevel
 
 /-! Part of: Comparison of simple trace formulas for unitary groups that differ only at real places
 (known result; see Lib.LocalGL.TraceFormula.TraceComparison).
@@ -10,6 +12,8 @@ result; see Lib.Shimura.Uniformisation.AppellHumbert).
 
 This file: Finitely many double cosets of frames of given signature (finite class number). Changing
 real signs of elliptic classes by a global element locally a norm. -/
+
+@[expose] public section
 
 open Finset Polynomial RingHom AdjoinRoot Algebra ComplexOrder Equiv IsAlgClosed Lagrange Matrix
   MulAction NumberField

@@ -1,10 +1,14 @@
-import Lib.ClassField.GreenbergWiles.EquivariantUnits
+module
+
+public import Lib.ClassField.GreenbergWiles.EquivariantUnits
 
 /-! Part of: Greenberg–Wiles formula, as a lower bound for the dual side (known result; see
 Lib.ClassField.GreenbergWiles.GreenbergWilesBound).
 
 This file: Power residue symbols of S-units give exactly the relations on tame ramification of
 cocycles. -/
+
+@[expose] public section
 
 
 variable {G K R} [Group G] [TopologicalSpace G] [Field K] [EmbeddedNumberField K] [MulSemiringAction

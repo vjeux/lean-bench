@@ -1,10 +1,14 @@
-import Lib.Weil.DualPair.Lift
-import Lib.Weil.DualPair.PairReal
+module
+
+public import Lib.Weil.DualPair.Lift
+public import Lib.Weil.DualPair.PairReal
 
 /-! A step of the proof of: Theta kernels of unitary dual pairs: functoriality, seesaw, growth,
 rapid decay.
 
 This file: Predicate: all theta descents with data vacuum at given places vanish. -/
+
+@[expose] public section
 
 /-- All descents g ↦ ∫θ(ω_{a,1}(g,h)f)Y(h)dh of Y from U(V) to U(W) vanish, for data f that are
 the vacuum at the places of S ∪ S̄. -/

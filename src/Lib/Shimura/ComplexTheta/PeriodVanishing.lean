@@ -1,5 +1,7 @@
-import Lib.SiegelWeil.SingularForms.SingularForms
-import Lib.Weil.DualPair.FourierCoefficient
+module
+
+public import Lib.SiegelWeil.SingularForms.SingularForms
+public import Lib.Weil.DualPair.FourierCoefficient
 
 /-! Known result: Fourier coefficients of theta lifts as periods over stabilisers. Here one
 non-degenerate coefficient of a theta lift to a split unitary group is unfolded once by Witt's
@@ -10,6 +12,8 @@ periods of automorphic forms and special values of standard automorphic L-functi
 (1984) 333–399.
 
 This file: Vanishing theta descent to the split group forces zero period over the stabiliser. -/
+
+@[expose] public section
 
 open ContinuousMap Subgroup AddChar G Gf MatMul Matrix MeasureTheory Space WeilData Splitting
 

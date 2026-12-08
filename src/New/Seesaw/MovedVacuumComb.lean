@@ -1,8 +1,12 @@
-import New.Seesaw.AdmissibleComb
+module
+
+public import New.Seesaw.AdmissibleComb
 
 /-! Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheorem).
 
 This file: A moved translate of the vacuum is an admissible average of vacuum translates. -/
+
+@[expose] public section
 
 open Matrix Complex AddSubgroup Finset
 

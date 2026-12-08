@@ -1,9 +1,13 @@
-import New.SiegelWeil.AuxPairVanishing
+module
+
+public import New.SiegelWeil.AuxPairVanishing
 
 /-! Part of: Non-lifts sharing one Hecke root have zero theta periods (see
 New.Rows.MemberOrthogonality).
 
 This file: Climbing the theta tower: bounded descents with a too small Hecke root vanish. -/
+
+@[expose] public section
 
 open Matrix MeasureTheory WeilData Space Splitting Finset Fintype Real G MatMul
 variable {E r n m p} [Field E] [CMType E] [WeilData E] [Fintype r] [Fintype n] [Fintype m]

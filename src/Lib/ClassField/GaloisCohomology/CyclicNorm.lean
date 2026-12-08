@@ -1,5 +1,7 @@
-import Lib.ClassField.GreenbergWiles.ExtendCharacter
-import Lib.ClassField.GaloisCohomology.SylowReduction
+module
+
+public import Lib.ClassField.GreenbergWiles.ExtendCharacter
+public import Lib.ClassField.GaloisCohomology.SylowReduction
 
 /-! Known result: Galois cohomology in degrees ≤ 2, covering Shapiro, Hilbert 90, Kummer, symbols
 and the Herbrand quotient. Only explicit continuous cocycles are used, and Shapiro's lemma appears
@@ -14,6 +16,8 @@ result; see Lib.ClassField.LocalDuality.CrystallineDuality).
 This file: Index of n-th powers in the multiplicative group of a local field. Tate's index formula
 for norms on stable subgroups in prime-degree Galois extensions. Classes split by a cyclic extension
 are symbols; symbols vanish exactly on norms. -/
+
+@[expose] public section
 
 open Algebra IsLocalRing Quotient DiscreteModule Fint Group Ideal IsGalois LinearMap Module
   MulSemiringAction Polynomial QuotientGroup Submodule DiscreteUnits Valuation groupCohomology

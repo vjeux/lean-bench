@@ -1,10 +1,14 @@
-import Lib.DiscreteSeries.Rigidity.CasimirBound
-import Lib.DiscreteSeries.Holomorphic.MinorEquivariance
+module
+
+public import Lib.DiscreteSeries.Rigidity.CasimirBound
+public import Lib.DiscreteSeries.Holomorphic.MinorEquivariance
 
 /-! Part of: Flensted-Jensen's function: coefficient of the lowest K-type of a discrete series
 (known result; see Lib.DiscreteSeries.FlenstedJensen.KTypeProjection).
 
 This file: Flensted-Jensen integral is analytic and independent of the accretive splitting. -/
+
+@[expose] public section
 
 
 open Matrix MeasureTheory Finset ComplexConjugate ComplexOrder Norms.L2Operator ContinuousMap

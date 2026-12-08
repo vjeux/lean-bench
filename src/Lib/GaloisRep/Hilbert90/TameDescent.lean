@@ -1,5 +1,7 @@
-import Lib.General.LinearAlgebra.ValuedMatrix
-import Lib.Adelic.Adeles.AdeleIdempotent
+module
+
+public import Lib.General.LinearAlgebra.ValuedMatrix
+public import Lib.Adelic.Adeles.AdeleIdempotent
 
 /-! Known result: Hilbert 90 for GL_n and norm surjectivity on units, for a cyclic action at
 congruence level. The results are stated over Artinian, finite or profinite rings, and also for
@@ -9,6 +11,8 @@ Speiser 1919; J.-P. Serre, Corps locaux, 1962, Ch. X §1 Prop. 3 and Ch. V §2; 
 A. Rosenberg, Galois theory and Galois cohomology of commutative rings, Mem. AMS 52, 1965; for the
 norm on O[γ], P. Scholze, The Langlands-Kottwitz approach for some simple Shimura varieties, 2013,
 Lemma 2.2. -/
+
+@[expose] public section
 
 open Algebra Nat Quotient Filter Finset Function Ideal Matrix MulEquiv Subgroup Ideal.Quotient
 

@@ -1,10 +1,14 @@
-import Lib.CM.LocalHeight.IsogenyIntegrality
+module
+
+public import Lib.CM.LocalHeight.IsogenyIntegrality
 
 /-! Part of: Main theorem of complex multiplication for elliptic curves, soft form (known result;
 see Lib.CM.FormalGroup.FormalHeight).
 
 This file: Conjugate CM curve, conjugation of isogenies, theta function and its torsion
 translates. -/
+
+@[expose] public section
 
 
 open CMLattice PowerSeries

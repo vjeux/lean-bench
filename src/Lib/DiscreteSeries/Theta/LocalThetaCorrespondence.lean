@@ -1,6 +1,8 @@
-import Lib.DiscreteSeries.Theta.HoweArgument
-import Lib.Weil.Fock.OscillatorPair
-import Lib.DiscreteSeries.Rigidity.KernelFixes
+module
+
+public import Lib.DiscreteSeries.Theta.HoweArgument
+public import Lib.Weil.Fock.OscillatorPair
+public import Lib.DiscreteSeries.Rigidity.KernelFixes
 
 /-! Known result: Theta correspondence of discrete series for real unitary dual pairs, and joint
 harmonics. Only matched parameters with large gaps are treated, on Fock space. The joint harmonic
@@ -12,6 +14,8 @@ Math. J. 61 (1990) 913-937; R. Howe, Transcending classical invariant theory, J.
 
 This file: Local theta correspondence: positivity, fixed by partner projector, generation by the
 joint harmonic. -/
+
+@[expose] public section
 
 namespace OscillatorPair
 

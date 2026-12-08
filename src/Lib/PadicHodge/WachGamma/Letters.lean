@@ -1,4 +1,6 @@
-import Lib.PadicHodge.WachGamma.KisinModuleDefs
+module
+
+public import Lib.PadicHodge.WachGamma.KisinModuleDefs
 
 /-! Kisin modules, with the Galois action trivial modulo the variable and the Hodge–Tate weights
 read off. This is the analogue, for the Kisin module of one Kummer chart inside A_inf, of the known
@@ -12,6 +14,8 @@ Lib.PadicHodge.WachKisin.PeriodMatrixFrame).
 
 This file: Functoriality of Kisin modules, projectors to embeddings, pole orders of invariant
 forms. -/
+
+@[expose] public section
 
 open Finset Algebra Module Set Submodule WittVector Lift.FrobGroup
 

@@ -1,4 +1,6 @@
-import Lib.General.LinearAlgebra.Base
+module
+
+public import Lib.General.LinearAlgebra.Base
 
 /-! General lemmas of real and complex analysis (textbook or folklore).
 
@@ -6,6 +8,8 @@ This file: Elementary lower bound n ≤ φ(n)(2 log n + 1) for Euler's totient. 
 polynomial coefficients; bialternant formula with the Vandermonde determinant. Tube lemma for a
 jointly continuous map over a compact set. Strong integral of a family of bounded operators; small
 calculus helpers. Ostrowski-Taussky determinant inequality; operator norm versus matrix entries. -/
+
+@[expose] public section
 
 open Finset Real Nat Prime Matrix Polynomial Fin Lagrange MeasureTheory Function
 

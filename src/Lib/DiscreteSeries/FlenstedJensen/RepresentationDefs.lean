@@ -1,5 +1,7 @@
-import Lib.General.LinearAlgebra.PartialDerivComm
-import Lib.DiscreteSeries.Haar.CompactDualMeasure
+module
+
+public import Lib.General.LinearAlgebra.PartialDerivComm
+public import Lib.DiscreteSeries.Haar.CompactDualMeasure
 
 /-! Part of: Flensted-Jensen's function: coefficient of the lowest K-type of a discrete series
 (known result; see Lib.DiscreteSeries.FlenstedJensen.KTypeProjection).
@@ -11,6 +13,8 @@ This file: Parameters, lowest K-type, Flensted-Jensen integral, coefficient, deg
 U(p,q). Holomorphic functions of weight u on G·B, highest coefficient, dominance, torus.
 gl_n-modules, unitarisable Banach representations, derivatives, K-highest vectors, Casimir elements,
 root cone. -/
+
+@[expose] public section
 
 noncomputable section
 

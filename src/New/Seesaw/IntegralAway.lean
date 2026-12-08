@@ -1,7 +1,9 @@
-import New.Seesaw.LatticeAndTorsionDefs
-import Lib.Adelic.CuspForms.ClassReps
-import Lib.ClassField.HeckeCharacter.SplittingCharOnU1
-import Lib.Weil.DualPair.PairSplitting
+module
+
+public import New.Seesaw.LatticeAndTorsionDefs
+public import Lib.Adelic.CuspForms.ClassReps
+public import Lib.ClassField.HeckeCharacter.SplittingCharOnU1
+public import Lib.Weil.DualPair.PairSplitting
 
 /-! Set-up for this proof: size bookkeeping for the data of this proof.
 
@@ -13,6 +15,8 @@ Lib.Adelic.Unitary.CongruenceLevel).
 
 This file: Integrality away from q of quotients; at elements integral above l, the Weil factor and
 characters of the determinant are l-adic units. -/
+
+@[expose] public section
 
 
 variable {E} [Field E] [CMType E] {q l c d k : ℕ} {n} [Fintype n] [Fact l.Prime] {ι : ℂ →+* ℂ_[l]}

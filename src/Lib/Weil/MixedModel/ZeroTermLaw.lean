@@ -1,4 +1,6 @@
-import Lib.Weil.MixedModel.MixedModelIntegrable
+module
+
+public import Lib.Weil.MixedModel.MixedModelIntegrable
 
 /-! Known result: the Schrödinger and mixed models of the Weil representation and the action of
 parabolic subgroups. This file treats adelic unitary groups over a CM field and uses vectors with
@@ -9,6 +11,8 @@ corps p-adique, LNM 1291, 1987; S. Kudla, Splitting metaplectic covers of dual r
 Israel J. Math. 87 (1994) 361–401; A. Weil, Acta Math. 111 (1964) n° 16–19, 41.
 
 This file: Parabolic subgroup acts on the zero term by an explicit character of the determinant. -/
+
+@[expose] public section
 
 open Circle Complex ComplexOrder Finset G MatMul Matrix MeasureTheory WeilData Heisenberg.IsVacuum
 

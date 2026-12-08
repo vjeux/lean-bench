@@ -1,7 +1,9 @@
-import Lib.GLn.SchurModule.WeightRepBasic
-import Lib.GLn.SchurModule.SchurContinuous
-import Lib.Weil.Construction.DataProduct
-import Lib.DiscreteSeries.Theta.LocalThetaCorrespondence
+module
+
+public import Lib.GLn.SchurModule.WeightRepBasic
+public import Lib.GLn.SchurModule.SchurContinuous
+public import Lib.Weil.Construction.DataProduct
+public import Lib.DiscreteSeries.Theta.LocalThetaCorrespondence
 
 /-! Lemmas on Weyl representations, their Gram form and the highest vector, used to turn algebraic
 forms into functions on G.
@@ -14,6 +16,8 @@ result; see Lib.Adelic.CuspForms.Petersson).
 
 This file: Maps between algebraic forms and scalar functions on the adelic group. Schur
 orthogonality on products of U(n); highest coefficient as product of principal minors. -/
+
+@[expose] public section
 
 variable {E n} [Field E] [CMType E] [Fintype n] (l) {κ e}
 

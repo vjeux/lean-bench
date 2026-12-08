@@ -1,11 +1,15 @@
-import Lib.PadicComparison.Descent.AlmostAcyclic
-import Lib.PadicComparison.HodgeTate.HodgeTatePairs
+module
+
+public import Lib.PadicComparison.Descent.AlmostAcyclic
+public import Lib.PadicComparison.HodgeTate.HodgeTatePairs
 
 /-! Part of: Kummer sequence, Chern class of O(1), projective line formula (tilted O/p coefficients)
 (known result; see Lib.Cohomology.ProjectiveLine.NormalizationPullback).
 
 This file: Perfected projective line from two perfect discs: tilted cohomology relative to infinity
 vanishes. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,9 +1,14 @@
-import New.Filling.BoxPartition
+module
+
+public import New.Filling.BoxPartition
 
 /-! Part of: Incoherent and degenerate pairs are negligible (see New.Filling.CrudeEnergy).
 
 This file: Bordered determinant bounds the discriminant of the lattice of lifts of a link.
 Discriminant gain for congruent terms with differing links, via lattices of lifts. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Fin Module Equiv Fintype MatMul Matrix Pointwise Submodule Sum

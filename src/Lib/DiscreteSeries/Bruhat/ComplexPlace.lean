@@ -1,4 +1,6 @@
-import Lib.DiscreteSeries.Bessel.RealMeasures
+module
+
+public import Lib.DiscreteSeries.Bessel.RealMeasures
 
 /-! Known result: Isotropic flags in unitary groups (Heisenberg radicals, big Bruhat cell, Haar
 measure). For the unitary group of a frame over an abstract place and at C, the open cell is
@@ -8,6 +10,8 @@ the hyperboloid. Source: Knapp, Lie Groups Beyond an Introduction; Helgason, Gro
 Analysis, Ch. I §5.
 
 This file: The place C, boosts, cell densities, top floor carries Leray measure on hyperboloid. -/
+
+@[expose] public section
 
 noncomputable section
 

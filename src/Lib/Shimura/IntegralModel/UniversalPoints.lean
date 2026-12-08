@@ -1,6 +1,8 @@
-import Lib.General.Geometry.Lefschetz
-import Lib.Shimura.ThetaGroup.RigidFibres
-import Lib.Shimura.Uniformisation.BallModel
+module
+
+public import Lib.General.Geometry.Lefschetz
+public import Lib.Shimura.ThetaGroup.RigidFibres
+public import Lib.Shimura.Uniformisation.BallModel
 
 /-! Part of: Integral Kuga–Sato models for GU(1,n−1) with level covers and congruence relation
 (known result; see Lib.Shimura.IntegralModel.ModelExistence).
@@ -11,6 +13,8 @@ Part of: Eichler–Shimura congruence relation for GU(1,n−1) at a split place:
 This file: Deep principal levels for finitely many isogenies; finite torsion index sets. Hecke
 isogenies at a split place: multiplier, action on level points, kernel in w-torsion. Kuga–Sato fibre
 powers, their complex points up to isomorphism, and level covers as closures. -/
+
+@[expose] public section
 
 noncomputable section
 

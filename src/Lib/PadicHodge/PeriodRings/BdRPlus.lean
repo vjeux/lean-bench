@@ -1,9 +1,13 @@
-import Lib.PadicHodge.PeriodRings.AmaxStructure
+module
+
+public import Lib.PadicHodge.PeriodRings.AmaxStructure
 
 /-! Part of: Fontaine's period rings and the fundamental exact sequence (known result; see
 Lib.PadicHodge.PeriodRings.BdR).
 
 This file: B_max^+ is a domain, kernel of theta; B_dR^+ is a discrete valuation ring. -/
+
+@[expose] public section
 
 noncomputable section
 

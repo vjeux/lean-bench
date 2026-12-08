@@ -1,10 +1,14 @@
-import Lib.GaloisRep.Pseudocharacter.FibreSum
-import Lib.LocalGL.TraceFormula.ChangingSigns
+module
+
+public import Lib.GaloisRep.Pseudocharacter.FibreSum
+public import Lib.LocalGL.TraceFormula.ChangingSigns
 
 /-! Part of: Transfer of eigensystems between inner forms of a unitary group differing at a real
 place (known result; see Lib.Shimura.Transfer.PELDataExistence).
 
 This file: Conjugation invariance of the count; reflections commuting with a regular matrix. -/
+
+@[expose] public section
 
 open Quotient ConjAct Finset Matrix MulAction NumberField Polynomial
 

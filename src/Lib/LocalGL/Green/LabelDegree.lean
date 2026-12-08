@@ -1,4 +1,6 @@
-import Lib.General.Algebra.FaithfulChar
+module
+
+public import Lib.General.Algebra.FaithfulChar
 
 /-! Known result: Green's characters of GL_n(F_q) and the parabolic-induction ring. Its files treat
 only cuspidal characters and their products over squarefree polynomials, named through a fixed
@@ -8,6 +10,8 @@ groups, Trans. AMS 80 (1955), Thms 2, 9, 12-14; for the ring on all matrices, Z.
 2408.06191, Prop. 3.2.
 
 This file: Induction on squarefree labels; lower bound from the degree of Green's characters. -/
+
+@[expose] public section
 
 
 open Module Matrix Finset Complex Hall Fintype ComplexOrder LinearMap GeneralLinearGroup

@@ -1,11 +1,15 @@
-import Lib.Shimura.Uniformisation.ModuliPoint
-import Lib.Adelic.Adeles.MatrixApprox
-import Lib.Adelic.Unitary.SpaceBasic
+module
+
+public import Lib.Shimura.Uniformisation.ModuliPoint
+public import Lib.Adelic.Adeles.MatrixApprox
+public import Lib.Adelic.Unitary.SpaceBasic
 
 /-! Part of: Complex uniformisation of PEL abelian varieties; Appell–Humbert; finite class number
 (known result; see Lib.Shimura.Uniformisation.AppellHumbert).
 
 This file: Adelic frames give full lattices in (E⊗R)^n; density and compatibility lemmas. -/
+
+@[expose] public section
 
 open NumberField Matrix Function Submodule Set
 

@@ -1,5 +1,7 @@
-import New.TwistedHecke.ElementaryDivisors
-import New.Seesaw.LiftCharacters
+module
+
+public import New.TwistedHecke.ElementaryDivisors
+public import New.Seesaw.LiftCharacters
 
 /-! A Frobenius-twisted Hecke operator has small elementary divisors. An integrally scaled Hecke
 operator above p, on forms at tops linked in a circle by Frobenius and conjugation, has elementary
@@ -22,6 +24,9 @@ This file: Valuation at N of character factors and of data given modulo N. Chain
 equals scalar times chain mod N after Gauss-sum operator. Valuation of the restricted chain at the
 level prime N on a submodule. Scaled Hecke operator on algebraic forms has elementary divisors of
 small mean exponent. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Ideal IsSplitLevel QuadField Matrix NumberField Parameters Real Ideal.Quotient Data Finset

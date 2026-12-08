@@ -1,4 +1,6 @@
-import Lib.Weil.DualPair.PairSplitting
+module
+
+public import Lib.Weil.DualPair.PairSplitting
 
 /-! Part of: Theta kernels of unitary dual pairs: functoriality, seesaw, growth, rapid decay (known
 result; see Lib.Weil.DualPair.KernelDecay).
@@ -9,6 +11,8 @@ result; see Lib.Weil.DualPair.PairSplitting).
 This file: Finite-place action of a dual pair on data; explicit scalars at split places. Theta
 functional is canonical, transported by isometries, multiplicative on orthogonal sums. Theta kernels
 under orthogonal sums (seesaw factorisation) and negation of the form. -/
+
+@[expose] public section
 
 section
 

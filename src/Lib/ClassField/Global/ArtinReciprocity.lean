@@ -1,9 +1,13 @@
-import Lib.ClassField.Global.AlbertBrauerHasseNoether
+module
+
+public import Lib.ClassField.Global.AlbertBrauerHasseNoether
 
 /-! Part of: Global class field theory: Albert–Brauer–Hasse–Noether, reciprocity, existence, norms
 (known result; see Lib.ClassField.Global.AlbertBrauerHasseNoether).
 
 This file: Artin reciprocity law on principal finite ideles, via cyclotomic characters; sign law. -/
+
+@[expose] public section
 
 open Nat Set QZChar IsCyclotomicExtension MulSemiringAction NumberField Polynomial QZ Valuation ZMod
 

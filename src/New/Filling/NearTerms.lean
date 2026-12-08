@@ -1,7 +1,9 @@
-import Lib.Shimura.IntegralModel.NeatLevel
-import New.RealPlace.FrameNorm
-import New.Filling.GramLiouville
-import New.Filling.StableCells
+module
+
+public import Lib.Shimura.IntegralModel.NeatLevel
+public import New.RealPlace.FrameNorm
+public import New.Filling.GramLiouville
+public import New.Filling.StableCells
 
 /-! Lemmas on lattices, strong approximation, freeness and frame data used for near terms.
 
@@ -14,6 +16,8 @@ Vaaler, On Siegel's lemma, Invent. Math. 73 (1983).
 This file: Siegel's lemma for hermitian lattices; convergence of height zeta function of subspaces.
 Unipotent strong approximation, and its use with freeness on the filling data. Norm identity for
 frames, integrality and size of minors of near terms, numerics. -/
+
+@[expose] public section
 
 section
 

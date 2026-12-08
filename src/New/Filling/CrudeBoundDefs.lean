@@ -1,4 +1,6 @@
-import New.Filling.LevelBridge
+module
+
+public import New.Filling.LevelBridge
 
 /-! Part of: Incoherent and degenerate pairs are negligible (see New.Filling.CrudeEnergy).
 
@@ -6,6 +8,8 @@ Part of: Agreeing characters force shared vectors up the flag (see New.Filling.B
 
 This file: Chinese remainder lift at level primes; fixers of frame vectors modulo them. Levels,
 normal forms, cells, near and congruent terms, boxes and size parameters. -/
+
+@[expose] public section
 
 noncomputable section
 

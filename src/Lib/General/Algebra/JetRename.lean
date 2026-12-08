@@ -1,9 +1,13 @@
-import Lib.General.Algebra.JetChainRule
-import Lib.Weil.Fock.EntireTheta
+module
+
+public import Lib.General.Algebra.JetChainRule
+public import Lib.Weil.Fock.EntireTheta
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
 This file: The Fischer pairing is preserved by an injective renaming of the variables. -/
+
+@[expose] public section
 
 /-- The jet pairing P(∂)F(0) of a polynomial P with a power series F over a commutative ring is
 unchanged when both are renamed along an injective map of variables. -/

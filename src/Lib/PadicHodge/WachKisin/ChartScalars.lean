@@ -1,10 +1,14 @@
-import Lib.PadicHodge.WachKisin.HodgeFrame
+module
+
+public import Lib.PadicHodge.WachKisin.HodgeFrame
 
 /-! Part of: Kisin lattice (Breuil–Kisin module) of a crystalline lattice (known result; see
 Lib.PadicHodge.WachKisin.PeriodMatrixFrame).
 
 This file: Maps θφ^{-n}; tilt elements fixed by the fixer of S approximated from S (Ax). S-linear
 maps extend from A_inf to B+; closure of S[1/p] and its properties. -/
+
+@[expose] public section
 
 open Algebra _root_.RingHom Amax BPlus Ideal NeZero OC RingEquiv Set Witt WittVector nonZeroDivisors
 

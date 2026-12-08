@@ -1,9 +1,13 @@
-import New.Filling.CrudeBoundDefs
+module
+
+public import New.Filling.CrudeBoundDefs
 
 /-! Set-up for this proof: dictionaries between two encodings of the same objects.
 
 This file: Continuity and norm formulas for the product Bessel function, kernel and amplitudes. H∩K
 read as congruence subgroup fixing the mark; class sums as finite sums. -/
+
+@[expose] public section
 
 namespace Filling
 

@@ -1,4 +1,6 @@
-import Lib.Shimura.ThetaGroup.ThetaStructure
+module
+
+public import Lib.Shimura.ThetaGroup.ThetaStructure
 
 /-! Part of: Complex uniformisation of PEL abelian varieties; Appell–Humbert; finite class number
 (known result; see Lib.Shimura.Uniformisation.AppellHumbert).
@@ -11,6 +13,8 @@ integral. Torsion section of
 invertible order vanishing somewhere vanishes (unramified torsion). Rigidified line bundles descend
 along fpqc covers; pairing identities descend along isogenies. A complex abelian variety is a
 complex torus: charts, compactness, uniformisation. -/
+
+@[expose] public section
 
 section
 

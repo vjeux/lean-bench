@@ -1,4 +1,6 @@
-import Lib.PadicHodge.PeriodRings.ThetaKernel
+module
+
+public import Lib.PadicHodge.PeriodRings.ThetaKernel
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
@@ -11,6 +13,8 @@ module of bounded rank with regular parameters over complete base is finite free
 adic topological basis: approximation, submodule membership, separation. Colmez's A_max, B_max^+,
 B_max with Frobenius, Galois action and θ. A_max modulo p is a polynomial ring; how A_inf lies in
 A_max. -/
+
+@[expose] public section
 
 noncomputable section
 

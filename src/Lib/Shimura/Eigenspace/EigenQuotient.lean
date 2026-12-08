@@ -1,10 +1,14 @@
-import Lib.PadicHodge.Comparison.CrystallineLimit
+module
+
+public import Lib.PadicHodge.Comparison.CrystallineLimit
 
 /-! Part of: Galois representation cut out of cohomology by a Hecke eigensystem; Eichler-Shimura
 (known result; see Lib.Cohomology.PointClass.GaloisRep).
 
 This file: Largest Hecke eigen-quotient of cohomology: existence, continuity, crystallinity, killed
 Frobenius, weights. -/
+
+@[expose] public section
 
 open Polynomial TensorProduct Submodule Module LinearMap IsScalarTower nonZeroDivisors
   ModuleCat.Algebra DFinsupp

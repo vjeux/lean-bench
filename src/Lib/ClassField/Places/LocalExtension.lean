@@ -1,9 +1,13 @@
-import Lib.ClassField.Places.LocalFrobenius
+module
+
+public import Lib.ClassField.Places.LocalFrobenius
 
 /-! Part of: Hilbert ramification theory for infinite Galois extensions; ideles and ideal classes
 (known result; see Lib.ClassField.Places.LocalFrobenius).
 
 This file: Finite extension of a local field is local, with ef equal to the degree. -/
+
+@[expose] public section
 
 
 open Nat IsLocalRing Module Algebra.TensorProduct Ideal Subtype Rat IsIntegralClosure ResidueField

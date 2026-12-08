@@ -1,9 +1,13 @@
-import Lib.LocalGL.Green.MackeyFormula
+module
+
+public import Lib.LocalGL.Green.MackeyFormula
 
 /-! Part of: Green's characters of GL_n(F_q) and the parabolic-induction ring (known result; see
 Lib.LocalGL.Green.LabelDegree).
 
 This file: Frobenius reciprocity between parabolic induction and block means on GL_n(F_q). -/
+
+@[expose] public section
 
 open Finset Fint LinearMap Module MulAction Pointwise Submodule GeneralLinearGroup
 

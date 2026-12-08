@@ -1,10 +1,14 @@
-import Lib.DiscreteSeries.Bruhat.FloorGroups
+module
+
+public import Lib.DiscreteSeries.Bruhat.FloorGroups
 
 /-! Part of: Tower method: pairings of kernels bounded floor by floor (see
 New.RealPlace.LocalTheorem).
 
 This file: Size filtrations; size bounds for minors, heads and group elements near two frames.
 Q_j is `Shape.Form.unitriGroup`, 𝒩_{<j} is `Shape.Form.unipotentBelow`, w_p is `weylElem`. -/
+
+@[expose] public section
 
 
 open Matrix FI Sum Fintype MatMul Finset Fin

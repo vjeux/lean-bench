@@ -1,4 +1,6 @@
-import Lib.General.Groups.CentralConvolution
+module
+
+public import Lib.General.Groups.CentralConvolution
 
 /-! Bad types have small share in the regular representation. For a product of groups GL_r(F_q),
 types that are not good have share at most a multiple of 1/q per factor plus a term decaying
@@ -20,6 +22,8 @@ This file: The bound `bad_share_le` for the share of bad types. Primitive labels
 scaling of roots; norm of a generator generates. A
 primitive cuspidal character has a cubic twist agreeing off irreducible characteristic
 polynomials. -/
+
+@[expose] public section
 
 open Polynomial Finset Nat Fint Fintype Real minpoly ComplexOrder AlgebraicClosure
 variable {k} [Field k] [Finite k] {c : k[X]} (a : kˣ) {r}

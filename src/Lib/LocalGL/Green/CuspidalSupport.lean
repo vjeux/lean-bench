@@ -1,5 +1,7 @@
-import Lib.General.LinearAlgebra.ValuedMatrix
-import Lib.LocalGL.Green.FrobeniusOrbits
+module
+
+public import Lib.General.LinearAlgebra.ValuedMatrix
+public import Lib.LocalGL.Green.FrobeniusOrbits
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -7,6 +9,8 @@ Part of: Green's characters of GL_n(F_q) and the parabolic-induction ring (known
 Lib.LocalGL.Green.LabelDegree).
 
 This file: Cuspidal class functions vanish unless the characteristic polynomial is a prime power. -/
+
+@[expose] public section
 
 open Hall LinearMap Module Polynomial StableSubspace Submodule
 

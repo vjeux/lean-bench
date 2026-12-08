@@ -1,8 +1,10 @@
-import Lib.Adelic.Adeles.ExtensionByZero
-import Lib.Weil.GaussSum.ShearInvariance
-import Lib.ClassField.HeckeL.AutCharLFunction
-import Lib.Adelic.CuspForms.Petersson
-import Lib.SiegelWeil.SingularForms.AdaptedHom
+module
+
+public import Lib.Adelic.Adeles.ExtensionByZero
+public import Lib.Weil.GaussSum.ShearInvariance
+public import Lib.ClassField.HeckeL.AutCharLFunction
+public import Lib.Adelic.CuspForms.Petersson
+public import Lib.SiegelWeil.SingularForms.AdaptedHom
 
 /-! Part of: Algebraic Hecke characters (type A₀); extension of the quadratic character of a CM
 field (known result; see Lib.ClassField.HeckeCharacter.SplittingCharExists).
@@ -13,6 +15,8 @@ Part of: Schrödinger and mixed models of the Weil representation; action of par
 This file: Tamely ramified characters, local components and residues; data and theta integrals
 named. Equivariant maps from local data to automorphic functions; real sign classes. Coordinates on
 radical and Levi factor of an isotropic line stabiliser. -/
+
+@[expose] public section
 
 noncomputable section
 

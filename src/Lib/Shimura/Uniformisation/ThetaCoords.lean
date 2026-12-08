@@ -1,5 +1,7 @@
-import Lib.Shimura.GoodReduction.ThetaOrthogonality
-import Lib.Shimura.AbelianScheme.ThetaFamily
+module
+
+public import Lib.Shimura.GoodReduction.ThetaOrthogonality
+public import Lib.Shimura.AbelianScheme.ThetaFamily
 
 /-! Part of: Complex uniformisation of PEL abelian varieties; Appell–Humbert; finite class number
 (known result; see Lib.Shimura.Uniformisation.AppellHumbert).
@@ -7,6 +9,8 @@ import Lib.Shimura.AbelianScheme.ThetaFamily
 This file: Rigid objects: theta coordinates span sections; theta law over local rings.
 Multiplication by nonzero a is an isogeny; counting torsion points over C. Line bundles with theta
 coordinates: pull-back, product, translation, uniqueness in Appell-Humbert. -/
+
+@[expose] public section
 
 variable {E : Type} [Field E] [CMBase E] {D : PEL E} {Z : AlgebraicGeometry.Scheme}
   {τ : Z ⟶ AlgebraicGeometry.Spec (CommRingCat.of (NumberField.RingOfIntegers E))}

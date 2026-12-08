@@ -1,10 +1,15 @@
-import New.Filling.FillingData
-import New.Seesaw.GoodDatumExists
+module
+
+public import New.Filling.FillingData
+public import New.Seesaw.GoodDatumExists
 
 /-! Set-up for this proof: general results applied to the objects of this proof.
 
 This file: Names for column coordinates and projection to rows on the data. Transformation law,
 support and normal form of the Bessel seed of the Poincaré series. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 variable {P} (D : Data P) {E 𝔰} [Field E] [CMType E] {S : Filling E 𝔰} {ε l kw V Y η}

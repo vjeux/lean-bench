@@ -1,9 +1,13 @@
-import Lib.Shimura.Uniformisation.HolomorphicFamily
+module
+
+public import Lib.Shimura.Uniformisation.HolomorphicFamily
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
 This file: Very general point of a holomorphic family by Baire; countable residue fields.
 Schematically dense complex points determine functions, morphisms and maps to projective space. -/
+
+@[expose] public section
 
 open CategoryTheory AlgebraicGeometry IsLocalRing PointFn Algebra Spec Limits Set Over LineBundle
   equalizer

@@ -1,4 +1,6 @@
-import Lib.Adelic.CuspForms.CuspStep
+module
+
+public import Lib.Adelic.CuspForms.CuspStep
 
 /-! Part of: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular forms
 (known result; see Lib.Adelic.CuspForms.Petersson).
@@ -9,6 +11,8 @@ Part of: Comparison of simple trace formulas for unitary groups that differ only
 This file: Forms reproduced by a cusp kernel decay rapidly; finite dimension at fixed level. A
 bounded Poincaré series projected term by term is a form of given level. Poincaré series of the
 idempotent kernel is a form of level K. -/
+
+@[expose] public section
 
 open Classical ENNReal Ideal MeasureTheory Set
 

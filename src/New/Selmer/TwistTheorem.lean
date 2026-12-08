@@ -1,6 +1,8 @@
-import New.Selmer.RootsOfUnityPoints
-import Lib.GaloisRep.WeightCongruence.WeightCongruence
-import New.Selmer.TiltingLemma
+module
+
+public import New.Selmer.RootsOfUnityPoints
+public import Lib.GaloisRep.WeightCongruence.WeightCongruence
+public import New.Selmer.TiltingLemma
 
 /-! Tied conditions at new primes shrink Selmer groups. At new split primes a slope ties a cocycle's
 value on tame inertia to its value at Frobenius, as the twist chosen later nearly imposes, and by
@@ -14,6 +16,8 @@ Part of: One anticyclotomic twist makes all Selmer groups short (see New.Selmer.
 
 This file: Boundedly many tied primes shorten Selmer groups; one anticyclotomic twist then does,
 controlling L-values. -/
+
+@[expose] public section
 
 open Module Fintype NeZero Finset Fint
 variable {ℓ} [ThePrime ℓ] {E ι : Type} [Field E] [UnramCMField E] [Finite ι] {n : ι → Type} [∀ i,

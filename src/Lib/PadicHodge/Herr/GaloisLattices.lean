@@ -1,4 +1,6 @@
-import Lib.PadicHodge.Limit.HodgeTateProjectors
+module
+
+public import Lib.PadicHodge.Limit.HodgeTateProjectors
 
 /-! Part of: Artin–Schreier–Witt resolution over the tilt (known result; see
 Lib.PadicHodge.WachGamma.KisinModuleDefs).
@@ -7,6 +9,8 @@ Part of: Potentially crystalline representations, Hodge–Tate weights, Weil–D
 result; see Lib.PadicHodge.Crystalline.RegularityFrobenius).
 
 Set-up used by: Artin–Schreier–Witt resolution over the tilt. -/
+
+@[expose] public section
 
 noncomputable section
 

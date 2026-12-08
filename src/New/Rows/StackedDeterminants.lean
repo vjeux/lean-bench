@@ -1,6 +1,8 @@
-import New.Rows.SemiInvariantNorm
-import New.Rows.PartnerCut
-import Lib.ClassField.HeckeCharacter.LevelModulus
+module
+
+public import New.Rows.SemiInvariantNorm
+public import New.Rows.PartnerCut
+public import Lib.ClassField.HeckeCharacter.LevelModulus
 
 /-! Records of the data and parameters used below, and names for their objects.
 
@@ -20,6 +22,8 @@ This file: Record of auxiliary dual pair: levels, characters, data, theta descen
 polynomial. Record of the splitting of V, residue rings modulo squared level, generator idele.
 Bordered determinant, trivial modulus, the carrier lift and the summing form. Products of bordered
 determinants, their substitution law, and coordinates in a Schur basis. -/
+
+@[expose] public section
 
 noncomputable section
 

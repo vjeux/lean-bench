@@ -1,4 +1,6 @@
-import New.TwistedHecke.ClassMeans
+module
+
+public import New.TwistedHecke.ClassMeans
 
 /-! A term least in all frames obeys Frobenius inequalities. When a Levi group acts on polynomials
 in a circle of variable sets by Frobenius twists and inverse transposes in turn, a term least for
@@ -13,6 +15,8 @@ General lemmas of commutative and general algebra (textbook or folklore).
 
 This file: Root lemma: a term least in all frames obeys Frobenius inequalities; Gauss
 filtrations. -/
+
+@[expose] public section
 
 attribute [-instance] IsAddTorsionFree.of_isDomain_charZero instCharZeroOfIsSemireal
 

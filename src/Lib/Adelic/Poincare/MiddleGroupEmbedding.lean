@@ -1,4 +1,6 @@
-import Lib.DiscreteSeries.Bruhat.BigCell
+module
+
+public import Lib.DiscreteSeries.Bruhat.BigCell
 
 /-! Part of: Poincaré series along a Bessel subgroup, unfolding; unipotent strong approximation
 (known result; see Lib.Adelic.Poincare.BesselSubgroup).
@@ -6,6 +8,8 @@ import Lib.DiscreteSeries.Bruhat.BigCell
 Set-up used by: Poincaré series along a Bessel subgroup, unfolding; unipotent strong approximation.
 
 This file: Block embedding of U(k) onto the reductive part H of the Bessel subgroup. -/
+
+@[expose] public section
 
 attribute [local simp] Matrix.mul_apply splitGram
 

@@ -1,4 +1,6 @@
-import Lib.LocalGL.Iwahori.IwahoriInjective
+module
+
+public import Lib.LocalGL.Iwahori.IwahoriInjective
 
 /-! Part of: Exponents, U-operators and spherical vectors at pro-p Iwahori level; conjugacy in I t I
 (known result; see Lib.LocalGL.Tadic.ChainLemma).
@@ -6,6 +8,8 @@ import Lib.LocalGL.Iwahori.IwahoriInjective
 This file: Exchanging and sorting the θ_i(ϖ) of exponents (`torusChar` θ, l); eigenvectors
 give exponents in unitary
 representations. -/
+
+@[expose] public section
 
 open Module ComplexOrder Equiv Matrix Pi Submodule Units Valued WithZero Filter.Germ
   Submonoid.LocalizationMap

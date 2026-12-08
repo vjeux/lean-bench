@@ -1,10 +1,14 @@
-import New.Seesaw.EdgePair
-import Lib.Weil.Periods.UnfoldingStep
-import New.Seesaw.EqualLinesOrbit
+module
+
+public import New.Seesaw.EdgePair
+public import Lib.Weil.Periods.UnfoldingStep
+public import New.Seesaw.EqualLinesOrbit
 
 /-! Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheorem).
 
 This file: Support of unfolded periods: lattice lines move at most one step per lift. -/
+
+@[expose] public section
 
 open Matrix Gf WithZero Space Kronecker Valued Fintype WeilData MatMul Algebra
 variable {E ι ι' X X' : Type} [Field E] [CMType E] [Fintype ι] [Fintype ι'] [Fintype X]

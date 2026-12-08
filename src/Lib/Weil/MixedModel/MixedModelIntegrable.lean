@@ -1,9 +1,13 @@
-import Lib.Weil.MixedModel.ZeroTerm
+module
+
+public import Lib.Weil.MixedModel.ZeroTerm
 
 /-! Part of: Schrödinger and mixed models of the Weil representation; action of parabolic subgroups
 (known result; see Lib.Weil.MixedModel.ZeroTermLaw).
 
 This file: The mixed Schrödinger model function of a vector is continuous and integrable. -/
+
+@[expose] public section
 
 open MeasureTheory Equiv
 

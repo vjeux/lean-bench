@@ -1,8 +1,12 @@
-import Lib.ClassField.Places.LocalDefs
+module
+
+public import Lib.ClassField.Places.LocalDefs
 
 /-! General lemmas of group theory (textbook or folklore).
 
 This file: Basic facts on Q/Z; character group of a finite abelian group. -/
+
+@[expose] public section
 
 open Nat AddCircle AddMonoidHom Function NeZero QuotientAddGroup ZMod
 

@@ -1,9 +1,13 @@
-import Lib.GaloisRep.Hilbert90.TameDescent
+module
+
+public import Lib.GaloisRep.Hilbert90.TameDescent
 
 /-! Part of: Hilbert 90 for GL_n and norm surjectivity on units, cyclic action, congruence level
 (known result; see Lib.GaloisRep.Hilbert90.TameDescent).
 
 This file: Unitary Hilbert 90 at level m and orthonormal frames over profinite rings. -/
+
+@[expose] public section
 
 open Polynomial AdjoinRoot Ideal Matrix U
 

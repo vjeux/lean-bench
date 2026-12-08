@@ -1,10 +1,14 @@
-import Lib.Weil.Periods.UnfoldingStep
+module
+
+public import Lib.Weil.Periods.UnfoldingStep
 
 /-! Part of: Unfolded periods as finite sums with controlled denominators (see
 New.Seesaw.SeesawTheorem).
 
 This file: Finite coset cut with multiplicities dividing powers of q; period as weighted finite
 sum. -/
+
+@[expose] public section
 
 open MeasureTheory Measure Subgroup QuotientGroup MulAction Set Pointwise ProbabilityTheory
 

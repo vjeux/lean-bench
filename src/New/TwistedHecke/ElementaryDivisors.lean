@@ -1,5 +1,7 @@
-import New.Core.ModuleIndex
-import New.TwistedHecke.Counting
+module
+
+public import New.Core.ModuleIndex
+public import New.TwistedHecke.Counting
 
 /-! An approximate projector from averages over generic matrices. Conjugation-invariant linear forms
 on polynomials in a generic Levi matrix split evaluation at the identity by weight, up to a
@@ -15,6 +17,8 @@ New.Columns.TwistedHeckeType).
 
 This file: Twisted Hecke operator has small elementary divisors; approximate projector; Smith form
 of ends. -/
+
+@[expose] public section
 
 namespace TwistingData
 

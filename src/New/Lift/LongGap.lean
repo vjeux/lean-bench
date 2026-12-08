@@ -1,4 +1,6 @@
-import New.Lift.CokernelKillers
+module
+
+public import New.Lift.CokernelKillers
 
 /-! Cokernel bounds and vanishing cup products for Kisin modules. Explicit powers of p
 (ℓ in the Selmer bound) and of the
@@ -16,6 +18,8 @@ Part of: Length bound for crystalline classes with few low weights (see New.Lift
 This file: Points, strictness, safe pairs and the walk along Frobenius orbits killing cup products.
 Gap step: an explicit power kills cup products absent small negative weights. Long gap lemma: a deep
 point from one coefficient of the E-expansion. -/
+
+@[expose] public section
 
 open Algebra Finset IsDiscreteValuationRing LinearMap Module Polynomial Submodule Lift.Pairing
   Lift.KummerChart.JumpLattice

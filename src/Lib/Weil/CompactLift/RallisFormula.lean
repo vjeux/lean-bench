@@ -1,9 +1,11 @@
-import Lib.Shimura.IntegralModel.NeatLevel
-import Lib.LocalGL.Green.LabelIdempotents
-import Lib.CM.FormalGroup.FormalHeight
-import Lib.Weil.Periods.BesselIntegral
-import Lib.SiegelWeil.RallisInner.SharpData
-import Lib.SiegelWeil.Mass.MassRatio
+module
+
+public import Lib.Shimura.IntegralModel.NeatLevel
+public import Lib.LocalGL.Green.LabelIdempotents
+public import Lib.CM.FormalGroup.FormalHeight
+public import Lib.Weil.Periods.BesselIntegral
+public import Lib.SiegelWeil.RallisInner.SharpData
+public import Lib.SiegelWeil.Mass.MassRatio
 
 /-! Known result: Theta lift for a definite unitary pair as a class sum on algebraic modular forms.
 The pair here is U(n)×U(n′) over a CM field with n < n′. The kernel is the matrix of Taylor
@@ -27,6 +29,9 @@ quotients, Crelle 428 (1992).
 This file: Definite theta lift equals class-sum lift of algebraic forms; matching of parameters.
 Seesaw: periods of a descent are read on periods of a lift. Rallis inner product formula for sharp
 data; injectivity of the lift in Weil's range. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Set Fintype Matrix MeasureTheory NumberField Space Submodule

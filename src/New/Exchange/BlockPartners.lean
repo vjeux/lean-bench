@@ -1,4 +1,6 @@
-import Lib.Weil.GaussSum.ShearInvariance
+module
+
+public import Lib.Weil.GaussSum.ShearInvariance
 
 /-! Part of: Exchange theorem for theta integrals of complementary rank (see
 New.Exchange.ExchangeTheorem).
@@ -7,6 +9,8 @@ Part of: Exchange of theta kernels with explicit determinant polynomials (see Ne
 
 This file: Sections over cosets; matched pairs are GL-stable and determined by one side. Block
 determinant functions on the open cell are partners, by Jacobi's complementary minors. -/
+
+@[expose] public section
 
 noncomputable section
 

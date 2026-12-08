@@ -1,5 +1,7 @@
-import Lib.Weil.Lift.Staircase
-import New.Rows.StackedDeterminants
+module
+
+public import Lib.Weil.Lift.Staircase
+public import New.Rows.StackedDeterminants
 
 /-! Set-up for this proof: general results applied to the objects of this proof.
 
@@ -7,6 +9,8 @@ Set-up for this proof: dictionaries between two encodings of the same objects.
 
 This file: Finite test datum of the auxiliary pair: sum of translates and transformation law.
 Auxiliary pair: class-sum lift as conjugate descent; its polynomial is a joint harmonic. -/
+
+@[expose] public section
 
 open Finset Kf MatMul Matrix MulChar Fintype PolyRep
 

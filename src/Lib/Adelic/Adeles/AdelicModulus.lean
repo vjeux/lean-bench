@@ -1,13 +1,17 @@
-import Lib.Adelic.Adeles.AdelicAbs
-import Lib.Adelic.Adeles.RationalPoints
-import Lib.General.Algebra.GeneralisedIndex
-import Lib.Weil.DualPair.Kronecker
-import Lib.General.Algebra.InertResidue
+module
+
+public import Lib.Adelic.Adeles.AdelicAbs
+public import Lib.Adelic.Adeles.RationalPoints
+public import Lib.General.Algebra.GeneralisedIndex
+public import Lib.Weil.DualPair.Kronecker
+public import Lib.General.Algebra.InertResidue
 
 /-! Part of: Adeles of a number field: base change, discreteness and compact quotient, modulus
 (known result; see Lib.Adelic.Adeles.IdeleHilbert90).
 
 This file: Haar modulus of ideles and adelic matrices is the adelic absolute value. -/
+
+@[expose] public section
 
 open LinearMap RingHom Subgroup Units Algebra Matrix MeasureTheory NumberField Valued WithZero
   MeasureTheory.Measure FinitePlace Valuation.IsRankOneDiscrete Valuation.IsUniformizer

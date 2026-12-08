@@ -1,11 +1,16 @@
-import Lib.General.Topology.LocalDefs
-import Lib.DiscreteSeries.Bruhat.BigCell
+module
+
+public import Lib.General.Topology.LocalDefs
+public import Lib.DiscreteSeries.Bruhat.BigCell
 
 /-! Part of: Positive kernels and a sieve losing almost nothing (see New.Filling.GlobalSieve).
 
 This file: Link of two frames, Gram discriminant g(γ); basis of the marked unimodular lattice.
 Abstract systems of positive kernels: products, semicontinuity, floor-by-floor sieve bound. Eichler
 maps along a frame vector lie in the Bessel unipotent group; character value. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 noncomputable section

@@ -1,6 +1,8 @@
-import New.Curve.IntegralVacuum
-import Lib.Cohomology.Etale.TestRings
-import Lib.CM.Reciprocity.SemilinearWeilLaw
+module
+
+public import New.Curve.IntegralVacuum
+public import Lib.Cohomology.Etale.TestRings
+public import Lib.CM.Reciprocity.SemilinearWeilLaw
 
 /-! Also holds known results stated on this proof's data: Galois action on CM theta functions and on
 the finite Weil representation (known result; see Lib.CM.Reciprocity.SemilinearWeilLaw).
@@ -11,6 +13,8 @@ This file: Standard data: stability, and p-adic bounds transfer from theta produ
 Scaled jets of standard theta data are integral at every prime. One theta lift raises valuations by
 the bound on jets of standard data. Galois conjugation of theta jets as semilinear map on Weil
 space, with size bounds. -/
+
+@[expose] public section
 
 open CMLattice Fintype Function stdLattice LinearMap Matrix MvPowerSeries NeZero Real Space
   Submodule Subtype

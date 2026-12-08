@@ -1,4 +1,6 @@
-import Lib.PadicComparison.ToricTower.CrystallineLines
+module
+
+public import Lib.PadicComparison.ToricTower.CrystallineLines
 
 /-! Known result: Crystalline comparison, which says that p-adic étale cohomology with good
 reduction is crystalline. Only crystallinity is proved here, with no filtration and no
@@ -11,6 +13,8 @@ géométrique de B_cris relatif, 2013, Comment. Math. Helv. 88.
 
 This file: Crystalline comparison on charts étale over tori, by adjoining roots of coordinates.
 Čech–Alexander flat base change; crystalline classes span period-ring cohomology. -/
+
+@[expose] public section
 
 open Algebra.TensorProduct ULift TimesBNat CategoryTheory Comparison CommRingCat Envelope Fin
   IsDiscreteValuationRing LinearEquiv MvPolynomial RingHom Submodule TensorProduct

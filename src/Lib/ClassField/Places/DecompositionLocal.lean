@@ -1,10 +1,14 @@
-import Lib.ClassField.Places.FrobeniusOnRoots
+module
+
+public import Lib.ClassField.Places.FrobeniusOnRoots
 
 /-! Part of: Hilbert ramification theory for infinite Galois extensions; ideles and ideal classes
 (known result; see Lib.ClassField.Places.LocalFrobenius).
 
 This file: Places from p-adic embeddings; decomposition group is Galois group of the completion.
 Decomposition field is local; normalised valuation; index equals e·f in towers. -/
+
+@[expose] public section
 
 open Valued Valuation MulSemiringAction Classical Fact
 

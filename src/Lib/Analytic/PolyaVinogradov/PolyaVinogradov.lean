@@ -1,4 +1,6 @@
-import Lib.General.NumberTheory.ZeroSymmetry
+module
+
+public import Lib.General.NumberTheory.ZeroSymmetry
 
 /-! Known result: the Pólya–Vinogradov inequality for sums of a non-principal Dirichlet character.
 It is proved here for initial intervals only, with the explicit bound 2√q(1+log q) for any
@@ -8,6 +10,8 @@ Montgomery–Vaughan Thm 9.18.
 
 This file: Pólya–Vinogradov inequality for non-principal characters; modulus of primitive Gauss
 sums. -/
+
+@[expose] public section
 
 open Complex Finset DirichletCharacter Real ZMod ArithmeticFunction Moebius NeZero Nat
 

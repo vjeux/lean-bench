@@ -1,9 +1,13 @@
-import Lib.PadicComparison.Crystalline.TestGenericFibre
+module
+
+public import Lib.PadicComparison.Crystalline.TestGenericFibre
 
 /-! Part of: Hodge–Tate map from Hodge cohomology to p-adic étale cohomology (known result; see
 Lib.PadicComparison.HodgeTate.HodgeTateVectors).
 
 This file: Relative ring B_dR+/ξ² on p-adic tests as square-zero extension of the generic fibre. -/
+
+@[expose] public section
 
 noncomputable section
 

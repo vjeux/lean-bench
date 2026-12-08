@@ -1,8 +1,10 @@
-import Lib.General.NumberTheory.QuadFieldSplitting
-import Lib.Adelic.Adeles.OneSidedPoisson
-import Lib.Adelic.Adeles.NormAbsValue
-import Lib.Shimura.TraceFormula.TraceFormula
-import Lib.Adelic.Reduction.MahlerForms
+module
+
+public import Lib.General.NumberTheory.QuadFieldSplitting
+public import Lib.Adelic.Adeles.OneSidedPoisson
+public import Lib.Adelic.Adeles.NormAbsValue
+public import Lib.Shimura.TraceFormula.TraceFormula
+public import Lib.Adelic.Reduction.MahlerForms
 
 /-! Part of: Integral Kuga–Sato models for GU(1,n−1) with level covers and congruence relation
 (known result; see Lib.Shimura.IntegralModel.ModelExistence).
@@ -12,6 +14,8 @@ result; see Lib.Shimura.Uniformisation.AppellHumbert).
 
 This file: Marked triples, orbital counts, local embeddings, Hecke operators at split places, local
 terms. Frames determine forms, automorphisms are similitudes, levels of large norm are neat. -/
+
+@[expose] public section
 
 noncomputable section
 

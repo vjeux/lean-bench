@@ -1,4 +1,6 @@
-import Lib.LocalGL.Iwahori.HeckeCounts
+module
+
+public import Lib.LocalGL.Iwahori.HeckeCounts
 
 /-! Part of: Cyclic base change of prime degree for definite unitary groups (weak lift, local
 matching) (known result; see Lib.GaloisRep.BaseChange.BaseChangeEigenchar).
@@ -8,6 +10,9 @@ Part of: Exponents, U-operators and spherical vectors at pro-p Iwahori level; co
 
 This file: Local matching of pro-p Iwahori double cosets of t and its norm. Sums over columns of a
 parahoric, counting vectors by last non-zero coordinate. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open DoubleCoset Finset Fint Function IsLocalRing Matrix Polynomial Valued WithZero

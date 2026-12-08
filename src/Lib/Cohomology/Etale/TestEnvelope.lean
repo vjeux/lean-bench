@@ -1,9 +1,13 @@
-import Lib.Cohomology.Etale.TestRings
+module
+
+public import Lib.Cohomology.Etale.TestRings
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
 
 This file: Functorial envelope: maps from given rings to tests factor through a test ring. -/
+
+@[expose] public section
 
 open CategoryTheory Classical CommRingCat MvPolynomial Ideal.Quotient
 variable (B) {W V J : Type} [CommRing B] [CommRing W] [CommRing V] (g : W →+* V)

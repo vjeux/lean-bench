@@ -1,10 +1,14 @@
-import Lib.General.LinearAlgebra.Base
+module
+
+public import Lib.General.LinearAlgebra.Base
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
 General lemmas of real and complex analysis (textbook or folklore).
 
 This file: Separating forms separate U ⊗ V; ultrametric bound on Mx; vanishing via submersion. -/
+
+@[expose] public section
 
 /-- Over a principal ideal domain R, with V torsion-free: if linear forms f_i on U have common
 kernel 0, so do the maps f_i ⊗ 1 : U ⊗ V → V. -/

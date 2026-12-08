@@ -1,10 +1,14 @@
-import Lib.ClassField.Global.Avatars
+module
+
+public import Lib.ClassField.Global.Avatars
 
 /-! Part of: Greenberg–Wiles formula, as a lower bound for the dual side (known result; see
 Lib.ClassField.GreenbergWiles.GreenbergWilesBound).
 
 This file: Selmer cocycle groups, their finiteness, S-units, split primes, tame generators,
 places. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,6 +1,8 @@
-import Lib.Shimura.IntegralModel.UniversalPoints
-import Lib.Shimura.GoodReduction.ArcReduction
-import Lib.Shimura.Deformation.TangentBound
+module
+
+public import Lib.Shimura.IntegralModel.UniversalPoints
+public import Lib.Shimura.GoodReduction.ArcReduction
+public import Lib.Shimura.Deformation.TangentBound
 
 /-! Known result: Moduli of abelian varieties by theta values (theta-null embedding, universal
 family). Here the base is the closure of theta values at level points of PEL tori rather than being
@@ -14,6 +16,9 @@ result; see Lib.Shimura.IntegralModel.ModelExistence).
 
 This file: Analytic families immerse, finitely many meet every point; covers have only the expected
 points. Universal theta family over a smooth projective base, uniformised by balls. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open ThetaObject Set AlgebraicGeometry Cardinal CategoryTheory Classical Filter IsLocalRing

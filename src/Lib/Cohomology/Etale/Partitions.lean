@@ -1,5 +1,7 @@
-import Lib.General.Geometry.LocalTerms
-import Lib.Cohomology.Etale.BijectiveComparisons
+module
+
+public import Lib.General.Geometry.LocalTerms
+public import Lib.Cohomology.Etale.BijectiveComparisons
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
@@ -7,6 +9,8 @@ result; see Lib.Cohomology.Etale.ContinuityAtlas).
 This file: Dense subfunctors form a Grothendieck topology; Mayer–Vietoris short exact sequence.
 Composition of pull-backs; an equivalence can be checked over a dense subfunctor. Idempotent
 partitions and Zariski-local subfunctors are dense for additive coefficients on comparable rings. -/
+
+@[expose] public section
 
 open CategoryTheory Limits Subfunctor IsCohomEquiv Comparison Types biprod ShortComplex IsPushout
 variable {C} [Category C] {F} {Y E : C ⥤ Type 1} {U V : Subfunctor Y} {g : E ⟶ Y}

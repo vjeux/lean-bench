@@ -1,5 +1,7 @@
-import Lib.SiegelWeil.Tower.LineGaussSum
-import Lib.SiegelWeil.Tower.ConstantTerm
+module
+
+public import Lib.SiegelWeil.Tower.LineGaussSum
+public import Lib.SiegelWeil.Tower.ConstantTerm
 
 /-! Tower property for the constant term of a theta lift along an isotropic line. In the literature
 the lifted form is cuspidal, while here it is a character and the data are ramified. The isotropic
@@ -10,6 +12,8 @@ J. Number Theory 133 (2013), Prop. 3.1.
 
 This file: Constant term of lifted character equals smaller lift times explicit Hecke L-value
 factor. -/
+
+@[expose] public section
 
 open Complex Fintype MatMul MeasureTheory ProbabilityTheory Real SemilocalField Set Space WeilData
   MeasureTheory.Measure

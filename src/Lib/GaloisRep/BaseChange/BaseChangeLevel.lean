@@ -1,10 +1,14 @@
-import Lib.GaloisRep.BaseChange.BaseChangeWeight
+module
+
+public import Lib.GaloisRep.BaseChange.BaseChangeWeight
 
 /-! Part of: Cyclic base change of prime degree for definite unitary groups (weak lift, local
 matching) (known result; see Lib.GaloisRep.BaseChange.BaseChangeEigenchar).
 
 This file: Tame levels; matching of unit functions at principal congruence level, keeping unramified
 places maximal. -/
+
+@[expose] public section
 
 open NumberField Matrix Set Valued Module Ideal Subtype
 

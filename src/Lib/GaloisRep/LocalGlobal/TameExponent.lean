@@ -1,11 +1,15 @@
-import Lib.ClassField.Local.ArtinMapAtPlace
-import Lib.LocalGL.Green.GreenTau
+module
+
+public import Lib.ClassField.Local.ArtinMapAtPlace
+public import Lib.LocalGL.Green.GreenTau
 
 /-! Part of: Local-global compatibility at tame level, away from and at l (known result; see
 Lib.GaloisRep.LocalGlobal.LabelCompatibility).
 
 This file: Fundamental tame characters of inertia; existence of exponents; link with local
 reciprocity. -/
+
+@[expose] public section
 
 
 open NumberField Polynomial Ideal Quotient IsAlgClosed Fint IsLocalRing RingHom algebraMap

@@ -1,5 +1,7 @@
-import Lib.ClassField.Places.CyclotomicCharacter
-import Lib.PadicHodge.PeriodRings.BdRPlus
+module
+
+public import Lib.ClassField.Places.CyclotomicCharacter
+public import Lib.PadicHodge.PeriodRings.BdRPlus
 
 /-! Known result: Fontaine's period rings and the fundamental exact sequence. Here Colmez's B_max
 stands in place of B_cris, the period t is built without logarithms, and regularity is proved
@@ -12,6 +14,9 @@ This file: The ideal W(m♭) and continuity of the Galois action on W(C♭) modu
 gt = χ(g)t, without logarithm. Frobenius contraction: solutions of ξ^n v = uφ(w) in A_max lie in
 A_inf[1/p]. B_dR with Galois action, embedding of Q̄_p; surjectivity in the fundamental exact
 sequence. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 noncomputable section

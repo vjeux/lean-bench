@@ -1,10 +1,14 @@
-import Lib.ClassField.Chebotarev.FrobeniusFilter
+module
+
+public import Lib.ClassField.Chebotarev.FrobeniusFilter
 
 /-! Part of: Global class field theory: Albert–Brauer–Hasse–Noether, reciprocity, existence, norms
 (known result; see Lib.ClassField.Global.AlbertBrauerHasseNoether).
 
 This file: Existence theorem of class field theory for totally complex fields, by Kummer counting.
 p-adic avatar of algebraic Hecke characters over totally complex fields; values off p. -/
+
+@[expose] public section
 
 open Function Nat Set QZChar Fact Fint NumberField Pi QZ QuotientGroup Subgroup DiscreteUnits
 

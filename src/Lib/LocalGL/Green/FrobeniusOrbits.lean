@@ -1,4 +1,6 @@
-import Lib.LocalGL.Green.CuspidalFunction
+module
+
+public import Lib.LocalGL.Green.CuspidalFunction
 
 /-! Definitions for Green's characters of GL_n(k): τ_P, Ξ_c, labels, χ∘det, the reflection sum and
 the idempotents e_c. Then general lemmas on powers and Frobenius orbits of roots (textbook or
@@ -9,6 +11,8 @@ Lib.LocalGL.Green.LabelDegree).
 
 This file: Definitions: labels, cuspidal Green characters, their products, determinant characters,
 idempotents. Roots of an irreducible polynomial over a finite field form a Frobenius orbit. -/
+
+@[expose] public section
 
 noncomputable section
 

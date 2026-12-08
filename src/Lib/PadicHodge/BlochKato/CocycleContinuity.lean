@@ -1,10 +1,14 @@
-import Lib.PadicHodge.Crystalline.Jumps
+module
+
+public import Lib.PadicHodge.Crystalline.Jumps
 
 /-! Part of: Bloch–Kato finite local condition: rank formula and size of its annihilator (known
 result; see Lib.PadicHodge.BlochKato.BlochKato).
 
 This file: Filtered de Rham frame; extensions by crystalline cocycles are admissible; such cocycles
 are continuous. -/
+
+@[expose] public section
 
 
 variable {p} [ThePrime p] {Γ R T C : Type} [Group Γ] [CommRing R] [Algebra ℤ_[p] R] [AddCommGroup T]

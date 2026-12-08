@@ -1,4 +1,6 @@
-import Lib.General.Analysis.OstrowskiTaussky
+module
+
+public import Lib.General.Analysis.OstrowskiTaussky
 
 /-! General lemmas of combinatorics (textbook or folklore).
 
@@ -6,6 +8,9 @@ This file: Localisation identity for Schur polynomials; extracting Schur weights
 independence of embeddings. Means, inner product, characters, irreducible characters, group-algebra
 elements of a finite group. Elementary rules for means of complex functions over finite sets and
 groups. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open NumberField Matrix Submodule Polynomial Finset Lagrange Multiset Set SetLike Fintype

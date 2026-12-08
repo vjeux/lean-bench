@@ -1,10 +1,14 @@
-import Lib.DiscreteSeries.Haar.UnitaryNorm
+module
+
+public import Lib.DiscreteSeries.Haar.UnitaryNorm
 
 /-! Part of: Bargmann–Fock model of the harmonic (oscillator) representation of U(p,q) (known
 result; see Lib.Weil.Fock.OscillatorPair).
 
 This file: Sign projections, real multiplier as conjugate determinant of negative block, its norm
 bound. The Gaussian is a reproducing vacuum; integrability and polynomial growth bounds. -/
+
+@[expose] public section
 
 open Matrix Fintype Norms.L2Operator Sgn MeasureTheory Complex ComplexOrder Finset MvPolynomial
 

@@ -1,12 +1,16 @@
-import New.Data.WeilDataOfE
-import Lib.ClassField.HeckeL.AutCharLFunction
-import Lib.CM.FormalGroup.FormalHeight
-import Lib.Weil.Construction.FockThetaFunctions
+module
+
+public import New.Data.WeilDataOfE
+public import Lib.ClassField.HeckeL.AutCharLFunction
+public import Lib.CM.FormalGroup.FormalHeight
+public import Lib.Weil.Construction.FockThetaFunctions
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 This file: The number s₀, an f-th root of `chiFin`(α)⁻¹, and its absolute value. Names for the
 curve, its period and the scale of derivatives. -/
+
+@[expose] public section
 
 /-- The principal f-th root of the complex number υ(α)⁻¹|α|^(1/2), where α = `Parameters.α` and f
 is the number of infinite places of E. -/

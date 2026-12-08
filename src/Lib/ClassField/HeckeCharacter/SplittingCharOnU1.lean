@@ -1,11 +1,15 @@
-import Lib.ClassField.HeckeCharacter.CharacterConjugates
-import Lib.Weil.Construction.PairDefs
+module
+
+public import Lib.ClassField.HeckeCharacter.CharacterConjugates
+public import Lib.Weil.Construction.PairDefs
 
 /-! Part of: Algebraic Hecke characters (type A₀); extension of the quadratic character of a CM
 field (known result; see Lib.ClassField.HeckeCharacter.SplittingCharExists).
 
 This file: Local values of base change; weight, powers and algebraicity of the splitting
 character. -/
+
+@[expose] public section
 
 open NumberField Finset Valued Complex OneMemClass
 

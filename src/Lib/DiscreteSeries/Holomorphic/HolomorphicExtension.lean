@@ -1,5 +1,7 @@
-import Lib.DiscreteSeries.Rigidity.CasimirBound
-import Lib.DiscreteSeries.Holomorphic.MinorEquivariance
+module
+
+public import Lib.DiscreteSeries.Rigidity.CasimirBound
+public import Lib.DiscreteSeries.Holomorphic.MinorEquivariance
 
 /-! Known result: Highest coefficient and reproducing property of the holomorphic discrete series.
 The statement here is for products of U(p,q), and the bounded domain is replaced by functions on the
@@ -8,6 +10,9 @@ coefficient equals a product of principal minors. Source: Harish-Chandra, Repres
 semisimple Lie groups IV-VI, Amer. J. Math. 77 (1955), 78 (1956); A. Knapp (1986).
 
 This file: Coefficients of highest vectors extend holomorphically to G·B; mean value over circle. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 

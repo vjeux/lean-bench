@@ -1,8 +1,12 @@
-import New.Selmer.CrystallineBound
+module
+
+public import New.Selmer.CrystallineBound
 
 /-! Part of: Crystalline losses above ℓ are affordable (see New.Selmer.RibetElement).
 
 This file: Crystalline defect of the dual of a block at one place, by cases. -/
+
+@[expose] public section
 
 open Lift CoeffRing Module Nat Classical NeZero NumberField Data Finset
 

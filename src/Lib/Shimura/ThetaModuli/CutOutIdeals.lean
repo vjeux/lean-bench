@@ -1,10 +1,14 @@
-import Lib.General.LinearAlgebra.CommonEigenvectors
+module
+
+public import Lib.General.LinearAlgebra.CommonEigenvectors
 
 /-! Part of: Moduli of abelian varieties by theta values (theta-null embedding, universal family)
 (known result; see Lib.Shimura.ThetaModuli.UniversalFamily).
 
 This file: Flatness over a local ring from constant Hilbert ranks, by standard monomials and
 determinants. -/
+
+@[expose] public section
 
 noncomputable section
 

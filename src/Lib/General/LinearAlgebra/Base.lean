@@ -1,9 +1,13 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
 This file: Instance priorities, shortcut instances, simp set-up; Mathlib matrix lemmas restated with
 classical decidability. -/
+
+@[expose] public section
 
 /-- The proposition that α is empty, that is, has no elements; a synonym for `IsEmpty α`. -/
 def IsVoid := IsEmpty

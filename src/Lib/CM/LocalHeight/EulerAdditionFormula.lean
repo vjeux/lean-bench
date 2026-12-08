@@ -1,9 +1,13 @@
-import Lib.CM.KroneckerLimit.LogTheta
+module
+
+public import Lib.CM.KroneckerLimit.LogTheta
 
 /-! Part of: Local heights and Tate's trick; integrality of CM theta functions and torsion
 translates (known result; see Lib.CM.LocalHeight.IntegralParameter).
 
 This file: Integral series in the formal parameter along linear forms; Euler's addition formula. -/
+
+@[expose] public section
 
 open MvPowerSeries Finset Fin
 

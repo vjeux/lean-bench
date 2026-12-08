@@ -1,5 +1,7 @@
-import Lib.Shimura.CongruenceRelation.CongruenceStep
-import Lib.Shimura.ThetaModuli.UniversalFamily
+module
+
+public import Lib.Shimura.CongruenceRelation.CongruenceStep
+public import Lib.Shimura.ThetaModuli.UniversalFamily
 
 /-! Known result: integral Kuga–Sato models for GU(1,n−1) with level covers and congruence relation.
 Here the smooth proper base is a closure of theta values with no moduli property, and the congruence
@@ -9,6 +11,8 @@ smooth. Source: Harris, Taylor, The geometry and cohomology of some simple Shimu
 III.4; Kottwitz, Points on some Shimura varieties over finite fields, JAMS 5 (1992), §5.
 
 This file: Integral Kuga-Sato model with Hecke covers and congruence relation exists. -/
+
+@[expose] public section
 
 open Algebra _root_.RingHom CategoryTheory Classical ReducedClosure UniversalFamily Filter Finset
   Function IsLocalRing NumberField QuotientGroup AlgebraicGeometry.Spec Category

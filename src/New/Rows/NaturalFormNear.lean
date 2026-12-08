@@ -1,7 +1,9 @@
-import New.Rows.Carrier
-import New.Exchange.GridModuli
-import Lib.Weil.Fock.ReproducingFormula
-import New.Rows.SparseThetaSum
+module
+
+public import New.Rows.Carrier
+public import New.Exchange.GridModuli
+public import Lib.Weil.Fock.ReproducingFormula
+public import New.Rows.SparseThetaSum
 
 /-! Part of: Products of theta forms detect all good forms (see New.Rows.Separation).
 
@@ -10,6 +12,8 @@ Part of: The carrier: one fixed form under all twists (see New.Rows.Carrier).
 This file: The carrier is non-zero, of level one, rapidly decreasing and holomorphic. Combinations
 of twist-free theta forms approximate a fixed test function at points away from the cusps (first
 minimum bounded below). -/
+
+@[expose] public section
 
 open Finset Fintype Matrix NumberField Sum WeilData
 

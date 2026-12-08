@@ -1,5 +1,7 @@
-import Lib.Shimura.Uniformisation.PeriodLattice
-import Lib.Shimura.Uniformisation.UniformisationExists
+module
+
+public import Lib.Shimura.Uniformisation.PeriodLattice
+public import Lib.Shimura.Uniformisation.UniformisationExists
 
 /-! Known result: Abelian schemes (isogenies finite flat, [m]*L = L^{m²}, Cartier, unramified
 torsion). Here abelian scheme means smooth, proper and divisible, over any local ring. The
@@ -15,6 +17,8 @@ This file: Isogenies are finite flat; homomorphisms killing the kernel factor th
 Uniqueness of linear lifts, lattice index as determinant norm, number of torsion points.
 Theta-embedded PEL families, their objects, pull-backs, full level structures, logarithm along a
 line. -/
+
+@[expose] public section
 
 noncomputable section
 

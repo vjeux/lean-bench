@@ -1,4 +1,6 @@
-import Lib.DiscreteSeries.Haar.SkewCoordinates
+module
+
+public import Lib.DiscreteSeries.Haar.SkewCoordinates
 
 /-! General lemmas of measure and integration (textbook or folklore).
 
@@ -7,6 +9,8 @@ result; see Lib.DiscreteSeries.Haar.RegularRepL2).
 
 This file: Logarithmic derivative on U(J), determinant of congruence, measure-preserving
 isometries. -/
+
+@[expose] public section
 
 
 open Matrix MeasureTheory Module Real Complex LinearMap Fintype Norms.L2Operator IsHermInvolution

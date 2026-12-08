@@ -1,7 +1,9 @@
-import Lib.General.Geometry.Lefschetz
-import Lib.LocalGL.Iwahori.ExponentOfLabel
-import Lib.GaloisRep.Main.SplitPlaceCount
-import Lib.DiscreteSeries.Character.WeylTrace
+module
+
+public import Lib.General.Geometry.Lefschetz
+public import Lib.LocalGL.Iwahori.ExponentOfLabel
+public import Lib.GaloisRep.Main.SplitPlaceCount
+public import Lib.DiscreteSeries.Character.WeylTrace
 
 /-! Known result: Transfer of eigensystems between inner forms of a unitary group differing at a
 real place. It is shown here only that the Hecke eigensystem of a definite form occurs, in each
@@ -20,6 +22,9 @@ result; see Lib.Shimura.TraceFormula.MarkedEqDefinite).
 This file: Regular test function with cuspidal type that does not kill the given vector. Eigensystem
 of a definite form occurs in each Hodge weight for signature (1,n-1). Lagrangians exist; PEL data
 with odd theta group, good at the safe places. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 section

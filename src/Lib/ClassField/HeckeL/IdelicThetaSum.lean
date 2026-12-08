@@ -1,9 +1,13 @@
-import Lib.Adelic.Adeles.AdelicModulus
+module
+
+public import Lib.Adelic.Adeles.AdelicModulus
 
 /-! Part of: Hecke L-functions: Euler product, continuation to s = 1, non-vanishing, prime densities
 (known result; see Lib.ClassField.HeckeL.HeckeContinuation).
 
 This file: Adelic theta sum of a tent; Riemann-sum estimate replacing Poisson summation. -/
+
+@[expose] public section
 
 noncomputable section
 

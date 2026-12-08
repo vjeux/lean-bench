@@ -1,11 +1,15 @@
-import Lib.Weil.Construction.SubmoduleNormedSpace
-import Lib.DiscreteSeries.CuspKernel.CircleMean
+module
+
+public import Lib.Weil.Construction.SubmoduleNormedSpace
+public import Lib.DiscreteSeries.CuspKernel.CircleMean
 
 /-! Part of: Invariant integration on a quotient (Weil's formula), unfolding, unimodularity (known
 result; see Lib.Adelic.QuotientMeasure.Unimodular).
 
 This file: Haar mean of periodic functions on a compact quotient; invariance, iteration, change of
 group. -/
+
+@[expose] public section
 
 
 variable {B A} [AddCommGroup B] [TopologicalSpace B] [IsTopologicalAddGroup B] (B₀ : AddSubgroup B)

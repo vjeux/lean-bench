@@ -1,10 +1,14 @@
-import Lib.Adelic.Adeles.MatrixApprox
-import Lib.Adelic.Reduction.MinkowskiSecond
+module
+
+public import Lib.Adelic.Adeles.MatrixApprox
+public import Lib.Adelic.Reduction.MinkowskiSecond
 
 /-! Part of: Landherr's Hasse principle for hermitian forms; weak approximation for unitary groups
 (known result; see Lib.Adelic.Landherr.Landherr).
 
 This file: Weak approximation for unitary groups over CM fields by a Cayley-type transform. -/
+
+@[expose] public section
 
 namespace Space
 

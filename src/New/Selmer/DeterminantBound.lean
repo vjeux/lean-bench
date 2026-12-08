@@ -1,6 +1,8 @@
-import New.Selmer.BlocksAndCocycles
-import Lib.PadicHodge.WachKisin.HodgeFrame
-import New.Data.Weights
+module
+
+public import New.Selmer.BlocksAndCocycles
+public import Lib.PadicHodge.WachKisin.HodgeFrame
+public import New.Data.Weights
 
 /-! Part of: Denominator of projection to lifts, without the even part (see
 New.Selmer.DenominatorBound).
@@ -14,6 +16,8 @@ This file: Bloch–Kato finite condition at places above ℓ as relations on glo
 on Hodge-Tate jumps of a row; explicit crystalline loss per prime. Dictionary between complex
 embeddings, places above l and cosets of local Galois groups. Operators clearing denominators at
 each eigenvector combine to bound the Gram determinant. -/
+
+@[expose] public section
 
 noncomputable section
 

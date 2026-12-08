@@ -1,7 +1,9 @@
-import Lib.ClassField.Places.DecompositionLocal
-import Lib.Cohomology.ProjectiveLine.NormalizationPullback
-import Lib.General.Geometry.ChartedSchemes
-import Lib.PadicComparison.Primitive.PrimitivePeriods
+module
+
+public import Lib.ClassField.Places.DecompositionLocal
+public import Lib.Cohomology.ProjectiveLine.NormalizationPullback
+public import Lib.General.Geometry.ChartedSchemes
+public import Lib.PadicComparison.Primitive.PrimitivePeriods
 
 /-! Known result: Smooth base change, stating that restriction to the generic fibre is bijective on
 cohomology. Here it is proved for schemes covered by finitely many pieces étale over tori, not
@@ -16,6 +18,8 @@ result; see Lib.Cohomology.Etale.ContinuityAtlas).
 
 This file: Duality comparison globalised; smooth schemes over valuation rings keep cohomology on the
 generic fibre. -/
+
+@[expose] public section
 
 
 open CategoryTheory AlgebraicGeometry ObjectProperty Function Ideal nonZeroDivisors Algebra

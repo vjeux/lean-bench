@@ -1,6 +1,8 @@
-import Lib.Adelic.Adeles.FinitePlaceDensity
-import New.Filling.NearTerms
-import Lib.Adelic.CuspForms.RealConvolution
+module
+
+public import Lib.Adelic.Adeles.FinitePlaceDensity
+public import New.Filling.NearTerms
+public import Lib.Adelic.CuspForms.RealConvolution
 
 /-! Positive kernels and a sieve losing almost nothing. Systems of positive kernels, of one kind at
 real and finite places and with each kernel the integral of the next over a common last entry,
@@ -14,6 +16,8 @@ forms, 1982.
 
 This file: Adelic sieve: one-sided Poisson summation per pivot, frequency sum bound, final sieve
 inequality. -/
+
+@[expose] public section
 
 namespace Filling
 

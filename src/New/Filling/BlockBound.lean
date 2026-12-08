@@ -1,5 +1,7 @@
-import New.RealPlace.OpenCellBound
-import New.Filling.ThinClasses
+module
+
+public import New.RealPlace.OpenCellBound
+public import New.Filling.ThinClasses
 
 /-! Part of: Incoherent and degenerate pairs are negligible (see New.Filling.CrudeEnergy).
 
@@ -7,6 +9,9 @@ This file: Sum of inverse discriminant powers over classes and subspaces.
 Colouring count of kept near frames weighted by inverse index powers. Weighted count of near
 congruent pairs of terms, summed over classes, is bounded. Block amplitude bounded by a sum of sizes
 over kept near terms. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open AddSubgroup Module DoubleCoset ENNReal Fintype MatMul Matrix MeasureTheory Submodule

@@ -1,4 +1,6 @@
-import Lib.SiegelWeil.SingularForms.SingularForms
+module
+
+public import Lib.SiegelWeil.SingularForms.SingularForms
 
 /-! Known result: Strong approximation for isotropic unitary groups. It is stated here for functions
 on the full unitary group, where invariance under rational points, a split place, the compact group
@@ -8,6 +10,8 @@ angew. Math. 218 (1965); G. Shimura, Arithmetic of unitary groups, Ann. of Math.
 A. Rapinchuk, MSRI Publ. 61 (2013).
 
 This file: Automorphic function invariant at a split place, compact group and torus is constant. -/
+
+@[expose] public section
 
 open Matrix WeilData Space Splitting G Gf MulAction MatMul Set
 attribute [local simp] smul_smul Prod.map

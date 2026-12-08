@@ -1,7 +1,9 @@
-import Lib.Adelic.CuspForms.LevelForms
-import Lib.Weil.CompactLift.BranchingPeriod
-import Lib.Weil.DualPair.ModularDataDecay
-import Lib.Weil.DualPair.ThetaIntegralLaws
+module
+
+public import Lib.Adelic.CuspForms.LevelForms
+public import Lib.Weil.CompactLift.BranchingPeriod
+public import Lib.Weil.DualPair.ModularDataDecay
+public import Lib.Weil.DualPair.ThetaIntegralLaws
 
 /-! Part of: Algebraic Hecke characters (type A₀); extension of the quadratic character of a CM
 field (known result; see Lib.ClassField.HeckeCharacter.SplittingCharExists).
@@ -12,6 +14,9 @@ result; see Lib.Adelic.CuspForms.DeltaForms).
 This file: Surjective reduction of the level group; tame characters modulo a modulus. Polarisation
 of determinant powers through the Fischer pairing, from unitary to all matrices. The modulus M^c Q
 built from the chosen places and its support. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Finset Ideal Set AutChar Fint MatMul Matrix Modulus MulChar MvPolynomial NumberField Subgroup

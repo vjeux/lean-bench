@@ -1,9 +1,13 @@
-import Lib.Adelic.Unitary.SpaceGram
+module
+
+public import Lib.Adelic.Unitary.SpaceGram
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
 
 This file: Sign of a Gauss sum fixed modulo 4 by orbits of order four. -/
+
+@[expose] public section
 
 /-- Let X be a finite abelian group without 2-torsion, f(f(x)) = −x, F an f-invariant function
 with values roots of unity, F(0) = 1, ∑F real, r ≡ 1 mod 4 an integer. If |c| = 1 and c·r^a

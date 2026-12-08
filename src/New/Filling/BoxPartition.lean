@@ -1,5 +1,7 @@
-import Lib.General.LinearAlgebra.PartnerAlgebra
-import New.Filling.NearTerms
+module
+
+public import Lib.General.LinearAlgebra.PartnerAlgebra
+public import New.Filling.NearTerms
 
 /-! Agreeing characters force shared vectors up the flag. For a rational element under which the
 Poincaré series' unipotent character agrees with its conjugate, a vector shared by the standard
@@ -26,6 +28,9 @@ transformations give elements of the level-g unipotent group of a class. Coverin
 weighted sums; counting bounded integral vectors; index of a scaled lattice. Definitions of indices,
 discriminants, gauges and class representatives for the crude bounds. Boxed cutoffs for the
 arithmetic unipotent group and packing count of boxed frames. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 noncomputable section

@@ -1,4 +1,6 @@
-import New.Curve.TightFrameExists
+module
+
+public import New.Curve.TightFrameExists
 
 /-! Tight frames and an integral standard theta function. The lattice of the standard theta function
 has tight frames (substitutes for an orthonormal basis) of every large length, Fourier inversion
@@ -13,6 +15,8 @@ Set-up for this proof: dictionaries between two encodings of the same objects.
 
 This file: The jet series of a Weil vector is the Taylor series of its theta function. Curve theta
 products along tight frames: translates, jets, integral values, relation to the vacuum. -/
+
+@[expose] public section
 
 open Finset CMLattice Complex ComplexConjugate Fintype MeasureTheory MvPowerSeries NormedSpace
   NumberField Space WeilData

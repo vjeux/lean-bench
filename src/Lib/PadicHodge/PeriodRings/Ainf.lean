@@ -1,9 +1,13 @@
-import Lib.PadicHodge.PeriodRings.CpIntegers
+module
+
+public import Lib.PadicHodge.PeriodRings.CpIntegers
 
 /-! Part of: Fontaine's period rings and the fundamental exact sequence (known result; see
 Lib.PadicHodge.PeriodRings.BdR).
 
 This file: Tilt of O_C, A_inf, theta, epsilon, xi, mu, actions; tilt is algebraically closed. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,6 +1,8 @@
-import New.TwistedHecke.InterlacingCone
-import New.TwistedHecke.FrobeniusFactors
-import Lib.LocalGL.Green.CuspidalAtScalars
+module
+
+public import New.TwistedHecke.InterlacingCone
+public import New.TwistedHecke.FrobeniusFactors
+public import Lib.LocalGL.Green.CuspidalAtScalars
 
 /-! Dimension bounds mod p from flags and a cone volume. For the elementary divisor bound, counting
 flags against the volume of a cyclic interlacing cone shows that, mod p, forms whose exponents
@@ -14,6 +16,8 @@ Dixon, 1905; Anderson, 1991); Bombieri, Counting points on curves over finite fi
 This file: Flag count; amplification bounds dimension of conditioned forms by flags times lattice
 points. Parahoric index times dim `TwistingData.excessCond` is at most (1+κ)m^N; size conditions.
 Forms deep in all frames are rare: their mean depth is small. -/
+
+@[expose] public section
 
 open Module Nat Subgroup Filter Finset Finsupp Fintype Matrix MeasureTheory MvPolynomial Real
   MeasureTheory.Measure

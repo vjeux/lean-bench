@@ -1,10 +1,14 @@
-import Lib.General.LinearAlgebra.Base
+module
+
+public import Lib.General.LinearAlgebra.Base
 
 /-! General lemmas (textbook or folklore) of algebraic number theory, commutative algebra and
 analysis.
 
 This file: General facts on differents, root discriminants; ramified ideals divide the different.
 One-dimensional Sobolev trace inequality, iterated at a cube corner for families. -/
+
+@[expose] public section
 
 open Ideal Set ENNReal Fintype Function MeasureTheory Module NumberField MeasureTheory.Measure
 

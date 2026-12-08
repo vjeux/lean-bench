@@ -1,10 +1,14 @@
-import Lib.Cohomology.Duality.Contraction
-import Lib.Cohomology.Hodge.DepthVanishing
+module
+
+public import Lib.Cohomology.Duality.Contraction
+public import Lib.Cohomology.Hodge.DepthVanishing
 
 /-! Part of: Class of the diagonal and Künneth surjectivity in Hodge cohomology (Grothendieck
 symbols) (known result; see Lib.Cohomology.Hodge.FixedPointFormula).
 
 This file: Künneth formula in Hodge cohomology, surjectivity of the cross product. -/
+
+@[expose] public section
 
 open Algebra.TensorProduct AddSubmonoid CategoryTheory Comparison CommAlgCat IsCohomEquiv Finset
   Finsupp TotalH TensorProduct CartesianMonoidalCategory MonoidalCategory Module.Basis Abelian.Ext

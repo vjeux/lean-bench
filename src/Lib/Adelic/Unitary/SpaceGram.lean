@@ -1,10 +1,14 @@
-import Lib.Weil.GaussSum.LocalHomUnit
-import Lib.Adelic.Unitary.SpaceDefs
+module
+
+public import Lib.Weil.GaussSum.LocalHomUnit
+public import Lib.Adelic.Unitary.SpaceDefs
 
 /-! Part of: Adelic points of unitary groups, levels and Haar measures (known result; see
 Lib.Adelic.Reduction.MinkowskiSecond).
 
 This file: Gram matrix of an adelically framed hermitian space is invertible and hermitian. -/
+
+@[expose] public section
 
 open Matrix
 

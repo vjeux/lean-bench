@@ -1,10 +1,14 @@
-import New.RealPlace.FloorKernels
+module
+
+public import New.RealPlace.FloorKernels
 
 /-! Part of: Tower method: pairings of kernels bounded floor by floor (see
 New.RealPlace.LocalTheorem).
 
 This file: Three weight integrals and sliced Plancherel bounds on quadrics and Heisenberg
 radicals. -/
+
+@[expose] public section
 
 open ENNReal FI Fintype Level Matrix MeasureTheory Place ProbabilityTheory Set Size U
 

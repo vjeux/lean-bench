@@ -1,6 +1,8 @@
-import Lib.Weil.Construction.FiniteMultiplier
-import Lib.Adelic.Unitary.SpaceBasic
-import Lib.Weil.MixedModel.AdelicSum
+module
+
+public import Lib.Weil.Construction.FiniteMultiplier
+public import Lib.Adelic.Unitary.SpaceBasic
+public import Lib.Weil.MixedModel.AdelicSum
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
@@ -9,6 +11,8 @@ This file: The finite-adelic cocycle of the Weil operators written as a finite G
 cocycle is trivial: metaplectic cover splits over the finite-adelic unitary group. Adelic
 multiplier, vacuum measure; the cocycle is trivial on the adelic unitary group. Existence and
 uniqueness of the invariant theta functional; Poisson-type sum over rational points. -/
+
+@[expose] public section
 
 noncomputable section
 

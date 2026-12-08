@@ -1,9 +1,13 @@
-import Lib.PadicComparison.Descent.ReductionModP
+module
+
+public import Lib.PadicComparison.Descent.ReductionModP
 
 /-! Part of: Proper base change; invariance under extension of algebraically closed fields (known
 result; see Lib.Cohomology.ProperBaseChange.ProperBaseChange).
 
 This file: Mayer-Vietoris for locally constant functions on two rings with a common localisation. -/
+
+@[expose] public section
 
 attribute [-simp] map_eq_zero IsIdempotentElem.iff_eq_zero_or_one
 

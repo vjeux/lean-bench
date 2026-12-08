@@ -1,5 +1,7 @@
-import Lib.General.Geometry.ProperAtlas
-import Lib.PadicComparison.Descent.AlmostAcyclic
+module
+
+public import Lib.General.Geometry.ProperAtlas
+public import Lib.PadicComparison.Descent.AlmostAcyclic
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
@@ -10,6 +12,8 @@ Part of: Faltings' toric towers and their Koszul complexes (known result; see
 Lib.PadicComparison.ToricTower.CrystallineLines).
 
 This file: Bijectivity of a comparison defines a closed class; charted schemes (`IsCharted`). -/
+
+@[expose] public section
 
 open CategoryTheory Functor AlgebraicGeometry
 

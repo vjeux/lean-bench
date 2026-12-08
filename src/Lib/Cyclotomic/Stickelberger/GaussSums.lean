@@ -1,4 +1,6 @@
-import Lib.ClassField.Places.LocalBasics
+module
+
+public import Lib.ClassField.Places.LocalBasics
 
 /-! Known result: Stickelberger's factorisation of Gauss sums and the Davenport–Hasse product
 relation. Only prime fields are treated, and characters are named by the valuation of their Gauss
@@ -8,6 +10,8 @@ the product relation, H. Davenport, H. Hasse, J. reine angew. Math. 172 (1935).
 
 This file: Valuations of Gauss sums, Jacobi-type quotients, distribution relation up to roots of
 unity. -/
+
+@[expose] public section
 
 open AddChar Int MulChar NeZero NumberField QZ QuotientAddGroup ValuationSubring ZMod
   ComplexEmbedding Embeddings

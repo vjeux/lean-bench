@@ -1,4 +1,6 @@
-import New.Filling.FillingTheorem
+module
+
+public import New.Filling.FillingTheorem
 
 /-! Seesaw identity for a chain of theta lifts. For ramified columns φ and every twist, the
 restricted definite chain of lifts of φ, with data of controlled support and denominators, is a
@@ -19,6 +21,9 @@ Hsieh–Namikawa, Bessel periods and non-vanishing of Yoshida lifts modulo a pri
 Non-vanishing mod p of theta lifts for (O(2n+1), Mp(4n)), 2022.
 
 This file: Seesaw identity for the chain of lifts, by downward induction with finite cuts. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Finset Function Gf IsTopologicalGroup MeasureTheory MulAction ProbabilityTheory TensorChain

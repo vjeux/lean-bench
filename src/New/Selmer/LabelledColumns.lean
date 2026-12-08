@@ -1,12 +1,17 @@
-import Lib.GaloisRep.LocalGlobal.LabelCompatibility
-import New.Selmer.ValueFamilies
-import New.Selmer.HeckeStableSubspaces
+module
+
+public import Lib.GaloisRep.LocalGlobal.LabelCompatibility
+public import New.Selmer.ValueFamilies
+public import New.Selmer.HeckeStableSubspaces
 
 /-! Part of: Galois representations of theta lifts: irreducible block plus string (see
 New.Selmer.RowsExist).
 
 This file: Labelled representations are rows via tame inertia; quadratic inertia relation at twist
 primes. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Matrix Polynomial Fintype Fact IsAlgClosed Fint NumberField

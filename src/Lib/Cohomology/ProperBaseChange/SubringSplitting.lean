@@ -1,10 +1,14 @@
-import Lib.Cohomology.ProperBaseChange.KummerLine
+module
+
+public import Lib.Cohomology.ProperBaseChange.KummerLine
 
 /-! Part of: Proper base change; invariance under extension of algebraically closed fields (known
 result; see Lib.Cohomology.ProperBaseChange.ProperBaseChange).
 
 This file: A non-valuation subring splits into two larger ones with exact Mayer-Vietoris
 sequence. -/
+
+@[expose] public section
 
 open CategoryTheory CommRingCat Subring Ideal.Quotient IsLocalization Away PrimeSpectrum Fact
   LocallyConstant IsLocalRing Ideal LocalSubring

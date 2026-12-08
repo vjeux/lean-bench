@@ -1,4 +1,6 @@
-import Lib.Weil.DualPair.TwoEdgesOnePair
+module
+
+public import Lib.Weil.DualPair.TwoEdgesOnePair
 
 /-! Known result: the transfer of Bessel and Fourier–Jacobi periods under a theta lift (one
 unfolding step). This file treats unitary pairs and hook orbits with a definite complement, with the
@@ -12,6 +14,8 @@ R. Gomez, C.-B. Zhu, GAFA 24 (2014) 796–853; for unitary hooks, M. Furusawa, K
 This file: Surviving rational orbit by Witt's theorem, its stabiliser, twists killing other terms.
 Constant terms along graded isotropic subspaces: substitution rules, Fourier expansion, next generic
 function. One unfolding step transferring Bessel or Fourier-Jacobi periods across a theta lift. -/
+
+@[expose] public section
 
 noncomputable section
 

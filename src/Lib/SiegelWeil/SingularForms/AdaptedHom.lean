@@ -1,5 +1,7 @@
-import Lib.SiegelWeil.Mass.TorusMajorant
-import Lib.Weil.DualPair.PairSplitting
+module
+
+public import Lib.SiegelWeil.Mass.TorusMajorant
+public import Lib.Weil.DualPair.PairSplitting
 
 /-! Known result: Witt's extension theorem for hermitian forms, unimodular lattices, and the Iwasawa
 decomposition. Over fields the result is proved in full, by quasi-reflections. Over the integral
@@ -16,6 +18,8 @@ This file: Adelic Iwasawa decomposition for unitary parabolics; centre of radica
 coefficients. Fourier coefficients of automorphic functions along centre of a radical: basic laws,
 inversion. Radical of a line stabiliser: modulus on hermitian matrices, cocompact rational points.
 Adapted splittings pass to Hom spaces; slices there written in Kronecker frames. -/
+
+@[expose] public section
 
 noncomputable section
 

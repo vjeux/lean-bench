@@ -1,10 +1,14 @@
-import Lib.Weil.DualPair.ThetaIntegralLaws
+module
+
+public import Lib.Weil.DualPair.ThetaIntegralLaws
 
 /-! Part of: Siegel–Weil formula in the convergent range (known result; see
 Lib.SiegelWeil.Formula.SiegelWeilFormula).
 
 This file: Lagrangians, their zero terms, torus action and integrable bound for the theta integral.
 Height bounds for zero terms under the parabolic and along the torus. -/
+
+@[expose] public section
 
 open ContinuousLinearMap ENNReal Filling Fintype Matrix Real Space Subsingleton Splitting
 

@@ -1,4 +1,6 @@
-import New.Filling.Setup
+module
+
+public import New.Filling.Setup
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -6,6 +8,8 @@ Set-up for this proof: dictionaries between two encodings of the same objects.
 
 This file: Dictionary between rational, finite adelic and real coordinates of the filling record.
 Form, level unit, additive character and level group of the record in local terms. -/
+
+@[expose] public section
 
 noncomputable section
 

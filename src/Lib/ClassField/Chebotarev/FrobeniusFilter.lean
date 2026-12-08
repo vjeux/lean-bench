@@ -1,5 +1,7 @@
-import Lib.GaloisRep.Pseudocharacter.FibreSum
-import Lib.ClassField.Global.NormTheorems
+module
+
+public import Lib.GaloisRep.Pseudocharacter.FibreSum
+public import Lib.ClassField.Global.NormTheorems
 
 /-! Known result: Chebotarev's density theorem, existence form. Only existence is proved, namely
 that Frobenius elements at primes of degree one outside a finite set are dense in the absolute
@@ -12,6 +14,8 @@ Lib.GaloisRep.Main.AvatarCompatibility).
 
 This file: Chebotarev, existence form: Frobenius elements at degree-one primes are dense. Filter of
 most degree-one Frobenius elements; density and properness from Chebotarev. -/
+
+@[expose] public section
 
 open QZChar Filter QuotientGroup Subgroup Topology
 

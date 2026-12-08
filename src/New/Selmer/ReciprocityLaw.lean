@@ -1,11 +1,15 @@
-import Lib.Cyclotomic.OddSha.OddShaBound
-import New.Selmer.TiltingLemma
+module
+
+public import Lib.Cyclotomic.OddSha.OddShaBound
+public import New.Selmer.TiltingLemma
 
 /-! Part of: Triangular Taylor–Wiles primes controlling the even classes (see
 New.Selmer.TrianglePrimes).
 
 This file: A value of an even class vanishes if all its cyclic images vanish. Odd Kummer-type maps
 with reciprocity law against even classes, primitive, with prescribed zeros. -/
+
+@[expose] public section
 
 /-- Let c lie in `evenClasses` for the twist −e modulo ℓ^r. If b is killed by every additive
 map u to ℤ/ℓ^r for which u∘c is a continuous cocycle for cyc^{−e}, then b = 0. -/

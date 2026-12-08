@@ -1,5 +1,7 @@
-import New.RealPlace.Size
-import Lib.DiscreteSeries.Bruhat.BigCell
+module
+
+public import New.RealPlace.Size
+public import Lib.DiscreteSeries.Bruhat.BigCell
 
 /-! Set-up for this proof: general results applied to the objects of this proof.
 
@@ -12,6 +14,8 @@ Letters: H_l is `Shape.Form.GT`, Q_l is `Shape.Form.unitriGroup`, 𝒩_{<l} is
 `Shape.Form.unipotentBelow`, η_l is `Place.heisenbergMeasure`, w_p is `weylElem`, f is the frame
 (e₁, …, e_ϱ, z); the module md, the character ψ and the Plancherel constant c are fields of
 `Place`. -/
+
+@[expose] public section
 
 noncomputable section
 

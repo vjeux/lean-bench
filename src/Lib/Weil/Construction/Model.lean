@@ -1,11 +1,15 @@
-import Lib.Weil.Construction.SubmoduleNormedSpace
-import Lib.General.LinearAlgebra.HaarUnique
+module
+
+public import Lib.Weil.Construction.SubmoduleNormedSpace
+public import Lib.General.LinearAlgebra.HaarUnique
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
 
 This file: L¹ (Feichtinger) space of vacuum coefficients, Heisenberg representation, reproducing
 formula, Schur's lemma. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,9 +1,13 @@
-import Lib.Adelic.Adeles.AdditiveCharDefs
-import Lib.General.Topology.LocalDefs
+module
+
+public import Lib.Adelic.Adeles.AdditiveCharDefs
+public import Lib.General.Topology.LocalDefs
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
 This file: A finite product of completions is an instance of `SemilocalField`. -/
+
+@[expose] public section
 
 attribute [-simp] Subtype.forall
 

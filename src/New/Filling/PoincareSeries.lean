@@ -1,6 +1,8 @@
-import New.DiscreteSeries.BesselExistence
-import New.Filling.AmplitudeSums
-import New.Seesaw.GradingsOfY
+module
+
+public import New.DiscreteSeries.BesselExistence
+public import New.Filling.AmplitudeSums
+public import New.Seesaw.GradingsOfY
 
 /-! Set-up for this proof: dictionaries between two encodings of the same objects.
 
@@ -9,6 +11,8 @@ unfolding; unipotent strong approximation (known result; see Lib.Adelic.Poincare
 
 This file: Poincaré series from cut-off Bessel function: convergence, being a form, unfolding, inner
 products. -/
+
+@[expose] public section
 
 noncomputable section
 

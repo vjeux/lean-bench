@@ -1,9 +1,13 @@
-import Lib.General.LinearAlgebra.ExpSurjective
+module
+
+public import Lib.General.LinearAlgebra.ExpSurjective
 
 /-! Part of: Holomorphic discrete series: highest coefficient and reproducing property (known
 result; see Lib.DiscreteSeries.Holomorphic.HolomorphicExtension).
 
 This file: Sums and products of holomorphic functions; semi-invariance of products of minors. -/
+
+@[expose] public section
 
 attribute [fun_prop] analyticAt_fst analyticAt_snd analyticAt_weightMinors
   ContinuousLinearMap.analyticAt

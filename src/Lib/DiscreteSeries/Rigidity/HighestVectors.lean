@@ -1,5 +1,7 @@
-import Lib.General.LinearAlgebra.CommonEigenvectors
-import Lib.DiscreteSeries.Rigidity.CasimirBound
+module
+
+public import Lib.General.LinearAlgebra.CommonEigenvectors
+public import Lib.DiscreteSeries.Rigidity.CasimirBound
 
 /-! Supporting lemmas (textbook or folklore).
 
@@ -8,6 +10,8 @@ Part of: Lowest K-type and Casimir value determine a discrete series coefficient
 
 This file: Highest weight vectors exist; filtration steps are spanned by lowering words,
 finite-dimensional. -/
+
+@[expose] public section
 
 
 open Finset Pi Submodule Module GlModule LinearMap End

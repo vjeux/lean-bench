@@ -1,7 +1,9 @@
-import New.Rows.GluedFormTheta
-import New.Seesaw.BesselGeneric
-import New.Selmer.RankOneDenominator
-import New.Exchange.RowLadder
+module
+
+public import New.Rows.GluedFormTheta
+public import New.Seesaw.BesselGeneric
+public import New.Selmer.RankOneDenominator
+public import New.Exchange.RowLadder
 
 /-! Set-up for this proof: general results applied to the objects of this proof.
 
@@ -12,6 +14,8 @@ Part of: Each ratio of Hecke values repays one direction (see New.Rows.HeckeValu
 This file: Crude exponential bounds for conjugates of cleared L-values. Integrality and size bounds
 pass through translation and projection to good types. Integral invariant vector that reads the
 coefficient of a monomial in given rows. -/
+
+@[expose] public section
 
 open Nat Fint Fintype Function PolyRep Ideal LValueData Matrix MvPolynomial AuxPair LevelPlaces Real
 

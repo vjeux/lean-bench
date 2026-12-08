@@ -1,5 +1,7 @@
-import Lib.Cohomology.Hodge.HodgeSite
-import Lib.General.Geometry.ProperSchemes
+module
+
+public import Lib.Cohomology.Hodge.HodgeSite
+public import Lib.General.Geometry.ProperSchemes
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
@@ -8,6 +10,8 @@ Lib.PadicComparison.CrystallineFrobenius.CrystallineCohomology).
 
 This file: Smooth proper schemes are separated functors with finite étale atlases and affine
 covers. -/
+
+@[expose] public section
 
 open CategoryTheory AlgebraicGeometry Limits PrimeSpectrum Spec pullback Over Category RingHom
   CommAlgCat HasRingHomProperty ULift

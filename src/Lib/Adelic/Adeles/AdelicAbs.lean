@@ -1,10 +1,14 @@
-import Lib.ClassField.HeckeL.EulerProduct
+module
+
+public import Lib.ClassField.HeckeL.EulerProduct
 
 /-! Part of: Adeles of a number field: base change, discreteness and compact quotient, modulus
 (known result; see Lib.Adelic.Adeles.IdeleHilbert90).
 
 This file: Modulus of an idele: multiplicativity, continuity, product formula, invariance under
 conjugation. -/
+
+@[expose] public section
 
 open MonoidHom NumberField FinitePlace
 

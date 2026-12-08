@@ -1,4 +1,6 @@
-import Lib.ClassField.GaloisCohomology.TameCocycles
+module
+
+public import Lib.ClassField.GaloisCohomology.TameCocycles
 
 /-! Set-up for this proof: Galois cohomology in degrees ≤ 2: Shapiro, Hilbert 90, Kummer, symbols,
 Herbrand quotient. Source: J.-P. Serre, Galois Cohomology (1997); Neukirch–Schmidt–Wingberg,
@@ -26,6 +28,8 @@ L-values. Anticyclotomic character of order ℓ^N ramified at one new prime with
 Even classes, new places with tame generators, triangular system of primes. Balanced
 representations, pencils of tied primes, ties, twists at a point. Selmer groups are finitely
 presented: cocycles unramified off S read at finitely many points. -/
+
+@[expose] public section
 
 open Fintype IsDiscreteValuationRing Module Multiplicative NonarchimedeanGroup QZ QuotientGroup Set
   Subgroup Submodule Matrix.Module

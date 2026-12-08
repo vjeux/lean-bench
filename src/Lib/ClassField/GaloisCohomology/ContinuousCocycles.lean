@@ -1,9 +1,13 @@
-import Lib.General.LinearAlgebra.Base
+module
+
+public import Lib.General.LinearAlgebra.Base
 
 /-! Part of: Galois cohomology in degrees ≤ 2: Shapiro, Hilbert 90, Kummer, symbols, Herbrand
 quotient (known result; see Lib.ClassField.GaloisCohomology.CyclicNorm).
 
 This file: Continuous cocycles, coboundaries, H² and functoriality for discrete modules. -/
+
+@[expose] public section
 
 noncomputable section
 

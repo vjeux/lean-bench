@@ -1,10 +1,14 @@
-import Lib.Weil.Fock.RealData
-import Lib.Weil.Construction.DataProduct
+module
+
+public import Lib.Weil.Fock.RealData
+public import Lib.Weil.Construction.DataProduct
 
 /-! Part of: Bargmann–Fock model of the harmonic (oscillator) representation of U(p,q) (known
 result; see Lib.Weil.Fock.OscillatorPair).
 
 This file: Theta function of a real vacuum datum is entire and determines the datum. -/
+
+@[expose] public section
 
 open Complex ComplexConjugate Matrix Prod
 

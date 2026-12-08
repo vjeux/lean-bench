@@ -1,6 +1,8 @@
-import New.Seesaw.MovedVacuumComb
-import New.Forms.AuxiliaryPair
-import New.Exchange.CrudeModularData
+module
+
+public import New.Seesaw.MovedVacuumComb
+public import New.Forms.AuxiliaryPair
+public import New.Exchange.CrudeModularData
 
 /-! Crude denominators and conjugate bounds for theta jets. For theta kernels between definite
 unitary groups given by jets of finite sums of translates of the standard theta function, one
@@ -19,6 +21,9 @@ This file: Cauchy-type bounds for all conjugates of theta jets and Schur jets. R
 come from weights; bounds for rows and boxes. Integrality and conjugate bounds for theta kernels of
 definite pairs; rational automorphy law. Point forms with prescribed residue datum: pairing, and
 theta descent as a kernel. Kernel as a vector, the free level, and one class sum at that level. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open NumberField.InfinitePlace RingHom ComplexConjugate Finset Fintype MatMul Matrix MeasureTheory

@@ -1,5 +1,7 @@
-import Lib.Analytic.Landau.PolarLandau
-import Lib.GaloisRep.Main.LocalEmbedding
+module
+
+public import Lib.Analytic.Landau.PolarLandau
+public import Lib.GaloisRep.Main.LocalEmbedding
 
 /-! Known result: the class number of an imaginary quadratic field of prime discriminant is odd. It
 is stated here as bijectivity of squaring on the class group, for primes congruent to 7 modulo 8.
@@ -10,6 +12,8 @@ Lib.CM.FormalGroup.FormalHeight).
 
 This file: A complex number bounded under all 2-adic identifications is algebraic. Odd class number
 for prime discriminant; ramified prime; zeta factorisation of the quadratic field. -/
+
+@[expose] public section
 
 
 /-- If a complex number x satisfies |ι(x)|₂ ≤ c, with one bound c, for every field isomorphism ι

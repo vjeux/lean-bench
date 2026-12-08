@@ -1,5 +1,7 @@
-import Lib.LocalGL.Iwahori.SortedExponents
-import Lib.Adelic.CuspForms.FormRepresentation
+module
+
+public import Lib.LocalGL.Iwahori.SortedExponents
+public import Lib.Adelic.CuspForms.FormRepresentation
 
 /-! Part of: Local-global compatibility at tame level, away from and at l (known result; see
 Lib.GaloisRep.LocalGlobal.LabelCompatibility).
@@ -12,6 +14,8 @@ result; see Lib.Adelic.CuspForms.Petersson).
 
 This file: Forms spherical off S; simultaneous diagonalisation of Hecke operators; levels off finite
 sets. Local component of a form: smooth, admissible, translates keep the Hecke eigensystem. -/
+
+@[expose] public section
 
 variable {E n : Type} [Field E] [CMType E] [Fintype n] {V : Space E n 1} {κ : Weight E}
   {w : FinPlace E} (hw : _ ≠ w)

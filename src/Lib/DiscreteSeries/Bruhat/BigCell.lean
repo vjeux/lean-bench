@@ -1,6 +1,8 @@
-import Lib.General.Measure.SubgroupIntegral
-import Lib.Adelic.Poincare.BesselSubgroup
-import Lib.General.Measure.Place
+module
+
+public import Lib.General.Measure.SubgroupIntegral
+public import Lib.Adelic.Poincare.BesselSubgroup
+public import Lib.General.Measure.Place
 
 /-! General lemmas of measure and integration (textbook or folklore).
 
@@ -11,6 +13,8 @@ This file: Product integrals, measurability, and L² bounds of integral operator
 products. The unipotent character written as a trace against a matrix. Heisenberg floors, their
 measures, quadric charts and convolution towers over an abstract place. Open Bruhat cell of a
 unitary group: existence from nonzero minors, and uniqueness. -/
+
+@[expose] public section
 
 noncomputable section
 

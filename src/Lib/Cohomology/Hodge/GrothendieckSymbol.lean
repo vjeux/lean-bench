@@ -1,4 +1,6 @@
-import Lib.Cohomology.Hodge.Kunneth
+module
+
+public import Lib.Cohomology.Hodge.Kunneth
 
 /-! Part of: Class of the diagonal and Künneth surjectivity in Hodge cohomology (Grothendieck
 symbols) (known result; see Lib.Cohomology.Hodge.FixedPointFormula).
@@ -8,6 +10,8 @@ result; see Lib.Cohomology.PointClass.GaloisRep).
 
 This file: Grothendieck symbols [dT/T]: definition, transformation law, multiplicativity, degree-one
 form. -/
+
+@[expose] public section
 
 noncomputable section
 

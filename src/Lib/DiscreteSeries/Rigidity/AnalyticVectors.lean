@@ -1,8 +1,12 @@
-import Lib.General.LinearAlgebra.ExpSurjective
-import Lib.DiscreteSeries.Rigidity.CasimirGrowth
+module
+
+public import Lib.General.LinearAlgebra.ExpSurjective
+public import Lib.DiscreteSeries.Rigidity.CasimirGrowth
 
 /-! Part of: Lowest K-type and Casimir value determine a discrete series coefficient; analytic
 vectors (known result; see Lib.DiscreteSeries.Rigidity.CasimirGrowth). -/
+
+@[expose] public section
 
 open Matrix InnerProductSpace Fintype Norms.L2Operator Real Int
 

@@ -1,4 +1,6 @@
-import Lib.Analytic.PolyaVinogradov.PolyaVinogradov
+module
+
+public import Lib.Analytic.PolyaVinogradov.PolyaVinogradov
 
 /-! Known result: the transformation formula and the Mellin transform of the theta series of a
 Dirichlet character. The transformation is proved only in absolute value, so no root number appears,
@@ -9,6 +11,8 @@ Montgomery–Vaughan ch. 10.
 
 This file: Gaussian theta series of a character: Poisson symmetry, Mellin transform is Gamma times
 L. -/
+
+@[expose] public section
 
 open Complex Filter HurwitzZeta MeasureTheory Real Set ZMod
 

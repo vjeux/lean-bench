@@ -1,5 +1,7 @@
-import Lib.Shimura.GoodReduction.PeakContraction
-import Lib.Shimura.ThetaModuli.FamilyFromPoints
+module
+
+public import Lib.Shimura.GoodReduction.PeakContraction
+public import Lib.Shimura.ThetaModuli.FamilyFromPoints
 
 /-! Known result: Good reduction of unitary PEL abelian varieties, in analytic form (no toric
 degeneration). Here a torus with polarisation prime to p is assumed to have arbitrarily expanding
@@ -11,6 +13,8 @@ multiplicative. Source: K.-W. Lan, Elevators for degenerations of PEL structures
 varieties (notes), Prop. 6.3, after Serre and Tate, Ann. of Math. 88 (1968).
 
 This file: Theta tori over good places have multiplicative sup norm; degree and level are units. -/
+
+@[expose] public section
 
 open NumberField IsLocalRing Valuation LinearMap Ideal IsPrime valuationSubring PeriodMap
 

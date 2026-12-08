@@ -1,9 +1,14 @@
-import New.Filling.LinkPairing
+module
+
+public import New.Filling.LinkPairing
 
 /-! Part of: Incoherent and degenerate pairs are negligible (see New.Filling.CrudeEnergy).
 
 This file: Frames with equal Gram block and congruent middle parts are lattice translates. Volume
 weight for the Schur test, dominated by a kernel with Hua-type integral bound. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 noncomputable section

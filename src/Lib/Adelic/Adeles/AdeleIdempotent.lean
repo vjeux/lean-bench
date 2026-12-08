@@ -1,9 +1,13 @@
-import Lib.Adelic.Adeles.AdeleTopology
+module
+
+public import Lib.Adelic.Adeles.AdeleTopology
 
 /-! Part of: Adeles of a number field: base change, discreteness and compact quotient, modulus
 (known result; see Lib.Adelic.Adeles.IdeleHilbert90).
 
 This file: Idempotents of sets of places, reduction maps, conjugation on integral finite adeles. -/
+
+@[expose] public section
 
 open NumberField RestrictedProduct Valued StarSubsemiring Ideal
 

@@ -1,10 +1,14 @@
-import Lib.General.LinearAlgebra.Base
+module
+
+public import Lib.General.LinearAlgebra.Base
 
 /-! Part of: Hilbert ramification theory for infinite Galois extensions; ideles and ideal classes
 (known result; see Lib.ClassField.Places.LocalFrobenius).
 
 This file: Profinite Galois groups, local fields, places, decomposition, inertia, Frobenius,
 cyclotomic character. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,10 +1,14 @@
-import Lib.DiscreteSeries.CuspKernel.CircleMean
-import New.RealPlace.FlatCharts
+module
+
+public import Lib.DiscreteSeries.CuspKernel.CircleMean
+public import New.RealPlace.FlatCharts
 
 /-! Part of: Tower method: pairings of kernels bounded floor by floor (see
 New.RealPlace.LocalTheorem).
 
 This file: Laws of floor kernels; pairing on one floor is integral of next floor's pairings. -/
+
+@[expose] public section
 
 namespace Level
 

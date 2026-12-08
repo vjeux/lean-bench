@@ -1,5 +1,7 @@
-import Lib.Weil.Unramified.SphericalHecke
-import Lib.Weil.Construction.PairDefs
+module
+
+public import Lib.Weil.Unramified.SphericalHecke
+public import Lib.Weil.Construction.PairDefs
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -8,6 +10,8 @@ subgroups.
 
 This file: Two-block matrices: inclusion matrices, block embedding of GL_r, block-triangular
 criteria. -/
+
+@[expose] public section
 
 open MatMul Matrix Set
 

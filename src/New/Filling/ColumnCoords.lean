@@ -1,9 +1,14 @@
-import New.Filling.PoincareSeries
+module
+
+public import New.Filling.PoincareSeries
 
 /-! Set-up for this proof: dictionaries between two encodings of the same objects.
 
 This file: Dictionary between adelic groups and frame coordinates; columns in orthonormal
 coordinates. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Equiv Grading Matrix

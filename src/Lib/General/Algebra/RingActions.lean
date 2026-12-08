@@ -1,9 +1,13 @@
-import Lib.General.LinearAlgebra.CommonEigenvectors
+module
+
+public import Lib.General.LinearAlgebra.CommonEigenvectors
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
 This file: Functoriality of adic completion; extending monoid actions to completions, localisations,
 Witt vectors. -/
+
+@[expose] public section
 
 noncomputable section
 

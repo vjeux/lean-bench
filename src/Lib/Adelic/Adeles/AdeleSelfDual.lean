@@ -1,9 +1,13 @@
-import Lib.Adelic.Adeles.AdditiveCharBasic
+module
+
+public import Lib.Adelic.Adeles.AdditiveCharBasic
 
 /-! Part of: Self-duality of a number field in its adeles; strong approximation; Poisson inequality
 (known result; see Lib.Adelic.Adeles.OneSidedPoisson).
 
 This file: Rational scalars and matrices are their own annihilators in the adeles. -/
+
+@[expose] public section
 
 open NumberField Matrix Circle
 

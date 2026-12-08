@@ -1,4 +1,6 @@
-import Lib.Cohomology.Etale.Functoriality
+module
+
+public import Lib.Cohomology.Etale.Functoriality
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
@@ -8,6 +10,8 @@ Part of: Half of the holomorphic Lefschetz (Woods Hole) formula for h-forms and 
 This file: Functor of points on k-algebras; module-valued coefficient functors with scalar action.
 Global functions on the projective line are constants (polynomials in X and 1/X). Points, tangent
 polynomial at a coincidence, null local terms, congruence relation, Galois coverings. -/
+
+@[expose] public section
 
 open AlgebraicGeometry CategoryTheory Polynomial LaurentPolynomial CommAlgCat TrivSqZeroExt Module
 variable {k} [CommRing.{0} k] {C} [Category.{0,1} C] (F : C ⥤ ModuleCat k)

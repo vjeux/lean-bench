@@ -1,4 +1,6 @@
-import Lib.GLn.SchurModule.Interlacing
+module
+
+public import Lib.GLn.SchurModule.Interlacing
 
 /-! Known result: Standard basis theorem for Schur (dual Weyl) modules over any ring, with
 character. The module here consists of the polynomials on matrices semi-invariant under a triangular
@@ -8,6 +10,8 @@ Concini, Eisenbud, Procesi, Young diagrams and determinantal varieties, Invent. 
 Akin, Buchsbaum, Weyman, Schur functors and Schur complexes, Adv. Math. 44 (1982), II.2.16, II.4.11.
 
 This file: Products of minors form a basis over every ring, with character identity. -/
+
+@[expose] public section
 
 open MvPolynomial Finset MonomialOrder Submodule Finsupp Nat
 attribute [local simp] zero_lt_iff single_apply sub_mem sum_smul_mem

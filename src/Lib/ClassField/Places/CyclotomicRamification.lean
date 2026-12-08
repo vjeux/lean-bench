@@ -1,11 +1,15 @@
-import Lib.ClassField.Places.FrobeniusOnRoots
-import Lib.ClassField.Places.TameInertia
+module
+
+public import Lib.ClassField.Places.FrobeniusOnRoots
+public import Lib.ClassField.Places.TameInertia
 
 /-! Part of: Hilbert ramification theory for infinite Galois extensions; ideles and ideal classes
 (known result; see Lib.ClassField.Places.LocalFrobenius).
 
 This file: Cyclotomic p-power tower of Q_p is totally ramified; inertia hits each cyclotomic
 value. -/
+
+@[expose] public section
 
 variable {p} [ThePrime p] (a : ℕ)
 

@@ -1,9 +1,13 @@
-import Lib.PadicHodge.TateSen.DeRhamFiltration
+module
+
+public import Lib.PadicHodge.TateSen.DeRhamFiltration
 
 /-! Part of: Fontaine's period rings and the fundamental exact sequence (known result; see
 Lib.PadicHodge.PeriodRings.BdR).
 
 This file: Kernel of the fundamental exact sequence for B_max; pole bound by powers of μ. -/
+
+@[expose] public section
 
 
 open Algebra IsScalarTower IsLocalization.Away algebraMap Function

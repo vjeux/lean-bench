@@ -1,4 +1,6 @@
-import Lib.General.LinearAlgebra.ColumnLattices
+module
+
+public import Lib.General.LinearAlgebra.ColumnLattices
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -9,6 +11,8 @@ This file: Left invertible and primitive matrices, hermitian symmetry, quasi-ref
 normal form over valuation-like pairs of rings; primitive bases of flags. Witt's extension theorem
 for hermitian forms over a field, by quasi-reflections. Action of the unipotent subgroups on the
 frame; transformation of the Gram matrix. -/
+
+@[expose] public section
 
 section
 

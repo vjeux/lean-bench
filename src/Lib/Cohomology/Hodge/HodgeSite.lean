@@ -1,4 +1,6 @@
-import Lib.General.Geometry.EtaleCharts
+module
+
+public import Lib.General.Geometry.EtaleCharts
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
@@ -7,6 +9,8 @@ Part of: Class of the diagonal and Künneth surjectivity in Hodge cohomology (Gr
 
 This file: Ext classes of cocycles of functors; connecting classes commute up to sign. Hodge
 cohomology as Ext on pairs (algebra, free module); scaling, base change, charts. -/
+
+@[expose] public section
 
 open Function Pi AddCommGrpCat CategoryTheory ExteriorAlgebra IsLocalization LinearMap TotalH Limits
   ShortComplex

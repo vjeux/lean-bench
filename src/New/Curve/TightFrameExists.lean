@@ -1,9 +1,13 @@
-import New.Curve.PeriodDefs
+module
+
+public import New.Curve.PeriodDefs
 
 /-! Part of: Tight frames and an integral standard theta function (see New.Curve.FrameSections).
 
 This file: For each prime p, tight frames of every large length with a vector v such that every
 s₁·conj τ(v) is a p-adic unit, s₁ = `Parameters.periodFactor`. -/
+
+@[expose] public section
 
 open ComplexConjugate Finset Ideal NeZero Polynomial ZMod
 

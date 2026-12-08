@@ -1,10 +1,14 @@
-import New.Lift.ExponentLattices
+module
+
+public import New.Lift.ExponentLattices
 
 /-! Part of: Cokernel bounds and vanishing cup products for Kisin modules (see New.Lift.LongGap).
 
 This file: Galois operators (g-1)/zτ deepen Kisin module elements at explicit cost in p. Exponent
 lattices: Frobenius shift, standard exponents give Frobenius pullbacks, exponents add under
 pairings. -/
+
+@[expose] public section
 
 noncomputable section
 

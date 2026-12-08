@@ -1,9 +1,13 @@
-import Lib.PadicComparison.HodgeTate.GaloisTwist
+module
+
+public import Lib.PadicComparison.HodgeTate.GaloisTwist
 
 /-! Part of: Hodge–Tate map from Hodge cohomology to p-adic étale cohomology (known result; see
 Lib.PadicComparison.HodgeTate.HodgeTateVectors).
 
 This file: Galois acts on Hodge–Tate images of degree h through a cyclotomic power. -/
+
+@[expose] public section
 
 
 open CategoryTheory Functor TotalH HodgeTatePair

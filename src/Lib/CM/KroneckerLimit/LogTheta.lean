@@ -1,5 +1,7 @@
-import Lib.ClassField.Places.UnramifiedCharacters
-import Lib.CM.LocalHeight.IsogenyIntegrality
+module
+
+public import Lib.ClassField.Places.UnramifiedCharacters
+public import Lib.CM.LocalHeight.IsogenyIntegrality
 
 /-! Known result: Kronecker's first limit formula. It is stated here with the discriminant, as a
 real limit from the right for any lattice. Rows are compared with integrals by the mean value
@@ -13,6 +15,8 @@ Part of: Local heights and Tate's trick; integrality of CM theta functions and t
 This file: Kronecker's first limit formula for any lattice, as a one-sided real limit. Teichmüller
 roots of unity with their norms are p-adic limits from quadratic integers. Logarithm of theta:
 second derivative, integrality of constant and of limit dilation quotients. -/
+
+@[expose] public section
 
 open Complex Set ComplexConjugate Equiv Function IsLocalRing QuadField ModularForm NumberField
   PadicInt PowerSeries Real intervalIntegral Periodic WithPiTopology

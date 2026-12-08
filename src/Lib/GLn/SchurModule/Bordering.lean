@@ -1,4 +1,6 @@
-import Lib.GLn.SchurModule.Nabla
+module
+
+public import Lib.GLn.SchurModule.Nabla
 
 /-! Part of: Standard basis theorem for Schur (dual Weyl) modules over any ring, with character
 (known result; see Lib.GLn.SchurModule.MinorBasis).
@@ -7,6 +9,8 @@ Part of: Weyl character and dimension formulas for U(n) and products of unitary 
 result; see Lib.DiscreteSeries.Character.KTypeMultiplicity).
 
 This file: Leading terms in one row, bordering of minors, recursion for alternants. -/
+
+@[expose] public section
 
 noncomputable section
 

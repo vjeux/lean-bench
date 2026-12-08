@@ -1,9 +1,13 @@
-import Lib.LocalGL.Green.LabelIdempotents
+module
+
+public import Lib.LocalGL.Green.LabelIdempotents
 
 /-! General lemmas of group theory (textbook or folklore).
 
 This file: Central projections of a group algebra act as orthogonal projections; convolution
 contracts. -/
+
+@[expose] public section
 
 variable {G V} [Group G] [Fintype G] [NormedAddCommGroup V] [InnerProductSpace ℂ V]
   {e : MonoidAlgebra ℂ G}

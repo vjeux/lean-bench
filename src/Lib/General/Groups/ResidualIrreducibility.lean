@@ -1,9 +1,13 @@
-import Lib.General.NumberTheory.Valuation
+module
+
+public import Lib.General.NumberTheory.Valuation
 
 /-! General lemmas of group theory (textbook or folklore).
 
 This file: Tame pair with residually distinct conjugate eigenvalues spans all matrices of a
 lattice. -/
+
+@[expose] public section
 
 open Matrix IsLocalRing Fintype Module Submodule Set End
 

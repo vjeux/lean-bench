@@ -1,9 +1,13 @@
-import Lib.DiscreteSeries.Theta.FischerDecomposition
+module
+
+public import Lib.DiscreteSeries.Theta.FischerDecomposition
 
 /-! Part of: Theta correspondence of discrete series for real unitary dual pairs; joint harmonics
 (known result; see Lib.DiscreteSeries.Theta.LocalThetaCorrespondence).
 
 This file: Weights of matched parameters; uniqueness up to scalar of the joint harmonic. -/
+
+@[expose] public section
 
 open Fintype (card)
 

@@ -1,9 +1,13 @@
-import Lib.General.LinearAlgebra.Base
+module
+
+public import Lib.General.LinearAlgebra.Base
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
 This file: Line bundles as cocycles of functions on ring-valued points; sections, frames. Dense
 complex points, reduced closure, lifting maps into closed subschemes. -/
+
+@[expose] public section
 
 open AlgebraicGeometry CategoryTheory IsLocalRing RingHom Spec Scheme.IdealSheafData
 

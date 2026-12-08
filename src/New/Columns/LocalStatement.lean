@@ -1,5 +1,7 @@
-import New.Columns.SizeEstimates
-import New.Columns.MarkedPrimeType
+module
+
+public import New.Columns.SizeEstimates
+public import New.Columns.MarkedPrimeType
 
 /-! Scaled Hecke operators repair divisibility at inert primes pairing tops. Each lift may lose
 divisibility at an inert prime p pairing two tops, but outside a sparse set of p the chain regains
@@ -30,6 +32,8 @@ Minkowski, Mahler, short lattice bases (geometry of numbers).
 This file: Scaled Hecke operator passes the chain; divisibility on its image at non-split primes.
 Explicit bound for all conjugates of the untwisted chain of lifts. Chain of lifts is divisible by
 predicted p-power on a submodule of small index. -/
+
+@[expose] public section
 
 open Polynomial Finset Gf Kernel Module Parameters Real Submodule
 

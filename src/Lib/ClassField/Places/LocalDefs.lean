@@ -1,5 +1,7 @@
-import Lib.ClassField.GaloisCohomology.CyclicClass
-import Lib.General.Analysis.OstrowskiTaussky
+module
+
+public import Lib.ClassField.GaloisCohomology.CyclicClass
+public import Lib.General.Analysis.OstrowskiTaussky
 
 /-! Part of: Hilbert ramification theory for infinite Galois extensions; ideles and ideal classes
 (known result; see Lib.ClassField.Places.LocalFrobenius).
@@ -12,6 +14,8 @@ Part of: Galois cohomology in degrees ≤ 2: Shapiro, Hilbert 90, Kummer, symbol
 
 This file: Definitions: uniformiser, order, cyclotomic character, local invariant, local Artin map,
 chosen place. -/
+
+@[expose] public section
 
 noncomputable section
 

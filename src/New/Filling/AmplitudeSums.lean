@@ -1,10 +1,14 @@
-import New.Filling.UnipotentCovolume
+module
+
+public import New.Filling.UnipotentCovolume
 
 /-! Part of: Second moment of the Poincaré series with constant one (see New.Filling.Moments).
 
 Part of: Incoherent and degenerate pairs are negligible (see New.Filling.CrudeEnergy).
 
 This file: Blocks of the unfolded moment: convergence, cut, weight change, moves, identity term. -/
+
+@[expose] public section
 
 open NumberField MeasureTheory Measure Complex ENNReal Classical Finset Fintype
 

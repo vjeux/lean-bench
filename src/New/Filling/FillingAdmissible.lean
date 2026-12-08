@@ -1,9 +1,13 @@
-import New.Filling.GlobalToLocal
-import New.Filling.DegreeBounds
+module
+
+public import New.Filling.GlobalToLocal
+public import New.Filling.DegreeBounds
 
 /-! Set-up for this proof: size bookkeeping for the data of this proof.
 
 This file: Index and class counts of columns; the filling data are admissible. -/
+
+@[expose] public section
 
 namespace Data
 

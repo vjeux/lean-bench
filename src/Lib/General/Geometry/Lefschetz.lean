@@ -1,6 +1,8 @@
-import Lib.Shimura.Deformation.DrinfeldLifting
-import Lib.General.Geometry.SmoothnessCriterion
-import Lib.Shimura.TraceFormula.MarkedEqDefinite
+module
+
+public import Lib.Shimura.Deformation.DrinfeldLifting
+public import Lib.General.Geometry.SmoothnessCriterion
+public import Lib.Shimura.TraceFormula.MarkedEqDefinite
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
@@ -10,6 +12,8 @@ Part of: Transfer of eigensystems between inner forms of a unitary group differi
 This file: Reduced closures of points; free finite group actions are étale; Galois covers
 generically smooth. Lefschetz local terms of Hecke correspondences rewritten as a sum over marked
 pairs. -/
+
+@[expose] public section
 
 noncomputable section
 

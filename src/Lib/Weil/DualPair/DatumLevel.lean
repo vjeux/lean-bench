@@ -1,10 +1,14 @@
-import Lib.General.LinearAlgebra.BlockMatrices
-import Lib.Weil.DualPair.PairReal
+module
+
+public import Lib.General.LinearAlgebra.BlockMatrices
+public import Lib.Weil.DualPair.PairReal
 
 /-! Part of: Theta kernels of unitary dual pairs: functoriality, seesaw, growth, rapid decay (known
 result; see Lib.Weil.DualPair.KernelDecay).
 
 This file: Finite vectors of the Weil representation are fixed by open subgroups. -/
+
+@[expose] public section
 
 /-- Every f in the finite part of the data space of Hom(S,T) is fixed, under the representation
 `pairWeil` with characters a, b, by K × K' for some open subgroups K, K' of the two finite

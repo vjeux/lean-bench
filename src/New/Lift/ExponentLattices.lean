@@ -1,4 +1,6 @@
-import Lib.PadicHodge.WachGamma.GaloisOnFrames
+module
+
+public import Lib.PadicHodge.WachGamma.GaloisOnFrames
 
 /-! Part of: Cokernel bounds and vanishing cup products for Kisin modules (see New.Lift.LongGap).
 
@@ -6,6 +8,8 @@ Part of: Kisin lattice (Breuil–Kisin module) of a crystalline lattice (known r
 Lib.PadicHodge.WachKisin.PeriodMatrixFrame).
 
 This file: Lattices with prescribed exponents at each E_a, cost of Galois steps, retraction API. -/
+
+@[expose] public section
 
 noncomputable section
 

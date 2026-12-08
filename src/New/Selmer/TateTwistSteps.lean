@@ -1,11 +1,15 @@
-import New.Selmer.CrystallineRank
-import New.Selmer.RibetFirstOrder
-import New.Selmer.TiltingLemma
+module
+
+public import New.Selmer.CrystallineRank
+public import New.Selmer.RibetFirstOrder
+public import New.Selmer.TiltingLemma
 
 /-! Part of: Ribet's method with congruent blocks and tied auxiliary primes (see
 New.Selmer.RibetElement).
 
 This file: Cocycles in a Tate twist cost only local loss and odd classes. -/
+
+@[expose] public section
 
 
 open LinearMap Module Finset

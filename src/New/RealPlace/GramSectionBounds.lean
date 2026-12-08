@@ -1,11 +1,15 @@
-import Lib.General.Analysis.HolomorphicIntegral
-import New.RealPlace.FrameNorm
+module
+
+public import Lib.General.Analysis.HolomorphicIntegral
+public import New.RealPlace.FrameNorm
 
 /-! Part of: Real-place Bessel integrals: band limits, energy and open-cell bound (see
 New.Filling.FillingData).
 
 This file: Definition of open-cell section, its domain, differentiability, norm and derivative
 bounds. -/
+
+@[expose] public section
 
 noncomputable section
 

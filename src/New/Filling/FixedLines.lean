@@ -1,9 +1,13 @@
-import New.Filling.GlobalToLocal
+module
+
+public import New.Filling.GlobalToLocal
 
 /-! Part of: Phase sums are sharply dominated by local Bessel kernels (see New.Filling.Moments).
 
 This file: A group Z between K(g) and K for which `Level.floorZeroForm` Z, divided by the measure of
 Z, is smaller than for K by b^(6|κ|) for each given place above q₀ where a frame vector is fixed. -/
+
+@[expose] public section
 
 open Pi Subgroup Classical ENNReal Finset Fintype Matrix MeasureTheory IntegralPlace
 

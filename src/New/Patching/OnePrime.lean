@@ -1,10 +1,14 @@
-import Lib.LocalGL.Iwahori.HeckeOnLineStabiliser
+module
+
+public import Lib.LocalGL.Iwahori.HeckeOnLineStabiliser
 
 /-! Part of: Deformed trace at one auxiliary level bounds the denominator (see
 New.Patching.OnePrimeTie).
 
 This file: Transfer to finite GL_n of a line-stabiliser character factors through the determinant.
 First-order deformation of the trace at one prime via logarithm and transfer, abstract ring form. -/
+
+@[expose] public section
 
 open Nat Valued Finset IsLocalRing Units Matrix Pi GeneralLinearGroup SpecialLinearGroup
 

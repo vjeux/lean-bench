@@ -1,5 +1,7 @@
-import Lib.General.Groups.RatModInt
-import Lib.ClassField.Places.ProfiniteGalois
+module
+
+public import Lib.General.Groups.RatModInt
+public import Lib.ClassField.Places.ProfiniteGalois
 
 /-! Part of: Galois cohomology in degrees ≤ 2: Shapiro, Hilbert 90, Kummer, symbols, Herbrand
 quotient (known result; see Lib.ClassField.GaloisCohomology.CyclicNorm).
@@ -12,6 +14,8 @@ Discrete modules with continuous action, restriction, exact sequences, functions
 Counting in exact sequences; left exactness of continuous 1-cocycles. Trivialised cocycles:
 extension from orbit representatives, corestriction, submultiplicative count in exact sequences.
 Additive notation for the multiplicative group of the algebraic closure. -/
+
+@[expose] public section
 
 open Quotient AddMonoidHom AddSubgroup Classical Function MulAction QZ ZMod
 

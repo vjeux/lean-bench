@@ -1,11 +1,16 @@
-import New.Seesaw.AdmissibleEvaluation
-import New.Seesaw.PairTensorData
+module
+
+public import New.Seesaw.AdmissibleEvaluation
+public import New.Seesaw.PairTensorData
 
 /-! Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheorem).
 
 This file: Constant terms of the chain's finite data are admissible sums with controlled
 denominators. An invariant admissible combination yields a good datum computing the definite
 chain. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Finset Ideal Matrix Modulus Space TensorProduct TensorChain Weil

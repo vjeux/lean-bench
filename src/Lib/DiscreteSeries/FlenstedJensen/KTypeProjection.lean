@@ -1,4 +1,6 @@
-import Lib.DiscreteSeries.FlenstedJensen.PsiBasic
+module
+
+public import Lib.DiscreteSeries.FlenstedJensen.PsiBasic
 
 /-! Known result: Flensted-Jensen's function, the coefficient of the lowest K-type of a discrete
 series. It is treated for U(p,q) and parameters with a gap, with the integrand written by principal
@@ -9,6 +11,8 @@ representations, Compositio Math. 143 (2007), Thm 1.1 (arXiv math/0403440); A. K
 Theory of Semisimple Groups (1986), ch. IX.
 
 This file: Lowest K-type occurs once; K-types outside the cone above it do not occur. -/
+
+@[expose] public section
 
 open Matrix MeasureTheory ComplexConjugate Norms.L2Operator ComplexOrder
 attribute [local simp] diagTorus Pi.star_def ne_of_gt weightMinors_unitary_inv

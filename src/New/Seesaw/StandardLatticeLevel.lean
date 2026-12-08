@@ -1,10 +1,14 @@
-import New.Seesaw.EqualLinesOrbit
-import New.Filling.LatticeChart
+module
+
+public import New.Seesaw.EqualLinesOrbit
+public import New.Filling.LatticeChart
 
 /-! Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheorem).
 
 This file: Under `Grading.SpansLattice`, the inclusion U(X) → U(V) maps a congruence
 subgroup mod π into `Kf`; base case of the support bound. -/
+
+@[expose] public section
 
 
 open Filling Matrix Space

@@ -1,10 +1,14 @@
-import Lib.Shimura.Uniformisation.Frames
-import Lib.Weil.Unramified.SphericalHecke
+module
+
+public import Lib.Shimura.Uniformisation.Frames
+public import Lib.Weil.Unramified.SphericalHecke
 
 /-! Part of: Hecke algebra of a pair and its action by correspondences on the base of a tower (known
 result; see Lib.Shimura.HeckeTower.WildType).
 
 This file: spans in the group ring k[G]; elements sending K-fixed vectors to eigenvectors. -/
+
+@[expose] public section
 
 noncomputable section
 

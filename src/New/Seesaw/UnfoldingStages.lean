@@ -1,12 +1,16 @@
-import New.Columns.TwistedHeckeType
-import New.Seesaw.StandardLatticeLevel
-import New.Trace.LabelRigidity
-import New.Filling.FillingAdmissible
-import New.Seesaw.LinesStep
+module
+
+public import New.Columns.TwistedHeckeType
+public import New.Seesaw.StandardLatticeLevel
+public import New.Trace.LabelRigidity
+public import New.Filling.FillingAdmissible
+public import New.Seesaw.LinesStep
 
 /-! Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheorem).
 
 This file: Function left after k unfoldings: coefficient of the definite chain; its support. -/
+
+@[expose] public section
 
 namespace Data
 

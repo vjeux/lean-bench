@@ -1,4 +1,6 @@
-import Lib.Shimura.GoodReduction.HermitianAction
+module
+
+public import Lib.Shimura.GoodReduction.HermitianAction
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
@@ -6,6 +8,8 @@ Part of: Good reduction of unitary PEL abelian varieties, in analytic form (no t
 (known result; see Lib.Shimura.GoodReduction.ArcReduction).
 
 This file: Mean of the theta kernel as Gauss sum times Gaussian integral; real fourth power. -/
+
+@[expose] public section
 
 namespace IsHermitianAction
 

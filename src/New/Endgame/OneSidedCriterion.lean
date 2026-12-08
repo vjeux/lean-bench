@@ -1,5 +1,7 @@
-import New.Endgame.PrimeError
-import Lib.Analytic.QuadraticTwist.ZeroFreeTwist
+module
+
+public import New.Endgame.PrimeError
+public import Lib.Analytic.QuadraticTwist.ZeroFreeTwist
 
 /-! A good second scale in every long window. If E and E' are O(e^v) and their transforms
 ∫E(v)e^((1−s)v)dv continue with no pole in Re s ≥ 1, then for large t and any X in [0, e^t] some u
@@ -17,6 +19,8 @@ variants of Chebyshev's conjecture, arXiv 2411.07436, 2024; Montgomery–Vaughan
 Number Theory I, §15.1–15.2, 2007; Landau, Über einen Satz von Tschebyschef, 1905.
 
 This file: One-sided bound gives a zero-free half-plane; small value in every long window. -/
+
+@[expose] public section
 
 open Complex Filter Nat Real Set MeasureTheory Topology
 

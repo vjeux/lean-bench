@@ -1,12 +1,16 @@
-import Lib.General.Measure.SubgroupIntegral
-import Lib.Adelic.Adeles.AdditiveCharDefs
-import Lib.General.LinearAlgebra.ValuedMatrix
+module
+
+public import Lib.General.Measure.SubgroupIntegral
+public import Lib.Adelic.Adeles.AdditiveCharDefs
+public import Lib.General.LinearAlgebra.ValuedMatrix
 
 /-! Part of: Adelic points of unitary groups, levels and Haar measures (known result; see
 Lib.Adelic.Reduction.MinkowskiSecond).
 
 This file: Adelic unitary groups, split places, compact levels, framed hermitian spaces, lattices,
 masses. -/
+
+@[expose] public section
 
 noncomputable section
 

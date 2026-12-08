@@ -1,5 +1,7 @@
-import Lib.Cohomology.Etale.ConnectedComponents
-import Lib.Cohomology.Hodge.HodgeSite
+module
+
+public import Lib.Cohomology.Etale.ConnectedComponents
+public import Lib.Cohomology.Hodge.HodgeSite
 
 /-! Known result: Cup product with a degree-two class and closed supports, for mod-ℓ cohomology as
 Ext. Only the formal set-up is given here, for Ext on test rings, namely ℓ-torsion coefficient
@@ -20,6 +22,9 @@ This file: A degree-two Ext class between flat functors tensors naturally with e
 Leray–Hirsch map on Ext groups: degree truncation, long exact ladders, local to global. Coefficient
 theories on test rings, closed supports, pushforward from zero loci, slices. Semilinear contraction
 on exterior algebras and its derivation rule. -/
+
+@[expose] public section
+
 seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
   CategoryTheory.Abelian.Ext.comp CategoryTheory.Abelian.Ext.mk₀ CategoryTheory.Abelian.Ext.homEquiv
   CategoryTheory.Abelian.Ext.mapExactFunctor

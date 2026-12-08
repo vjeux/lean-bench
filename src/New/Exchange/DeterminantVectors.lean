@@ -1,4 +1,6 @@
-import Lib.Weil.MixedModel.EquivariantCoefficients
+module
+
+public import Lib.Weil.MixedModel.EquivariantCoefficients
 
 /-! Part of: Exchange theorem for theta integrals of complementary rank (see
 New.Exchange.ExchangeTheorem).
@@ -8,6 +10,9 @@ Part of: Schrödinger and mixed models of the Weil representation; action of par
 
 This file: Determinant vectors in Fock space are cone integrals of determinant vectors one floor
 up. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 noncomputable section

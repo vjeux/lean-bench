@@ -1,10 +1,14 @@
-import Lib.DiscreteSeries.CuspKernel.SchurOrthogonality
+module
+
+public import Lib.DiscreteSeries.CuspKernel.SchurOrthogonality
 
 /-! Part of: Flensted-Jensen's function: coefficient of the lowest K-type of a discrete series
 (known result; see Lib.DiscreteSeries.FlenstedJensen.KTypeProjection).
 
 This file: Explicit Lipschitz bound for the coefficient; crude bound for degree times tail
 integrals. -/
+
+@[expose] public section
 
 open Fintype GlModule MatMul MeasureTheory Ring U Matrix.Norms.L2Operator
 

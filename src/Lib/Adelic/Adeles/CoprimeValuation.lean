@@ -1,10 +1,14 @@
-import Lib.General.LinearAlgebra.Base
+module
+
+public import Lib.General.LinearAlgebra.Base
 
 /-! Part of: Adeles of a number field: base change, discreteness and compact quotient, modulus
 (known result; see Lib.Adelic.Adeles.IdeleHilbert90).
 
 This file: Places, completions, adeles, integral adeles, maps under field embeddings, CM
 conjugation. -/
+
+@[expose] public section
 
 noncomputable section
 

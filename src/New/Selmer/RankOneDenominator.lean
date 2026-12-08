@@ -1,10 +1,14 @@
-import New.Selmer.LevelPlacesChosen
+module
+
+public import New.Selmer.LevelPlacesChosen
 
 /-! Set-up for this proof: general results applied to the objects of this proof.
 
 Part of: A twist with few congruences for each prime (see New.Selmer.FitTwistsExist).
 
 This file: Rank-one denominator bound for test forms by averaging over classes of U(1). -/
+
+@[expose] public section
 
 variable {P} {D : Data P} {n} [Fintype n] (Y : LValueData D.E n) (z)
 

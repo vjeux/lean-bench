@@ -1,6 +1,10 @@
-import Lib.General.Algebra.CechDescent
+module
+
+public import Lib.General.Algebra.CechDescent
 
 /-! General lemmas of commutative and general algebra (textbook or folklore). -/
+
+@[expose] public section
 
 open CategoryTheory Abelian.Ext Function Comparison LongExactSeq ShortComplex
 

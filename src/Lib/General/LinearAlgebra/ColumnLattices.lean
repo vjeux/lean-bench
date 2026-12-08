@@ -1,5 +1,7 @@
-import Lib.General.LinearAlgebra.AdelicRingDefs
-import Lib.Adelic.Hecke.HeckeBasic
+module
+
+public import Lib.General.LinearAlgebra.AdelicRingDefs
+public import Lib.Adelic.Hecke.HeckeBasic
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -15,6 +17,8 @@ This file: Smith normal form over rings that are valuation rings up to idempoten
 unimodular matrices, congruence subgroups of unitary groups: basic lemmas. Inverse transpose,
 adjoints of spherical Hecke operators, commutativity by Gelfand's trick. Basic facts on integral
 lattices, column spans and generalised index over a subring. -/
+
+@[expose] public section
 
 open Matrix Submodule Fintype GeneralLinearGroup
 

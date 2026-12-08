@@ -1,5 +1,7 @@
-import Lib.General.Algebra.TangentNakayama
-import Lib.Cohomology.Hodge.WitnessCocycles
+module
+
+public import Lib.General.Algebra.TangentNakayama
+public import Lib.Cohomology.Hodge.WitnessCocycles
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
@@ -9,6 +11,8 @@ result; see Lib.Cohomology.Etale.ContinuityAtlas).
 This file: Long exact sequences of abelian groups, their morphisms and the shift. Long exact Ext
 sequences, four and five lemmas for ladders. Dévissage for maps of delta-functors; Čech descent of
 bijectivity, step by step. -/
+
+@[expose] public section
 
 /-- A long exact sequence 0 → A 0 → B 0 → C 0 → A 1 → … -/
 structure LongExactSeq.{u} where

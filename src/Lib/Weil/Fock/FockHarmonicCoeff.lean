@@ -1,7 +1,9 @@
-import Lib.GLn.SchurModule.Nabla
-import Lib.DiscreteSeries.CuspKernel.CircleMean
-import Lib.DiscreteSeries.Theta.OscillatorDefs
-import Lib.Weil.Fock.MixedFockModel
+module
+
+public import Lib.GLn.SchurModule.Nabla
+public import Lib.DiscreteSeries.CuspKernel.CircleMean
+public import Lib.DiscreteSeries.Theta.OscillatorDefs
+public import Lib.Weil.Fock.MixedFockModel
 
 /-! Part of: Bargmann–Fock model of the harmonic (oscillator) representation of U(p,q) (known
 result; see Lib.Weil.Fock.OscillatorPair).
@@ -9,6 +11,8 @@ result; see Lib.Weil.Fock.OscillatorPair).
 This file: Functional bounded by its small-shift differences decays as any power of the shift. Fock
 inner product equals Fischer product; polynomials dense; intertwining relations for coefficients.
 Matrix coefficients of the oscillator representation between harmonic polynomials. -/
+
+@[expose] public section
 
 open Complex ComplexConjugate Finset Matrix MvPolynomial Sgn Heisenberg.IsVacuum
 

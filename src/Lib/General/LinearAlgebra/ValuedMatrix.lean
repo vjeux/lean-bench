@@ -1,10 +1,14 @@
-import Lib.General.Groups.ValuationPair
+module
+
+public import Lib.General.Groups.ValuationPair
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
 This file: Polynomials in matrices: adjoints, base change, invertibility, characteristic polynomial
 divisibility. Diagonalisation with simple roots; Sylvester's law of inertia. Valuation bounds for
 matrix products; GL_n(O) as integral entries with unit determinant. -/
+
+@[expose] public section
 
 open Finset Algebra ComplexOrder Equiv MatMul Matrix Polynomial Sgn Valued WithZero Module.End
 

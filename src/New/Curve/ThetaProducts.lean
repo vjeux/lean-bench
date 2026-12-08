@@ -1,10 +1,14 @@
-import New.Curve.FormalParameter
-import New.Curve.PeriodDefs
+module
+
+public import New.Curve.FormalParameter
+public import New.Curve.PeriodDefs
 
 /-! Part of: Normal form of theta series at non-split primes (see New.Curve.FormalParameter).
 
 This file: Theta products along tight frames: integral up to one exponential coupling partner
 places. -/
+
+@[expose] public section
 
 open MvPowerSeries Finset ComplexConjugate LinearTopology NumberField IsLocalRing CharP
 

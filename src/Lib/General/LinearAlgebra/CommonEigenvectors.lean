@@ -1,4 +1,6 @@
-import Lib.General.LinearAlgebra.SubmersionZero
+module
+
+public import Lib.General.LinearAlgebra.SubmersionZero
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -9,6 +11,8 @@ embeddings of a countable ring extend to field isomorphism with C. Embeddings of
 into C extend to fields of continuum size. Semisimplicity by trace form, free integers, minors
 criterion for linear dependence. Common eigenvectors and eigencharacters of commuting operators;
 sorting by adjacent swaps. -/
+
+@[expose] public section
 
 open Module Cardinal Finsupp IsAlgClosed LieModule LieSubalgebra LinearMap Matrix Submodule
   Module.Basis

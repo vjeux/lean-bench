@@ -1,9 +1,14 @@
-import Lib.Cohomology.Hodge.FixedPointFormula
+module
+
+public import Lib.Cohomology.Hodge.FixedPointFormula
 
 /-! Part of: Hodge–Tate images of point classes are non-zero and detect degrees of zero-cycles
 (known result; see Lib.Cohomology.PointClass.GaloisRep).
 
 This file: Hodge class of a point of a product is the product of point classes. -/
+
+@[expose] public section
+
 seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
   CategoryTheory.Abelian.Ext.comp CategoryTheory.Abelian.Ext.mk₀ CategoryTheory.Abelian.Ext.homEquiv
   CategoryTheory.Abelian.Ext.mapExactFunctor

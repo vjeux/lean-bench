@@ -1,5 +1,7 @@
-import Lib.LocalGL.Iwahori.IwahoriConjugation
-import Lib.GaloisRep.Main.HeckeOperatorOfFunction
+module
+
+public import Lib.LocalGL.Iwahori.IwahoriConjugation
+public import Lib.GaloisRep.Main.HeckeOperatorOfFunction
 
 /-! Part of: Exponents, U-operators and spherical vectors at pro-p Iwahori level; conjugacy in I t I
 (known result; see Lib.LocalGL.Tadic.ChainLemma).
@@ -7,6 +9,8 @@ import Lib.GaloisRep.Main.HeckeOperatorOfFunction
 This file: Conjugation of parahorics by monomial matrices; quadratic relation of the Iwahori Hecke
 algebra. Some strictly dominant U-operator is injective; values of exponents on monomial
 translates. -/
+
+@[expose] public section
 
 open Finset Equiv Fint Function IsLocalRing Matrix OrderDual Units Valued WithZero
 

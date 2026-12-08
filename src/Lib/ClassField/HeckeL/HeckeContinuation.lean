@@ -1,7 +1,9 @@
-import Lib.General.Analysis.HolomorphicIntegral
-import Lib.ClassField.Places.AdeleNorm
-import Lib.ClassField.HeckeL.IdelicThetaSum
-import Lib.Adelic.Adeles.MatrixApprox
+module
+
+public import Lib.General.Analysis.HolomorphicIntegral
+public import Lib.ClassField.Places.AdeleNorm
+public import Lib.ClassField.HeckeL.IdelicThetaSum
+public import Lib.Adelic.Adeles.MatrixApprox
 
 /-! Known result: Euler product, continuation to s = 1, non-vanishing and prime densities for Hecke
 L-functions. Only real s is treated, and a non-trivial character of integral angular type is
@@ -14,6 +16,8 @@ Hecke's zeta-functions, 1950, in Cassels–Fröhlich ch. XV, §4.4–4.5; J. Mil
 Riemann zeta-function, §2.11.
 
 This file: Hecke's theorem: L-function of a nontrivial Hecke character is analytic at 1. -/
+
+@[expose] public section
 
 open NumberField Complex MeasureTheory Valued Function IsDedekindDomain
 

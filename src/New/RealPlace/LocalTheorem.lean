@@ -1,5 +1,7 @@
-import New.RealPlace.WeightPlancherel
-import New.Filling.BesselSystem
+module
+
+public import New.RealPlace.WeightPlancherel
+public import New.Filling.BesselSystem
 
 /-! Tower method, with pairings of kernels bounded floor by floor. In a tower of subgroups with
 measures, at a complex place or a product of finite places, a pairing of two equivariant kernels on
@@ -15,6 +17,8 @@ floors.
 Letters as in New.RealPlace.LevelGauge; fl_l is `Level.floorModulus`, 𝖬 is `Level.groupMeasure`,
 𝗆_j is `Level.stackMeasure` 0 j, Z is `Shape.Form.frameGram`, Λ is `Gauge.Λ`, a head is
 `Size.IsHead`, a position is a point of `Level.positions`. -/
+
+@[expose] public section
 
 noncomputable section
 

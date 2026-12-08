@@ -1,11 +1,15 @@
-import Lib.DiscreteSeries.Bessel.BesselNormInvariance
-import New.RealPlace.GramSection
+module
+
+public import Lib.DiscreteSeries.Bessel.BesselNormInvariance
+public import New.RealPlace.GramSection
 
 /-! Part of: Real-place Bessel integrals: band limits, energy and open-cell bound (see
 New.Filling.FillingData).
 
 This file: Jacobian and injectivity of the open-cell double coset chart of U(p,q). Explicit
 perturbation bounds for determinant, inverse and discriminant near an open-cell matrix. -/
+
+@[expose] public section
 
 open Fin Module Complex Finset HasGaussianIntegral Haar MatMul Matrix MeasureTheory Sum
   Norms.L2Operator

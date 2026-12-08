@@ -1,9 +1,13 @@
-import Lib.Cohomology.Etale.GluingWithSupports
+module
+
+public import Lib.Cohomology.Etale.GluingWithSupports
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
 This file: Charts with étale coordinates on functors: lifting criterion, shrinking, products,
 intersections, atlases. -/
+
+@[expose] public section
 
 noncomputable section
 

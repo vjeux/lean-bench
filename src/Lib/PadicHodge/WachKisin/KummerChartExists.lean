@@ -1,6 +1,8 @@
-import Lib.PadicHodge.WachKisin.PeriodMatrixBasis
-import Lib.GaloisRep.Main.LocalEmbedding
-import Lib.General.NumberTheory.Valuation
+module
+
+public import Lib.PadicHodge.WachKisin.PeriodMatrixBasis
+public import Lib.GaloisRep.Main.LocalEmbedding
+public import Lib.General.NumberTheory.Valuation
 
 /-! Part of: Kisin lattice (Breuil–Kisin module) of a crystalline lattice (known result; see
 Lib.PadicHodge.WachKisin.PeriodMatrixFrame).
@@ -12,6 +14,8 @@ This file: Weil pairs (s, m): products, powers, uniqueness of m. Embedding of W(
 into algebraic closure of Q_p via θ; fixers agree. Action of Frobenius and Galois group on A_inf,
 W(C^♭); Teichmüller roots of unity. Every p-adic field has a Kummer chart from a uniformiser and its
 root tower. -/
+
+@[expose] public section
 
 noncomputable section
 

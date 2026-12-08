@@ -1,5 +1,7 @@
-import Lib.GLn.SchurModule.RationalRep
-import Lib.Weil.Construction.PairDefs
+module
+
+public import Lib.GLn.SchurModule.RationalRep
+public import Lib.Weil.Construction.PairDefs
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
@@ -9,6 +11,9 @@ Lib.Adelic.Reduction.MinkowskiSecond).
 
 This file: Standard spaces, Taylor series of theta functions, jets along Schur matrix entries. Weil
 representation of an orthogonal sum restricts to the tensor product on block elements. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 noncomputable section

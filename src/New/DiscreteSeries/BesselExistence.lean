@@ -1,6 +1,8 @@
-import Lib.General.Algebra.ZerosCostDegree
-import New.RealPlace.BesselOrthonormal
-import New.DiscreteSeries.TwoFactorSetup
+module
+
+public import Lib.General.Algebra.ZerosCostDegree
+public import New.RealPlace.BesselOrthonormal
+public import New.DiscreteSeries.TwoFactorSetup
 
 /-! Part of: Discrete series coefficients near 1 and explicitly large Bessel functions (see
 New.DiscreteSeries.RestrictionLemma).
@@ -8,6 +10,8 @@ New.DiscreteSeries.RestrictionLemma).
 This file: Record tying a Bessel system to its weight, degree and discrete series projector. Point
 of controlled size, from Lagrange weights, where the Bessel phases cancel. A discrete series Bessel
 function explicitly large at a point where phases cancel. -/
+
+@[expose] public section
 
 open Matrix
 

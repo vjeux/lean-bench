@@ -1,4 +1,6 @@
-import New.Selmer.LinePointPowers
+module
+
+public import New.Selmer.LinePointPowers
 
 /-! Part of: Tied conditions at new primes shrink Selmer groups (see New.Selmer.TwistTheorem).
 
@@ -7,6 +9,8 @@ Part of: One anticyclotomic twist makes all Selmer groups short (see New.Selmer.
 This file: Selmer groups cut by relations lie in Selmer groups with local conditions. Ties cost only
 determinants along twists; a group no new prime shortens is short. `tilting`: generic members of
 a pencil of linear maps have short kernels. -/
+
+@[expose] public section
 
 section
 

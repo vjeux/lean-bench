@@ -1,11 +1,15 @@
-import New.GaloisRep.LabelUniqueness
-import New.Exchange.ChainNorms
+module
+
+public import New.GaloisRep.LabelUniqueness
+public import New.Exchange.ChainNorms
 
 /-! Set-up for this proof: dictionaries between two encodings of the same objects.
 
 Part of: Good forms on different unitary groups have equal traces (see New.Trace.GoodFormTransfer).
 
 This file: A Hecke eigensystem meets at most one primitive cuspidal type at a chosen place. -/
+
+@[expose] public section
 
 set_option backward.isDefEq.respectTransparency false
 

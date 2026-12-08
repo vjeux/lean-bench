@@ -1,9 +1,13 @@
-import New.Filling.BesselSystem
+module
+
+public import New.Filling.BesselSystem
 
 /-! Set-up for this proof: size bookkeeping for the data of this proof.
 
 This file: Basic properties of frame vectors and the size function modulo the Bessel subgroup. Norm
 bounds for unitary elements from bounded frames and bounded dual frames. -/
+
+@[expose] public section
 
 open CStarRing Finset InnerProductSpace MatMul Matrix Subgroup WithLp Norms.L2Operator
 

@@ -1,6 +1,8 @@
-import Lib.Shimura.Uniformisation.AppellHumbert
-import Lib.Shimura.ThetaNormality.RiemannRelation
-import Lib.Shimura.Extension.ArcExtension
+module
+
+public import Lib.Shimura.Uniformisation.AppellHumbert
+public import Lib.Shimura.ThetaNormality.RiemannRelation
+public import Lib.Shimura.Extension.ArcExtension
 
 /-! Part of: Complex uniformisation of PEL abelian varieties; Appell–Humbert; finite class number
 (known result; see Lib.Shimura.Uniformisation.AppellHumbert).
@@ -10,6 +12,8 @@ theta tori: uniformisation, torsion points, Weil pairing, multiplier. Isogenies 
 abelian varieties correspond to rational matrices. Analytic families of period maps; theta
 coordinates vary holomorphically after scaling. Uniformisation of the generic fibre extends over a
 valuation ring by properness. -/
+
+@[expose] public section
 
 open Set Matrix NumberField CategoryTheory Complex LinearMap Submodule LineBundle AlgebraicGeometry
   Polynomial AddChar IsIntegrallyClosed Category Function ValuativeArc

@@ -1,10 +1,14 @@
-import Lib.Cohomology.PointClass.LinePointClass
-import Lib.Cohomology.PointClass.PointClassProduct
+module
+
+public import Lib.Cohomology.PointClass.LinePointClass
+public import Lib.Cohomology.PointClass.PointClassProduct
 
 /-! Part of: Hodge–Tate images of point classes are non-zero and detect degrees of zero-cycles
 (known result; see Lib.Cohomology.PointClass.GaloisRep).
 
 This file: Hodge–Tate map does not kill the class of a point of projective space. -/
+
+@[expose] public section
 
 open CategoryTheory Finset CartesianMonoidalCategory CommAlgCat Fin Polynomial
 set_option backward.isDefEq.respectTransparency false

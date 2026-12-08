@@ -1,5 +1,7 @@
-import Lib.SiegelWeil.RallisInner.SharpData
-import New.Exchange.ExchangeTheorem
+module
+
+public import Lib.SiegelWeil.RallisInner.SharpData
+public import New.Exchange.ExchangeTheorem
 
 /-! Lift then descent is proportional to descent then lift. Between forms on two unitary groups,
 passing up through a larger group or down through a smaller one by theta lifts agrees on matched
@@ -10,6 +12,8 @@ identities of CM forms on quaternion algebras, 2020; He, Compositions of theta c
 2005.
 
 This file: Up-then-down and down-then-up theta lifts agree on partner data up to L-values. -/
+
+@[expose] public section
 
 attribute [-simp] Space.θ_apply
 

@@ -1,5 +1,7 @@
-import Lib.Adelic.Witt.SpaceOperations
-import Lib.LocalGL.Green.LabelDegree
+module
+
+public import Lib.Adelic.Witt.SpaceOperations
+public import Lib.LocalGL.Green.LabelDegree
 
 /-! Part of: Shintani descent for GL_n(F_q), with the lift named (known result; see
 Lib.LocalGL.Shintani.ShintaniLifting).
@@ -12,6 +14,8 @@ extension. Frobenius reciprocity for parabolic induction from several diagonal b
 lifts for GL_n: definition, stability under parabolic induction and pointwise operations.
 Torus-induced character lifts to the semidirect product; Brauer lift has a virtual lift. Green's
 characters with squarefree labels are orthonormal irreducible characters of GL_r(F_q). -/
+
+@[expose] public section
 
 section
 

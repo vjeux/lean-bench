@@ -1,11 +1,15 @@
-import Lib.GaloisRep.WeightCongruence.WeightCongruence
-import Lib.ClassField.Places.Conjugation
+module
+
+public import Lib.GaloisRep.WeightCongruence.WeightCongruence
+public import Lib.ClassField.Places.Conjugation
 
 /-! Part of: Grunwald–Wang theorem in prime exponent (known result; see
 Lib.GaloisRep.Main.AttachedDeterminant).
 
 This file: Grunwald's theorem in prime exponent over a totally complex field; symmetrised
 characters. -/
+
+@[expose] public section
 
 open Subgroup
 

@@ -1,4 +1,6 @@
-import Lib.Shimura.ThetaGroup.ComplexComparison
+module
+
+public import Lib.Shimura.ThetaGroup.ComplexComparison
 
 /-! Part of: Eichler–Shimura congruence relation for GU(1,n−1) at a split place: the pointwise step
 (known result; see Lib.Shimura.CongruenceRelation.CongruenceStep).
@@ -9,6 +11,8 @@ result; see Lib.Shimura.AbelianScheme.ThetaFamily).
 This file: Cartier's theorem; finite flat kernel is closure of its generic points. Arithmetic
 consequences of a good prime: characteristic, uniformiser, coprimality. Reduced isogeny kernels on
 one-dimensional torsion are cut by powers of one parameter. -/
+
+@[expose] public section
 
 open CategoryTheory AlgebraicGeometry TrivSqZeroExt DualNumber Algebra TensorProduct specOver Over
   Module

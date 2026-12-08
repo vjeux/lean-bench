@@ -1,6 +1,8 @@
-import Lib.General.Algebra.MultivariateHensel
-import Lib.PadicComparison.Crystalline.CrystallineTests
-import Lib.PadicHodge.PeriodRings.ThetaKernel
+module
+
+public import Lib.General.Algebra.MultivariateHensel
+public import Lib.PadicComparison.Crystalline.CrystallineTests
+public import Lib.PadicHodge.PeriodRings.ThetaKernel
 
 /-! Part of: Almost acyclicity of the structure sheaf for the v-topology (known result; see
 Lib.PadicComparison.Descent.AlmostAcyclic).
@@ -11,6 +13,8 @@ Lib.PadicComparison.CrystallineFrobenius.CrystallineCohomology).
 This file: p-adic tests, their tilts, Witt and completion functors, base change of coefficients.
 Locally constant functions on Spec, flatness over Bezout domains, torsion-free tensors, Witt
 vectors. -/
+
+@[expose] public section
 
 noncomputable section
 

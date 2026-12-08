@@ -1,11 +1,15 @@
-import Lib.Adelic.Adeles.AdeleIdempotent
-import Lib.General.LinearAlgebra.ValuedMatrix
+module
+
+public import Lib.Adelic.Adeles.AdeleIdempotent
+public import Lib.General.LinearAlgebra.ValuedMatrix
 
 /-! Part of: Complex uniformisation of PEL abelian varieties; Appell–Humbert; finite class number
 (known result; see Lib.Shimura.Uniformisation.AppellHumbert).
 
 This file: Adelic unitary similitude group, torsion module, frames of hermitian forms, reflections,
 signatures. -/
+
+@[expose] public section
 
 noncomputable section
 

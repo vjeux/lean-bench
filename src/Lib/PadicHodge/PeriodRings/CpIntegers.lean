@@ -1,12 +1,16 @@
-import Lib.General.Algebra.AdicRingHomExt
-import Lib.General.Algebra.RingActions
-import Lib.ClassField.Places.ProfiniteGalois
+module
+
+public import Lib.General.Algebra.AdicRingHomExt
+public import Lib.General.Algebra.RingActions
+public import Lib.ClassField.Places.ProfiniteGalois
 
 /-! Part of: Fontaine's period rings and the fundamental exact sequence (known result; see
 Lib.PadicHodge.PeriodRings.BdR).
 
 This file: C_p, its integers, isometric Galois action; functoriality of tilt, untilt and Fontaine's
 θ. -/
+
+@[expose] public section
 
 open Ideal Metric NeZero PadicComplex Perfection ValuationRing Valued UniformSpace.Completion
 

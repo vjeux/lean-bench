@@ -1,5 +1,7 @@
-import New.Seesaw.LatticeAndTorsionDefs
-import Lib.Weil.Periods.DegreeOfT
+module
+
+public import New.Seesaw.LatticeAndTorsionDefs
+public import Lib.Weil.Periods.DegreeOfT
 
 /-! Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheorem).
 
@@ -8,6 +10,8 @@ New.Seesaw.SeesawTheorem).
 
 This file: Lattice bases adapted to the flag, their diagonal lines, nearness and glue conditions.
 Lattices with equal adapted lines lie in one double coset, by integral Witt. -/
+
+@[expose] public section
 
 open Fintype Matrix Valued Space WithZero MatMul
 variable {E X ι : Type} [Field E] [CMType E] [Fintype ι] {ε s N} {V : Space E ι ε}

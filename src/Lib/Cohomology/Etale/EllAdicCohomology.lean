@@ -1,4 +1,6 @@
-import Lib.PadicComparison.Crystalline.PeriodLifting
+module
+
+public import Lib.PadicComparison.Crystalline.PeriodLifting
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
@@ -8,6 +10,8 @@ Part of: Derived completeness for a principal ideal: Nakayama, finiteness, compl
 
 This file: Geometric l-adic cohomology with Galois action; reduction from Z_l to F_l
 coefficients. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import Lib.Cohomology.Etale.ConnectedComponents
+module
+
+public import Lib.Cohomology.Etale.ConnectedComponents
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
@@ -27,6 +29,8 @@ to the tilt equal maps from O_C tensor W(b). Perfect algebras, perfection, and t
 sequence forcing f|g or g|f. A_inf-structures on tilted algebras; tensor with W(b) has no p-torsion.
 Coefficients tensored with the maximal ideal of the tilt; the ideal is idempotent. Affine maps
 surjective on valuation-ring points are covers: descent along v-covers. -/
+
+@[expose] public section
 
 noncomputable section
 

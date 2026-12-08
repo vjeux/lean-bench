@@ -1,9 +1,13 @@
-import Lib.ClassField.Places.PadicDecomposition
+module
+
+public import Lib.ClassField.Places.PadicDecomposition
 
 /-! Part of: Hilbert ramification theory for infinite Galois extensions; ideles and ideal classes
 (known result; see Lib.ClassField.Places.LocalFrobenius).
 
 This file: Frobenius of Q_ℓ raises prime-to-ℓ roots of unity to powers of ℓ. -/
+
+@[expose] public section
 
 
 variable {ℓ} [Fact ℓ.Prime] {φ : Gp ℓ} {q M z}

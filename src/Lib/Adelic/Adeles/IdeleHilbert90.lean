@@ -1,4 +1,6 @@
-import Lib.GaloisRep.Hilbert90.TameDescent
+module
+
+public import Lib.GaloisRep.Hilbert90.TameDescent
 
 /-! Known result: base change, discreteness and compact quotient, and the modulus for the adeles of
 a number field. Base change is proved for finite adeles only, and the full adeles are those of
@@ -10,6 +12,8 @@ This file: A minor of a generic matrix is a non-zero polynomial. Gauss q-binomia
 over subspaces of a finite vector space. Functoriality of places and finite adeles under field maps
 and complex conjugation. Base change of finite adeles as topological modules; Galois invariants of
 finite adeles. Hilbert 90 for finite ideles under a cyclic Galois action. -/
+
+@[expose] public section
 
 open Algebra Ideal Finset Fint IsTopologicalAddGroup Module NumberField Submodule mixedEmbedding
   fundamentalCone

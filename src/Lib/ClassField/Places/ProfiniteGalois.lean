@@ -1,10 +1,14 @@
-import Lib.ClassField.Places.LocalDefs
+module
+
+public import Lib.ClassField.Places.LocalDefs
 
 /-! Part of: Hilbert ramification theory for infinite Galois extensions; ideles and ideal classes
 (known result; see Lib.ClassField.Places.LocalFrobenius).
 
 This file: Infinite Galois theory for an abstract profinite group: fixed fields, restriction,
 continuity. -/
+
+@[expose] public section
 
 open Function MulSemiringAction InfiniteGalois Subgroup Units IntermediateField IsScalarTower Module
   Fact Subtype DFunLike MulAction Topology algebraMap

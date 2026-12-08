@@ -1,10 +1,14 @@
-import Lib.PadicComparison.Completion.RootSystems
+module
+
+public import Lib.PadicComparison.Completion.RootSystems
 
 /-! Part of: Crystalline comparison: p-adic étale cohomology with good reduction is crystalline
 (known result; see Lib.PadicComparison.Crystalline.CrystallineClasses).
 
 This file: Completed divided power envelope, its universal property, lifts from perfect rings and
 Witt vectors. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import Lib.Shimura.Uniformisation.PeriodLattice
+module
+
+public import Lib.Shimura.Uniformisation.PeriodLattice
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
@@ -7,6 +9,8 @@ result; see Lib.Adelic.Adeles.IdeleHilbert90).
 
 This file: Fundamental domains and covolumes of adelic lattices; box domain for filtered discrete
 subgroups. -/
+
+@[expose] public section
 
 
 open NumberField MeasureTheory Matrix Finset ZSpan MeasurableEquiv mixedEmbedding

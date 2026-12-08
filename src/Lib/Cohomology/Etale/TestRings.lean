@@ -1,10 +1,14 @@
-import Lib.Cohomology.Etale.TestCohomology
+module
+
+public import Lib.Cohomology.Etale.TestCohomology
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
 
 This file: Test rings: products, quotients, localisations; local rings are valuation rings of
 algebraically closed fields. -/
+
+@[expose] public section
 
 
 open IsLocalRing Classical ValuationRing IsLocalization IsAIC LocallyConstant Ideal.Quotient

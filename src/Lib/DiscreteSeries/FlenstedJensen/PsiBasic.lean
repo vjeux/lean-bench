@@ -1,11 +1,15 @@
-import Lib.DiscreteSeries.FlenstedJensen.FlenstedJensenInvariance
-import Lib.DiscreteSeries.Holomorphic.HolomorphicExtension
+module
+
+public import Lib.DiscreteSeries.FlenstedJensen.FlenstedJensenInvariance
+public import Lib.DiscreteSeries.Holomorphic.HolomorphicExtension
 
 /-! Part of: Flensted-Jensen's function: coefficient of the lowest K-type of a discrete series
 (known result; see Lib.DiscreteSeries.FlenstedJensen.KTypeProjection).
 
 This file: Basic properties of the coefficient: polar formula, inversion, conjugation, values on
 K. -/
+
+@[expose] public section
 
 
 open Matrix MeasureTheory ComplexConjugate ComplexOrder U

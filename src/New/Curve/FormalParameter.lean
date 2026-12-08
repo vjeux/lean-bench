@@ -1,5 +1,7 @@
-import Lib.General.Algebra.DepthBounds
-import Lib.CM.FormalGroup.FormalHeight
+module
+
+public import Lib.General.Algebra.DepthBounds
+public import Lib.CM.FormalGroup.FormalHeight
 
 /-! Normal form of theta series at non-split primes. For p inert or ramified in K, a rescaled
 product of CM theta functions is integral wherever the couplings of Frobenius powers of a variable
@@ -14,6 +16,8 @@ This file: Jets of products of torsion translates of theta are integral after sc
 coefficients of log theta: only two degrees keep a denominator. Property: series integral on
 substitutions killing the Frobenius couplings. Good formal parameter and three-term normal form of
 log theta at non-split primes. -/
+
+@[expose] public section
 
 section
 

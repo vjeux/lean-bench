@@ -1,10 +1,14 @@
-import Lib.General.Analysis.HolomorphicIntegral
+module
+
+public import Lib.General.Analysis.HolomorphicIntegral
 
 /-! Part of: Complex uniformisation of PEL abelian varieties; Appell–Humbert; finite class number
 (known result; see Lib.Shimura.Uniformisation.AppellHumbert).
 
 This file: Theta functions on complex tori, Riemann form, semicharacters, Heisenberg translations,
 basic API. Exponential map of a compact commutative complex Lie group has lattice kernel. -/
+
+@[expose] public section
 
 noncomputable section
 

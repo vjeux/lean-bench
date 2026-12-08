@@ -1,4 +1,6 @@
-import Lib.Weil.Lift.Staircase
+module
+
+public import Lib.Weil.Lift.Staircase
 
 /-! Known result: A cusp form is large only away from the cusps (Siegel's argument). The statement
 here is for unitary groups over a CM field, highest components of vector weights and forms of rapid
@@ -9,6 +11,8 @@ Ann. 213 (1975) 281-291; for the factorisation, Gill, Golub, Murray, Saunders, M
 505-535.
 
 This file: Rapidly decreasing holomorphic forms are large only away from cusps, explicit depth. -/
+
+@[expose] public section
 
 open NumberField Matrix Real Finset UpperHalfPlane Function Prod ComplexConjugate Space G
   Norms.L2Operator

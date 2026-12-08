@@ -1,6 +1,8 @@
-import New.Curve.KatzDivisibility
-import New.Columns.SizeEstimates
-import New.Rows.MemberKernels
+module
+
+public import New.Curve.KatzDivisibility
+public import New.Columns.SizeEstimates
+public import New.Rows.MemberKernels
 
 /-! Some jet is no more divisible than predicted. For orders near the weights w, every prime p and
 every p-adic embedding, some jet on a fixed number of copies, divided by one non-zero number with
@@ -19,6 +21,9 @@ This file: Some jet with indicator datum is no more divisible than predicted, at
 lattices at the level primes and the product forms from which
 the comparison forms are built. Theta descent of the
 comparison forms is an average of products of two kernels. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Finset _root_.Nat CMLattice ComplexConjugate Fintype IsUltrametricDist Matrix Modulus

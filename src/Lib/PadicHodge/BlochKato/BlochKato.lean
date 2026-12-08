@@ -1,4 +1,6 @@
-import Lib.PadicHodge.Crystalline.PairingDefs
+module
+
+public import Lib.PadicHodge.Crystalline.PairingDefs
 
 /-! Known result: The rank formula for the Bloch–Kato finite local condition and the size of its
 annihilator. The result is stated on cocycles of a lattice in a potentially crystalline
@@ -10,6 +12,8 @@ introduction to the conjecture of Bloch and Kato, Clay Summer School notes (2009
 
 This file: Bloch–Kato rank formula for crystalline cocycles; positive weights and cyclotomic twists
 as consequences. -/
+
+@[expose] public section
 
 
 attribute [-simp] map_eq_zero map_smul

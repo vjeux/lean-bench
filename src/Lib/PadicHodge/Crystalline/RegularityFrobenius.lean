@@ -1,4 +1,6 @@
-import Lib.PadicHodge.WachKisin.KummerChart
+module
+
+public import Lib.PadicHodge.WachKisin.KummerChart
 
 /-! Known result: Potentially crystalline representations, Hodge–Tate weights and the Weil–Deligne
 Frobenius. The file uses abstract modules over any p-adic coefficient ring, takes Colmez's B_max as
@@ -10,6 +12,8 @@ Summer School notes on p-adic Hodge theory (2009), 2.3.1, 5.2.1, 6.3, 9.1–9.3.
 
 This file: Admissibility under subobjects, tensors, duals; the linear Weil–Deligne Frobenius and
 killing polynomials. -/
+
+@[expose] public section
 
 
 open TensorProduct Filter Classical Submodule Finsupp Module LinearMap Function Polynomial Lift Free

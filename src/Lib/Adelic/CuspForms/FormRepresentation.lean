@@ -1,10 +1,14 @@
-import Lib.Adelic.CuspForms.SmoothFormPairing
-import Lib.GLn.SchurModule.SchurOrthogonality
+module
+
+public import Lib.Adelic.CuspForms.SmoothFormPairing
+public import Lib.GLn.SchurModule.SchurOrthogonality
 
 /-! Part of: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular forms
 (known result; see Lib.Adelic.CuspForms.Petersson).
 
 This file: Algebraic modular forms: invariant inner product, finite dimension per level. -/
+
+@[expose] public section
 
 open Submodule Subgroup ComplexOrder
 

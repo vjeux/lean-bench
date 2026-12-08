@@ -1,10 +1,14 @@
-import Lib.PadicHodge.WachGamma.Letters
+module
+
+public import Lib.PadicHodge.WachGamma.Letters
 
 /-! Part of: Kisin lattice (Breuil–Kisin module) of a crystalline lattice (known result; see
 Lib.PadicHodge.WachKisin.PeriodMatrixFrame).
 
 This file: Kisin module of a crystalline lattice: frame, finite height, divisibility tests,
 spanning by nearly invariant vectors. -/
+
+@[expose] public section
 
 open Algebra Algebra.TensorProduct Module _root_.TensorProduct FaithfulSMul Finset LinearMap Matrix
   MulSemiringAction Pointwise Submodule algebraMap Lift.Chart

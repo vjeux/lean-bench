@@ -1,11 +1,15 @@
-import New.Filling.EichlerFlag
-import Lib.DiscreteSeries.CuspKernel.BesselSchurBound
+module
+
+public import New.Filling.EichlerFlag
+public import Lib.DiscreteSeries.CuspKernel.BesselSchurBound
 
 /-! Part of: Real-place Bessel integrals: band limits, energy and open-cell bound (see
 New.Filling.FillingData).
 
 This file: Definition of Bessel systems: band limits, Schur bounds, tail bound; the
 constants of the open-cell bound, which is proved in New.RealPlace.OpenCellBound. -/
+
+@[expose] public section
 
 noncomputable section
 

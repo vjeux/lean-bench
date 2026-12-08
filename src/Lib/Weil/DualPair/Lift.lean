@@ -1,10 +1,14 @@
-import Lib.Adelic.CuspForms.Petersson
+module
+
+public import Lib.Adelic.CuspForms.Petersson
 
 /-! Part of: Theta kernels of unitary dual pairs: functoriality, seesaw, growth, rapid decay (known
 result; see Lib.Weil.DualPair.KernelDecay).
 
 This file: Moderate growth of theta kernels; lifts converge, are equivariant, adjoint to
 descents. -/
+
+@[expose] public section
 
 noncomputable section
 

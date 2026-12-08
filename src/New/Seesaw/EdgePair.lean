@@ -1,9 +1,13 @@
-import Lib.Weil.DualPair.TwoEdgesOnePair
+module
+
+public import Lib.Weil.DualPair.TwoEdgesOnePair
 
 /-! Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheorem).
 
 This file: Finite part of the zero term; its frequency lies in the dual period lattice. Two lifts as
 one arrow: weight-zero splitting, finite evaluation map and its equivariance. -/
+
+@[expose] public section
 
 noncomputable section
 

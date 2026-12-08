@@ -1,10 +1,14 @@
-import Lib.Cohomology.Etale.EllAdicCohomology
-import Lib.PadicComparison.Primitive.TiltedTheory
+module
+
+public import Lib.Cohomology.Etale.EllAdicCohomology
+public import Lib.PadicComparison.Primitive.TiltedTheory
 
 /-! Part of: Primitive comparison theorem and period isomorphism (known result; see
 Lib.PadicComparison.CrystallineFrobenius.CrystallineCohomology).
 
 This file: Primitive comparison modulo p lifts to period-ring coefficients. -/
+
+@[expose] public section
 
 
 open CategoryTheory TensorProduct Functor PadicTest AlgebraTensorModule WittVector PadicInt ZMod

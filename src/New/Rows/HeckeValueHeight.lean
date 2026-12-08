@@ -1,5 +1,7 @@
-import New.Rows.MemberOrthogonality
-import New.Rows.Separation
+module
+
+public import New.Rows.MemberOrthogonality
+public import New.Rows.Separation
 
 /-! Each ratio of Hecke values repays one direction. At the chosen twists, with valuations bounded
 by test forms and class group characters, the inverse of a ratio of twisted to untwisted Hecke
@@ -13,6 +15,8 @@ family of theta lift from U(1) to definite U(2), 2024.
 
 This file: Inverse ratio of twisted Hecke values has height repaying one direction; product
 version. -/
+
+@[expose] public section
 
 open AutChar DoubleCoset Finset Fintype IsUltrametricDist LValueData Matrix LevelPlaces
   QuotientGroup Real Submodule Data.Pair

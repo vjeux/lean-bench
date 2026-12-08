@@ -1,10 +1,14 @@
-import Lib.ClassField.Global.ArtinReciprocity
+module
+
+public import Lib.ClassField.Global.ArtinReciprocity
 
 /-! Part of: Global class field theory: Albert–Brauer–Hasse–Noether, reciprocity, existence, norms
 (known result; see Lib.ClassField.Global.AlbertBrauerHasseNoether).
 
 This file: Surjectivity of Artin map, cyclic norm group, Hasse norm theorem for totally positive
 elements. -/
+
+@[expose] public section
 
 
 open Subgroup QZChar QuotientGroup Set Module Function IsScalarTower Algebra

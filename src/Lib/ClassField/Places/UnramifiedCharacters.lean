@@ -1,11 +1,15 @@
-import Lib.General.Algebra.AdicRingHomExt
-import Lib.ClassField.Places.LocalExtension
+module
+
+public import Lib.General.Algebra.AdicRingHomExt
+public import Lib.ClassField.Places.LocalExtension
 
 /-! Part of: Hilbert ramification theory for infinite Galois extensions; ideles and ideal classes
 (known result; see Lib.ClassField.Places.LocalFrobenius).
 
 This file: Prime induced by a p-adic embedding; extension to the completion and finite adeles.
 Unique unramified character with given value at Frobenius; uniform local constancy. -/
+
+@[expose] public section
 
 open ComplexConjugate IntermediateField IsDenseInducing Module NNReal NormedField NumberField
   Valuation Valued

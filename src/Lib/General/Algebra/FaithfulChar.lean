@@ -1,8 +1,12 @@
-import Lib.LocalGL.Green.GreenTau
+module
+
+public import Lib.LocalGL.Green.GreenTau
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
 This file: A faithful complex character of the units of the algebraic closure of F_q exists. -/
+
+@[expose] public section
 
 open WittVector Algebra IsIntegral Function RingHom
 

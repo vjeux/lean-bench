@@ -1,9 +1,13 @@
-import Lib.DiscreteSeries.Theta.JointHarmonicUnique
+module
+
+public import Lib.DiscreteSeries.Theta.JointHarmonicUnique
 
 /-! Part of: Theta correspondence of discrete series for real unitary dual pairs; joint harmonics
 (known result; see Lib.DiscreteSeries.Theta.LocalThetaCorrespondence).
 
 This file: Howe's argument: joint harmonic generates Fock space modulo other K-types. -/
+
+@[expose] public section
 
 open MvPolynomial Submodule Int Fischer
 

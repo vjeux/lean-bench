@@ -1,12 +1,16 @@
-import New.Exchange.OneSquare
-import New.Exchange.CostOfSquares
-import New.Exchange.GridMove
+module
+
+public import New.Exchange.OneSquare
+public import New.Exchange.CostOfSquares
+public import New.Exchange.GridMove
 
 /-! Set-up for this proof: general results applied to the objects of this proof.
 
 Part of: Crude rows: integral twisted lifts and bounded conjugates (see New.Exchange.CrudeRows).
 
 This file: The one-square lemma applied to a grid square, constant costing one square. -/
+
+@[expose] public section
 
 variable {P} {D : Data P} {a b}
 

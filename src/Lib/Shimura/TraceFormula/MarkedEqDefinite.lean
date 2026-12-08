@@ -1,5 +1,7 @@
-import Lib.Shimura.HeckeTower.WildType
-import Lib.Shimura.Transfer.MarkedPairs
+module
+
+public import Lib.Shimura.HeckeTower.WildType
+public import Lib.Shimura.Transfer.MarkedPairs
 
 /-! Known result: the simple trace formula, with the Hecke trace on a definite group and the
 vanishing of non-elliptic terms. Here the group is a definite unitary similitude group, the level is
@@ -10,6 +12,8 @@ Math. 22 (2013); Arthur and Clozel, Simple algebras, base change and the advance
 trace formula (1989), ch. 1 §2, after Deligne and Kazhdan.
 
 This file: Non-elliptic terms vanish for a cuspidal type, so marked and definite counts agree. -/
+
+@[expose] public section
 
 attribute [-instance] instCoeTCOfCoe
 open Function NumberField Matrix Polynomial Set QuotientGroup MulAction Pointwise ConjAct Fintype

@@ -1,4 +1,6 @@
-import Lib.General.LinearAlgebra.ExpSurjective
+module
+
+public import Lib.General.LinearAlgebra.ExpSurjective
 
 /-! Part of: Discrete series character on the compact Cartan by orbital integrals; formal degree
 (known result; see Lib.DiscreteSeries.Character.FormalDegree).
@@ -8,6 +10,8 @@ result; see Lib.DiscreteSeries.Character.KTypeMultiplicity).
 
 This file: Laurent polynomials on the torus, Weyl denominators, alternants, leading monomials,
 density. -/
+
+@[expose] public section
 
 noncomputable section
 

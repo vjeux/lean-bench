@@ -1,4 +1,6 @@
-import Lib.Adelic.Landherr.SumOfTwoSquares
+module
+
+public import Lib.Adelic.Landherr.SumOfTwoSquares
 
 /-! Known result: Landherr's Hasse principle for hermitian forms, and weak approximation for unitary
 groups. The form here covers only adelically unimodular spaces of equal signature over a CM field
@@ -7,6 +9,8 @@ Hasse-Minkowski, and approximation uses a Cayley transform with a norm-one scala
 Landherr, Äquivalenz Hermitescher Formen über einem beliebigen algebraischen Zahlkörper, Abh. Math.
 Sem. Hamburg 11 (1936) 245-248; M. Kneser, Lectures on Galois cohomology of classical groups, TIFR
 47 (1969), §5.5. -/
+
+@[expose] public section
 
 
 open NumberField Matrix Complex Set Function MatMul

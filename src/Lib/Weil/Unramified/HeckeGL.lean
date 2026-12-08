@@ -1,11 +1,16 @@
-import Lib.Adelic.Unitary.CongruenceLevel
-import Lib.Adelic.Adeles.AdelicModulus
+module
+
+public import Lib.Adelic.Unitary.CongruenceLevel
+public import Lib.Adelic.Adeles.AdelicModulus
 
 /-! Part of: Commutativity of the spherical Hecke algebra of GL_n; Eichler commutation relation
 (known result; see Lib.General.LinearAlgebra.ColumnLattices).
 
 This file: Cosets of minuscule Hecke operators of GL_n indexed by residue subspaces; local
 congruence groups. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 noncomputable section

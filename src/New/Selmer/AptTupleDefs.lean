@@ -1,5 +1,7 @@
-import New.Selmer.DeterminantBound
-import New.Selmer.LevelPlacesChosen
+module
+
+public import New.Selmer.DeterminantBound
+public import New.Selmer.LevelPlacesChosen
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -10,6 +12,8 @@ This file: here (unlike New.Rows, New.Columns, where they are forms) a column is
 self-dual ℓ-adic representation with prescribed jumps, unramified off S and ℓg, and a row is one
 with S empty whose lattices span all matrices. Also the Selmer length bound and the unit cr_ℓ.
 Apt labels, idempotents, normalising character, labelled columns, row-plus-string predicate. -/
+
+@[expose] public section
 
 noncomputable section
 

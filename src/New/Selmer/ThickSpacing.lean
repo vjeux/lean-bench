@@ -1,9 +1,13 @@
-import New.Selmer.DeterminantBound
+module
+
+public import New.Selmer.DeterminantBound
 
 /-! Part of: Crystalline losses above ℓ are affordable (see New.Selmer.RibetElement).
 
 This file: Spacing lemma: no three thick places (`Data.thick`) in a short Frobenius arc;
 thick embeddings have the same sign if ℓ divides `Data.cycloConductor`. -/
+
+@[expose] public section
 
 
 open Fact Int ZMod IsCyclotomicExtension Parameters IsAlgClosed

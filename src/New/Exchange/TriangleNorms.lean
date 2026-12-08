@@ -1,9 +1,13 @@
-import Lib.Weil.GaussSum.LocalHomUnit
+module
+
+public import Lib.Weil.GaussSum.LocalHomUnit
 
 /-! Part of: Injectivity and norm of a chain of theta lifts (see New.Exchange.TriangleArrows).
 
 This file: Abstract triangle of maps: chains are injective, Gram determinant factors over first
 arrows. -/
+
+@[expose] public section
 
 open ComplexInnerProductSpace Finset Module ComplexConjugate
 

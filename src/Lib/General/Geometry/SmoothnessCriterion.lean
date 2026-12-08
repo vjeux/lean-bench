@@ -1,8 +1,12 @@
-import Lib.General.Geometry.SeparatingPoints
+module
+
+public import Lib.General.Geometry.SeparatingPoints
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
 This file: Smoothness from a tangent bound and an immersed generic holomorphic family. -/
+
+@[expose] public section
 
 open CategoryTheory AlgebraicGeometry Spec Set IsLocalRing CommRingCat TrivSqZeroExt Algebra Module
   TensorProduct MvPolynomial KaehlerDifferential IsLocalization.Away Localization LinearMap RingHom

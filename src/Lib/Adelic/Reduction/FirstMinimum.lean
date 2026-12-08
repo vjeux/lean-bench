@@ -1,10 +1,15 @@
-import Lib.Adelic.Unitary.SpaceBasic
+module
+
+public import Lib.Adelic.Unitary.SpaceBasic
 
 /-! Part of: Reduction theory: Mahler-Godement compactness, finite covolume, adelic Minkowski
 theorems (known result; see Lib.Adelic.Reduction.Defs).
 
 This file: First minimum of hermitian lattices: positivity, comparison, short vectors are
 orthogonal. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open EuclideanSpace Matrix Finset ComplexOrder Norms.L2Operator Classical Prod

@@ -1,9 +1,13 @@
-import Lib.General.Measure.HaarModulus
+module
+
+public import Lib.General.Measure.HaarModulus
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
 This file: Generalised index is invariant under the involution; lattice index is index of the
 determinant. -/
+
+@[expose] public section
 
 variable {A} [CommRing A] {R : Subring A} {n} [Fintype n] {M : Matrix n n A}
 

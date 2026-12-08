@@ -1,10 +1,14 @@
-import Lib.General.Algebra.SuccessiveApprox
-import Lib.PadicHodge.PeriodRings.Ainf
+module
+
+public import Lib.General.Algebra.SuccessiveApprox
+public import Lib.PadicHodge.PeriodRings.Ainf
 
 /-! Part of: Fontaine's period rings and the fundamental exact sequence (known result; see
 Lib.PadicHodge.PeriodRings.BdR).
 
 This file: A_inf: kernel of θ, divisibility by μ and τ, φ-equations, completeness. -/
+
+@[expose] public section
 
 attribute [local instance high] RingHomClass.toMonoidHomClass SubringClass.toSubsemiringClass
 attribute [-simp] pow_eq_one_iff IsUnit.dvd map_eq_zero map_smul

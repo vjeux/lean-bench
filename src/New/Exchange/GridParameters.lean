@@ -1,10 +1,14 @@
-import New.Seesaw.IndexTypes
-import Lib.Weil.Lift.Edge
+module
+
+public import New.Seesaw.IndexTypes
+public import Lib.Weil.Lift.Edge
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 This file: Index sets, signs, parameters of grids and triangles; gaps, interlacing and
 matching. -/
+
+@[expose] public section
 
 noncomputable section
 

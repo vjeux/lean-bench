@@ -1,8 +1,10 @@
-import Lib.PadicComparison.Primitive.PrimitiveComparison
-import Lib.PadicComparison.HodgeTate.GaloisWeight
-import Lib.PadicComparison.CrystallineFrobenius.DenseRelation
-import Lib.PadicHodge.Crystalline.RegularityFrobenius
-import Lib.PadicComparison.Crystalline.CrystallineClasses
+module
+
+public import Lib.PadicComparison.Primitive.PrimitiveComparison
+public import Lib.PadicComparison.HodgeTate.GaloisWeight
+public import Lib.PadicComparison.CrystallineFrobenius.DenseRelation
+public import Lib.PadicHodge.Crystalline.RegularityFrobenius
+public import Lib.PadicComparison.Crystalline.CrystallineClasses
 
 /-! Known result: The congruence relation for the crystalline Frobenius. In the literature,
 characteristic polynomials are compared through cycle classes. Here a relation among Frobenius
@@ -36,6 +38,8 @@ This file: p-adic etale cohomology of smooth proper varieties is finite with con
 action. Natural Galois-equivariant period map, bijective for smooth proper varieties. Frobenius
 relations on special-fibre points pass to l-adic cohomology; inertia acts trivially. p-adic
 cohomology is crystalline and its Frobenius satisfies the congruence relation. -/
+
+@[expose] public section
 
 section
 

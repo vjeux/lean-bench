@@ -1,4 +1,6 @@
-import Lib.Adelic.Witt.FrameAction
+module
+
+public import Lib.Adelic.Witt.FrameAction
 
 /-! General lemmas on `IndexDvd` and `HasType`: bookkeeping for the index of a submodule.
 
@@ -7,6 +9,8 @@ New.Columns.TwistedHeckeType).
 
 This file: Index of a submodule bounded via determinants; multiplicativity; operators onto up to
 small index. -/
+
+@[expose] public section
 
 
 open Matrix Submodule Finset Pointwise Module

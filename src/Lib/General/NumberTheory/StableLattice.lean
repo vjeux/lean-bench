@@ -1,5 +1,7 @@
-import Lib.PadicHodge.PeriodRings.CpIntegers
-import Lib.General.Algebra.FittingDuality
+module
+
+public import Lib.PadicHodge.PeriodRings.CpIntegers
+public import Lib.General.Algebra.FittingDuality
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
@@ -9,6 +11,8 @@ Part of: Pseudocharacters, Brauer–Nesbitt, Clifford; compact subgroups of GL_n
 This file: Integer rings of finite Galois extensions of Q_ℓ: DVR, compact, directed; length versus
 cardinality. Compact groups in GL_n of l-adic closure stabilise a lattice; integral characteristic
 polynomials. -/
+
+@[expose] public section
 
 open IsLocalRing Module Nat Filter InfiniteGalois IntermediateField IsDiscreteValuationRing Matrix
   PadicInt Prod Set Subalgebra Units minpoly

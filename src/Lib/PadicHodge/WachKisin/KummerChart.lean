@@ -1,6 +1,8 @@
-import Lib.General.Groups.ResidualIrreducibility
-import Lib.PadicHodge.Crystalline.Jumps
-import Lib.PadicHodge.WachKisin.KummerChartExists
+module
+
+public import Lib.General.Groups.ResidualIrreducibility
+public import Lib.PadicHodge.Crystalline.Jumps
+public import Lib.PadicHodge.WachKisin.KummerChartExists
 
 /-! Part of: Kisin lattice (Breuil–Kisin module) of a crystalline lattice (known result; see
 Lib.PadicHodge.WachKisin.PeriodMatrixFrame).
@@ -10,6 +12,8 @@ Lib.PadicHodge.PeriodRings.BdR).
 
 This file: Regularity of B_max: invariant fractions lie in W[1/p], via a Kummer chart. Kisin's ring
 W[[z]] in A_inf, primes φ^a E, Galois congruences, different bound. -/
+
+@[expose] public section
 
 noncomputable section
 

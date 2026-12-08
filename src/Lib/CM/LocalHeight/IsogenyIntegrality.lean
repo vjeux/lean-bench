@@ -1,4 +1,6 @@
-import Lib.CM.LocalHeight.IntegralParameter
+module
+
+public import Lib.CM.LocalHeight.IntegralParameter
 
 /-! Supporting lemmas (textbook or folklore).
 
@@ -12,6 +14,8 @@ This file: Transport of sections and points to a Galois conjugate curve. Section
 local height are integral in the formal parameter. Roots-of-unity filter on power series; iterating
 an Artin-Schreier relation. Torsion translates and isogeny pull-backs of the CM theta function are
 integral series. -/
+
+@[expose] public section
 
 open CMLattice ComplexConjugate Finset IsAIC IsLocalRing MvPolynomial NormedField PeriodPair
   PowerSeries Submodule Valued.integer

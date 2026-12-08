@@ -1,4 +1,6 @@
-import Lib.Adelic.Witt.MaximalCompact
+module
+
+public import Lib.Adelic.Witt.MaximalCompact
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
@@ -7,6 +9,8 @@ Set-up used by: Adeles of a number field: base change, discreteness and compact 
 This file: Integral finite adeles of a CM field with 5040th roots of unity: adelic-ring axioms.
 Adelic index of a field element equals its absolute norm (product formula). Saturation, indices,
 discriminant of an orthogonal complement in a unimodular adelic lattice. -/
+
+@[expose] public section
 
 open AddSubgroup Fintype MatMul Matrix Submodule
 

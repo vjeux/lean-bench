@@ -1,8 +1,12 @@
-import Lib.General.Groups.VirtualCharacters
+module
+
+public import Lib.General.Groups.VirtualCharacters
 
 /-! General lemmas of group theory (textbook or folklore).
 
 This file: Central idempotents of group algebras and their tensor products over product groups. -/
+
+@[expose] public section
 
 open Fint Function MonoidAlgebra Representation
 

@@ -1,10 +1,14 @@
-import Lib.ClassField.Global.CMNorms
+module
+
+public import Lib.ClassField.Global.CMNorms
 
 /-! Part of: Landherr's Hasse principle for hermitian forms; weak approximation for unitary groups
 (known result; see Lib.Adelic.Landherr.Landherr).
 
 This file: A totally positive element is a sum of two squares in a quadratic algebra, via
 Hasse's norm theorem. -/
+
+@[expose] public section
 
 open Algebra QuadraticAlgebra Set NumberField
 

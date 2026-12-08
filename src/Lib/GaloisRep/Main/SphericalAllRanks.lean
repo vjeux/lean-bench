@@ -1,10 +1,14 @@
-import Lib.GaloisRep.Main.AvatarCompatibility
-import Lib.GaloisRep.EvenRank.ThetaLift
+module
+
+public import Lib.GaloisRep.Main.AvatarCompatibility
+public import Lib.GaloisRep.EvenRank.ThetaLift
 
 /-! Part of: Galois representations attached to forms on definite unitary groups (known result; see
 Lib.GaloisRep.Main.AvatarCompatibility).
 
 This file: Galois representations for eigenforms of any rank, compatible at spherical places. -/
+
+@[expose] public section
 
 open NumberField Matrix Polynomial Filter Fintype Finset AlgHeckeChar AutChar Metric Classical Units
 

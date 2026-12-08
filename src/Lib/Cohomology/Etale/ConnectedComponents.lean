@@ -1,5 +1,7 @@
-import Lib.General.Algebra.TensorCohomology
-import Lib.Cohomology.Etale.ContinuityAtlas
+module
+
+public import Lib.General.Algebra.TensorCohomology
+public import Lib.Cohomology.Etale.ContinuityAtlas
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
@@ -10,6 +12,8 @@ see Lib.Cohomology.ProperBaseChange.ValuativeDensity).
 This file: Locally constant functions on tests are additive for idempotent partitions. Tilts of
 products of valuation rings; kernel of theta is (xi); untilting isomorphism. Cohomological
 equivalence can be checked on connected components, by Zorn's lemma. -/
+
+@[expose] public section
 
 open PrimeSpectrum ULift CommRingCat Ideal Quotient CategoryTheory Functor ConcreteCategory
 

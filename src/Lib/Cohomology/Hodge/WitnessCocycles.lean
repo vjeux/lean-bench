@@ -1,10 +1,14 @@
-import Lib.Cohomology.Etale.Functoriality
+module
+
+public import Lib.Cohomology.Etale.Functoriality
 
 /-! Part of: Class of the diagonal and Künneth surjectivity in Hodge cohomology (Grothendieck
 symbols) (known result; see Lib.Cohomology.Hodge.FixedPointFormula).
 
 Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas). -/
+
+@[expose] public section
 
 noncomputable section
 

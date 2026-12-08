@@ -1,4 +1,6 @@
-import Lib.GaloisRep.Pseudocharacter.SemisimpleReps
+module
+
+public import Lib.GaloisRep.Pseudocharacter.SemisimpleReps
 
 /-! Known result: pseudocharacters, Brauer–Nesbitt, Clifford, and the fact that compact subgroups of
 GL_n stabilise a lattice. The hypothesis of `exists_rep_of_pseudo` asks for all polynomial
@@ -14,6 +16,8 @@ trace differences. Traces of powers determine eigenvalues and characteristic pol
 characteristic zero. Functions obeying all trace identities are traces of semisimple
 representations. det(1 - cN) as product over eigenvalues. A vanishing finite sum descends along a
 map, weighted by fibre sizes. -/
+
+@[expose] public section
 
 section
 

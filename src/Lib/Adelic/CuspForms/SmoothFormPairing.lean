@@ -1,6 +1,8 @@
-import Lib.Weil.Unramified.SphericalHecke
-import Lib.GLn.SchurModule.WeightRepBasic
-import Lib.Adelic.CuspForms.RealConvolution
+module
+
+public import Lib.Weil.Unramified.SphericalHecke
+public import Lib.GLn.SchurModule.WeightRepBasic
+public import Lib.Adelic.CuspForms.RealConvolution
 
 /-! Part of: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular forms
 (known result; see Lib.Adelic.CuspForms.Petersson).
@@ -10,6 +12,8 @@ Lib.Adelic.Unitary.CongruenceLevel).
 
 This file: Integral elements supported off a modulus are congruent to one; block embedding. Smooth
 algebraic modular forms on definite unitary groups, right translation, invariant pairing. -/
+
+@[expose] public section
 
 noncomputable section
 

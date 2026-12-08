@@ -1,5 +1,7 @@
-import Lib.DiscreteSeries.Character.LaurentAlternants
-import Lib.GLn.SchurModule.SchurOrthogonality
+module
+
+public import Lib.DiscreteSeries.Character.LaurentAlternants
+public import Lib.GLn.SchurModule.SchurOrthogonality
 
 /-! Known result: Weyl character and dimension formulas for U(n) and products of unitary groups. The
 character formula is stated for Schur modules of products of general linear groups at elements with
@@ -12,6 +14,8 @@ result; see Lib.DiscreteSeries.Character.FormalDegree).
 
 This file: Weyl character and denominator formulas for U(p)×U(q); conjugacy into the torus. K-type
 multiplicities of discrete series: integer, one at lowest type, supported in cone. -/
+
+@[expose] public section
 
 open Finset Complex Equiv HCParam Matrix
 variable {n} [Fintype n] {ε} {l ν : @HCParam n ε} (k : maxCompactU ε)

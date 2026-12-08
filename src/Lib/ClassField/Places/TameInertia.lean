@@ -1,9 +1,13 @@
-import Lib.ClassField.GaloisCohomology.SylowReduction
+module
+
+public import Lib.ClassField.GaloisCohomology.SylowReduction
 
 /-! Part of: Hilbert ramification theory for infinite Galois extensions; ideles and ideal classes
 (known result; see Lib.ClassField.Places.LocalFrobenius).
 
 This file: Structure of tame inertia: acts through roots of uniformiser, Frobenius acts by q. -/
+
+@[expose] public section
 
 
 open Polynomial IsSepClosed MulAction Subgroup Set QuotientGroup Finset

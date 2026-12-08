@@ -1,11 +1,15 @@
-import Lib.Cohomology.WoodsHole.IsolatedCoincidences
-import Lib.Cohomology.Hodge.GrothendieckSymbol
+module
+
+public import Lib.Cohomology.WoodsHole.IsolatedCoincidences
+public import Lib.Cohomology.Hodge.GrothendieckSymbol
 
 /-! Part of: Class of the diagonal and Künneth surjectivity in Hodge cohomology (Grothendieck
 symbols) (known result; see Lib.Cohomology.Hodge.FixedPointFormula).
 
 This file: Class of a rational point in Hodge cohomology; independence of choices, excision,
 sums. -/
+
+@[expose] public section
 
 open CategoryTheory Classical Function Ideal TrivSqZeroExt relFreeAb
 

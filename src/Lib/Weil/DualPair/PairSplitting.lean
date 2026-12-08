@@ -1,6 +1,8 @@
-import Lib.Adelic.Landherr.WeakApprox
-import Lib.Weil.Fock.OscillatorPair
-import Lib.Weil.MixedModel.AdaptedSplitting
+module
+
+public import Lib.Adelic.Landherr.WeakApprox
+public import Lib.Weil.Fock.OscillatorPair
+public import Lib.Weil.MixedModel.AdaptedSplitting
 
 /-! Known result: Adelic Weil representation of a unitary group and the invariant theta functional.
 The form here treats CM fields with enough roots of unity, a splitting character and a self-dual
@@ -20,6 +22,9 @@ This file: Rational points of the unitary group fix the theta functional, by dou
 coordinates of rational maps on the Hom space; invertible Gram matrix. Dual pair acting on Hom(S,T):
 determinants, continuity, unitarity, automorphy of theta kernels. Mixed model for a dual pair: Levi
 and unipotent action, theta expansion. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open Fintype G Kronecker MatMul Matrix RingHom Space WeilData Splitting

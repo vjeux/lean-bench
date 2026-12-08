@@ -1,5 +1,7 @@
-import Lib.Shimura.ThetaNormality.NormalGeneration
-import Lib.Shimura.Uniformisation.RiemannFormAdelic
+module
+
+public import Lib.Shimura.ThetaNormality.NormalGeneration
+public import Lib.Shimura.Uniformisation.RiemannFormAdelic
 
 /-! Part of: Moduli of abelian varieties by theta values (theta-null embedding, universal family)
 (known result; see Lib.Shimura.ThetaModuli.UniversalFamily).
@@ -7,6 +9,8 @@ import Lib.Shimura.Uniformisation.RiemannFormAdelic
 This file: Projective embeddability passes to composites and to closed subschemes of finite
 products. A positive Riemann form forces the signature condition on the hermitian form. Canonical
 theta coordinates of PEL complex tori and their Heisenberg law. -/
+
+@[expose] public section
 
 noncomputable section
 

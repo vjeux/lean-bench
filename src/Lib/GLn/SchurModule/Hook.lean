@@ -1,10 +1,14 @@
-import Lib.GLn.SchurModule.RationalRep
+module
+
+public import Lib.GLn.SchurModule.RationalRep
 
 /-! Part of: Standard basis theorem for Schur (dual Weyl) modules over any ring, with character
 (known result; see Lib.GLn.SchurModule.MinorBasis).
 
 This file: Weights majorised by λ, extremal weights have multiplicity one, symmetric power case.
 Positivity and crude bound for Fischer norms of products of minors. -/
+
+@[expose] public section
 
 variable {Φ R} [CommRing R] [Fintype Φ] {n n' : Φ → _} {κ} [∀ τ, Fintype (n τ)]
   [∀ τ, Fintype (n' τ)] (e : ∀ τ, n τ ≃ Fin (rankAt n τ)) (i : WeylIndexFam n κ)

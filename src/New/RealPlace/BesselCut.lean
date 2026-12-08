@@ -1,5 +1,7 @@
-import New.DiscreteSeries.BesselExistence
-import New.RealPlace.OpenCellBound
+module
+
+public import New.DiscreteSeries.BesselExistence
+public import New.RealPlace.OpenCellBound
 
 /-! Normalise a real-place Bessel function and cut it off. A Bessel function at a real place, an
 average of a discrete series coefficient that is large at one point, inherits the coefficient's
@@ -12,6 +14,9 @@ of matrix coefficients of the discrete series, 1977; Wallach, Real Reductive Gro
 
 Part of: Real-place Bessel integrals: band limits, energy and open-cell bound (see
 New.Filling.FillingData). -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open ENNReal Fintype Matrix MeasureTheory Set Norms.L2Operator

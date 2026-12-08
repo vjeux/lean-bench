@@ -1,7 +1,9 @@
-import New.Selmer.ValueFamilies
-import New.Lift.ExponentTheorems
-import New.Selmer.CrystallineRank
-import New.Selmer.TwistTheorem
+module
+
+public import New.Selmer.ValueFamilies
+public import New.Lift.ExponentTheorems
+public import New.Selmer.CrystallineRank
+public import New.Selmer.TwistTheorem
 
 /-! Set-up for this proof: dictionaries between two encodings of the same objects.
 
@@ -12,6 +14,8 @@ Part of: One anticyclotomic twist makes all Selmer groups short (see New.Selmer.
 This file: Roots of unity give a tame class; lattices in columns read above ℓ. Local duality bounds
 Ribet cocycles' distance from crystalline by the dual lattice's defect. Rows are balanced: local
 conditions and mirror scalar within explicit bound. -/
+
+@[expose] public section
 
 open Lift Polynomial Multiset minpoly Pi Filter Function
 variable {P} {D : Data P} {ℓ} [ThePrime ℓ] {O : CoeffRing ℓ} {n} [Fintype n]

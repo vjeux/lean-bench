@@ -1,6 +1,8 @@
-import Lib.ClassField.GaloisCohomology.CyclicClass
-import Lib.PadicHodge.Crystalline.NonUnitalUnits
-import Lib.Adelic.Adeles.AdeleIdempotent
+module
+
+public import Lib.ClassField.GaloisCohomology.CyclicClass
+public import Lib.PadicHodge.Crystalline.NonUnitalUnits
+public import Lib.Adelic.Adeles.AdeleIdempotent
 
 /-! Part of: Hecke L-functions: Euler product, continuation to s = 1, non-vanishing, prime densities
 (known result; see Lib.ClassField.HeckeL.HeckeContinuation).
@@ -11,6 +13,8 @@ result; see Lib.ClassField.Places.LocalFrobenius).
 This file: Finite ideles: principal, local, S-ideles, openness, compactness, almost-everywhere
 unramified characters. Euler products over primes of a number field, Dirichlet density, Dirichlet
 series identity. -/
+
+@[expose] public section
 
 noncomputable section
 

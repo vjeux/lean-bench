@@ -1,5 +1,7 @@
-import Lib.Shimura.AbelianScheme.ThetaFamily
-import Lib.General.Geometry.SerreSaturation
+module
+
+public import Lib.Shimura.AbelianScheme.ThetaFamily
+public import Lib.General.Geometry.SerreSaturation
 
 /-! Known result: complex uniformisation of PEL abelian varieties, Appell–Humbert and finite class
 number. Here the signature is (1,n-1) at one place and definite elsewhere. The torus comes from the
@@ -10,6 +12,9 @@ fields, J. AMS 5 (1992) §8; G. Shimura, On analytic families of polarized abeli
 automorphic functions, Ann. Math. 78 (1963); A. Borel, Some finiteness properties of adele groups
 over number fields, Publ. IHES 16 (1963); D. Mumford, Abelian Varieties §§1–2; L. Breen, Fonctions
 thêta et théorème du cube, LNM 980 (1983). -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open CategoryTheory CartesianMonoidalCategory Complex Over LineBundle PointFn NormedAddGroup

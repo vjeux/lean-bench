@@ -1,5 +1,7 @@
-import Lib.Shimura.ComplexTheta.PeriodVanishing
-import New.Rows.MonomialCoefficientVector
+module
+
+public import Lib.Shimura.ComplexTheta.PeriodVanishing
+public import New.Rows.MonomialCoefficientVector
 
 /-! Non-lifts sharing one Hecke root have zero theta periods. A form on a definite U(V) killed by
 theta descent, by reflection sums at the level (as good forms are), and by a Hecke polynomial at one
@@ -12,6 +14,9 @@ representations of unitary groups I, 2016; Rallis, On the Howe duality conjectur
 
 This file: Forms killed by θ, the reflection sums and one Hecke polynomial have zero
 theta periods; comparison forms are orthogonal to them. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 open AutChar ComplexConjugate Fintype G Gf MatMul Matrix MeasureTheory AuxPair Prod Space Sum

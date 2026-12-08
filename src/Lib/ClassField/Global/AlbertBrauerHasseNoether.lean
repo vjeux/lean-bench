@@ -1,6 +1,8 @@
-import Lib.Adelic.Adeles.NormAbsValue
-import Lib.ClassField.HeckeL.HeckeContinuation
-import Lib.ClassField.Local.ArtinMapAtPlace
+module
+
+public import Lib.Adelic.Adeles.NormAbsValue
+public import Lib.ClassField.HeckeL.HeckeContinuation
+public import Lib.ClassField.Local.ArtinMapAtPlace
 
 /-! Known result: Global class field theory, covering Albert–Brauer–Hasse–Noether, reciprocity,
 existence and norms. Only finite ideles are used, real places are handled by total positivity, and
@@ -13,6 +15,8 @@ Algebrenklassengruppe, Math. Ann. 107 (1933) (reciprocity from the sum formula).
 Analytic second inequality for norm index; primes of degree one in every coset. Global Artin map as
 product of local symbols: continuity, norm compatibility, splitting of places.
 Albert–Brauer–Hasse–Noether: locally trivial Brauer classes vanish; Artin symbol kills norms. -/
+
+@[expose] public section
 
 open NumberField InfinitePlace AddChar QZChar DFunLike DiscreteModule Finset Fint Function IsGalois
   Module MulSemiringAction NeZero QuotientGroup SUnit Subgroup IsDedekindDomain.HeightOneSpectrum

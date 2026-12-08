@@ -1,11 +1,15 @@
-import Lib.Weil.Unramified.UniformiserScalar
-import Lib.Weil.DualPair.PairSumNegation
-import Lib.Weil.Lift.Arrow
+module
+
+public import Lib.Weil.Unramified.UniformiserScalar
+public import Lib.Weil.DualPair.PairSumNegation
+public import Lib.Weil.Lift.Arrow
 
 /-! Part of: Commutativity of the spherical Hecke algebra of GL_n; Eichler commutation relation
 (known result; see Lib.General.LinearAlgebra.ColumnLattices).
 
 This file: Eichler commutation relation of Hecke polynomials through theta lifts at split places. -/
+
+@[expose] public section
 
 
 open Matrix Fintype WeilData AutChar HeckeChar Valued Space G CharUnramifiedAt

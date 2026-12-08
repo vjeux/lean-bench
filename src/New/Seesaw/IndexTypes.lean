@@ -1,5 +1,7 @@
-import New.Trace.BadShare
-import New.Data.Weights
+module
+
+public import New.Trace.BadShare
+public import New.Data.Weights
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -7,6 +9,8 @@ This file: Different generator and root discriminant lie between x^10 and x^12. 
 g, tame characters there, base characters and pairs for the data. Row parameter, level prime N and
 its size, tame twists, characters of the lifts. Index types, signs, parameters, level group and good
 idempotent for the proof's spaces. -/
+
+@[expose] public section
 
 noncomputable section
 

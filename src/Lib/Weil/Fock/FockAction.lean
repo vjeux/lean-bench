@@ -1,12 +1,16 @@
-import Lib.General.Measure.HaarModulus
-import Lib.Weil.Construction.OrthogonalSum
-import Lib.Weil.Fock.FockVacuum
+module
+
+public import Lib.General.Measure.HaarModulus
+public import Lib.Weil.Construction.OrthogonalSum
+public import Lib.Weil.Fock.FockVacuum
 
 /-! Part of: Bargmann–Fock model of the harmonic (oscillator) representation of U(p,q) (known
 result; see Lib.Weil.Fock.OscillatorPair).
 
 This file: Cocycle identity for U(p,q): oscillator representation splits, by a complex Gaussian
 determinant. -/
+
+@[expose] public section
 
 open Complex ComplexOrder Matrix U
 

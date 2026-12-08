@@ -1,4 +1,6 @@
-import Lib.Adelic.Unitary.SpaceGram
+module
+
+public import Lib.Adelic.Unitary.SpaceGram
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -6,6 +8,8 @@ Part of: Adelic Weil representation of a unitary group and the invariant theta f
 result; see Lib.Weil.DualPair.PairSplitting).
 
 This file: The element of an adelic unitary group with a given isometric matrix. -/
+
+@[expose] public section
 
 
 variable {E} [Field E] [NumberField E] [NumberField.IsCMField E] {n} [Fintype n] {s : n → _}

@@ -1,5 +1,7 @@
-import New.Filling.RowDimension
-import New.Selmer.LabelledColumns
+module
+
+public import New.Filling.RowDimension
+public import New.Selmer.LabelledColumns
 
 /-! Set-up for this proof: general results applied to the objects of this proof.
 
@@ -15,6 +17,8 @@ Arias-de-Reyna–Dieulefait–Shin–Wiese, Compatible systems of symplectic Gal
 2015.
 
 This file: A twist-free row gives traces of lifts; every good eigensystem has a row. -/
+
+@[expose] public section
 
 
 open Matrix Polynomial Fintype Filter Data AutChar Classical LinearMap Space Subtype Finset

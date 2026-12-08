@@ -1,10 +1,14 @@
-import Lib.General.LinearAlgebra.BlockMatrices
-import Lib.LocalGL.Shintani.ShintaniLifting
+module
+
+public import Lib.General.LinearAlgebra.BlockMatrices
+public import Lib.LocalGL.Shintani.ShintaniLifting
 
 /-! Part of: Local-global compatibility at tame level, away from and at l (known result; see
 Lib.GaloisRep.LocalGlobal.LabelCompatibility).
 
 This file: Parahoric types and depth-zero labels; type implies label by Frobenius reciprocity. -/
+
+@[expose] public section
 
 
 open NumberField Matrix Polynomial Fintype Function Fint Fin Set MulChar Finset

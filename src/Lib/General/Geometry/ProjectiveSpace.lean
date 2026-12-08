@@ -1,9 +1,13 @@
-import Lib.General.Geometry.PointFunctions
+module
+
+public import Lib.General.Geometry.PointFunctions
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
 This file: Picard group of a scheme, pull-back, fpqc descent of sections and frames. Projective
 space over Z, O(1), linear systems, maps to projective space, projective embeddings. -/
+
+@[expose] public section
 
 open Int Localization Quotient AlgebraicGeometry CategoryTheory CommRingCat Finset PointFn
   HomogeneousLocalization LandsIn IsLocalization LineBundle MvPolynomial Ring Proj

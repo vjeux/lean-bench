@@ -1,9 +1,13 @@
-import Lib.General.NumberTheory.QuadField
+module
+
+public import Lib.General.NumberTheory.QuadField
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
 This file: Primes and residue degrees, Frobenius on quadratic integers, lifting the exponent at 2.
 Decomposition of rational primes in Q(√-d) by the Legendre symbol. -/
+
+@[expose] public section
 
 open Ideal FiniteField Int NumberField ZMod legendreSym Ideal.Quotient
   IsDedekindDomain.HeightOneSpectrum

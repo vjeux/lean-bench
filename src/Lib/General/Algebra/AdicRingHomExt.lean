@@ -1,10 +1,14 @@
-import Lib.General.LinearAlgebra.Base
+module
+
+public import Lib.General.LinearAlgebra.Base
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
 This file: Absolutely integrally closed rings: definition and permanence; Frobenius ring map. Normed
 fields over Q_p; elementary lemmas on adic separation and completeness. Ring maps to p-adically
 separated rings agree if they agree on dense elements. -/
+
+@[expose] public section
 
 open IsLocalization Polynomial Ideal Padic
 

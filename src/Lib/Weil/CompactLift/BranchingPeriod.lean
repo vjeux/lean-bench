@@ -1,6 +1,8 @@
-import Lib.General.Algebra.JetRename
-import Lib.Adelic.CuspForms.AlgebraicForms
-import Lib.Weil.DualPair.DatumLevel
+module
+
+public import Lib.General.Algebra.JetRename
+public import Lib.Adelic.CuspForms.AlgebraicForms
+public import Lib.Weil.DualPair.DatumLevel
 
 /-! Part of: Theta lift for a definite unitary pair as a class sum on algebraic modular forms (known
 result; see Lib.Weil.CompactLift.RallisFormula).
@@ -10,6 +12,8 @@ result; see Lib.Adelic.CuspForms.Petersson).
 
 This file: Matrix of jets is an equivariant kernel for definite unitary theta lifts. Restriction
 period of algebraic forms as class sum through the unique branching map. -/
+
+@[expose] public section
 
 noncomputable section
 

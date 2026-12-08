@@ -1,5 +1,7 @@
-import Lib.Adelic.Landherr.Landherr
-import Lib.Weil.MixedModel.HyperbolicSplitting
+module
+
+public import Lib.Adelic.Landherr.Landherr
+public import Lib.Weil.MixedModel.HyperbolicSplitting
 
 /-! Part of: Schrödinger and mixed models of the Weil representation; action of parabolic subgroups
 (known result; see Lib.Weil.MixedModel.ZeroTermLaw).
@@ -10,6 +12,8 @@ Part of: Witt's extension theorem for hermitian forms; unimodular lattices; Iwas
 This file: Zero term along an isotropic subspace taken in stages; independent of the frame. Witt
 decomposition: every isotropic frame splits off hyperbolic planes plus a framed complement. Adapted
 splittings; the standard splitting of a space plus hyperbolic planes. -/
+
+@[expose] public section
 
 open Classical ComplexOrder Fintype MatMul Matrix Sgn Space Splitting
 

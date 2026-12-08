@@ -1,8 +1,12 @@
-import New.TwistedHecke.TwistingData
+module
+
+public import New.TwistedHecke.TwistingData
 
 /-! Part of: Dimension bounds mod p from flags and a cone volume (see New.TwistedHecke.Counting).
 
 This file: A form deep in every frame has a monomial of large cost. -/
+
+@[expose] public section
 
 open Finset Finsupp Fintype Ideal MatMul Matrix MvPolynomial
 

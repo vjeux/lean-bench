@@ -1,6 +1,8 @@
-import Lib.General.Geometry.LocalTerms
-import Lib.Shimura.AbelianScheme.ThetaFamily
-import Lib.Shimura.IntegralModel.NeatLevel
+module
+
+public import Lib.General.Geometry.LocalTerms
+public import Lib.Shimura.AbelianScheme.ThetaFamily
+public import Lib.Shimura.IntegralModel.NeatLevel
 
 /-! Part of: Complex uniformisation of PEL abelian varieties; Appell–Humbert; finite class number
 (known result; see Lib.Shimura.Uniformisation.AppellHumbert).
@@ -11,6 +13,8 @@ result; see Lib.Shimura.IntegralModel.ModelExistence).
 This file: Ball and fibre spaces; E⊗R acts complex-linearly through a period map. `Model`: an
 integral tower of Kuga–Sato varieties with covers and Hecke legs. Riemann form on rational vectors
 as a trace and via the adelic character. -/
+
+@[expose] public section
 
 open Matrix NumberField Module Fintype CategoryTheory AlgebraicGeometry Finset FourierTransform
 variable (E n) [Field E] [CMBase E] [Fintype.{0} n]

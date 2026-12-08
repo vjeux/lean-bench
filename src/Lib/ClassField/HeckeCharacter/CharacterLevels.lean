@@ -1,10 +1,14 @@
-import Lib.ClassField.Places.AdeleNorm
-import Lib.ClassField.HeckeCharacter.CharacterDefs
+module
+
+public import Lib.ClassField.Places.AdeleNorm
+public import Lib.ClassField.HeckeCharacter.CharacterDefs
 
 /-! Part of: Algebraic Hecke characters (type A₀); extension of the quadratic character of a CM
 field (known result; see Lib.ClassField.HeckeCharacter.SplittingCharExists).
 
 This file: Rational and tame-level points of U(1); finiteness of its ray class group. -/
+
+@[expose] public section
 
 noncomputable section
 

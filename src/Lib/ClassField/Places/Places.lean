@@ -1,10 +1,14 @@
-import Lib.Adelic.Adeles.CoprimeValuation
-import Lib.ClassField.Places.CyclotomicCharacter
+module
+
+public import Lib.Adelic.Adeles.CoprimeValuation
+public import Lib.ClassField.Places.CyclotomicCharacter
 
 /-! Part of: Hilbert ramification theory for infinite Galois extensions; ideles and ideal classes
 (known result; see Lib.ClassField.Places.LocalFrobenius).
 
 This file: Places as valuation rings over primes: existence, conjugacy, finitely many ramified. -/
+
+@[expose] public section
 
 open NumberField IsDedekindDomain.HeightOneSpectrum Pointwise Ideal WithZero Valuation Nat
   IsScalarTower RingOfIntegers IsLocalRing Classical Algebra IsGaloisGroup

@@ -1,7 +1,11 @@
-import Lib.PadicHodge.WachGamma.KisinModuleDefs
+module
+
+public import Lib.PadicHodge.WachGamma.KisinModuleDefs
 
 /-! Part of: Potentially crystalline representations, Hodge–Tate weights, Weil–Deligne Frobenius
 (known result; see Lib.PadicHodge.Crystalline.RegularityFrobenius). -/
+
+@[expose] public section
 
 noncomputable section
 

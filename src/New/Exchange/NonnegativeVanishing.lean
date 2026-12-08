@@ -1,9 +1,13 @@
-import Lib.Weil.MixedModel.EquivariantCoefficients
+module
+
+public import Lib.Weil.MixedModel.EquivariantCoefficients
 
 /-! Part of: Exchange theorem for theta integrals of complementary rank (see
 New.Exchange.ExchangeTheorem).
 
 This file: Theta integral coefficient vanishes at forms not negative definite, by circle weights. -/
+
+@[expose] public section
 
 attribute [-simp] map_zero map_neg
 open Matrix MatMul MeasureTheory Measure Space Pointwise Pi Fintype MulAction ComplexConjugate

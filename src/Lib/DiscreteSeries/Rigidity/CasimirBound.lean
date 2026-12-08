@@ -1,4 +1,6 @@
-import Lib.DiscreteSeries.FlenstedJensen.RepresentationDefs
+module
+
+public import Lib.DiscreteSeries.FlenstedJensen.RepresentationDefs
 
 /-! Part of: Lowest K-type and Casimir value determine a discrete series coefficient; analytic
 vectors (known result; see Lib.DiscreteSeries.Rigidity.CasimirGrowth).
@@ -7,6 +9,8 @@ This file: Invariant forms, compact Casimir value, words and filtration of a (g,
 Commutation rules, Casimir invariance and filtration basics for gl_n-modules. Arithmetic of rho,
 lowest K-type and gap of a Harish-Chandra parameter. Casimir value on K-highest vectors and
 resulting Parthasarathy-type inequality on weights. -/
+
+@[expose] public section
 
 noncomputable section
 

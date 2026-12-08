@@ -1,5 +1,7 @@
-import Lib.GaloisRep.BaseChange.BaseChangeLabel
-import Lib.GaloisRep.LocalGlobal.EigencharCompatibility
+module
+
+public import Lib.GaloisRep.BaseChange.BaseChangeLabel
+public import Lib.GaloisRep.LocalGlobal.EigencharCompatibility
 
 /-! Known result: Local-global compatibility at tame level, away from and at l. It is treated at
 split places only, for sorted tame Iwahori eigencharacters and for depth-zero types induced from a
@@ -11,6 +13,8 @@ compatibility for l = p, II (2014), Thm 1.1.
 
 This file: Compatibility on inertia for squarefree depth-zero types induced with characters of the
 determinant. -/
+
+@[expose] public section
 
 open NumberField Polynomial Ideal Finset Function Module Fin QZChar Fint
 attribute [local simp] roots_prod prod_eq_zero_iff X_ne_C Polynomial.map_prod Units.ext_iff

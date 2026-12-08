@@ -1,9 +1,13 @@
-import Lib.Weil.Construction.WeilOperators
+module
+
+public import Lib.Weil.Construction.WeilOperators
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
 
 This file: Tensor products of Heisenberg vacuum models; Wiener amalgam bound for coefficients. -/
+
+@[expose] public section
 
 namespace Heisenberg
 

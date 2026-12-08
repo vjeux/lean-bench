@@ -1,10 +1,14 @@
-import Lib.PadicHodge.WachKisin.KummerChart
+module
+
+public import Lib.PadicHodge.WachKisin.KummerChart
 
 /-! Part of: Kisin lattice (Breuil–Kisin module) of a crystalline lattice (known result; see
 Lib.PadicHodge.WachKisin.PeriodMatrixFrame).
 
 This file: Value fields in B_dR, filtration lemmas, S-linear retractions preserve B_dR^+
 relations. -/
+
+@[expose] public section
 
 open Algebra Finset Submodule IntermediateField.algebraAdjoinAdjoin Lift.FrobGroup
 

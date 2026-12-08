@@ -1,7 +1,9 @@
-import Lib.LocalGL.TraceFormula.ChangingSigns
-import Lib.Weil.Periods.FiniteBesselGroup
-import Lib.DiscreteSeries.Character.FormalDegree
-import Lib.Adelic.CuspForms.ReproducingKernel
+module
+
+public import Lib.LocalGL.TraceFormula.ChangingSigns
+public import Lib.Weil.Periods.FiniteBesselGroup
+public import Lib.DiscreteSeries.Character.FormalDegree
+public import Lib.Adelic.CuspForms.ReproducingKernel
 
 /-! Known result: Comparison of simple trace formulas for unitary groups that differ only at real
 places. The form here uses integrable idempotent kernels of very regular discrete series in place of
@@ -20,6 +22,8 @@ Cyclic homology and the Selberg principle, J. Funct. Anal. 109 (1992); Hochs and
 integrals and K-theory classes (2019), Cor 4.8.
 
 This file: Equal Hecke traces on unitary groups differing at real places; Selberg principle. -/
+
+@[expose] public section
 
 noncomputable section
 

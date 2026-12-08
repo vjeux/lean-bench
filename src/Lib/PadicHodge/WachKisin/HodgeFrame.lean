@@ -1,4 +1,6 @@
-import Lib.PadicHodge.TateSen.DeRhamFiltration
+module
+
+public import Lib.PadicHodge.TateSen.DeRhamFiltration
 
 /-! Part of: Kisin lattice (Breuil–Kisin module) of a crystalline lattice (known result; see
 Lib.PadicHodge.WachKisin.PeriodMatrixFrame).
@@ -9,6 +11,8 @@ result; see Lib.PadicHodge.Crystalline.RegularityFrobenius).
 This file: Hodge–Tate maps of distinct weights are independent; jumps read from a basis of them.
 Breuil–Kisin ring W[[z]] inside A_inf: definition, Frobenius, coordinates, Weierstrass division.
 Hodge frame: invariant B_dR basis adapted to filtration, giving de Rham implies Hodge–Tate. -/
+
+@[expose] public section
 
 noncomputable section
 

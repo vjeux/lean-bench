@@ -1,4 +1,6 @@
-import Lib.GaloisRep.BaseChange.UnitaryRoots
+module
+
+public import Lib.GaloisRep.BaseChange.UnitaryRoots
 
 /-! Part of: Cyclic base change of prime degree for definite unitary groups (weak lift, local
 matching) (known result; see Lib.GaloisRep.BaseChange.BaseChangeEigenchar).
@@ -8,6 +10,9 @@ result; see Lib.Weil.DualPair.PairSplitting).
 
 This file: An adelic polynomial root of the norm can be corrected to a rational one. Splitting data
 for the Weil representation pass to suitably unramified CM extensions. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 attribute [-simp] Subtype.forall multiplicity_eq_one_of_not_finiteMultiplicity

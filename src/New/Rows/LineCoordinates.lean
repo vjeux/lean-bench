@@ -1,7 +1,9 @@
-import Lib.LocalGL.TraceFormula.TraceComparison
-import Lib.Adelic.Hecke.ClassSumBounds
-import New.Trace.GoodIdempotent
-import New.Rows.MemberKernels
+module
+
+public import Lib.LocalGL.TraceFormula.TraceComparison
+public import Lib.Adelic.Hecke.ClassSumBounds
+public import New.Trace.GoodIdempotent
+public import New.Rows.MemberKernels
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -11,6 +13,9 @@ This file: Names for index sets, characters, moduli and polynomials of the compa
 Column counts of the weight add up to w_j − j − ⌊(t+k−1)/2⌋. Index sets, determinant data and
 coefficient vectors for the one-line identity. Degree, denominator and size of coordinates of the
 determinant product in Weyl's lattice. -/
+
+@[expose] public section
+
 seal Finset.univ Finset.sum Finset.prod
 
 noncomputable section

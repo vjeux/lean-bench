@@ -1,4 +1,6 @@
-import Lib.LocalGL.TaylorWiles.HeckeAlgebra
+module
+
+public import Lib.LocalGL.TaylorWiles.HeckeAlgebra
 
 /-! Known result: Taylor–Wiles freeness at auxiliary primes, up to the orders of the stabilisers.
 This file treats integral forms of principal level on a definite unitary group, for any finite
@@ -8,6 +10,8 @@ Ann. Math. 141 (1995); Clozel–Harris–Taylor, Publ. IHES 108 (2008).
 
 This file: Finite groups at auxiliary places act on forms; Higman operator up to stabiliser
 orders. -/
+
+@[expose] public section
 
 noncomputable section
 

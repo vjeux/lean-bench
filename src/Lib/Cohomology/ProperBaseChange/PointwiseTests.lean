@@ -1,11 +1,15 @@
-import Lib.Cohomology.ProjectiveLine.LineChernClass
-import Lib.Cohomology.ProperBaseChange.FieldExtension
+module
+
+public import Lib.Cohomology.ProjectiveLine.LineChernClass
+public import Lib.Cohomology.ProperBaseChange.FieldExtension
 
 /-! Part of: Proper base change; invariance under extension of algebraically closed fields (known
 result; see Lib.Cohomology.ProperBaseChange.ProperBaseChange).
 
 This file: Proper base change with supports: classes detected on geometric points, field-extension
 invariance. -/
+
+@[expose] public section
 
 open AddEquiv CategoryTheory CommRingCat Function Ideal projLine MonoidalCategory
 

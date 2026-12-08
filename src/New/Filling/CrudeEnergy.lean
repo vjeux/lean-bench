@@ -1,4 +1,6 @@
-import New.Filling.BlockBound
+module
+
+public import New.Filling.BlockBound
 
 /-! Incoherent and degenerate pairs are negligible. The second moment of the Poincaré series expands
 over pairs of rational elements congruent mod g, and discriminant gains, lattice counts and a
@@ -13,6 +15,8 @@ Part of: Agreeing characters force shared vectors up the flag (see New.Filling.B
 
 This file: Agreeing characters with vanishing discriminant force a level; disagreeing terms
 contribute zero. Energy of a stable set: incoherent and degenerate pairs of terms are negligible. -/
+
+@[expose] public section
 
 open Fin Classical ENNReal Matrix MeasureTheory MulAction Set
 

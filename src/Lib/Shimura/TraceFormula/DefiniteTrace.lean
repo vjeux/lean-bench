@@ -1,9 +1,13 @@
-import Lib.Shimura.Transfer.MarkedPairs
+module
+
+public import Lib.Shimura.Transfer.MarkedPairs
 
 /-! Part of: Simple trace formula: Hecke trace on a definite group; non-elliptic terms vanish (known
 result; see Lib.Shimura.TraceFormula.MarkedEqDefinite).
 
 This file: Trace of a Hecke operator on definite algebraic modular forms as orbital sum. -/
+
+@[expose] public section
 
 variable {E : Type} [Field E] [CMBase E] {n : Type} [Fintype n] (𝔑) {W} [AddCommGroup.{0} W]
   [Module ℂ W] (ξ : Representation ℂ (GL n E) W)

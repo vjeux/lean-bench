@@ -1,5 +1,7 @@
-import Lib.Cohomology.Etale.TestRings
-import Lib.GaloisRep.EvenRank.ThetaLift
+module
+
+public import Lib.Cohomology.Etale.TestRings
+public import Lib.GaloisRep.EvenRank.ThetaLift
 
 /-! Known result: the basis problem in the stable range, as a reproducing formula. In this unitary
 version at a fixed level, pairing with a holomorphic discrete series coefficient is a fixed finite
@@ -15,6 +17,8 @@ Lib.Weil.Lift.Staircase).
 
 This file: Reproducing formula by theta lifts to large definite groups; holomorphic determinant
 vectors. -/
+
+@[expose] public section
 
 
 open MeasureTheory Set Matrix MvPolynomial Finset Submodule NumberField Sum Sgn Heisenberg.IsVacuum

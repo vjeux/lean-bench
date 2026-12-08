@@ -1,10 +1,14 @@
-import Lib.Cohomology.Duality.Contraction
-import Lib.PadicComparison.HodgeTate.GenericFibreTests
+module
+
+public import Lib.Cohomology.Duality.Contraction
+public import Lib.PadicComparison.HodgeTate.GenericFibreTests
 
 /-! Part of: Hodge–Tate map from Hodge cohomology to p-adic étale cohomology (known result; see
 Lib.PadicComparison.HodgeTate.HodgeTateVectors).
 
 This file: Tests with affine spaces of lifts modulo ξ², contraction class and its powers. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,10 +1,15 @@
-import Lib.Cohomology.Duality.Contraction
+module
+
+public import Lib.Cohomology.Duality.Contraction
 
 /-! Part of: Kummer sequence, Chern class of O(1), projective line formula (tilted O/p coefficients)
 (known result; see Lib.Cohomology.ProjectiveLine.NormalizationPullback).
 
 This file: Kummer sequence, trivialised Tate twist, and its cup action on torsion coefficient
 theories. Projective line as functor, cocycle of O(1), first Chern class and its cup operator. -/
+
+@[expose] public section
+
 seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
   CategoryTheory.Abelian.Ext.comp CategoryTheory.Abelian.Ext.mk₀ CategoryTheory.Abelian.Ext.homEquiv
   CategoryTheory.Abelian.Ext.mapExactFunctor

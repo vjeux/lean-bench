@@ -1,8 +1,12 @@
-import New.Rows.RowVolume
-import New.Filling.FillingTheorem
-import New.Rows.CartanIntegrality
+module
+
+public import New.Rows.RowVolume
+public import New.Filling.FillingTheorem
+public import New.Rows.CartanIntegrality
 
 /-! Integral comparison forms seeing the twist through one number. There are forms on a definite unitary group, integral off the twist's conductor, short when untwisted and orthogonal as the congruence bound requires, whose descents to U(W_j) detect all good forms and see the twist only through one number made of Hecke L-values, and they cancel a lift's unknown volume. Integral forms pairing with a lift to an explicit L-value (pullback, seesaw) are known in low rank. Related work: Böcherer–Dummigan–Schulze-Pillot, Yoshida lifts and Selmer groups, 2012; Y.-S. Lee, Hida family of theta lift from U(1) to definite U(2), 2024; Prasanna, Integrality of a ratio of Petersson norms, 2006. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import Lib.DiscreteSeries.FlenstedJensen.RepresentationDefs
+module
+
+public import Lib.DiscreteSeries.FlenstedJensen.RepresentationDefs
 
 /-! General lemmas of group theory (textbook or folklore).
 
@@ -6,6 +8,8 @@ Part of: Flensted-Jensen's function: coefficient of the lowest K-type of a discr
 result; see Lib.DiscreteSeries.FlenstedJensen.KTypeProjection).
 
 This file: Smooth functions on U(p,q) as gl_n-module by right derivatives; chain rule. -/
+
+@[expose] public section
 
 noncomputable section
 

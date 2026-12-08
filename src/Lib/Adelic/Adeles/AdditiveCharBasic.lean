@@ -1,11 +1,15 @@
-import Lib.General.NumberTheory.Embeddings
-import Lib.Adelic.Adeles.RationalPoints
+module
+
+public import Lib.General.NumberTheory.Embeddings
+public import Lib.Adelic.Adeles.RationalPoints
 
 /-! Part of: Self-duality of a number field in its adeles; strong approximation; Poisson inequality
 (known result; see Lib.Adelic.Adeles.OneSidedPoisson).
 
 This file: Standard additive character: conductor is the different, non-degeneracy, field is own
 annihilator. -/
+
+@[expose] public section
 
 
 open NumberField RingOfIntegers AddChar FractionalIdeal Finset Algebra Int InfinitePlace

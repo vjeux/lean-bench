@@ -1,5 +1,7 @@
-import Lib.SiegelWeil.StrongApproximation.EqualRankConstant
-import Lib.Weil.DualPair.ThetaIntegralLaws
+module
+
+public import Lib.SiegelWeil.StrongApproximation.EqualRankConstant
+public import Lib.Weil.DualPair.ThetaIntegralLaws
 
 /-! Part of: Schrödinger and mixed models of the Weil representation; action of parabolic subgroups
 (known result; see Lib.Weil.MixedModel.ZeroTermLaw).
@@ -15,6 +17,8 @@ slice of a Schwartz-Bruhat datum as partial Fourier transform at places S. Finit
 framed data along an isotropic subspace. Unit law of a tame character;
 idele of inverse uniformisers and its modulus. Fourier coefficient as functional of local datum,
 laws under shears and centre. -/
+
+@[expose] public section
 
 open ENNReal Fintype IntegralFrame G stdLattice MatMul Matrix MeasureTheory SemilocalField Space
   Splitting

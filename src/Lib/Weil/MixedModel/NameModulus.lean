@@ -1,5 +1,7 @@
-import Lib.Weil.MixedModel.Names
-import Lib.General.Algebra.LatticeComplement
+module
+
+public import Lib.Weil.MixedModel.Names
+public import Lib.General.Algebra.LatticeComplement
 
 /-! Part of: Schrödinger and mixed models of the Weil representation; action of parabolic subgroups
 (known result; see Lib.Weil.MixedModel.ZeroTermLaw).
@@ -9,6 +11,8 @@ result; see Lib.Weil.DualPair.KernelDecay).
 
 This file: Moduli prime to their conjugate; theta kernel of a polynomial and function modulo m.
 Reduction of integral adeles modulo m, lifted functions, primitive additive character modulo m. -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,5 +1,7 @@
-import Lib.General.Geometry.OpenSubfunctors
-import Lib.Cohomology.ProperBaseChange.ValuativeDensity
+module
+
+public import Lib.General.Geometry.OpenSubfunctors
+public import Lib.Cohomology.ProperBaseChange.ValuativeDensity
 
 /-! Part of: Almost acyclicity of the structure sheaf for the v-topology (known result; see
 Lib.PadicComparison.Descent.AlmostAcyclic).
@@ -9,6 +11,8 @@ result; see Lib.Cohomology.Etale.ContinuityAtlas).
 
 This file: One test covers all points; dévissage from representables to affinely covered
 functors. -/
+
+@[expose] public section
 
 open Function Pi CategoryTheory CommAlgCat Envelope Filter Ideal IsLocalization Quot Ten PadicTest
   ValuationRing Limits ShortComplex Subfunctor Ideal.Quotient

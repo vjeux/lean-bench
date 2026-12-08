@@ -1,9 +1,13 @@
-import New.Data.AdmissibleData
+module
+
+public import New.Data.AdmissibleData
 
 /-! Set-up for this proof: size bookkeeping for the data of this proof.
 
 This file: Logarithmic size calculus (upper and lower exponent bounds) for the parameters of the
 data. -/
+
+@[expose] public section
 
 noncomputable section
 

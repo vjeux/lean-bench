@@ -1,6 +1,8 @@
-import Lib.Adelic.Adeles.AdditiveCharBasic
-import Lib.Adelic.Reduction.FirstMinimum
-import Lib.Adelic.Reduction.MahlerForms
+module
+
+public import Lib.Adelic.Adeles.AdditiveCharBasic
+public import Lib.Adelic.Reduction.FirstMinimum
+public import Lib.Adelic.Reduction.MahlerForms
 
 /-! Part of: Transference theorem: covering radius of a lattice against the first minimum of its
 dual (known result; see Lib.Adelic.QuotientMeasure.Unimodular).
@@ -15,6 +17,8 @@ This file: Trace dual of a unimodular hermitian lattice; short bases by transfer
 bounded fundamental domain for a CM field in its adeles. Mahler-Godement compactness criterion for
 unitary groups; finite class number for definite spaces. Mass is positive; weighted count of
 norm-one vectors equals mass of rank one less. -/
+
+@[expose] public section
 
 open Fintype Function Matrix NumberField PiLp QuotientGroup RealInnerProductSpace Space Submodule U
 

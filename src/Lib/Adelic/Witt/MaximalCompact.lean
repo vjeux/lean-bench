@@ -1,5 +1,7 @@
-import Lib.Adelic.Witt.SpaceOperations
-import Lib.General.LinearAlgebra.ExpSurjective
+module
+
+public import Lib.Adelic.Witt.SpaceOperations
+public import Lib.General.LinearAlgebra.ExpSurjective
 
 /-! General lemmas of group theory (textbook or folklore).
 
@@ -8,6 +10,8 @@ Part of: Witt's extension theorem for hermitian forms; unimodular lattices; Iwas
 
 This file: Block embedding of U(Y) into U(Y ⊕ Y'). Maximal compact subgroup of the adelic unitary
 group and its compactness. -/
+
+@[expose] public section
 
 /-- The block embedding a ↦ diag(a, 1) of U(diag ε) into the unitary group of the concatenated
 signs (ε, η). -/

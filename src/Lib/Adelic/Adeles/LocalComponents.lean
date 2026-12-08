@@ -1,11 +1,15 @@
-import Lib.Adelic.Unitary.SpaceDefs
-import Lib.Adelic.Adeles.AdeleIdempotent
+module
+
+public import Lib.Adelic.Unitary.SpaceDefs
+public import Lib.Adelic.Adeles.AdeleIdempotent
 
 /-! Part of: Adeles of a number field: base change, discreteness and compact quotient, modulus
 (known result; see Lib.Adelic.Adeles.IdeleHilbert90).
 
 This file: Principal congruence subgroups form a neighbourhood basis of 1 in finite adelic GL_n.
 Local components of finite adelic unitary group; GL_n at split places; restricted product API. -/
+
+@[expose] public section
 
 open Filter Gf Matrix MonoidHom
 

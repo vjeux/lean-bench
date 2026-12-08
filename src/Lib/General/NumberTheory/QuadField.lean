@@ -1,10 +1,14 @@
-import Lib.General.Analysis.ZpowSum
-import Lib.General.NumberTheory.Embeddings
+module
+
+public import Lib.General.Analysis.ZpowSum
+public import Lib.General.NumberTheory.Embeddings
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
 This file: Imaginary quadratic field Q(√-d): degree, CM structure, integers, different, quadratic
 character. -/
+
+@[expose] public section
 
 noncomputable section
 

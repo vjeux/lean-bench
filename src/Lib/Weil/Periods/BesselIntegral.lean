@@ -1,5 +1,7 @@
-import Lib.Weil.Periods.DegreeOfT
-import Lib.Weil.CompactLift.BranchingPeriod
+module
+
+public import Lib.Weil.Periods.DegreeOfT
+public import Lib.Weil.CompactLift.BranchingPeriod
 
 /-! Part of: Transfer of Bessel and Fourier–Jacobi periods under a theta lift (one unfolding step)
 (known result; see Lib.Weil.Periods.UnfoldingStep).
@@ -10,6 +12,8 @@ Part of: Reduction theory: Mahler-Godement compactness, finite covolume, adelic 
 This file: Heisenberg cocycle and translations on Hom in rational coordinates; kernels and
 theta-lift predicate. Eichler maps; integral over the Bessel quotient reduced to the definite
 unitary quotient. -/
+
+@[expose] public section
 
 open MatMul Space Matrix MeasureTheory Measure Subgroup Fintype
 variable {E ι ι' : Type} [Field E] [CMType E] [Fintype ι] [Fintype ι'] {ε ε'} {V : Space E ι ε}

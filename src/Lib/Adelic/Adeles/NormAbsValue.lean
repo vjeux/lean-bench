@@ -1,10 +1,14 @@
-import Lib.ClassField.Places.AdeleNorm
-import Lib.Adelic.Adeles.AdelicModulus
+module
+
+public import Lib.ClassField.Places.AdeleNorm
+public import Lib.Adelic.Adeles.AdelicModulus
 
 /-! Part of: Adeles of a number field: base change, discreteness and compact quotient, modulus
 (known result; see Lib.Adelic.Adeles.IdeleHilbert90).
 
 This file: The adelic norm preserves the modulus; valuation of the local norm. -/
+
+@[expose] public section
 
 open NumberField WithZeroMulInt FinitePlace Algebra Valued HeightOneSpectrum
 

@@ -1,5 +1,7 @@
-import Lib.General.LinearAlgebra.ExtendColumns
-import Lib.General.Analysis.ZpowSum
+module
+
+public import Lib.General.LinearAlgebra.ExtendColumns
+public import Lib.General.Analysis.ZpowSum
 
 /-! General lemmas of linear algebra and matrices (textbook or folklore).
 
@@ -10,6 +12,8 @@ Set-up used by: Gauss sums of a character of the determinant over matrix rings.
 This file: Generalised inverses, factorisation through a column space, ye + bx = 1 over a field.
 Linear duality: vectors agreeing under all annihilating functionals agree modulo two subspaces.
 Integral vectors and matrices over a subring, generalised index, lattices, congruence levels. -/
+
+@[expose] public section
 
 open Matrix Pi Submodule
 

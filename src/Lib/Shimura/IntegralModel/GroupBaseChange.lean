@@ -1,7 +1,9 @@
-import Lib.Shimura.Uniformisation.Frames
-import Lib.Shimura.ThetaModuli.CutOutIdeals
-import Lib.Shimura.AbelianScheme.KernelRing
-import Lib.Adelic.Adeles.AdditiveCharBasic
+module
+
+public import Lib.Shimura.Uniformisation.Frames
+public import Lib.Shimura.ThetaModuli.CutOutIdeals
+public import Lib.Shimura.AbelianScheme.KernelRing
+public import Lib.Adelic.Adeles.AdditiveCharBasic
 
 /-! Part of: Integral Kuga–Sato models for GU(1,n−1) with level covers and congruence relation
 (known result; see Lib.Shimura.IntegralModel.ModelExistence).
@@ -11,6 +13,8 @@ result; see Lib.Shimura.AbelianScheme.ThetaFamily).
 
 This file: PEL datum with theta group, Lagrangian and padding; good primes; class identities. Base
 change of group schemes with ring action: points, sections, homomorphisms. -/
+
+@[expose] public section
 
 open CategoryTheory NumberField Submodule MonoidalCategory Over
 

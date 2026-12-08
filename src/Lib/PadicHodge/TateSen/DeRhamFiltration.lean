@@ -1,4 +1,6 @@
-import Lib.PadicHodge.TateSen.NearOne
+module
+
+public import Lib.PadicHodge.TateSen.NearOne
 
 /-! Part of: Ax–Sen–Tate theorem and Tate's vanishing of the invariants of C_p(i) (known result; see
 Lib.PadicHodge.TateSen.NearOne).
@@ -7,6 +9,8 @@ Part of: Fontaine's period rings and the fundamental exact sequence (known resul
 Lib.PadicHodge.PeriodRings.BdR).
 
 This file: Filtration of B_dR by powers of t; Galois invariants of B_dR modulo submodules. -/
+
+@[expose] public section
 
 
 variable {p} [ThePrime p] (Γ) [Group Γ] [𝒥 : OverGp Γ p] {m n x} {y : BdRPlus}

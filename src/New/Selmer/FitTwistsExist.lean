@@ -1,7 +1,9 @@
-import New.Rows.RowVolume
-import New.Selmer.TwistForRows
-import New.Selmer.RowsExist
-import New.Selmer.DenominatorBound
+module
+
+public import New.Rows.RowVolume
+public import New.Selmer.TwistForRows
+public import New.Selmer.RowsExist
+public import New.Selmer.DenominatorBound
 
 /-! A twist with few congruences for each prime. For each prime ℓ and each identification of the
 complex numbers with the algebraic closure of the ℓ-adic numbers there is a twist whose first m
@@ -14,6 +16,8 @@ Klosin, Congruences among modular forms on U(2,2) and the Bloch–Kato conjectur
 Ranks of twists of elliptic curves, 2010.
 
 This file: Existence of twists, one per embedding, whose first m powers have few congruences. -/
+
+@[expose] public section
 
 open Submodule Data Polynomial Multiset Finset Real
 

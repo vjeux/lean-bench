@@ -1,10 +1,14 @@
-import New.DiscreteSeries.MinorExpansion
-import Lib.DiscreteSeries.FlenstedJensen.TailBounds
+module
+
+public import New.DiscreteSeries.MinorExpansion
+public import Lib.DiscreteSeries.FlenstedJensen.TailBounds
 
 /-! Part of: Discrete series coefficients near 1 and explicitly large Bessel functions (see
 New.DiscreteSeries.RestrictionLemma).
 
 This file: Near 1 the coefficient is explicit phase times real factor, uniform error. -/
+
+@[expose] public section
 
 open Matrix MeasureTheory Finset Fintype Ring Complex ComplexOrder Norms.L2Operator Norms.Frobenius
 

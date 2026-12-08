@@ -1,9 +1,13 @@
-import Lib.General.Groups.CentralProjections
+module
+
+public import Lib.General.Groups.CentralProjections
 
 /-! General lemmas of group theory (textbook or folklore).
 
 This file: Recognising irreducible and virtual characters by pairings; when a character's projector
 vanishes. -/
+
+@[expose] public section
 
 
 open MonoidAlgebra Finset LinearMap ComplexConjugate Fint Matrix Algebra Representation Calc

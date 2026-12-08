@@ -1,6 +1,8 @@
-import New.Columns.LocalStatement
-import New.Rows.RowVolume
-import New.Seesaw.SeesawTheorem
+module
+
+public import New.Columns.LocalStatement
+public import New.Rows.RowVolume
+public import New.Seesaw.SeesawTheorem
 
 /-! Choice of the level prime. The level is a prime N, found in a short window, whose logarithm is
 within a small error of the total excess of the lifts' size over their expected divisibility, per
@@ -13,6 +15,8 @@ Part of: The inequality (⋆): upper bound for weighted non-split primes (see Ne
 This file: Theorem A (`Data.short_forms`: projected Poincaré series of integral forms have small
 lifts and small index), Theorem B (`Data.enough_forms`: few translates nearly span), the remainder
 as prime sums. N itself is `Data.N` (New.Seesaw.IndexTypes). -/
+
+@[expose] public section
 
 open Finset Module Parameters Real Stirling Submodule LevelPlaces.LevelForm
 

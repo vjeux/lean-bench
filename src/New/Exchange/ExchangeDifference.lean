@@ -1,10 +1,14 @@
-import New.Exchange.StableSpaces
-import Lib.Weil.DualPair.ThetaIntegralLaws
+module
+
+public import New.Exchange.StableSpaces
+public import Lib.Weil.DualPair.ThetaIntegralLaws
 
 /-! Part of: Exchange theorem for theta integrals of complementary rank (see
 New.Exchange.ExchangeTheorem).
 
 This file: Difference of both theta integrals is an equivariant functional of one partner datum. -/
+
+@[expose] public section
 
 
 open RingHom Matrix Pi WeilData SemilocalField Fintype SplitTameChar GeneralLinearGroup

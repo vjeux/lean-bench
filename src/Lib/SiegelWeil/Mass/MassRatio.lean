@@ -1,4 +1,6 @@
-import Lib.SiegelWeil.OneVector.OneVector
+module
+
+public import Lib.SiegelWeil.OneVector.OneVector
 
 /-! Known result: Mass formula for unimodular hermitian lattices, ratio of consecutive masses. This
 file gives only the ratio of consecutive masses in large rank, up to an explicit error uniform among
@@ -10,6 +12,8 @@ Math. J. 107 (2001); M. Kirschmer, Definite quadratic and hermitian forms with s
 
 This file: Ratio of consecutive masses of unimodular hermitian lattices, explicit error uniform in
 field. -/
+
+@[expose] public section
 
 open NumberField Real MeasureTheory Set stdLattice Matrix
 

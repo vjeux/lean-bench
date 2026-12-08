@@ -1,4 +1,6 @@
-import Lib.DiscreteSeries.Haar.HaarMass
+module
+
+public import Lib.DiscreteSeries.Haar.HaarMass
 
 /-! Known result: Haar measure of U(J) in Cayley coordinates, volume of U(n), polynomial volume
 growth. Here J is any hermitian matrix with J² = 1, and the normalisation gives U(n) mass one. The
@@ -10,6 +12,8 @@ Math. 56 (1980); B. Gross, On the motive of a reductive group, Invent. Math. 130
 
 This file: Polynomial volume growth of norm balls in closed subgroups; integrability of norm powers.
 Right regular representation on L² of U(p,q) is continuous and unitary. -/
+
+@[expose] public section
 
 open ENNReal Fintype MatMul MeasureTheory Matrix.Norms.L2Operator ContinuousLinearMap LinearIsometry
 variable {n} [Fintype.{0} n] {J} [@IsHermInvolution n _ J] {S} [Group.{0} S] [MeasurableSpace S]
