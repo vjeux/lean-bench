@@ -10,6 +10,10 @@ Each file is the output of `lean-bench run` (see the top-level README for the fo
 | [`grh-perf.json`](grh-perf.json) | [vjeux/lean4@`grh-perf`](https://github.com/vjeux/lean4/tree/grh-perf) (`016be87`, githash of v4.35.0) | all 20 | best of 3 |
 | [`base-eb6cafb.json`](base-eb6cafb.json) | unmodified v4.35.0 (`eb6cafb`) built like `grh-perf`, run interleaved with `grh-perf-run2.json` | 19 (no `core/compiled`) | best of 3 |
 | [`grh-perf-run2.json`](grh-perf-run2.json) | `grh-perf` again, run interleaved with `base-eb6cafb.json` | 19 (no `core/compiled`) | best of 3 |
+| [`versions/`](versions/) | every release from v4.24.0 to v4.36.0, v4.37.0-rc1 and rc2, `nightly-2026-12-07` and `grh-perf`, one file each, run interleaved (README, "Lean versions"), merged from the files of each machine in [`versions-parts/`](versions-parts/) | the 13 `core/` programs other than `core/compiled` | best of 3 |
+| [`versions-tstack1g/`](versions-tstack1g/) | v4.24.0 to v4.30.0 and v4.35.0 with `lean --tstack=1048576` | `core/interpreter` | best of 3 |
+| [`mathlib-versions/`](mathlib-versions/) | v4.35.0 with `mathlib/` and `mathlib-v4.35.0-ported/`, v4.36.0 with `mathlib-v4.36.0/` (`run1` to `run3`); v4.35.0 and v4.36.0 with the module versions `mathlib-v4.35.0-module/` and `mathlib-v4.36.0-module/` (`run4`) | the 6 `mathlib/…` programs (`run1`), `mathlib/typeclass-grh` (`run2`, `run3`), the 4 that build on v4.36.0 (`run4`) | best of 3 |
+| [`versions-check/`](versions-check/) | v4.24.0, v4.35.0 and v4.37.0-rc2 again, with the warm-up of the files `lean` loads | one program per machine A, B, C | best of 3 |
 
 Comparisons written by `lean-bench compare --json`:
 
@@ -18,15 +22,20 @@ Comparisons written by `lean-bench compare --json`:
 - [`grh-perf-vs-base.json`](grh-perf-vs-base.json): `base-eb6cafb.json` → `grh-perf-run2.json`
   (patches only).
 
-Compare two files with `lean-bench compare base.json other.json`.
+Compare two files with `lean-bench compare base.json other.json`, or many with
+`lean-bench matrix base.json other.json…`.
 
-## Machine
+## Machines
 
-All results here were measured on the same machine:
+The files at the top of the table were measured on one machine, A. The files in `versions/`,
+`versions-parts/`, `versions-tstack1g/`, `versions-check/` and `mathlib-versions/` come from four
+machines of the same type, A to D; every program in them records the machine it ran on
+(`benchmarks[].machine`: its id, CPU model, cores, memory, OS and kernel), and every ratio in the
+README compares runs made on one machine. All four are:
 
 - CPU: AMD EPYC (Genoa), a KVM virtual machine with 40 vCPUs (one thread per core),
   L2 1 MiB per core, L3 32 MiB
 - Memory: 98 GiB
 - OS: CentOS Stream 9, Linux 6.16, btrfs on a virtual disk
-- A shared development machine: other services were running, so each program was run three
+- Shared development machines: other services were running, so each program was run three
   times and the fastest run is reported.

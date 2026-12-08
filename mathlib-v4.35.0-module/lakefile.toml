@@ -1,0 +1,37 @@
+name = "LeanBenchMathlib"
+defaultTargets = ["GRH"]
+
+# `../mathlib/` (Mathlib `56a0058`, Lean v4.35.0) with `mathlib/startup`, `mathlib/typeclass-grh`,
+# `mathlib/aesop`, `mathlib/tactics` and the 6 files of `grh/` that `mathlib/typeclass-grh`
+# imports made modules (README.md, "Lean versions"). Used with
+# `lean-bench run --toolchain v4.35.0 --mathlib-dir mathlib-v4.35.0-module`.
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+# The import closure of the three benchmark files taken from
+# https://github.com/lsernau/grh-lean (grh-compact). It is built once per toolchain by
+# `lean-bench setup` and is not timed. The options are the ones grh-compact's lakefile.toml sets.
+# Only the closure of `bench/grh/StickelbergerInteger.lean` (`mathlib/typeclass-grh`), made
+# modules, is listed here, so `mathlib/kernel-grh` and `mathlib/linter-grh` fail with this project.
+[[lean_lib]]
+name = "GRH"
+srcDir = "grh"
+globs = [
+  "Lib.General.LinearAlgebra.Base",
+  "Lib.General.Analysis.OstrowskiTaussky",
+  "Lib.General.NumberTheory.ProcyclicImage",
+  "Lib.General.NumberTheory.ClassNumberBound",
+  "Lib.General.Algebra.SumOverUnits",
+  "Lib.General.NumberTheory.ZeroSymmetry",
+]
+moreLeanArgs = ["--tstack=400000"]
+
+[lean_lib.leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+pp.unicode.fun = true
+maxHeartbeats = 4000000

@@ -102,19 +102,31 @@ programs that print results.
 
 ```
 lean-bench run --toolchain <name or path>... [--filter <substring>]... [--exclude <substring>]...
-               [--runs N] [--out <file.json>]... [--mathlib-cache auto|never] [--mathlib-from <name or path>]
+               [--runs N] [--out <file.json>]... [--out-dir <dir>] [--label <name>]...
+               [--mathlib-cache auto|never] [--mathlib-from <name or path>] [--mathlib-dir <dir>]...
+               [--timeout <seconds>] [--machine-id <id>] [--lean-arg <arg>]... [--no-warm]
 lean-bench compare <base.json> <other.json> [--metric wall|user|rss] [--json <comparison.json>]
+lean-bench matrix <base.json> <other.json>... [--steps]   # many files against one, as a table
+lean-bench merge --out <merged.json> <part.json>... [--replace]  # one toolchain, several machines
 lean-bench setup --toolchain <name or path>...   # prepare toolchains without timing anything
 lean-bench list                                  # the programs
 lean-bench table <results.json>                  # the Markdown table above
 ```
 
 `run` times each selected program `N` times (default 1) and reports, for the run with the lowest
-wall time, the wall time, the user and system CPU time of the process and all its children, and
-the peak resident set size of the largest process (from `wait4`). Programs run one at a time.
-With several `--toolchain`s (and one `--out` per toolchain), `run` alternates between the
-toolchains for every program and run, so that changes in the machine's load affect them alike;
-that is the most reliable way to compare two toolchains. How each kind of program is run:
+wall time, the wall time, the user and system CPU time of the process and all its children, the
+peak resident set size of the largest process and the major page faults (from `wait4`). Programs
+run one at a time. Before each timed run of a `core/…` file, `run` reads the files `lean` loads
+from the toolchain's `lib/lean` (`.olean`, `.olean.server`, `.olean.private`, `.ir`,
+`libleanshared.so`), so that the run measures Lean rather than the disk; `--no-warm` turns that
+off (see "Lean versions" for why). With several `--toolchain`s (and one `--out` per toolchain, or
+`--out-dir`), `run` alternates between the toolchains for every program and run, so that changes
+in the machine's load affect them alike; that is the most reliable way to compare two toolchains.
+A program that fails is reported with the first error line of its output (`first_error`).
+`--mathlib-dir` gives a toolchain its own Mathlib project (for another Mathlib commit),
+`--label` names a toolchain in the output, `--lean-arg` passes an argument to `lean`,
+`--timeout` bounds every run, and `--machine-id` records a name for the machine with every
+program. How each kind of program is run:
 
 | kind | timed command |
 |---|---|
@@ -313,6 +325,397 @@ without `mathlib/linter-grh`). Compared with the previous table:
 - Differences of up to about ±2.5% (`core/simp` 1.024, `core/structures` 1.015) are within the
   run-to-run noise of this machine.
 
+<!-- versions:begin -->
+## Lean versions
+
+Every stable release from v4.24.0 to v4.36.0, patch releases included, the two v4.37.0 release
+candidates, the nightly of Dec 7 2026 (`4.38.0-nightly-2026-12-07`) and the grh-perf fork of the
+sections above, on the 13 `core/` programs other than `core/compiled`. `core/compiled` is left
+out because it also times the C compiler and runtime libraries that each toolchain uses to build a
+native executable (the fork needs another one, see above). The `mathlib/…` programs need a Mathlib
+built for the toolchain, so they are compared only between v4.35.0 and v4.36.0, further below.
+
+Each program ran on one machine, alternating between the 26 toolchains, with three runs per
+toolchain; the fastest run is reported. So every ratio below compares two toolchains measured on
+the same machine, minutes apart:
+
+| machine | programs |
+|---|---|
+| A | `core/simp`, `core/interpreter`, `core/parser-macro`, `core/lake-parallel`, `core/wf-recursion` |
+| B | `core/decide`, `core/bv-decide`, `core/codegen`, `core/structures`, `core/deriving` |
+| C | `core/grind`, `core/omega`, `core/structural` |
+| D | the `mathlib/…` programs (v4.35.0 against v4.36.0) |
+
+The four machines are of the same type: AMD EPYC (Genoa) KVM virtual machines with 40 vCPUs, L2
+1 MiB per core, L3 32 MiB and 98 GiB of memory, running CentOS Stream 9 with Linux 6.16. Each result
+file records, for every program, the machine it ran on (`benchmarks[].machine`: its id from the
+table above, CPU model, cores, memory, OS and kernel), and the CPU time (`user_s`, `sys_s`) next to
+the wall time of every run. Wall time is what the tables report; for `core/lake-parallel`, which
+runs many `lean` processes at once, it is the only meaningful one.
+
+The three programs that `import Lean` (`core/wf-recursion`, `core/deriving`, `core/structural`)
+were first measured on machine C, where most of their runs took 1.2 to 1.6 times their CPU time
+(`core/wf-recursion` on v4.35.0: 19.0 s, against 12.1 s of user time; 11.7 s now). The cause is
+major page faults: with 26 toolchains alternating, the files a toolchain's `lean` loads are
+evicted from memory between two runs of that toolchain, and every run reads some of them back
+from disk: the `.olean`, `.olean.server`, `.olean.private` and `.ir` files of the modules it imports
+and `libleanshared.so`, the code `lean` runs (2.3 GB per toolchain in `lib/lean`). The runner now
+reads these files from the toolchain's `lib/lean` before every timed run of a `core/…` file
+(untimed; `--no-warm` turns it off) and records the major page faults of every run
+(`samples[].major_faults`). The three programs were measured again with it,
+`core/wf-recursion` on A, `core/deriving` on B and `core/structural` on C, and the table uses these
+runs (`versions-parts/{A,B,C}-rerun/`): no run had more than 54 major faults, and every fastest
+run took at most 0.8% more wall time than CPU time (user plus system). Two intermediate reruns of
+`core/wf-recursion` that read only part of these files still had up to 5,676 major faults per run
+(`versions-parts/A-rerun-oleans-only/`, `versions-parts/A-rerun-oleans-so/`); they are kept but not
+used. The fastest runs of the other ten programs took at most 2.2% more wall time than user time,
+about their system time, so they were CPU-bound and were not measured again (`core/lake-parallel`
+runs many processes at once, so this check does not apply to it). One of them per machine, run
+again with the new runner on three toolchains ([`results/versions-check/`](results/versions-check/)):
+
+| program (machine) | v4.24.0 / v4.35.0, table | check | v4.37.0-rc2 / v4.35.0, table | check |
+|---|--:|--:|--:|--:|
+| `core/simp` (A) | 1.77 | 1.79 | 0.98 | 1.00 |
+| `core/codegen` (B) | 1.87 | 1.76 | 0.91 | 0.89 |
+| `core/omega` (C) | 1.39 | 1.43 | 0.87 | 0.83 |
+
+Ratios measured hours apart differ by up to 6% (`core/codegen` on v4.24.0), which is the
+precision of the table for any one program; none of these programs moves the way the three that
+import `Lean` did.
+
+```sh
+# on machine A; B and C ran the same command with their own --filter and --machine-id
+lean-bench run --machine-id A --runs 3 --timeout 300 --out-dir results/versions-parts/A \
+  --filter core/simp --filter core/interpreter --filter core/parser-macro --filter core/lake-parallel \
+  --toolchain v4.24.0 --toolchain v4.24.1 … --toolchain v4.37.0-rc2 \
+  --toolchain leanprover/lean4-nightly:nightly-2026-12-07 --toolchain /path/to/grh-perf
+# then, for each toolchain (--replace: the runs of A-rerun etc. replace the first ones)
+lean-bench merge --replace --out results/versions/v4.24.0.json \
+  results/versions-parts/{A,B,C,A-rerun,B-rerun,C-rerun}/v4.24.0.json
+lean-bench matrix results/versions/v4.35.0.json results/versions/v4.24.0.json …
+```
+
+Wall time relative to v4.35.0 (below 1 means faster than v4.35.0); the first row is v4.35.0 in
+seconds. ✗ marks a program that fails on that version, with the first error line in the notes
+below the table. "geomean" is the geometric mean over the programs that run on that version (their
+number in parentheses when not all 13); the last column is the geometric mean over the programs
+that run on every version, the one to compare versions by.
+
+| toolchain | simp | grind | omega | decide | bv-decide | interpreter | codegen | wf-recursion | structural | deriving | parser-macro | structures | lake-parallel | geomean | geomean of the 10 common |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| v4.35.0 (s) | 16.6 | 10.7 | 15.3 | 17.2 | 17.5 | 19.3 | 15.9 | 11.7 | 14.3 | 15.6 | 20.0 | 12.0 | 8.6 | 1 | 1 |
+| v4.24.0 | 1.77 | ✗1 | 1.39 | 2.34 | 1.67 | ✗2 | 1.87 | 1.93 | ✗3 | 6.44 | 1.57 | 1.89 | 1.59 | 2.005 (10) | 2.005 |
+| v4.24.1 | 1.78 | ✗1 | 1.43 | 2.39 | 1.66 | ✗2 | 1.85 | 1.88 | ✗3 | 6.50 | 1.58 | 1.89 | 1.54 | 2.004 (10) | 2.004 |
+| v4.25.0 | 1.70 | 1.38 | 1.45 | 2.30 | 1.66 | ✗2 | 1.89 | 1.84 | ✗3 | 1.91 | 1.64 | 1.90 | 1.50 | 1.725 (11) | 1.764 |
+| v4.25.1 | 1.71 | 1.38 | 1.41 | 2.32 | 1.66 | ✗2 | 1.92 | 1.87 | ✗3 | 1.93 | 1.61 | 1.89 | 1.55 | 1.731 (11) | 1.770 |
+| v4.25.2 | 1.67 | 1.35 | 1.40 | 2.35 | 1.66 | ✗2 | 1.82 | 1.87 | ✗3 | 1.89 | 1.65 | 1.90 | 1.58 | 1.721 (11) | 1.763 |
+| v4.26.0 | 1.62 | 1.47 | 1.41 | 2.22 | 1.66 | ✗2 | 1.79 | 1.84 | ✗4 | 1.83 | 1.41 | 1.80 | 1.51 | 1.674 (11) | 1.695 |
+| v4.27.0 | 1.61 | 1.43 | 1.38 | 2.18 | 1.66 | ✗2 | 1.77 | 1.68 | 3.61 | 1.86 | 1.40 | 1.70 | 1.43 | 1.742 (12) | 1.651 |
+| v4.28.0 | 1.41 | 1.38 | 1.32 | 2.07 | 1.66 | ✗2 | 1.52 | 1.60 | 1.24 | 1.68 | 1.25 | 1.50 | 1.33 | 1.480 (12) | 1.518 |
+| v4.28.1 | 1.39 | 1.35 | 1.31 | 2.08 | 1.67 | ✗2 | 1.53 | 1.63 | 1.22 | 1.71 | 1.26 | 1.52 | 1.35 | 1.485 (12) | 1.529 |
+| v4.29.0 | 1.36 | 1.29 | 1.21 | 1.54 | 1.65 | ✗5 | 1.35 | 1.42 | 1.15 | 1.55 | 1.20 | 1.27 | 1.09 | 1.330 (12) | 1.354 |
+| v4.29.1 | 1.31 | 1.28 | 1.24 | 1.54 | 1.65 | ✗6 | 1.34 | 1.47 | 1.16 | 1.54 | 1.20 | 1.27 | 1.11 | 1.333 (12) | 1.358 |
+| v4.30.0 | 1.21 | 1.17 | 1.20 | 1.60 | 1.63 | 1.00 | 1.31 | 1.43 | 1.14 | 1.47 | 1.13 | 1.21 | 1.11 | 1.264 | 1.319 |
+| v4.31.0 | 1.19 | 1.12 | 1.14 | 1.51 | 1.62 | 1.02 | 1.23 | 1.14 | 1.12 | 1.44 | 1.14 | 1.16 | 1.09 | 1.213 | 1.254 |
+| v4.32.0 | 1.19 | 1.10 | 1.17 | 1.56 | 1.61 | 1.01 | 1.17 | 1.13 | 1.11 | 1.44 | 1.15 | 1.15 | 1.08 | 1.209 | 1.254 |
+| v4.32.1 | 1.18 | 1.10 | 1.17 | 1.50 | 1.60 | 1.02 | 1.18 | 1.12 | 1.10 | 1.43 | 1.12 | 1.16 | 1.08 | 1.201 | 1.243 |
+| v4.32.2 | 1.20 | 1.08 | 1.16 | 1.51 | 1.61 | 1.02 | 1.18 | 1.16 | 1.12 | 1.44 | 1.13 | 1.16 | 1.11 | 1.209 | 1.254 |
+| v4.33.0 | 1.18 | 1.04 | 1.17 | 1.52 | 1.62 | 1.01 | 1.14 | 1.11 | 1.12 | 1.15 | 1.08 | 1.12 | 1.09 | 1.171 | 1.208 |
+| v4.33.1 | 1.16 | 1.02 | 1.13 | 1.57 | 1.60 | 1.01 | 1.18 | 1.07 | 1.11 | 1.11 | 1.09 | 1.11 | 1.07 | 1.159 | 1.195 |
+| v4.34.0 | 1.19 | 1.01 | 1.09 | 1.35 | 1.59 | 1.02 | 1.11 | 1.05 | 1.08 | 1.10 | 1.08 | 1.07 | 1.06 | 1.128 | 1.158 |
+| v4.34.1 | 1.19 | 1.04 | 1.09 | 1.41 | 1.60 | 1.01 | 1.13 | 1.08 | 1.08 | 1.09 | 1.06 | 1.08 | 1.09 | 1.140 | 1.172 |
+| v4.35.0 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.000 | 1.000 |
+| v4.36.0 | 1.02 | 0.91 | 0.99 | 0.98 | 0.86 | 0.87 | 0.97 | 0.98 | 0.98 | 0.94 | 0.97 | 0.99 | 1.01 | 0.959 | 0.972 |
+| v4.37.0-rc1 | 0.98 | 0.66 | 0.87 | 0.94 | 1.17 | 0.85 | 0.92 | 0.83 | 0.71 | 0.79 | 0.76 | 0.93 | 0.86 | 0.858 | 0.899 |
+| v4.37.0-rc2 | 0.98 | 0.67 | 0.87 | 0.92 | 1.17 | 0.85 | 0.91 | 0.82 | 0.72 | 0.78 | 0.74 | 0.92 | 0.84 | 0.852 | 0.888 |
+| nightly-2026-12-07 | 1.02 | 0.70 | 0.89 | 0.69 | 1.17 | 0.85 | 0.91 | 0.84 | 0.74 | 0.79 | 0.76 | 0.91 | 0.84 | 0.845 | 0.872 |
+| grh-perf | 0.91 | 0.91 | 0.94 | 1.00 | 0.99 | 0.85 | 1.01 | 0.92 | 0.97 | 1.00 | 0.99 | 1.00 | 0.88 | 0.951 | 0.964 |
+
+✗1: `core/Grind.lean:465:19: error: 'grind' failed`  
+✗2: `killed by signal 6: libc++abi: terminating due to uncaught exception of type lean::throwable: deep recursion was detected at 'interpreter' (potential solution: increase stack space in your system)`  
+✗3: `core/StructuralMatch.lean:141:62: error: (deterministic) timeout at 'whnf', maximum number of heartbeats (200000) has been reached`  
+✗4: `timed out after 300 s`  
+✗5: `killed by signal 6: libc++abi: terminating due to uncaught exception of type lean::throwable: deep recursion was detected at 'interpreter' (potential solution: increase elaboration stack size using the 'lean --tstack' flag). This flag can be set in the 'weakLeanArgs' field of the Lake configuration. Further details are available in the Lean reference manual at https://lean-lang.org/doc/reference/4.29.0/find/?domain=Verso.Genre.Manual.section&name=lake-config-toml`  
+✗6: `killed by signal 6: libc++abi: terminating due to uncaught exception of type lean::throwable: deep recursion was detected at 'interpreter' (potential solution: increase elaboration stack size using the 'lean --tstack' flag). This flag can be set in the 'weakLeanArgs' field of the Lake configuration. Further details are available in the Lean reference manual at https://lean-lang.org/doc/reference/4.29.1/find/?domain=Verso.Genre.Manual.section&name=lake-config-toml`  
+
+- **Fastest and slowest.** Over the 10 programs that run on every version, the nightly of Dec 7
+  2026 is the fastest (0.872 of v4.35.0's time), then v4.37.0-rc2 (0.888) and rc1 (0.899);
+  v4.24.0 and v4.24.1 are the slowest, at twice v4.35.0's time (2.005 and 2.004).
+- **Each minor release is at least as fast as the one before**, by geometric mean: 2.00 (v4.24), 1.76
+  (v4.25), 1.70 (v4.26), 1.65 (v4.27), 1.52 (v4.28), 1.35 (v4.29), 1.32 (v4.30), 1.25 (v4.31,
+  v4.32), 1.21 (v4.33), 1.16 (v4.34), 1.00 (v4.35), 0.97 (v4.36), 0.89 (v4.37.0-rc2). The largest
+  step is v4.34.1 to v4.35.0 (15% less time), from `core/bv-decide` (×0.62), `core/decide`
+  (×0.71) and `core/simp` (×0.84). Patch releases move no program by more than 5%
+  (`core/decide` on v4.34.1, ×1.05), within the noise of separate runs.
+- **Largest improvements**: `core/deriving` from v4.24.1 to v4.25.0 (×0.29; v4.24 takes 6.5 times
+  v4.35.0's time), `core/structural` from v4.27.0 to v4.28.0 (×0.34; before v4.27.0 it
+  fails), `core/bv-decide` and `core/decide` in v4.35.0 (above), `core/decide` again in the
+  nightly (0.69 of v4.35.0, after 0.92 in rc2), `core/grind` in v4.37.0-rc1 (×0.72),
+  `core/parser-macro` in v4.37.0-rc1 (×0.78) and `core/wf-recursion` in v4.31.0 (×0.80).
+- **Regressions**: one large one, `core/bv-decide` in v4.37.0-rc1 (×1.36 against v4.36.0, still
+  1.17 of v4.35.0 in rc2 and the nightly); and `core/grind` in v4.26.0 (×1.09). No other step
+  between consecutive versions costs more than 5%.
+- **Failures**: `core/grind` fails on v4.24.x (`grind` cannot close a goal); `core/structural`
+  runs out of heartbeats on v4.24.0 to v4.25.2 and takes more than 300 s on v4.26.0;
+  `core/interpreter` crashes on v4.24.0 to v4.29.1 (below).
+- **grh-perf** takes 0.964 of v4.35.0's time over the 10 programs, and less than 0.92 on
+  `core/interpreter` (0.85), `core/lake-parallel` (0.88), `core/simp` and `core/grind` (0.91);
+  the sections above compare it with v4.35.0 on all 20 programs.
+
+Per program, over the releases, release candidates and the nightly in order (grh-perf left out):
+the fastest and slowest version relative to v4.35.0, and the largest change from one version to
+the next:
+
+| program | fastest | slowest | largest slowdown between consecutive rows | largest speedup between consecutive rows |
+|---|---|---|---|---|
+| simp | v4.37.0-rc2 (0.98) | v4.24.1 (1.78) | v4.37.0-rc2 → nightly-2026-12-07 (×1.04) | v4.34.1 → v4.35.0 (×0.84) |
+| grind | v4.37.0-rc1 (0.66) | v4.26.0 (1.47) | v4.25.2 → v4.26.0 (×1.09) | v4.36.0 → v4.37.0-rc1 (×0.72) |
+| omega | v4.37.0-rc2 (0.87) | v4.25.0 (1.45) | v4.29.0 → v4.29.1 (×1.03) | v4.36.0 → v4.37.0-rc1 (×0.88) |
+| decide | nightly-2026-12-07 (0.69) | v4.24.1 (2.39) | v4.34.0 → v4.34.1 (×1.05) | v4.34.1 → v4.35.0 (×0.71) |
+| bv-decide | v4.36.0 (0.86) | v4.28.1 (1.67) | v4.36.0 → v4.37.0-rc1 (×1.36) | v4.34.1 → v4.35.0 (×0.62) |
+| interpreter | v4.37.0-rc2 (0.85) | v4.31.0 (1.02) | v4.30.0 → v4.31.0 (×1.02) | v4.35.0 → v4.36.0 (×0.87) |
+| codegen | nightly-2026-12-07 (0.91) | v4.25.1 (1.92) | v4.33.0 → v4.33.1 (×1.03) | v4.27.0 → v4.28.0 (×0.86) |
+| wf-recursion | v4.37.0-rc2 (0.82) | v4.24.0 (1.93) | v4.32.1 → v4.32.2 (×1.04) | v4.30.0 → v4.31.0 (×0.80) |
+| structural | v4.37.0-rc1 (0.71) | v4.27.0 (3.61) | v4.37.0-rc2 → nightly-2026-12-07 (×1.03) | v4.27.0 → v4.28.0 (×0.34) |
+| deriving | v4.37.0-rc2 (0.78) | v4.24.1 (6.50) | v4.28.0 → v4.28.1 (×1.02) | v4.24.1 → v4.25.0 (×0.29) |
+| parser-macro | v4.37.0-rc2 (0.74) | v4.25.2 (1.65) | v4.24.1 → v4.25.0 (×1.03) | v4.36.0 → v4.37.0-rc1 (×0.78) |
+| structures | nightly-2026-12-07 (0.91) | v4.25.0 (1.90) | v4.28.0 → v4.28.1 (×1.01) | v4.28.1 → v4.29.0 (×0.83) |
+| lake-parallel | v4.37.0-rc2 (0.84) | v4.24.0 (1.59) | v4.34.0 → v4.34.1 (×1.03) | v4.28.1 → v4.29.0 (×0.81) |
+
+[`results/versions/`](results/versions/) holds one result file per toolchain, and
+[`results/versions-parts/`](results/versions-parts/) the files of each machine they were merged
+from.
+
+### `core/interpreter` before v4.30.0
+
+`core/interpreter` fails on every version from v4.24.0 to v4.29.1: its `#eval` runs out of the
+stack of the thread that evaluates it ("deep recursion was detected at 'interpreter'"). With a
+1 GiB thread stack, `lean --tstack=1048576` (`lean-bench run --lean-arg=--tstack=1048576`), it
+passes on all of them, so it is a stack-depth limit; raising the main thread's stack instead
+(`ulimit -s unlimited`) does not help. From v4.30.0 on, the default stack is enough. Timed with
+that flag on machine A, interleaved with v4.35.0 run with the same flag
+([`results/versions-tstack1g/`](results/versions-tstack1g/)):
+
+| `core/interpreter` with `--tstack=1048576` | relative to v4.35.0 with the same flag |
+|---|--:|
+| v4.35.0 | 19.53 s |
+| v4.24.0 | 1.16 |
+| v4.24.1 | 1.15 |
+| v4.25.0 | 1.15 |
+| v4.25.1 | 1.15 |
+| v4.25.2 | 1.15 |
+| v4.26.0 | 0.95 |
+| v4.27.0 | 0.94 |
+| v4.28.0 | 0.95 |
+| v4.28.1 | 0.96 |
+| v4.29.0 | 0.98 |
+| v4.29.1 | 0.94 |
+| v4.30.0 | 0.98 |
+
+(With the flag, v4.30.0 took 19.22 s and v4.35.0 19.53 s, against 19.38 s and 19.34 s without it
+in the main table: the flag itself changes the time by about 1%.)
+
+### Mathlib programs: v4.35.0 against v4.36.0
+
+`mathlib/` builds against Mathlib `56a0058`, the one tagged for v4.35.0. For v4.36.0,
+[`mathlib-v4.36.0/`](mathlib-v4.36.0/) is a copy of it on Mathlib
+[`fc4f59e`](https://github.com/leanprover-community/mathlib4/commit/fc4f59e577feb1a4956671bc04ac18aaaf8cd842),
+the commit tagged for v4.36.0, with the source changes that Mathlib needs. Between these two
+commits Mathlib turned `Set α` from `α → Prop` into a structure, turned `Polynomial R` from a
+structure into an `abbrev` for `AddMonoidAlgebra R ℕ`, and changed `WittVector.mk`,
+`Polynomial.Splits`, `HenselianRing.jac` and the visibility of several lemmas. **The step from
+v4.35.0 to v4.36.0 therefore mixes Lean and Mathlib changes**: every `mathlib/…` program runs
+against a different Mathlib on each side.
+
+Changes in `mathlib-v4.36.0/` against `mathlib/`, all one-line unless noted (`grh/` is short for
+`grh/Lib/`):
+
+- `lean-toolchain`: `leanprover/lean4:v4.36.0`; `lakefile.toml`: Mathlib at `fc4f59e`, and the
+  vendored library limited to the closure that builds (below); `lake-manifest.json`: regenerated
+  by `lake update`.
+- Used by the comparison (the closure of `mathlib/typeclass-grh`):
+  - `grh/General/LinearAlgebra/Base.lean:117`: `one_apply` → `Matrix.one_apply` (now protected).
+  - `grh/General/NumberTheory/ClassNumberBound.lean:15`: the goal mentions `Nat.card` of a
+    quotient, which `Ideal.absNorm` no longer unifies with, so the bound goes through
+    `(absNorm_eq_natCard _).symm.trans_le (…)` (two lines).
+  - `bench/grh/StickelbergerInteger.lean` (the timed file of `mathlib/typeclass-grh`):
+    `solve_by_elim [nsmul_mem, smul_bernoulli_mem_lifts]` in `smul_bernoulli_mem_lifts` runs out
+    of its 4M heartbeats (see the timeouts below), so it is replaced by an explicit term,
+    `exact nsmul_mem (nsmul_mem (smul_bernoulli_mem_lifts _) _) _`, followed by the original
+    `gcongr <;> lia` (two lines).
+- Started for `mathlib/kernel-grh` and `mathlib/linter-grh`; each change fixes the error it is
+  for, but both closures still fail to build, so these two programs are not compared:
+  - `Set` is a structure: `grh/General/LinearAlgebra/CommonEigenvectors.lean:90` and
+    `grh/ClassField/Places/ProfiniteGalois.lean:48` pass `setOf P` instead of the predicate `P`;
+    `grh/General/Geometry/OpenSubfunctors.lean:104` and `grh/General/Geometry/EtaleCharts.lean:31`
+    pass `fun K x ↦ x ∈ V K` instead of the subfunctor `V`; `grh/PadicHodge/PeriodRings/BdR.lean:54`
+    wraps a proof in `Set.mem_setOf.2`; `grh/PadicHodge/PeriodRings/Ainf.lean:18`
+    uses `Cardinal.mk_subtype_le` instead of `mk_set_le`.
+  - `WittVector.mk` takes `p` explicitly and `FiniteField.X_pow_card_sub_X_ne_zero` became
+    `Polynomial.X_pow_sub_X_ne_zero`: `grh/PadicHodge/PeriodRings/ThetaKernel.lean:104,106,224`
+    and `grh/PadicHodge/PeriodRings/BdR.lean:56`.
+  - `HenselianRing.jac` now bounds by `Ring.jacobson`: `grh/General/Algebra/AdicRingHomExt.lean:119`
+    uses `Ring.mem_jacobson_iff` instead of `mem_jacobson_bot`.
+  - Names now protected or ambiguous: `Matrix.mul_apply` (`grh/General/Groups/ValuationPair.lean:154`),
+    `Polynomial.ext_iff` (`grh/PadicHodge/PeriodRings/AmaxStructure.lean:294`), `Ideal.Quotient.mk`
+    and `IsScalarTower.algebraMap_apply` (`grh/Cohomology/ProperBaseChange/KummerLine.lean:86,99`);
+    `Polynomial.IsRoot.map` takes the ring homomorphism explicitly (`KummerLine.lean:83`).
+  - Changed simp or grind behaviour: `grh/General/Measure/SubgroupIntegral.lean:62` adds
+    `Set.univ_inter` to a `simp`; `grh/General/Geometry/ReducedClosure.lean:101` runs
+    `intros <;> simp_all` before `grind`; `grh/General/Geometry/OpenSubfunctors.lean:133` introduces
+    the field hypothesis and adds `map_eq_bot_iff_le_ker` to a `simp_all` (two lines).
+  - Still failing: in the `kernel-grh` closure (71 files), `KummerLine.lean:155` (`grind` fails)
+    and `ValuativeDensity.lean:185,187`; in the `linter-grh` closure (107 files),
+    `AdeleTopology.lean:38,41,67,70`, `CircleMean.lean:35` and the two timeouts below. The files
+    that import them were not compiled, so more of them may need changes.
+
+[`mathlib-v4.35.0-ported/`](mathlib-v4.35.0-ported/) holds the same port on Mathlib `56a0058`
+for v4.35.0, so that v4.35.0 and v4.36.0 can be compared on identical source: every change above
+that is part of a program that builds on v4.36.0 and compiles on v4.35.0. That is the change of
+`Base.lean` and the one of `bench/grh/StickelbergerInteger.lean`; the change of
+`ClassNumberBound.lean` does not compile on Mathlib `56a0058` (it has no `Ideal.absNorm_eq_natCard`)
+and is left out, which changes no timed file. `mathlib/startup`, `mathlib/aesop` and
+`mathlib/tactics` need no change, so for them `mathlib/` is the identical source.
+
+As in `mathlib/`, these programs are ordinary files, not modules; after Mathlib #45063 that costs
+them time by design, so the module versions further below are the comparison to use. All on
+machine D, three runs per program and toolchain, interleaved, fastest run reported; the last
+column compares v4.36.0 with v4.35.0 on identical source (`mathlib-v4.35.0-ported/` for
+`mathlib/typeclass-grh`, `mathlib/` for the programs that need no change):
+
+| program | v4.35.0, `mathlib/` | v4.35.0, `mathlib-v4.35.0-ported/` | v4.36.0, `mathlib-v4.36.0/` | v4.36.0 / v4.35.0, identical source |
+|---|--:|--:|--:|--:|
+| `mathlib/startup` | 4.14 s | (same source) | 3.48 s | 0.84 |
+| `mathlib/typeclass-grh` | 61.76 s | 60.75 s | 54.86 s | 0.90 |
+| `mathlib/kernel-grh` | 27.77 s | – | ✗ not ported | – |
+| `mathlib/linter-grh` | 97.33 s | – | ✗ not ported | – |
+| `mathlib/aesop` | 16.55 s | (same source) | 19.73 s | 1.19 |
+| `mathlib/tactics` | 11.17 s | (same source) | 10.51 s | 0.94 |
+| geometric mean of the 4 compared programs | | | | 0.96 |
+
+- `mathlib/typeclass-grh` with the port's explicit term instead of `solve_by_elim` takes 1.6% less
+  time on v4.35.0 (60.75 s against 61.76 s); with the original source on v4.35.0 the v4.36.0
+  ratio would read 0.89.
+- The rows come from two runs: [`results/mathlib-versions/run1/`](results/mathlib-versions/run1/)
+  (all six programs, `mathlib/` against `mathlib-v4.36.0/`) and
+  [`results/mathlib-versions/run3/`](results/mathlib-versions/run3/) (`mathlib/typeclass-grh` with
+  the three projects). In [`run2/`](results/mathlib-versions/run2/), the same as `run3` but with
+  another process running on the machine during its first two rounds, v4.35.0 took 61.19 s, the
+  ported source 59.85 s and v4.36.0 56.76 s (0.95); in `run1`, v4.36.0 took 54.82 s on the same
+  file: `mathlib/typeclass-grh` on v4.36.0 varies by up to 3.5% between runs on this machine.
+
+#### Declarations that run out of heartbeats on v4.36.0
+
+Three declarations need far more work on v4.36.0 than on v4.35.0. The heartbeats below were
+counted with Mathlib's `#count_heartbeats in`, which lifts the limit (unit: 1000 heartbeats, as in
+`maxHeartbeats`; the limit of these files is 4,000,000); "where the time goes" is the top of what
+`set_option diagnostics true` reports for the first 200,000 on v4.36.0.
+
+| declaration | v4.35.0 | v4.36.0 | where the time goes on v4.36.0 |
+|---|--:|--:|---|
+| `smul_bernoulli_mem_lifts` in `bench/grh/StickelbergerInteger.lean`, original proof (`solve_by_elim`) | 15,813 | not finished after 40 min | unfolding `Polynomial.bernoulli` (20,206 times) and the `Finset.sum` over `List.range` that defines it |
+| the same, with the explicit term of the port | 6,648 | 6,110 | |
+| `integral_idem_mul_eq_zero` in `grh/DiscreteSeries/CuspKernel/CircleMean.lean` | 157,313 | 5,698,478, and two errors in its proof | unfolding `DFunLike.coe` through `ContinuousLinearMap.toLinearMap` and `BoundedContinuousFunction.toContinuousMap` |
+| `roots_map_conjugate` in `grh/General/NumberTheory/Embeddings.lean` | 872 | not finished after 40 min | unfolding `Polynomial.map`, `Polynomial.eval₂`, `AddMonoidAlgebra.coeff` and `RingHom.toMonoidHom` |
+
+On v4.36.0, `solve_by_elim` in `smul_bernoulli_mem_lifts` also applies `nsmul_mem` to
+`?y • Polynomial.bernoulli ↑c` (`trace.Meta.Tactic.solveByElim`) and then tries the lemma itself
+on what is left, which needs `((?n + 1)! * N ^ ?n) • Polynomial.bernoulli ?n` to unify with
+`Polynomial.bernoulli ↑c`; rejecting that unfolds the sum that defines `Polynomial.bernoulli` and
+does not finish. `roots_map_conjugate` is a one-line term (`(P.map_map ..).rec (…)`) whose
+elaboration unfolds `Polynomial.map` the same way.
+
+Mathlib `56a0058` with Lean v4.36.0 cannot be built to separate the two: its Batteries does not
+compile with v4.36.0 (missing match cases in `Batteries.Lean.Meta.DiscrTree`, `BitVec.toNat_pow`
+now in core, `Batteries.Data.String.Lemmas`), nor does Mathlib's `DocString` linter. Instead, the
+Mathlib cache has every commit of Mathlib's master branch, so the same files (the declarations'
+files with `#count_heartbeats in` in front of them, and their imports, built against each commit)
+were timed between the two tags. Each row named "the parent of" differs from the row below it
+by exactly that one commit:
+
+| Mathlib commit | Lean | the commit | `smul_bernoulli_mem_lifts` (`solve_by_elim`) | the same, explicit term | `roots_map_conjugate` | `integral_idem_mul_eq_zero` |
+|---|---|---|--:|--:|--:|--:|
+| [`56a0058`](https://github.com/leanprover-community/mathlib4/commit/56a005855ea17e0b0958f73ec801ae140b0a1679) | v4.35.0 | tagged for v4.35.0 | 15,813 | 6,648 | 872 | 157,313 |
+| [`10f994e`](https://github.com/leanprover-community/mathlib4/commit/10f994e919838c3cc14b37a58c9aa31f0c35ef73) | v4.35.0 | the parent of `ba9c63d` | 15,813 | 6,648 | 872 | 157,314 |
+| [`ba9c63d`](https://github.com/leanprover-community/mathlib4/commit/ba9c63d0fefca8bc3961f7f6e7a30ec6988a4338) | v4.35.0 | makes `Set` a structure (#41506) | 11,458 | 6,652 | 871 | 162,114 |
+| [`1e75e9d`](https://github.com/leanprover-community/mathlib4/commit/1e75e9dd53d483fa01eff9ac7d4ea0472ce9d1fa) | v4.35.0 | the parent of `625d891` | 11,458 | 6,652 | 871 | 162,128 |
+| [`625d891`](https://github.com/leanprover-community/mathlib4/commit/625d8914199bc567cca9b91f90e8e5afafa5ae51) | v4.36.0-rc1 | moves to v4.36.0-rc1 (#44879) | 11,142 | 6,341 | 865 | 153,062 |
+| [`88126f7`](https://github.com/leanprover-community/mathlib4/commit/88126f75a3ddb644aad4808bd1381ee4e3242c62) | v4.36.0-rc2 | the parent of `3aae103` | 11,142 | 6,341 | 865 | 134,679 † |
+| [`3aae103`](https://github.com/leanprover-community/mathlib4/commit/3aae103a67408fe3a11c1ac7950740a41a3cc5b1) | v4.36.0-rc2 | replaces `irreducible_def` with `no_expose` (#45063) | not finished after 10 min | 6,356 | not finished after 10 min | 5,699,776 † |
+| [`1b1ccf4`](https://github.com/leanprover-community/mathlib4/commit/1b1ccf4b088b32fa3f23f2de1127433254a81e1e) | v4.36.0-rc2 | the parent of `dd67281` | not finished after 20 min | 6,350 | not finished after 20 min | |
+| [`dd67281`](https://github.com/leanprover-community/mathlib4/commit/dd67281f3bb9c5f3fe04baf036790ebc4da52314) | v4.36.0-rc2 | makes `Polynomial` an `abbrev` (#41981) | not finished after 20 min | 6,121 | not finished after 20 min | |
+| [`fc4f59e`](https://github.com/leanprover-community/mathlib4/commit/fc4f59e577feb1a4956671bc04ac18aaaf8cd842) | v4.36.0 | tagged for v4.36.0 | not finished after 40 min | 6,110 | not finished after 40 min | 5,698,478 † |
+
+† Two errors in the proof (lines 142 and 144 of `CircleMean.lean`), from `88126f7` on.
+
+All three slowdowns appear with Mathlib commit `3aae103`, "replace `irreducible_def` with
+`no_expose`", while Lean stays at v4.36.0-rc2: a Mathlib change, not a Lean one. That commit
+touches the definitions in `Mathlib/Algebra/Polynomial/Basic.lean` and
+`Mathlib/Algebra/Polynomial/Eval/Defs.lean`, among 141 files: definitions that
+`irreducible_def` kept opaque can now be unfolded during unification. Neither the move to
+v4.36.0-rc1 nor the two refactors named above change these declarations much. Up to `625d891`
+the files are the original ones of `mathlib/`; from `88126f7` on, the imports are those of
+`mathlib-v4.36.0/`, which these declarations do not depend on.
+
+The three declarations, as files that print their heartbeats, are in [`repro/`](repro/), with how
+to build them against a given Mathlib commit.
+#### Modules: the slowdowns are by design
+
+Lean's module system explains the three slowdowns. In a module file, a `@[no_expose] def` of
+Mathlib has no visible value; in a file that is not a module, such as every file of this
+benchmark, it is an ordinary definition that unification unfolds at default transparency, so the
+failing unifications above now unfold through definitions that `irreducible_def` used to seal.
+This is intended: the description of
+[#45063](https://github.com/leanprover-community/mathlib4/pull/45063) says "Since mathlib now
+enforces downstream users to use the `module` system, we don't need to worry about downstream users
+that don't see the effects of `no_expose`", and
+[#46365](https://github.com/leanprover-community/mathlib4/pull/46365) deprecates `irreducible_def`
+for `@[no_expose] def`, "which requires use of the module system". The same PR was traced the
+same way before, in
+[riemann-hypothesis#6397](https://github.com/leanprover-community/riemann-hypothesis/issues/6397)
+(Nov 26 2026), for the Lean 4.37 bump of that project.
+
+Compiled as modules (`module`, `public import`, `@[expose] public section` in the files of
+[`repro/`](repro/) and in the 8 files of `grh/` they import), the three declarations take as long
+at `3aae103` as at its parent (Lean v4.36.0-rc2 on both sides):
+
+| declaration | not a module: `88126f7` → `3aae103` | module: `88126f7` → `3aae103` |
+|---|--:|--:|
+| `smul_bernoulli_mem_lifts` (`solve_by_elim`) | 11,142 → not finished after 10 min | 9,683 → 9,683 |
+| the same, explicit term | 6,341 → 6,356 | 6,050 → 6,050 |
+| `roots_map_conjugate` | 865 → not finished after 10 min | 872 → 871 |
+| `integral_idem_mul_eq_zero` | 134,667 → 5,699,641 | 129,345 → 129,277 |
+
+As modules, two of the imported files need a change, the same at both commits: `ZpowSum.lean`
+uses `rootDiscr_def` where it unfolded Mathlib's `rootDiscr` (2 lines), and
+`OstrowskiTaussky.lean:83` has `integral_eq` instead of `integral` in a `simp` set (at `3aae103`,
+`integral` is `@[no_expose]`, which a module may not unfold). The module versions also lose the
+`tauto` failure that `3aae103` causes in `CircleMean.lean`.
+
+So programs on Mathlib after #45063 should be modules. [`mathlib-v4.35.0-module/`](mathlib-v4.35.0-module/)
+and [`mathlib-v4.36.0-module/`](mathlib-v4.36.0-module/) are `mathlib/` and `mathlib-v4.36.0/`
+with `mathlib/startup`, `mathlib/typeclass-grh`, `mathlib/aesop`, `mathlib/tactics` and the 6
+files `mathlib/typeclass-grh` imports from `grh/` made modules (plus the `OstrowskiTaussky.lean`
+change above). `bench/grh/StickelbergerInteger.lean` keeps its original `solve_by_elim` there: as
+a module it builds on both versions, so the timed files are identical on both sides. Machine D,
+three runs each, interleaved:
+
+| program | v4.35.0, `mathlib-v4.35.0-module/` | v4.36.0, `mathlib-v4.36.0-module/` | v4.36.0 / v4.35.0 |
+|---|--:|--:|--:|
+| `mathlib/startup` | 3.44 s | 2.86 s | 0.83 |
+| `mathlib/typeclass-grh` | 61.50 s | 53.79 s | 0.87 |
+| `mathlib/aesop` | 15.32 s | 14.10 s | 0.92 |
+| `mathlib/tactics` | 10.53 s | 9.76 s | 0.93 |
+| geometric mean | | | 0.89 |
+
+([`results/mathlib-versions/run4/`](results/mathlib-versions/run4/).) **These module rows are the
+ones to compare v4.36.0 with v4.35.0 by**: as modules, every program is faster on v4.36.0, by 11%
+in geometric mean. `mathlib/aesop` in particular takes 8% less time on v4.36.0 as a module, where
+the non-module file above took 19% more. The modules are also faster than the non-module files on
+v4.35.0 (`mathlib/startup` 3.44 s against 4.14 s, `mathlib/aesop` 15.32 s against 16.55 s): they
+load less of what they import (3.6 to 3.9 GiB resident on v4.35.0, against 6.6 to 6.9 GiB).
+<!-- versions:end -->
+
 ## Adding a toolchain
 
 `--toolchain` takes an elan toolchain name (`leanprover/lean4:v4.35.0`, or just `v4.35.0`;
@@ -363,6 +766,9 @@ reported; the slowest of the three runs of a program was at most 7% slower than 
 most 4% for all programs but one). A full run of the suite (one run of each program) takes about
 7 minutes on it, after a setup of about 7 minutes for a new toolchain (downloading Mathlib's
 oleans, building the vendored library).
+
+The "Lean versions" section used four machines of this type, A to D; A is the machine of the
+other sections.
 
 <!-- kernels:begin -->
 ## Kernel checkers: every independent Lean kernel on the benchmark exports

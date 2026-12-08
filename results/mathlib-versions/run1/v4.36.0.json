@@ -1,0 +1,226 @@
+{
+  "suite": "lean-bench",
+  "format": 1,
+  "toolchain": {
+    "spec": "v4.36.0",
+    "dir": "/home/vjeux/.elan/toolchains/leanprover--lean4---v4.36.0",
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "githash": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9"
+  },
+  "machine": {
+    "id": "D",
+    "cpu": "AMD EPYC-Genoa Processor",
+    "logical_cpus": 40,
+    "physical_cores": 40,
+    "memory_gib": 98.1,
+    "os": "CentOS Stream 9",
+    "kernel": "6.16.1"
+  },
+  "started_utc": "2026-12-07T23:34:54Z",
+  "runs": 3,
+  "mathlib_dir": "mathlib-v4.36.0",
+  "elapsed_s": 940.568857212,
+  "total_wall_s": 88.531671051,
+  "benchmarks": [
+    {
+      "name": "mathlib/startup",
+      "category": "build",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 3.47686376,
+      "user_s": 1.833766,
+      "sys_s": 1.65965,
+      "max_rss_mib": 6756.4,
+      "samples": [
+        {
+          "wall_s": 3.558559485,
+          "user_s": 1.881324,
+          "sys_s": 1.688641,
+          "max_rss_mib": 6757.0
+        },
+        {
+          "wall_s": 3.47686376,
+          "user_s": 1.833766,
+          "sys_s": 1.65965,
+          "max_rss_mib": 6756.4
+        },
+        {
+          "wall_s": 3.585386037,
+          "user_s": 1.8830770000000001,
+          "sys_s": 1.7106270000000001,
+          "max_rss_mib": 6756.7
+        }
+      ],
+      "machine": {
+        "id": "D",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "mathlib/typeclass-grh",
+      "category": "elaboration",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 54.819376553,
+      "user_s": 54.931804,
+      "sys_s": 1.761005,
+      "max_rss_mib": 6887.0,
+      "samples": [
+        {
+          "wall_s": 54.819376553,
+          "user_s": 54.931804,
+          "sys_s": 1.761005,
+          "max_rss_mib": 6887.0
+        },
+        {
+          "wall_s": 55.935362094,
+          "user_s": 56.018104,
+          "sys_s": 1.765825,
+          "max_rss_mib": 6878.8
+        },
+        {
+          "wall_s": 55.551657129,
+          "user_s": 55.661665,
+          "sys_s": 1.708297,
+          "max_rss_mib": 6881.0
+        }
+      ],
+      "machine": {
+        "id": "D",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "mathlib/kernel-grh",
+      "category": "kernel",
+      "kind": "mathlib",
+      "ok": false,
+      "error": "run 1: exit code 1; log /home/vjeux/lean-bench-work/lean-bench/work/leanprover--lean4---v4.36.0-611c117bfaf7/logs/mathlib__kernel-grh.1.log:\n/home/vjeux/lean-bench-work/lean-bench/mathlib-v4.36.0/bench/KernelCheck.lean:1:0: error: object file '/home/vjeux/lean-bench-work/lean-bench/work/leanprover--lean4---v4.36.0-611c117bfaf7/mathlib-v4.36.0/.lake/build/lib/lean/Lib/PadicComparison/Crystalline/CrystallineClasses.olean' of module Lib.PadicComparison.Crystalline.CrystallineClasses does not exist",
+      "first_error": "mathlib-v4.36.0/bench/KernelCheck.lean:1:0: error: object file 'work/leanprover--lean4---v4.36.0-611c117bfaf7/mathlib-v4.36.0/.lake/build/lib/lean/Lib/PadicComparison/Crystalline/CrystallineClasses.olean' of module Lib.PadicComparison.Crystalline.CrystallineClasses does not exist",
+      "wall_s": 0.0,
+      "user_s": 0.0,
+      "sys_s": 0.0,
+      "max_rss_mib": 0.0,
+      "samples": [],
+      "machine": {
+        "id": "D",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "mathlib/linter-grh",
+      "category": "elaboration",
+      "kind": "mathlib",
+      "ok": false,
+      "error": "run 1: exit code 1; log /home/vjeux/lean-bench-work/lean-bench/work/leanprover--lean4---v4.36.0-611c117bfaf7/logs/mathlib__linter-grh.1.log:\n/home/vjeux/lean-bench-work/lean-bench/mathlib-v4.36.0/bench/grh/EigenQuotient.lean:1:0: error: object file '/home/vjeux/lean-bench-work/lean-bench/work/leanprover--lean4---v4.36.0-611c117bfaf7/mathlib-v4.36.0/.lake/build/lib/lean/Lib/PadicHodge/Comparison/CrystallineLimit.olean' of module Lib.PadicHodge.Comparison.CrystallineLimit does not exist",
+      "first_error": "mathlib-v4.36.0/bench/grh/EigenQuotient.lean:1:0: error: object file 'work/leanprover--lean4---v4.36.0-611c117bfaf7/mathlib-v4.36.0/.lake/build/lib/lean/Lib/PadicHodge/Comparison/CrystallineLimit.olean' of module Lib.PadicHodge.Comparison.CrystallineLimit does not exist",
+      "wall_s": 0.0,
+      "user_s": 0.0,
+      "sys_s": 0.0,
+      "max_rss_mib": 0.0,
+      "samples": [],
+      "machine": {
+        "id": "D",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "mathlib/aesop",
+      "category": "tactics",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 19.7295186,
+      "user_s": 17.886274,
+      "sys_s": 1.763414,
+      "max_rss_mib": 6975.0,
+      "samples": [
+        {
+          "wall_s": 20.101420864,
+          "user_s": 18.195673,
+          "sys_s": 1.788234,
+          "max_rss_mib": 6974.7
+        },
+        {
+          "wall_s": 20.011891381,
+          "user_s": 18.198598,
+          "sys_s": 1.746941,
+          "max_rss_mib": 6974.5
+        },
+        {
+          "wall_s": 19.7295186,
+          "user_s": 17.886274,
+          "sys_s": 1.763414,
+          "max_rss_mib": 6975.0
+        }
+      ],
+      "machine": {
+        "id": "D",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "mathlib/tactics",
+      "category": "tactics",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 10.505912138,
+      "user_s": 8.709657,
+      "sys_s": 1.732013,
+      "max_rss_mib": 7078.4,
+      "samples": [
+        {
+          "wall_s": 10.602639075999999,
+          "user_s": 8.790606,
+          "sys_s": 1.742044,
+          "max_rss_mib": 7078.8
+        },
+        {
+          "wall_s": 10.505912138,
+          "user_s": 8.709657,
+          "sys_s": 1.732013,
+          "max_rss_mib": 7078.4
+        },
+        {
+          "wall_s": 10.661765555,
+          "user_s": 8.830463,
+          "sys_s": 1.76443,
+          "max_rss_mib": 7076.8
+        }
+      ],
+      "machine": {
+        "id": "D",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "suite": "lean-bench",
+  "format": 1,
+  "toolchain": {
+    "spec": "/home/vjeux/lean-perf-tc/grh-perf",
+    "dir": "/home/vjeux/lean-perf-tc/grh-perf",
+    "version": "Lean (version 4.35.0, x86_64-redhat-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+  },
+  "machine": {
+    "id": "B",
+    "cpu": "AMD EPYC-Genoa Processor",
+    "logical_cpus": 40,
+    "physical_cores": 40,
+    "memory_gib": 98.1,
+    "os": "CentOS Stream 9",
+    "kernel": "6.16.1"
+  },
+  "started_utc": "2026-12-08T03:08:01Z",
+  "runs": 3,
+  "warm_oleans": true,
+  "elapsed_s": 3315.49922037,
+  "total_wall_s": 15.587453506,
+  "benchmarks": [
+    {
+      "name": "core/deriving",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 15.587453506,
+      "user_s": 15.078911,
+      "sys_s": 0.43796,
+      "max_rss_mib": 1849.9,
+      "samples": [
+        {
+          "wall_s": 15.587453506,
+          "user_s": 15.078911,
+          "sys_s": 0.43796,
+          "max_rss_mib": 1849.9,
+          "major_faults": 0
+        },
+        {
+          "wall_s": 15.760491194,
+          "user_s": 15.198252,
+          "sys_s": 0.491873,
+          "max_rss_mib": 1842.3,
+          "major_faults": 1
+        },
+        {
+          "wall_s": 15.601286355,
+          "user_s": 15.098824,
+          "sys_s": 0.43244,
+          "max_rss_mib": 1840.2,
+          "major_faults": 0
+        }
+      ],
+      "machine": {
+        "id": "B",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    }
+  ]
+}

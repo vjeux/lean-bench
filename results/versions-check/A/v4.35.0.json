@@ -1,0 +1,69 @@
+{
+  "suite": "lean-bench",
+  "format": 1,
+  "toolchain": {
+    "spec": "v4.35.0",
+    "dir": "/home/vjeux/.elan/toolchains/leanprover--lean4---v4.35.0",
+    "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+  },
+  "machine": {
+    "id": "A",
+    "cpu": "AMD EPYC-Genoa Processor",
+    "logical_cpus": 40,
+    "physical_cores": 40,
+    "memory_gib": 98.1,
+    "os": "CentOS Stream 9",
+    "kernel": "6.16.1"
+  },
+  "started_utc": "2026-12-08T03:48:57Z",
+  "runs": 3,
+  "warm_oleans": true,
+  "elapsed_s": 207.635537057,
+  "total_wall_s": 16.25899612,
+  "benchmarks": [
+    {
+      "name": "core/simp",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 16.25899612,
+      "user_s": 15.938465,
+      "sys_s": 0.211366,
+      "max_rss_mib": 791.6,
+      "samples": [
+        {
+          "wall_s": 17.856759529,
+          "user_s": 17.445265,
+          "sys_s": 0.289313,
+          "max_rss_mib": 789.2,
+          "major_faults": 0
+        },
+        {
+          "wall_s": 17.537243356,
+          "user_s": 17.203012,
+          "sys_s": 0.221351,
+          "max_rss_mib": 791.1,
+          "major_faults": 0
+        },
+        {
+          "wall_s": 16.25899612,
+          "user_s": 15.938465,
+          "sys_s": 0.211366,
+          "max_rss_mib": 791.6,
+          "major_faults": 0
+        }
+      ],
+      "machine": {
+        "id": "A",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    }
+  ]
+}

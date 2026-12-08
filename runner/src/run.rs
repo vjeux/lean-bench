@@ -47,6 +47,27 @@ pub struct SetupArgs {
     /// The `mathlib/…` programs are then run from the same paths in this directory.
     #[arg(long)]
     pub mathlib_dir: Vec<String>,
+    /// Extra argument for `lean` in every timed run of a single-file program (the `core/…` files
+    /// run with `lean` and the `mathlib/…` programs), e.g. `--lean-arg=--tstack=1048576`;
+    /// repeat it for several. Applies to every toolchain of the run.
+    #[arg(long, allow_hyphen_values = true)]
+    pub lean_arg: Vec<String>,
+    /// Name of each toolchain in the output (the `--out-dir` file name and the progress
+    /// lines): once per `--toolchain`, in the same order. Default: the toolchain's short name
+    /// (`v4.35.0`, `nightly-2026-12-07`, a directory's name). Needed to run one toolchain
+    /// twice, with two Mathlib projects.
+    #[arg(long)]
+    pub label: Vec<String>,
+}
+
+/// The output name of each toolchain of `args` (see `SetupArgs::label`).
+fn labels(args: &SetupArgs) -> Result<Vec<String>, String> {
+    let n = args.toolchain.len();
+    match args.label.len() {
+        0 => Ok(args.toolchain.iter().map(|s| toolchain::label(s)).collect()),
+        k if k == n => Ok(args.label.clone()),
+        k => Err(format!("give --label once per --toolchain ({n} toolchains, {k} labels)")),
+    }
 }
 
 #[derive(clap::Args)]
@@ -71,6 +92,11 @@ pub struct RunArgs {
     /// Per-run timeout in seconds for every program, instead of each program's `timeout_s`.
     #[arg(long)]
     pub timeout: Option<u64>,
+    /// Do not read the files `lean` loads from the toolchain's `lib/lean` before each timed run of a
+    /// `core/…` file. By default they are read first (untimed), so that the run measures Lean
+    /// rather than the disk.
+    #[arg(long)]
+    pub no_warm: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -87,6 +113,9 @@ pub struct SampleOut {
     pub user_s: f64,
     pub sys_s: f64,
     pub max_rss_mib: f64,
+    /// Major page faults of the run (pages read from disk); absent in results that predate it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub major_faults: Option<u64>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -114,6 +143,10 @@ pub struct BenchResult {
     /// Untimed preparation (the `lake build` of a `lake-exe` benchmark).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub setup_s: Option<f64>,
+    /// Whether the toolchain's `.olean` files were read into the page cache before each timed run
+    /// (see `run --no-warm`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub warm_oleans: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -127,6 +160,13 @@ pub struct Results {
     /// The Mathlib Lake project the `mathlib/…` programs ran in, if not `mathlib/`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mathlib_dir: Option<String>,
+    /// Extra arguments given to `lean` in the timed runs (`run --lean-arg`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lean_args: Vec<String>,
+    /// Whether the toolchain's `.olean` files were read before each timed run of a `core/…` file
+    /// (`run --no-warm` turns it off; results without this field predate it).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub warm_oleans: bool,
     /// Wall time of the whole `run` command after setup (all runs of all benchmarks).
     pub elapsed_s: f64,
     /// Sum of the best wall times of the benchmarks that succeeded.
@@ -185,6 +225,8 @@ struct Prepared {
     mathlib_dir: String,
     /// `LEAN_PATH` of the Mathlib Lake project, if a selected benchmark needs it.
     mathlib_lean_path: Option<String>,
+    /// Extra arguments for `lean` in timed runs (`--lean-arg`).
+    lean_args: Vec<String>,
 }
 
 fn prepare(
@@ -198,14 +240,15 @@ fn prepare(
 ) -> Result<Prepared, String> {
     eprintln!("lean-bench: toolchain {} ({})", tc.dir.display(), tc.version);
     let work = suite.join("work").join(&tc.id);
-    let logs = work.join("logs");
+    // Logs of one toolchain run with two Mathlib projects must not overwrite each other.
+    let logs = if mathlib_dir == "mathlib" { work.join("logs") } else { work.join(format!("logs-{mathlib_dir}")) };
     std::fs::create_dir_all(&logs).map_err(|e| format!("{}: {e}", logs.display()))?;
     let mathlib_lean_path = if benches.iter().any(|b| b.kind == Kind::Mathlib) {
         Some(prepare_mathlib(suite, &tc, &work, &logs, &mathlib_dir, cache, mathlib_from)?)
     } else {
         None
     };
-    Ok(Prepared { tc, label, work, logs, mathlib_dir, mathlib_lean_path })
+    Ok(Prepared { tc, label, work, logs, mathlib_dir, mathlib_lean_path, lean_args: vec![] })
 }
 
 /// Prepares every toolchain of `args`, the `--mathlib-from` one first.
@@ -247,16 +290,21 @@ fn prepare_all(suite: &Path, args: &SetupArgs, benches: &[&Bench]) -> Result<Vec
             Some((githash, prepare(suite, ftc, label, dir, args.mathlib_cache, None, benches)?))
         }
     };
-    let mut preps = vec![];
-    for ((tc, spec), dir) in tcs.into_iter().zip(&args.toolchain).zip(dirs) {
-        let label = toolchain::label(spec);
+    let mut preps: Vec<Prepared> = vec![];
+    for (((tc, spec), dir), label) in tcs.into_iter().zip(&args.toolchain).zip(dirs).zip(labels(args)?) {
+        if let Some(q) = preps.iter().find(|q| q.tc.id == tc.id && q.mathlib_dir == dir) {
+            return Err(format!("{spec} is given twice with the Mathlib project {dir} ({} and {label})", q.label));
+        }
+        if preps.iter().any(|q| q.label == label) {
+            return Err(format!("two toolchains have the label {label}; use --label"));
+        }
         let p = match &from {
             Some((githash, fp)) if *githash == tc.githash && fp.tc.id != tc.id && fp.mathlib_dir == dir => {
                 prepare(suite, tc, label, dir, args.mathlib_cache, Some(&fp.work), benches)?
             }
             _ => prepare(suite, tc, label, dir, args.mathlib_cache, None, benches)?,
         };
-        preps.push(p);
+        preps.push(Prepared { lean_args: args.lean_arg.clone(), ..p });
     }
     Ok(preps)
 }
@@ -418,7 +466,7 @@ fn timed_command(suite: &Path, p: &Prepared, b: &Bench) -> Result<Command, Strin
     match b.kind {
         Kind::Lean => {
             cmd = Command::new(p.tc.bin("lean"));
-            cmd.args(&b.args).arg(&file).current_dir(file.parent().unwrap_or(suite));
+            cmd.args(&p.lean_args).args(&b.args).arg(&file).current_dir(file.parent().unwrap_or(suite));
             toolchain_env(&mut cmd, &p.tc);
         }
         Kind::Mathlib => {
@@ -426,7 +474,7 @@ fn timed_command(suite: &Path, p: &Prepared, b: &Bench) -> Result<Command, Strin
                 return Err(format!("{}: no such file", file.display()));
             }
             cmd = Command::new(p.tc.bin("lean"));
-            cmd.args(&b.args).arg(&file).current_dir(p.work.join(&p.mathlib_dir));
+            cmd.args(&p.lean_args).args(&b.args).arg(&file).current_dir(p.work.join(&p.mathlib_dir));
             toolchain_env(&mut cmd, &p.tc);
             cmd.env("LEAN_PATH", p.mathlib_lean_path.as_deref().unwrap_or_default());
         }
@@ -456,13 +504,25 @@ fn first_error_line(suite: &Path, log: &Path) -> Option<String> {
         .map(|l| l.trim().replace(&prefix, ""))
 }
 
+/// The first non-empty line of a log, for a crash that printed no error line.
+fn first_line(suite: &Path, log: &Path) -> Option<String> {
+    let text = String::from_utf8_lossy(&std::fs::read(log).ok()?).to_string();
+    let prefix = format!("{}/", suite.display());
+    text.lines().map(str::trim).find(|l| !l.is_empty()).map(|l| l.replace(&prefix, ""))
+}
+
 /// Why a finished run does not count, if it does not: the full explanation and a one-line
 /// summary.
 fn check_run(suite: &Path, b: &Bench, s: &Sample, log: &Path) -> Option<(String, String)> {
     if s.exit != Exit::Code(0) {
+        let line = || first_error_line(suite, log).or_else(|| first_line(suite, log));
         let first = match s.exit {
-            Exit::Code(_) => first_error_line(suite, log).unwrap_or_else(|| s.exit.to_string()),
-            _ => s.exit.to_string(),
+            Exit::Code(_) => line().unwrap_or_else(|| s.exit.to_string()),
+            Exit::Signal(_) => match line() {
+                Some(l) => format!("{}: {l}", s.exit),
+                None => s.exit.to_string(),
+            },
+            Exit::Timeout => s.exit.to_string(),
         };
         return Some((format!("{}; log {}:\n{}", s.exit, log.display(), measure::tail(log, 30)), first));
     }
@@ -500,19 +560,46 @@ fn new_result(b: &Bench) -> BenchResult {
         samples: vec![],
         machine: None,
         setup_s: None,
+        warm_oleans: false,
     }
 }
 
 /// One timed run of `b` with the toolchain of `p`; the error (full, one line) says why it
 /// does not count.
+
+/// Reads the files `lean` loads from `dir` (a toolchain's `lib/lean`): every file but static
+/// libraries and `.ilean` files, i.e. the `.olean`, `.olean.server`, `.olean.private` and `.ir`
+/// files of every module and `libleanshared.so`, the code `lean` runs. The timed run that follows
+/// then finds them in the page cache and measures Lean rather than the disk: with many toolchains
+/// alternating, their pages are evicted between two runs of the same toolchain.
+fn warm_oleans(dir: &Path) {
+    let Ok(entries) = std::fs::read_dir(dir) else { return };
+    for e in entries.flatten() {
+        let path = e.path();
+        match e.file_type() {
+            Ok(t) if t.is_dir() => warm_oleans(&path),
+            Ok(t) if t.is_file() && !path.extension().is_some_and(|x| x == "a" || x == "ilean") => {
+                if let Ok(mut f) = std::fs::File::open(&path) {
+                    let _ = std::io::copy(&mut f, &mut std::io::sink());
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
 fn measure_once(
     suite: &Path,
     p: &Prepared,
     b: &Bench,
     round: u32,
     timeout: Option<u64>,
+    warm: bool,
 ) -> Result<Sample, (String, String)> {
     let log = p.logs.join(format!("{}.{}.log", log_name(&b.name), round + 1));
+    if warm && b.kind == Kind::Lean {
+        warm_oleans(&p.tc.dir.join("lib").join("lean"));
+    }
     let mut cmd = timed_command(suite, p, b).map_err(|e| (e.clone(), e))?;
     let secs = timeout.unwrap_or(b.timeout_s);
     let s = measure::run(&mut cmd, Duration::from_secs(secs), &log).map_err(|e| (e.clone(), e))?;
@@ -530,7 +617,7 @@ fn measure_once(
 
 /// Runs `b` `runs` times with every toolchain, alternating between the toolchains, so that
 /// slow drifts of the machine affect them alike.
-fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, timeout: Option<u64>) -> Vec<BenchResult> {
+fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, timeout: Option<u64>, warm: bool) -> Vec<BenchResult> {
     let mut results: Vec<BenchResult> = preps.iter().map(|_| new_result(b)).collect();
     let mut best: Vec<Option<Sample>> = vec![None; preps.len()];
     if b.kind == Kind::LakeExe {
@@ -549,13 +636,14 @@ fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, timeout: Op
             if results[k].error.is_some() {
                 continue;
             }
-            match measure_once(suite, p, b, round, timeout) {
+            match measure_once(suite, p, b, round, timeout, warm) {
                 Ok(s) => {
                     results[k].samples.push(SampleOut {
                         wall_s: s.wall_s,
                         user_s: s.user_s,
                         sys_s: s.sys_s,
                         max_rss_mib: mib(s.max_rss_kb),
+                        major_faults: Some(s.major_faults),
                     });
                     if best[k].map_or(true, |bs| s.wall_s < bs.wall_s) {
                         best[k] = Some(s);
@@ -583,12 +671,15 @@ fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, timeout: Op
 fn report_line(r: &BenchResult) -> String {
     if r.ok {
         let all: Vec<String> = r.samples.iter().map(|s| format!("{:.2}", s.wall_s)).collect();
+        let faults: Vec<String> = r.samples.iter().filter_map(|s| s.major_faults).map(|f| f.to_string()).collect();
         format!(
-            "{:8.2} s  user {:8.2} s  rss {:7.0} MiB{}",
+            "{:8.2} s  user {:8.2} s  sys {:5.2} s  rss {:7.0} MiB{}{}",
             r.wall_s,
             r.user_s,
+            r.sys_s,
             r.max_rss_mib,
-            if r.samples.len() > 1 { format!("  runs [{}]", all.join(", ")) } else { String::new() }
+            if r.samples.len() > 1 { format!("  runs [{}]", all.join(", ")) } else { String::new() },
+            if faults.is_empty() { String::new() } else { format!("  major faults [{}]", faults.join(", ")) }
         )
     } else {
         format!("FAILED\n{}", r.error.as_deref().unwrap_or(""))
@@ -602,10 +693,10 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
     let n = args.setup.toolchain.len();
     let outs: Vec<PathBuf> = if let Some(dir) = &args.out_dir {
         std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-        let labels: Vec<String> = args.setup.toolchain.iter().map(|s| toolchain::label(s)).collect();
+        let labels = labels(&args.setup)?;
         for (i, l) in labels.iter().enumerate() {
             if labels[..i].contains(l) {
-                return Err(format!("two toolchains have the label {l}; use --out"));
+                return Err(format!("two toolchains have the label {l}; use --label or --out"));
             }
         }
         labels.iter().map(|l| dir.join(format!("{l}.json"))).collect()
@@ -629,7 +720,7 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
     let label_width = preps.iter().map(|p| p.label.len()).max().unwrap_or(0);
     let uses_mathlib = benches.iter().any(|b| b.kind == Kind::Mathlib);
     for (i, b) in benches.iter().enumerate() {
-        let rs = run_bench(suite, &preps, b, args.runs, args.timeout);
+        let rs = run_bench(suite, &preps, b, args.runs, args.timeout, !args.no_warm);
         if n == 1 {
             eprintln!("[{:2}/{}] {:width$} {}", i + 1, benches.len(), b.name, report_line(&rs[0]));
         } else {
@@ -649,6 +740,7 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
     for ((p, mut rs), out_path) in preps.iter().zip(results).zip(&outs) {
         for r in rs.iter_mut() {
             r.machine = Some(machine.clone());
+            r.warm_oleans = !args.no_warm && r.kind == Kind::Lean.as_str();
         }
         let total_wall_s = rs.iter().filter(|r| r.ok).map(|r| r.wall_s).sum::<f64>() + 0.0;
         for r in rs.iter().filter(|r| !r.ok) {
@@ -667,6 +759,8 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
             started_utc: started_utc.clone(),
             runs: args.runs,
             mathlib_dir: if uses_mathlib && p.mathlib_dir != "mathlib" { Some(p.mathlib_dir.clone()) } else { None },
+            lean_args: p.lean_args.clone(),
+            warm_oleans: !args.no_warm,
             elapsed_s,
             total_wall_s,
             benchmarks: rs,

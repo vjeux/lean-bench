@@ -1,0 +1,49 @@
+{
+  "suite": "lean-bench",
+  "format": 1,
+  "toolchain": {
+    "spec": "v4.24.1",
+    "dir": "/home/vjeux/.elan/toolchains/leanprover--lean4---v4.24.1",
+    "version": "Lean (version 4.24.1, x86_64-unknown-linux-gnu, commit 329484a64d36e72f095ae9ce7cf32ad12cac23ec, Release)",
+    "githash": "329484a64d36e72f095ae9ce7cf32ad12cac23ec"
+  },
+  "machine": {
+    "id": "C",
+    "cpu": "AMD EPYC-Genoa Processor",
+    "logical_cpus": 40,
+    "physical_cores": 40,
+    "memory_gib": 98.1,
+    "os": "CentOS Stream 9",
+    "kernel": "6.16.1"
+  },
+  "started_utc": "2026-12-08T03:07:59Z",
+  "runs": 3,
+  "warm_oleans": true,
+  "elapsed_s": 2996.130896828,
+  "total_wall_s": 0.0,
+  "benchmarks": [
+    {
+      "name": "core/structural",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": false,
+      "error": "run 1: exit code 1; log /home/vjeux/lean-bench-work/lean-bench/work/leanprover--lean4---v4.24.1-329484a64d36/logs/core__structural.1.log:\n/home/vjeux/lean-bench-work/lean-bench/core/StructuralMatch.lean:141:62: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.\n/home/vjeux/lean-bench-work/lean-bench/core/StructuralMatch.lean:220:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.\n/home/vjeux/lean-bench-work/lean-bench/core/StructuralMatch.lean:221:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.",
+      "first_error": "core/StructuralMatch.lean:141:62: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached",
+      "wall_s": 0.0,
+      "user_s": 0.0,
+      "sys_s": 0.0,
+      "max_rss_mib": 0.0,
+      "samples": [],
+      "machine": {
+        "id": "C",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    }
+  ]
+}

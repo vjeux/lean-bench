@@ -1,0 +1,186 @@
+{
+  "suite": "lean-bench",
+  "format": 1,
+  "toolchain": {
+    "spec": "v4.24.0",
+    "dir": "/home/vjeux/.elan/toolchains/leanprover--lean4---v4.24.0",
+    "version": "Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)",
+    "githash": "797c613eb9b6d4ec95db23e3e00af9ac6657f24b"
+  },
+  "machine": {
+    "id": "C",
+    "cpu": "AMD EPYC-Genoa Processor",
+    "logical_cpus": 40,
+    "physical_cores": 40,
+    "memory_gib": 98.1,
+    "os": "CentOS Stream 9",
+    "kernel": "6.16.1"
+  },
+  "started_utc": "2026-12-07T23:13:08Z",
+  "runs": 3,
+  "elapsed_s": 9171.316536953,
+  "total_wall_s": 154.954427925,
+  "benchmarks": [
+    {
+      "name": "core/grind",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": false,
+      "error": "run 1: exit code 1; log /home/vjeux/lean-bench-work/lean-bench/work/leanprover--lean4---v4.24.0-797c613eb9b6/logs/core__grind.1.log:\n[grind] Goal diagnostics\n  [facts] Asserted facts\n    [prop] (map f [] = map g []) = ¬∀ (a : α), a ∈ [] → f a = g a\n    [prop] map g [] = []\n    [prop] map f [] = []\n    [prop] ¬(w ∈ [] → f w = g w)\n  [eqc] True propositions\n    [prop] ¬∀ (a : α), a ∈ [] → f a = g a\n    [prop] (map f [] = map g []) = ¬∀ (a : α), a ∈ [] → f a = g a\n    [prop] map f [] = map g []\n    [prop] w ∈ []\n  [eqc] False propositions\n    [prop] f w = g w\n    [prop] ∀ (a : α), a ∈ [] → f a = g a\n    [prop] w ∈ [] → f w = g w\n  [eqc] Equivalence classes\n    [eqc] {map f [], map g [], []}\n  [ematch] E-matching patterns\n    [thm] map_map: [@map #5 #4 #2 (@map #3 _ #1 #0)]\n    [thm] eq_nil_of_map_eq_nil: [@map #4 #3 #2 #1]\n    [thm] map_nil: [@map #2 #1 #0 (@nil _)]\n    [thm] contains_iff_mem: [@Membership.mem #4 (List _) _ #1 #0]\n    [thm] mem_map: [@Membership.mem #3 (List _) _ (@map #4 _ #1 #0) #2]\n[grind] Issues\n  [issue] failed to synthesize instance when instantiating contains_iff_mem\n        BEq α\n[grind] Diagnostics\n  [thm] E-Matching instances\n    [thm] eq_nil_of_map_eq_nil ↦ 2\n    [thm] map_nil ↦ 2",
+      "first_error": "core/Grind.lean:465:19: error: `grind` failed",
+      "wall_s": 0.0,
+      "user_s": 0.0,
+      "sys_s": 0.0,
+      "max_rss_mib": 0.0,
+      "samples": [],
+      "machine": {
+        "id": "C",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "core/omega",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 21.31257335,
+      "user_s": 20.980177,
+      "sys_s": 0.191571,
+      "max_rss_mib": 1508.9,
+      "samples": [
+        {
+          "wall_s": 22.761542713,
+          "user_s": 22.05019,
+          "sys_s": 0.405132,
+          "max_rss_mib": 1508.9
+        },
+        {
+          "wall_s": 21.31257335,
+          "user_s": 20.980177,
+          "sys_s": 0.191571,
+          "max_rss_mib": 1508.9
+        },
+        {
+          "wall_s": 22.331324213,
+          "user_s": 21.957304,
+          "sys_s": 0.212476,
+          "max_rss_mib": 1509.1
+        }
+      ],
+      "machine": {
+        "id": "C",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "core/wf-recursion",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 30.619274869,
+      "user_s": 23.770102,
+      "sys_s": 0.775874,
+      "max_rss_mib": 1391.8,
+      "samples": [
+        {
+          "wall_s": 31.791715862,
+          "user_s": 22.920733,
+          "sys_s": 0.696255,
+          "max_rss_mib": 1403.2
+        },
+        {
+          "wall_s": 30.619274869,
+          "user_s": 23.770102,
+          "sys_s": 0.775874,
+          "max_rss_mib": 1391.8
+        },
+        {
+          "wall_s": 31.727594255,
+          "user_s": 23.267247,
+          "sys_s": 0.713856,
+          "max_rss_mib": 1402.4
+        }
+      ],
+      "machine": {
+        "id": "C",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "core/structural",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": false,
+      "error": "run 1: exit code 1; log /home/vjeux/lean-bench-work/lean-bench/work/leanprover--lean4---v4.24.0-797c613eb9b6/logs/core__structural.1.log:\n/home/vjeux/lean-bench-work/lean-bench/core/StructuralMatch.lean:141:62: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.\n/home/vjeux/lean-bench-work/lean-bench/core/StructuralMatch.lean:220:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.\n/home/vjeux/lean-bench-work/lean-bench/core/StructuralMatch.lean:221:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.",
+      "first_error": "core/StructuralMatch.lean:141:62: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached",
+      "wall_s": 0.0,
+      "user_s": 0.0,
+      "sys_s": 0.0,
+      "max_rss_mib": 0.0,
+      "samples": [],
+      "machine": {
+        "id": "C",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "core/deriving",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 103.022579706,
+      "user_s": 100.363017,
+      "sys_s": 0.744793,
+      "max_rss_mib": 2032.7,
+      "samples": [
+        {
+          "wall_s": 113.801662365,
+          "user_s": 102.081757,
+          "sys_s": 1.109971,
+          "max_rss_mib": 2032.1
+        },
+        {
+          "wall_s": 111.085291609,
+          "user_s": 102.312144,
+          "sys_s": 1.053567,
+          "max_rss_mib": 2008.3
+        },
+        {
+          "wall_s": 103.022579706,
+          "user_s": 100.363017,
+          "sys_s": 0.744793,
+          "max_rss_mib": 2032.7
+        }
+      ],
+      "machine": {
+        "id": "C",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    }
+  ]
+}

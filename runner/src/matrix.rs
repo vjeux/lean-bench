@@ -12,6 +12,10 @@ pub struct MatrixArgs {
     /// The result files to compare, one row each, in this order. Each is labeled by its file
     /// name without `.json`.
     pub files: Vec<PathBuf>,
+    /// Also print, for each program, the fastest and slowest file and the largest change
+    /// between two consecutive files.
+    #[arg(long)]
+    pub steps: bool,
 }
 
 fn load(p: &Path) -> Result<Results, String> {
@@ -128,5 +132,43 @@ pub fn matrix(args: &MatrixArgs) -> Result<(), String> {
             println!("✗{}: `{}`  ", k + 1, n.replace('`', "'"));
         }
     }
+    if args.steps {
+        print_steps(&programs, &base, &others);
+    }
     Ok(())
+}
+
+/// Per program: the fastest and slowest of the compared files relative to the base, and the
+/// largest slowdown and speedup between two consecutive files (in the order given) where the
+/// program runs on both.
+fn print_steps(programs: &[&str], base: &Results, others: &[(String, Results)]) {
+    println!();
+    println!("| program | fastest | slowest | largest slowdown between consecutive rows | largest speedup between consecutive rows |");
+    println!("|---|---|---|---|---|");
+    for p in programs {
+        let Some(b) = find(base, p).filter(|b| b.ok) else { continue };
+        let times: Vec<(&str, Option<f64>)> = others
+            .iter()
+            .map(|(l, r)| (l.as_str(), find(r, p).filter(|o| o.ok).map(|o| o.wall_s)))
+            .collect();
+        let ok: Vec<(&str, f64)> = times.iter().filter_map(|(l, t)| t.map(|t| (*l, t))).collect();
+        let fastest = ok.iter().min_by(|a, b| a.1.total_cmp(&b.1));
+        let slowest = ok.iter().max_by(|a, b| a.1.total_cmp(&b.1));
+        let mut up: Option<(&str, &str, f64)> = None;
+        let mut down: Option<(&str, &str, f64)> = None;
+        for w in times.windows(2) {
+            if let ((la, Some(ta)), (lb, Some(tb))) = (w[0], w[1]) {
+                let f = tb / ta;
+                if f > 1.0 && up.is_none_or(|u| f > u.2) {
+                    up = Some((la, lb, f));
+                }
+                if f < 1.0 && down.is_none_or(|d| f < d.2) {
+                    down = Some((la, lb, f));
+                }
+            }
+        }
+        let rel = |x: Option<&(&str, f64)>| x.map(|(l, t)| format!("{l} ({:.2})", t / b.wall_s)).unwrap_or_else(|| "–".into());
+        let step = |x: Option<(&str, &str, f64)>| x.map(|(a, b, f)| format!("{a} → {b} (×{f:.2})")).unwrap_or_else(|| "–".into());
+        println!("| {} | {} | {} | {} | {} |", short(p), rel(fastest), rel(slowest), step(up), step(down));
+    }
 }

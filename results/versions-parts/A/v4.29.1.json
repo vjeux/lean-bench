@@ -1,0 +1,164 @@
+{
+  "suite": "lean-bench",
+  "format": 1,
+  "toolchain": {
+    "spec": "v4.29.1",
+    "dir": "/home/vjeux/.elan/toolchains/leanprover--lean4---v4.29.1",
+    "version": "Lean (version 4.29.1, x86_64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+    "githash": "f72c35b3f637c8c6571d353742168ab66cc22c00"
+  },
+  "machine": {
+    "id": "A",
+    "cpu": "AMD EPYC-Genoa Processor",
+    "logical_cpus": 40,
+    "physical_cores": 40,
+    "memory_gib": 98.1,
+    "os": "CentOS Stream 9",
+    "kernel": "6.16.1"
+  },
+  "started_utc": "2026-12-07T23:08:49Z",
+  "runs": 3,
+  "elapsed_s": 5508.100901162,
+  "total_wall_s": 55.343843205,
+  "benchmarks": [
+    {
+      "name": "core/simp",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 21.754686818,
+      "user_s": 21.453524,
+      "sys_s": 0.16676,
+      "max_rss_mib": 800.4,
+      "samples": [
+        {
+          "wall_s": 26.048963597,
+          "user_s": 22.976181,
+          "sys_s": 0.373811,
+          "max_rss_mib": 794.5
+        },
+        {
+          "wall_s": 21.89848892,
+          "user_s": 21.618352,
+          "sys_s": 0.149872,
+          "max_rss_mib": 800.8
+        },
+        {
+          "wall_s": 21.754686818,
+          "user_s": 21.453524,
+          "sys_s": 0.16676,
+          "max_rss_mib": 800.4
+        }
+      ],
+      "machine": {
+        "id": "A",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "core/interpreter",
+      "category": "runtime",
+      "kind": "lean",
+      "ok": false,
+      "error": "run 1: killed by signal 6; log /home/vjeux/lean-bench-work/lean-bench/work/leanprover--lean4---v4.29.1-f72c35b3f637/logs/core__interpreter.1.log:\n#10036 ConstFold.Expr.appendAdd\n#10037 ConstFold.Expr.appendAdd\n#10038 ConstFold.Expr.appendAdd\n#10039 ConstFold.Expr.appendAdd\n#10040 ConstFold.Expr.appendAdd\n#10041 ConstFold.Expr.appendAdd\n#10042 ConstFold.Expr.appendAdd\n#10043 ConstFold.Expr.appendAdd\n#10044 ConstFold.Expr.appendAdd\n#10045 ConstFold.Expr.appendAdd\n#10046 ConstFold.Expr.appendAdd\n#10047 ConstFold.Expr.appendAdd\n#10048 ConstFold.Expr.appendAdd\n#10049 ConstFold.Expr.appendAdd\n#10050 ConstFold.Expr.appendAdd\n#10051 ConstFold.Expr.appendAdd\n#10052 ConstFold.Expr.appendAdd\n#10053 ConstFold.Expr.appendAdd\n#10054 ConstFold.Expr.appendAdd\n#10055 ConstFold.Expr.appendAdd\n#10056 ConstFold.Expr.reassoc\n#10057 ConstFold.Expr.reassoc\n#10058 ConstFold.Expr.reassoc\n#10059 ConstFold.Expr.reassoc\n#10060 ConstFold.Expr.reassoc\n#10061 ConstFold.run\n#10062 _private.Interpreter.0._eval._closed_0\n#10063 _private.Interpreter.0._eval._closed_1\n#10064 _private.Interpreter.0._eval\n",
+      "first_error": "killed by signal 6: libc++abi: terminating due to uncaught exception of type lean::throwable: deep recursion was detected at 'interpreter' (potential solution: increase elaboration stack size using the `lean --tstack` flag). This flag can be set in the `weakLeanArgs` field of the Lake configuration. Further details are available in the Lean reference manual at https://lean-lang.org/doc/reference/4.29.1/find/?domain=Verso.Genre.Manual.section&name=lake-config-toml",
+      "wall_s": 0.0,
+      "user_s": 0.0,
+      "sys_s": 0.0,
+      "max_rss_mib": 0.0,
+      "samples": [],
+      "machine": {
+        "id": "A",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "core/parser-macro",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 24.110485095,
+      "user_s": 24.112762,
+      "sys_s": 0.203826,
+      "max_rss_mib": 1200.7,
+      "samples": [
+        {
+          "wall_s": 24.990089858,
+          "user_s": 24.868696,
+          "sys_s": 0.242086,
+          "max_rss_mib": 1196.3
+        },
+        {
+          "wall_s": 24.110485095,
+          "user_s": 24.112762,
+          "sys_s": 0.203826,
+          "max_rss_mib": 1200.7
+        },
+        {
+          "wall_s": 24.417290577,
+          "user_s": 24.35877,
+          "sys_s": 0.231198,
+          "max_rss_mib": 1200.5
+        }
+      ],
+      "machine": {
+        "id": "A",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "core/lake-parallel",
+      "category": "build",
+      "kind": "lake-build",
+      "ok": true,
+      "wall_s": 9.478671292,
+      "user_s": 219.116886,
+      "sys_s": 9.200751,
+      "max_rss_mib": 803.6,
+      "samples": [
+        {
+          "wall_s": 10.649959013,
+          "user_s": 236.259732,
+          "sys_s": 9.663175,
+          "max_rss_mib": 810.1
+        },
+        {
+          "wall_s": 9.781349986,
+          "user_s": 224.680341,
+          "sys_s": 9.454017,
+          "max_rss_mib": 795.9
+        },
+        {
+          "wall_s": 9.478671292,
+          "user_s": 219.116886,
+          "sys_s": 9.200751,
+          "max_rss_mib": 803.6
+        }
+      ],
+      "machine": {
+        "id": "A",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+name = "LeanBenchMathlib"
+defaultTargets = ["GRH"]
+
+# The Mathlib project of the `mathlib/…` programs for Lean v4.36.0: the same files as
+# `../mathlib/`, with Mathlib at the commit tagged for v4.36.0 and the source changes this
+# Mathlib needs (listed in README.md, "Lean versions"). Used with
+# `lean-bench run --toolchain v4.36.0 --mathlib-dir mathlib-v4.36.0`.
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+# The import closure of the three benchmark files taken from
+# https://github.com/lsernau/grh-lean (grh-compact). It is built once per toolchain by
+# `lean-bench setup` and is not timed. The options are the ones grh-compact's lakefile.toml sets.
+# Only the closures that build with this Mathlib are listed here: the one of
+# `bench/grh/StickelbergerInteger.lean` (`mathlib/typeclass-grh`). The closures of
+# `CrystallineClasses` (`mathlib/kernel-grh`) and `CrystallineLimit` (`mathlib/linter-grh`) do
+# not build yet, so those two programs fail with this project.
+[[lean_lib]]
+name = "GRH"
+srcDir = "grh"
+globs = [
+  "Lib.General.LinearAlgebra.Base",
+  "Lib.General.Analysis.OstrowskiTaussky",
+  "Lib.General.NumberTheory.ProcyclicImage",
+  "Lib.General.NumberTheory.ClassNumberBound",
+  "Lib.General.Algebra.SumOverUnits",
+  "Lib.General.NumberTheory.ZeroSymmetry",
+]
+moreLeanArgs = ["--tstack=400000"]
+
+[lean_lib.leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+pp.unicode.fun = true
+maxHeartbeats = 4000000

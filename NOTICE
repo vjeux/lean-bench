@@ -20,6 +20,21 @@ License, Version 2.0.
      mathlib/grh/Lib/PadicComparison/Crystalline/CrystallineClasses.lean with the kernel.
    - mathlib/lakefile.toml takes the options of the GRH library from grh-compact's lakefile.toml,
      and mathlib/lake-manifest.json is grh-compact's lake-manifest.json with the package renamed.
+   - mathlib-v4.36.0/ is a copy of mathlib/ for Mathlib fc4f59e (Lean v4.36.0): its
+     lakefile.toml points to that commit, its lake-manifest.json was regenerated, and the files
+     listed in README.md ("Lean versions") are changed for that Mathlib. mathlib-v4.35.0-ported/
+     is a copy of mathlib/ with two of those changes (README.md says which).
+     mathlib-v4.35.0-module/ and mathlib-v4.36.0-module/ are copies of mathlib/ and
+     mathlib-v4.36.0/ in which four files of bench/ and six files of grh/Lib are made modules
+     (module, public import, @[expose] public section) and one simp set of
+     OstrowskiTaussky.lean is changed (README.md says how).
+   - repro/: grh-compact's src/Lib/General/NumberTheory/Embeddings.lean and
+     src/Lib/DiscreteSeries/CuspKernel/CircleMean.lean, and StickelbergerInteger.lean up to
+     smul_bernoulli_mem_lifts (twice, once with its solve_by_elim replaced by a term), changed:
+     the options of grh-compact's lakefile.toml are set in the files and #count_heartbeats is
+     added in front of one declaration of each. repro/module/ holds the same files, and in
+     repro/module/grh/ the 8 files of grh-compact's src/Lib they import, made modules (two of
+     them with a change, listed in repro/README.md).
    grh-compact's NOTICE, ATTRIBUTION.md and LICENSE are reproduced in third_party/grh-lean/.
 
 2. Lean 4 (https://github.com/leanprover/lean4, tag v4.35.0), tests/elab_bench and

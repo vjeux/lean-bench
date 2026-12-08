@@ -58,6 +58,8 @@ pub struct Sample {
     pub user_s: f64,
     pub sys_s: f64,
     pub max_rss_kb: u64,
+    /// Page faults that had to read from disk (`ru_majflt`).
+    pub major_faults: u64,
     pub exit: Exit,
 }
 
@@ -125,6 +127,7 @@ pub fn run(cmd: &mut Command, timeout: Duration, log: &Path) -> Result<Sample, S
         user_s: tv(ru.ru_utime),
         sys_s: tv(ru.ru_stime),
         max_rss_kb: ru.ru_maxrss as u64,
+        major_faults: ru.ru_majflt as u64,
         exit,
     })
 }

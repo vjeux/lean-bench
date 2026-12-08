@@ -9,9 +9,13 @@ pub struct MergeArgs {
     /// Where to write the merged results.
     #[arg(long)]
     pub out: PathBuf,
-    /// The result files to merge: same toolchain, disjoint programs.
+    /// The result files to merge: same toolchain, disjoint programs (see `--replace`).
     #[arg(required = true)]
     pub parts: Vec<PathBuf>,
+    /// Let a program of a later file replace the same program of an earlier one (for programs
+    /// measured again), instead of failing.
+    #[arg(long)]
+    pub replace: bool,
 }
 
 pub fn merge(suite: Option<&std::path::Path>, args: &MergeArgs) -> Result<(), String> {
@@ -38,12 +42,18 @@ pub fn merge(suite: Option<&std::path::Path>, args: &MergeArgs) -> Result<(), St
             return Err(format!("{} has {} runs per program, {} has {}", p.display(), r.runs, first_path.display(), first.runs));
         }
         for b in &r.benchmarks {
-            if merged.benchmarks.iter().any(|m| m.name == b.name) {
-                return Err(format!("{} appears in two of the files", b.name));
+            if let Some(k) = merged.benchmarks.iter().position(|m| m.name == b.name) {
+                if !args.replace {
+                    return Err(format!("{} appears in two of the files (see --replace)", b.name));
+                }
+                merged.benchmarks.remove(k);
             }
             let mut b = b.clone();
             if b.machine.is_none() {
                 b.machine = Some(r.machine.clone());
+            }
+            if r.warm_oleans && b.kind == "lean" {
+                b.warm_oleans = true;
             }
             merged.benchmarks.push(b);
         }
@@ -59,6 +69,7 @@ pub fn merge(suite: Option<&std::path::Path>, args: &MergeArgs) -> Result<(), St
             merged.benchmarks.sort_by_key(|b| pos(&b.name));
         }
     }
+    merged.warm_oleans = parts.iter().all(|(_, r)| r.warm_oleans);
     merged.total_wall_s = merged.benchmarks.iter().filter(|b| b.ok).map(|b| b.wall_s).sum::<f64>() + 0.0;
     let json = serde_json::to_string_pretty(&merged).map_err(|e| e.to_string())?;
     std::fs::write(&args.out, json + "\n").map_err(|e| format!("{}: {e}", args.out.display()))?;

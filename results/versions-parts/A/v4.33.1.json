@@ -1,0 +1,181 @@
+{
+  "suite": "lean-bench",
+  "format": 1,
+  "toolchain": {
+    "spec": "v4.33.1",
+    "dir": "/home/vjeux/.elan/toolchains/leanprover--lean4---v4.33.1",
+    "version": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+    "githash": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6"
+  },
+  "machine": {
+    "id": "A",
+    "cpu": "AMD EPYC-Genoa Processor",
+    "logical_cpus": 40,
+    "physical_cores": 40,
+    "memory_gib": 98.1,
+    "os": "CentOS Stream 9",
+    "kernel": "6.16.1"
+  },
+  "started_utc": "2026-12-07T23:08:49Z",
+  "runs": 3,
+  "elapsed_s": 5508.100901162,
+  "total_wall_s": 69.850898549,
+  "benchmarks": [
+    {
+      "name": "core/simp",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 19.166459737,
+      "user_s": 18.897377,
+      "sys_s": 0.149758,
+      "max_rss_mib": 817.3,
+      "samples": [
+        {
+          "wall_s": 23.39524181,
+          "user_s": 19.889392,
+          "sys_s": 0.372692,
+          "max_rss_mib": 801.1
+        },
+        {
+          "wall_s": 20.391484071,
+          "user_s": 20.096443,
+          "sys_s": 0.161959,
+          "max_rss_mib": 816.6
+        },
+        {
+          "wall_s": 19.166459737,
+          "user_s": 18.897377,
+          "sys_s": 0.149758,
+          "max_rss_mib": 817.3
+        }
+      ],
+      "machine": {
+        "id": "A",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "core/interpreter",
+      "category": "runtime",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 19.558195324,
+      "user_s": 19.275264,
+      "sys_s": 0.415238,
+      "max_rss_mib": 1485.1,
+      "samples": [
+        {
+          "wall_s": 19.558195324,
+          "user_s": 19.275264,
+          "sys_s": 0.415238,
+          "max_rss_mib": 1485.1
+        },
+        {
+          "wall_s": 20.041418726,
+          "user_s": 19.717108,
+          "sys_s": 0.443752,
+          "max_rss_mib": 1493.6
+        },
+        {
+          "wall_s": 19.847758155,
+          "user_s": 19.623262,
+          "sys_s": 0.394979,
+          "max_rss_mib": 1492.4
+        }
+      ],
+      "machine": {
+        "id": "A",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "core/parser-macro",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 21.931853198,
+      "user_s": 21.904047,
+      "sys_s": 0.243977,
+      "max_rss_mib": 1235.9,
+      "samples": [
+        {
+          "wall_s": 22.485766931,
+          "user_s": 22.196413,
+          "sys_s": 0.231409,
+          "max_rss_mib": 1235.8
+        },
+        {
+          "wall_s": 22.730452586,
+          "user_s": 22.664131,
+          "sys_s": 0.268472,
+          "max_rss_mib": 1236.0
+        },
+        {
+          "wall_s": 21.931853198,
+          "user_s": 21.904047,
+          "sys_s": 0.243977,
+          "max_rss_mib": 1235.9
+        }
+      ],
+      "machine": {
+        "id": "A",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "core/lake-parallel",
+      "category": "build",
+      "kind": "lake-build",
+      "ok": true,
+      "wall_s": 9.19439029,
+      "user_s": 210.34257,
+      "sys_s": 10.321563,
+      "max_rss_mib": 830.6,
+      "samples": [
+        {
+          "wall_s": 9.73348211,
+          "user_s": 213.559817,
+          "sys_s": 10.13311,
+          "max_rss_mib": 859.8
+        },
+        {
+          "wall_s": 9.19439029,
+          "user_s": 210.34257,
+          "sys_s": 10.321563,
+          "max_rss_mib": 830.6
+        },
+        {
+          "wall_s": 10.087379919,
+          "user_s": 217.576993,
+          "sys_s": 10.56438,
+          "max_rss_mib": 839.0
+        }
+      ],
+      "machine": {
+        "id": "A",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      }
+    }
+  ]
+}
