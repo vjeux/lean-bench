@@ -65,8 +65,9 @@ lemma Kf.map_eq_one {g} : map n f g = 1 ↔
 
 /-- The principal level K(a): the subgroup of g in K₀ = `Kf` with all entries of g − 1 in
 aÔ, for an integer a of E. -/
-def principalLevel : Subgroup (Gf E n) := .copy ((congruenceGL (Ô E ∙ _) id).subgroupOf _) {g ∈
-  Kf .. | ∀ i j, ∃ y ∈ _, (g.1.1 - 1) i j = algebraMap _ _ a * y} (by aesop (add simp congruenceGL))
+def principalLevel : Subgroup (Gf E n) :=
+  .copy ((congruenceGL (Ô E ∙ (a : 𝔸f E)) id).subgroupOf _) {g ∈
+  Kf .. | ∀ i j, ∃ y ∈ Ô E, (g.1.1 - 1) i j = algebraMap _ _ a * y} (by aesop (add simp congruenceGL))
 
 variable {n a k} (hk : k ∈ principalLevel n a) {k : Kf E n}
 
@@ -142,7 +143,8 @@ variable [Finite ι]
 
 lemma isOpen_levelOf : (levelOf w H).IsOpen :=
   isOpen_mono (principalLevel_le_levelOf (mem_iInf.1 (absNorm_mem _))) (isOpen_principalLevel
-  (mod_cast (Finite.of_injective _ (quotientInfToPiQuotient_inj _)).card_pos.ne'))
+  (by rw [absNorm_eq_natCard]
+      exact mod_cast (Finite.of_injective _ (quotientInfToPiQuotient_inj _)).card_pos.ne'))
 
 instance : IsLevel (levelOf w H) := ⟨levelOf_le_Kf, isOpen_levelOf⟩
 
@@ -310,7 +312,7 @@ lemma exists_iwasawa_bruhat (g : GL n F) : ∃ u ∈ unitriangular id F,
     have ⟨j, _⟩ := exists_minimal_of_wellFoundedLT _ (univ.exists_max_image (v ∘ m a) ⟨a, by simp⟩)
     use .mk'' (updateCol 1 a fun r ↦ ite (r < a) (-m r j / m a j) (diagonal 1 r a)) ?_ * m,
       div_mul_eq_div_div_swap g .. ▸ div_mem u ?_, (mul_mem ?_ <| k ·), swap (p a) j * p <;>
-      simp [← cramer_apply, updateCol_apply, mul_apply, apply_ite v, sum_ite,
+      simp [← cramer_apply, updateCol_apply, Matrix.mul_apply, apply_ite v, sum_ite,
       filter_eq', swap_apply_def] <;> grind [v_diag_eq_one_of_mem_proIwahori, div_one, Minimal,
       mem_proIwahori.1 ∘ k, m.det_ne_zero, det_eq_zero_of_row_eq_zero a, le_zero_iff]
   refine ⟨_, u, ⟨(.mk0 _ <| h · (by simp) |>.1), p⁻¹, ?_⟩, (⟨div_mem · (k ‹_›), ?_⟩)⟩ <;> simp
@@ -394,7 +396,8 @@ lemma map_under_Ô {I} (hI : algebraMap _ (Ô E) a ∈ I) : (under (𝓞 E) I).m
     Submodule.sub_mem_iff_left, mul_mem_right, Ideal.mem_map_of_mem, mem_under]
 
 lemma card_Ohat_quot_span : .card (_ ⧸ span {(a : Ô E)}) = (span {a}).absNorm :=
-  (card_eq_of_bijective _ (bijective_quot_Ô h (ext (by simp_all [↓dvd_iff_Ô])) (by simp))).symm
+  ((card_eq_of_bijective _ (bijective_quot_Ô h (ext (by simp_all [↓dvd_iff_Ô])) (by simp))).symm.trans
+    (absNorm_eq_natCard _).symm)
 
 /-- For a nonzero integer a of the CM field E, the index of the principal level K(a) in K₀
 (`Subgroup.relIndex`, 0 if infinite) is at most N(a)^(n²), with N(a) the absolute norm of

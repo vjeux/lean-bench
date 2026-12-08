@@ -76,7 +76,10 @@ lemma map_mulVec_haar_finAdele μ [IsAddHaarMeasure μ] (a : GL n (𝔸f E)) :
 forward to |det a|⁻¹ times itself, with the adelic absolute value. -/
 lemma volume_map_mulVec_adele : volume.map (a.1 *ᵥ ·) = ENNReal.ofReal (ideleAbs a.det)⁻¹ •
   volume := map_haar_eq_smul_of_semiconj _ (.mk ⟨.arrowProdEquivProdArrow .., by tauto⟩
-  (by continuity) (by continuity))
+  (show Continuous fun f : n → (InfinitePlace E → ℂ) × 𝔸f E ↦ (fun c ↦ (f c).1, fun c ↦ (f c).2) by
+    fun_prop)
+  (show Continuous fun p : (n → InfinitePlace E → ℂ) × (n → 𝔸f E) ↦ fun c ↦ (p.1 c, p.2 c) by
+    fun_prop))
   (congrFun (by ext : 3; exacts [Prod.fst_sum, Prod.snd_sum])) ((MeasurePreserving.prod
   ⟨(LinearMap.continuous_of_finiteDimensional _).measurable,
   map_linearMap_addHaar_eq_smul_addHaar addHaar ((a.map (.fst

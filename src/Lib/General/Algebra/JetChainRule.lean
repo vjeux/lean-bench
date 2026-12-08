@@ -2,6 +2,7 @@ module
 
 public import Lib.General.Algebra.ZerosCostDegree
 public import Lib.CM.Sigma.PadicSeriesDefs
+import all Mathlib.RingTheory.MvPowerSeries.Derivative
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 

@@ -205,7 +205,7 @@ lemma localArtin_tame_symbol {π} (hπ : IsUniformiser A π) {s : decompGroup Γ
     u.1) ?_).trans d.lt_one_iff_lt_one).symm.trans (by simp [F.map_algebraMap, val_comap_lt_one])
   let ϖ := mk0 _ (ne_zero_of_map (a ▸ exp_ne_zero))
   apply_fun j at hy
-  cases' _ : w.q with n <;> simp_all [F.map_algebraMap]
+  cases' _ : w.q with n <;> simp_all [F.map_algebraMap, w.ne_bot]
   obtain ⟨⟨_, n0⟩, φ, ⟨hφ⟩⟩ := ne_zero_of_tame_root (π := ϖ) hv hy,
     hF.exists_frob_of_isUniformiser (π := ϖ) (F.isUniformiser_iff.2 a)
   have e : ∀ g, cycCharMod _ n g = 1 := (F.frobenius_spec.2.1 hφ).eq

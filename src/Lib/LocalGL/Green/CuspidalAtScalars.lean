@@ -47,7 +47,8 @@ lemma moebius_and_greenCuspidal_lsmul η : let N : ℂ[X] := nodal (range (finra
     (irreducible z.isIntegral_gen), Multiset.map_nsmul, Multiset.sum_nsmul]; ac_rfl
   erw [coeff_sub, ← (isMonicOfDegree_monomial_one _).coeff_eq ⟨by simp, nodal_monic⟩ h,
     finsetSum_coeff, Fintype.sum_eq_single ⟨⊤, by simp⟩, finrank_top] <;> simp_all
-    [coeff_monomial]; intro a b n; bound [(S ⟨a, b⟩).finrank_lt (n <| top_unique ·.ge)]
+    [coeff_monomial, Finsupp.single_apply]; intro a b n
+  bound [(S ⟨a, b⟩).finrank_lt (n <| top_unique ·.ge)]
   simp; simp_rw [pow_right_comm _ j, ← Nat.cast_pow, ← card_eq_pow_finrank, Nat.cast_pow,
     Fintype.card_subtype, ← sum_boole, Fintype.sum_pow, Fintype.prod_boole, mul_sum,
     ← SetLike.mem_coe, ← Set.range_subset_iff, ← span_le]; rw [sum_comm, sum_eq_zero]
