@@ -31,7 +31,8 @@ lemma HCParam.exists_highest_vector (W : Submodule ℂ H) [Module.Finite ℂ W] 
   b, ε a = ε b → W ∈ (ρ.E a b).invtSubmodule) : ∃ μ : n → ℂ, ∃ v ∈ W, v ≠ 0 ∧ (∀ a, ρ.E a a v = μ
   a • v) ∧ ρ.IsCompactPrimitive l v := ({μ | _}.exists_max_image ((↑) ∘ l ⬝ᵥ · |>.re) (.subset (.pi'
   (finite_hasEigenvalue <| restrict _ <| hW · _ rfl)) (by simp; bound))
-  (.right (exists_eigenvector_of_commute _ (hW · _ rfl) (by aesop) (U := ⊥) (.symm (by aesop))))
+  ((exists_eigenvector_of_commute _ (hW · _ rfl) (by aesop) (U := ⊥) (.symm (by aesop))).imp
+    fun _ h ↦ h.2)
   ).imp fun μ ⟨⟨v, h⟩, H⟩ ↦ ⟨v, by simpa [h] using fun a b e f ↦ not_imp_comm.1 (H (μ +
   (single a 1 - single b 1)) ⟨_, by tauto, ·, by aesop⟩) (by simpa)⟩
 

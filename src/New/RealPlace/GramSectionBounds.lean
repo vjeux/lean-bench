@@ -69,7 +69,8 @@ lemma mem_openCell_iff :
 
 /-- The open cell, the domain of the double coset section, is an open set. -/
 lemma isOpen_openCell : IsOpen 𝔰.openCell :=
-  Set.ext (@mem_openCell_iff 𝔰) ▸ isOpen_Ioi.preimage continuous_gramDiscReal
+  Set.ext (b := gramDiscReal ⁻¹' Set.Ioi 0) (fun _ ↦ mem_openCell_iff (𝔰 := 𝔰)) ▸
+    isOpen_Ioi.preimage continuous_gramDiscReal
 
 include h
 
@@ -78,9 +79,10 @@ lemma differentiableAt_sectionMatrix_uncurry (o : W ∈ openCell) :
   repeat erw [differentiableAt_pi] <;> intro
   have : ∀ i j, Differentiable ℂ (@diagLast 𝔰 · i j) := by simp [diagonal, eq_comm]
   have := mul_lt_mul'' h.2 o.2
-  simp_all only [uncurry, sectionMatrix, sectionFrame, sectionCoeff, invCorner,
-    nonsing_inv_eq_ringInverse, Matrix.mul_apply,
-    Matrix.add_apply, sub_eq_add_neg, Matrix.neg_apply]; fun_prop (disch := simp_all)
+  simp only [invCorner, nonsing_inv_eq_ringInverse] at this
+  simp only [uncurry, sectionMatrix, sectionFrame, sectionCoeff, invCorner,
+    nonsing_inv_eq_ringInverse, Matrix.mul_apply, Matrix.add_apply, sub_eq_add_neg, Matrix.neg_apply]
+  fun_prop (disch := simp_all)
 
 lemma cornerDefect_pos : 0 < cornerDefect Z := by aesop
 

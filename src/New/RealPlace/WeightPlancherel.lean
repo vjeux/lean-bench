@@ -52,7 +52,8 @@ lemma Gauge.floorMassLe_floorWeight_div (hx : x ∈ F.positions) :
 b has mass at most M·vol(size 11)^{|ι|}: this bounds θ_b{σ : σg near at b+1} for all g. -/
 lemma Gauge.floorMassLe_one b {M} (e : Γ.HasFibreBound b (F.floorQuadric b) 7 M) :
   F.FloorMassLe b (M * ℙ (Γ.ofSize 11) ^ card ι) 1 := Γ.floorMassLe_of_chart (by simp) fun _ _ ↦
-  ⟨1, by simpa [vecsOfSize, measurable_one, ← mem_univ_pi, volume_pi_pi, -mem_pi] using
+  ⟨1, by simpa [vecsOfSize, measurable_one, ← mem_univ_pi, volume_pi_pi, -mem_pi,
+    Set.univ_inter] using
   (setLIntegral_orthonormalPart_le e le_rfl measurable_one)⟩
 
 /-- The constant K_l = fl_l · c^{|ι|} · Λ^{4600(ϱ+1)} of floor l, where fl_l = `Level.floorModulus`

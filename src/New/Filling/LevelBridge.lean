@@ -31,7 +31,8 @@ attribute [local aesop simp] selfDualChar gIdele splitGram middleGram latMiddleG
   besselLatticeBasis FI.level
 
 lemma map_splitGram_latMiddle : (S.latMiddle R).splitGram.map f =
-  (S.latMiddle _).splitGram := by aesop
+  (S.latMiddle _).splitGram := by
+  aesop (add safe apply Matrix.ext) (add simp Function.swap)
 
 lemma _root_.Membership.mem.map_mem_unitriangularOn {r h} {H : Subgroup (GL 𝔰.BesselIndex _)} {γ} :
     γ ∈ (agreeWithOneOn r _ h).subgroupOf H → .map f γ.1 ∈ agreeWithOneOn r _ h := by aesop

@@ -78,7 +78,7 @@ lemma kronecker_limit L k (hk : 0 < k) :
     simp [↓pi_mul_cot_pi_q_exp, ← mul_assoc, ← eta_q_eq_cexp, normSq_eq_norm_sq,
       tsum_div_const, geom_series_succ, ↓hp, -ofReal_add] at *; grind)).tsum_eq
   refine ⟨_, ?_, ((((hasDerivWithinAt_iff_tendsto_slope' ?_).2 (tendsto_nhdsWithin_congr
-    (fun _ h ↦ (slope_sub_smul T h.ne).symm) (continuousWithinAt_Ioi_iff_Ici.2 (by
+    (fun _ h ↦ (slope_sub_smul T (Set.mem_Ioi.1 h).ne).symm) (continuousWithinAt_Ioi_iff_Ici.2 (by
     fun_prop (disch := grind))))).add hG.hasDerivWithinAt).fun_mul ((hasDerivWithinAt_id
     ..).const_rpow (mul_pos hk y))).congr_deriv ?_, fun s _ ↦ e.hasSum_iff.1 ?_⟩
   repeat norm_num [T, G, *, riemannZeta₀, riemannZeta_two, Real.log_mul,
@@ -167,7 +167,9 @@ lemma CMLattice.exists_log_theta {p : ℕ} {d} [Fact p.Prime] [PrimeSevenModEigh
       simpa (disch := fun_prop) using congr(map ιₚ $(C.taylorAtZero_congr h))]
     have H := forall₂_imp (fun _ _ ↦ .imp_right fun h ↦ ⟨h,
       (C.isSeriesGenerator_translatedWpDeriv.exists_mul_eq_one h (by simp [*])).elim fun _ k ↦ by
-      convert mul_mem (C.deriv_mem_phiSeriesRing h) k.1; simp_all; grind⟩) (closure_minimal ?_ ?_)
+      convert mul_mem (C.deriv_mem_phiSeriesRing h) k.1; simp_all; grind⟩) (closure_minimal (t :=
+      {x : ℂ_[p] × ℂ_[p] | rescale x.1 (taylorVia ιₚ C.translatedWpDeriv) ∈ C.phiSeriesRing ∧
+        expSubst (x.2 • L) * rescale x.1 (taylorVia ιₚ C.θ) ∈ C.phiSeriesRing}) ?_ ?_)
     ⟨L, -ιₚ (deriv (deriv C.θ) 0), hL0, by simpa [t, hL0] using congr(coeff 1 $hθ), hθ, hDD, ?_, H⟩
   rintro _ ⟨a, k, ⟨⟩⟩
   cases exists_isIsogeny_of_mul_mem_lattice (C.5 k)

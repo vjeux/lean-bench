@@ -28,6 +28,9 @@ attribute [local simp] wave skewAdjoint.mem_iff LeftInverse Matrix.mul_apply inc
   dotProduct conj_mul' mem_floorGroup val_toBesselH_apply_coe mul_pow orbitPoint le_of_lt funext_iff
   neg_add_eq_sub
 
+-- `le_of_lt` is a local simp lemma above; its private `_simp_1` auxiliary lemma cannot be used in
+-- this exposed instance, so it is passed as a term instead.
+attribute [-simp] le_of_lt in
 /-- The place ℂ. -/
 @[simps] instance complexPlace :
   Place ℂ := have e := HasGaussianIntegral.integral_exp_eq (V := ℂ) one_pos
@@ -35,15 +38,18 @@ attribute [local simp] wave skewAdjoint.mem_iff LeftInverse Matrix.mul_apply inc
   have h z := integral_cexp_neg_mul_sq_norm_add (b := 1) one_pos (2 * I) (z / I)
   have := ofReal_integral_norm_eq_lintegral_enorm (J.const_mul π)
   by refine .mk (haar := AddEquiv.isAddHaarMeasure_map _ ⟨⟨_, (·.1.im), ?_, by simp_all
-    [RightInverse, Complex.ext_iff, self_eq_neg]⟩, ?_⟩ ?_ ?_) (toTraceOne := ⟨2⁻¹, ?_⟩) (.mk0
-    (I / 2) ?_) (volume.map fun r : ℝ ↦ ⟨r * I, by simp⟩) ⟨⟨(‖·‖ₑ ^ 2), ?_⟩, ?_⟩ ⟨wave, ?_, by
+    [RightInverse, Complex.ext_iff, self_eq_neg]⟩, ?_⟩ ?_ ?_) (toTraceOne := ⟨2⁻¹,
+    by norm_num [Complex.ext_iff]⟩) (.mk0
+    (I / 2) (by simp)) (volume.map fun r : ℝ ↦ ⟨r * I, by simp⟩) ⟨⟨(‖·‖ₑ ^ 2), ?_⟩, ?_⟩ ⟨wave,
+    by simp [wave], by
     simp [← Complex.exp_add, sub_add_sub_comm]⟩ (.ofReal (π ^ 2)) ?_ ?_ ?_ ⟨?_, by
     rw [map_prod_map, Measure.map_map, ← volume_preserving_equiv_real_prod.symm.2] <;> try fun_prop
     congr 1; simp [Complex.ext_iff]⟩ ?_ ?_ ?_ ⟨(‖·‖⁻¹),
     locallyIntegrable_of_norm_le_rpow (C := 1) (α := 1) ?_ ?_ ?_ ?_, ?_⟩ ?_ ⟨_, ?_, J, ?_, ?_, by
     simp_all [← Complex.exp_add, ↓sub_conj, mul_right_comm _ _ I, ← sub_eq_add_neg, sq,
-      ← ofReal_norm, abs_of_pos pi_pos]; grind⟩ <;> norm_num +contextual [map_mulVec_haar,
-    Pi.le_def, exp_pos, add_mul, ae_ne, neg_div, rpow_neg_one, ENNReal.inv_pow] <;> fun_prop [wave]
+      ← ofReal_norm, abs_of_pos pi_pos]; grind⟩ <;> norm_num +contextual [(le_of_lt),
+    map_mulVec_haar, Pi.le_def, exp_pos, add_mul, ae_ne, neg_div, rpow_neg_one,
+    ENNReal.inv_pow] <;> fun_prop [wave]
 
 /-- The basis of V_ϱ = X₀ ⊕ ℂz made of the hyperbolic pair (1+i)/2·(x_{k₀} ± z) and the
 orthonormal vectors x_i, i ≠ k₀. -/
