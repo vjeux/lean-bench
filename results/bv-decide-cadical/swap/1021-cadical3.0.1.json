@@ -1,0 +1,69 @@
+{
+  "suite": "lean-bench",
+  "format": 1,
+  "toolchain": {
+    "spec": "/home/vjeux/lean-bench-work/cadab/tc-1021-newcad",
+    "dir": "/home/vjeux/lean-bench-work/cadab/tc-1021-newcad",
+    "version": "Lean (version 4.37.0-nightly-2026-10-21, x86_64-unknown-linux-gnu, commit 7efee4206f62b18a679a12773cc1740d5428ef4f, Release)",
+    "githash": "7efee4206f62b18a679a12773cc1740d5428ef4f"
+  },
+  "machine": {
+    "id": "A",
+    "cpu": "AMD EPYC-Genoa Processor",
+    "logical_cpus": 40,
+    "physical_cores": 40,
+    "memory_gib": 98.1,
+    "os": "CentOS Stream 9",
+    "kernel": "6.16.1"
+  },
+  "started_utc": "2026-12-08T04:35:06Z",
+  "runs": 3,
+  "warm_oleans": true,
+  "elapsed_s": 258.249457782,
+  "total_wall_s": 21.183158055,
+  "benchmarks": [
+    {
+      "name": "core/bv-decide",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 21.183158055,
+      "user_s": 20.375544,
+      "sys_s": 0.431322,
+      "max_rss_mib": 951.3,
+      "samples": [
+        {
+          "wall_s": 21.226431073,
+          "user_s": 20.284675,
+          "sys_s": 0.517951,
+          "max_rss_mib": 939.8,
+          "major_faults": 1
+        },
+        {
+          "wall_s": 21.233241955,
+          "user_s": 20.309046,
+          "sys_s": 0.51325,
+          "max_rss_mib": 950.1,
+          "major_faults": 4
+        },
+        {
+          "wall_s": 21.183158055,
+          "user_s": 20.375544,
+          "sys_s": 0.431322,
+          "max_rss_mib": 951.3,
+          "major_faults": 0
+        }
+      ],
+      "machine": {
+        "id": "A",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    }
+  ]
+}

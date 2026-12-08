@@ -1,0 +1,69 @@
+{
+  "suite": "lean-bench",
+  "format": 1,
+  "toolchain": {
+    "spec": "/home/vjeux/.elan/toolchains/leanprover--lean4-nightly---nightly-2026-10-22",
+    "dir": "/home/vjeux/.elan/toolchains/leanprover--lean4-nightly---nightly-2026-10-22",
+    "version": "Lean (version 4.37.0-nightly-2026-10-22, x86_64-unknown-linux-gnu, commit 1e072a5cb8830605acea23dcb9f0996b36afd45d, Release)",
+    "githash": "1e072a5cb8830605acea23dcb9f0996b36afd45d"
+  },
+  "machine": {
+    "id": "A",
+    "cpu": "AMD EPYC-Genoa Processor",
+    "logical_cpus": 40,
+    "physical_cores": 40,
+    "memory_gib": 98.1,
+    "os": "CentOS Stream 9",
+    "kernel": "6.16.1"
+  },
+  "started_utc": "2026-12-08T04:35:06Z",
+  "runs": 3,
+  "warm_oleans": true,
+  "elapsed_s": 258.249457782,
+  "total_wall_s": 21.273171245,
+  "benchmarks": [
+    {
+      "name": "core/bv-decide",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 21.273171245,
+      "user_s": 20.348957,
+      "sys_s": 0.479226,
+      "max_rss_mib": 950.0,
+      "samples": [
+        {
+          "wall_s": 21.273171245,
+          "user_s": 20.348957,
+          "sys_s": 0.479226,
+          "max_rss_mib": 950.0,
+          "major_faults": 0
+        },
+        {
+          "wall_s": 21.360989202,
+          "user_s": 20.486449,
+          "sys_s": 0.478441,
+          "max_rss_mib": 952.0,
+          "major_faults": 0
+        },
+        {
+          "wall_s": 21.409661411,
+          "user_s": 20.559494,
+          "sys_s": 0.435324,
+          "max_rss_mib": 952.9,
+          "major_faults": 0
+        }
+      ],
+      "machine": {
+        "id": "A",
+        "cpu": "AMD EPYC-Genoa Processor",
+        "logical_cpus": 40,
+        "physical_cores": 40,
+        "memory_gib": 98.1,
+        "os": "CentOS Stream 9",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    }
+  ]
+}

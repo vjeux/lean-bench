@@ -454,7 +454,14 @@ that run on every version, the one to compare versions by.
   `core/parser-macro` in v4.37.0-rc1 (×0.78) and `core/wf-recursion` in v4.31.0 (×0.80).
 - **Regressions**: one large one, `core/bv-decide` in v4.37.0-rc1 (×1.36 against v4.36.0, still
   1.17 of v4.35.0 in rc2 and the nightly); and `core/grind` in v4.26.0 (×1.09). No other step
-  between consecutive versions costs more than 5%.
+  between consecutive versions costs more than 5%. The `core/bv-decide` step is the CaDiCaL
+  2.1.2 → 3.0.1 upgrade ([lean4#7942](https://github.com/leanprover/lean4/pull/7942)): across
+  the nightlies it appears between nightly-2026-10-21 (15.1 s) and nightly-2026-10-22 (21.3 s),
+  and swapping only the bundled `bin/cadical` binary moves the whole difference both ways
+  (nightly-2026-10-21 with CaDiCaL 3.0.1: 21.2 s; nightly-2026-10-22 with CaDiCaL 2.1.2: 15.1 s).
+  The PR describes the upgrade as mixed on Lean's checked-in benchmarks, which this program is
+  built from, and a net gain on SMT-LIB, so it is a known trade-off rather than an accident
+  (runs in `results/bv-decide-cadical/`).
 - **Failures**: `core/grind` fails on v4.24.x (`grind` cannot close a goal); `core/structural`
   runs out of heartbeats on v4.24.0 to v4.25.2 and takes more than 300 s on v4.26.0;
   `core/interpreter` crashes on v4.24.0 to v4.29.1 (below).
