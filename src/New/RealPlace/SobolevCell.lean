@@ -122,7 +122,7 @@ lemma lintegral_gramSection_integral_le {𝔰 : Shape} {I} [Fintype I] {P c : �
     have m := mχ.indicator (s :=
       realFrameGram ⁻¹' Q) (measurableSet_ball.preimage (by fun_prop [frameGram]))
     exact .trans (le_lintegral_of_gramSection (by fun_prop) fun _ ↦
-      .trans_eq (.trans (setLIntegral_mono' (by simp) fun x h ↦ by grw [bg (hx h),
+      .trans_eq (.trans (by exact setLIntegral_mono' (by simp) fun x h ↦ by grw [bg (hx h),
       lintegral_prod_le] <;> simp [𝔰.openCellConst_pos.le, indicator, mem_sup_left, mem_sup_right,
       realFrameGram_gramSection, realFrameGram_mul_invariant, lintegral_mul_const', hx h, T,
       ← mul_assoc (gramSection _), *, (hW _).enorm_integral_besselS_mul, fun u : besselU0 ↦

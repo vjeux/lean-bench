@@ -96,7 +96,7 @@ lemma Grading.exists_integral_eq_sum_over_cut [WeilData E]
     setIntegral_finset _ (.mono_set _ (biUnion_of_singleton _).ge)]
   any_goals fun_prop
   iterate 3 simp [real_def, map_apply measurable_coe, measure_union_cosets o.2.measurableSet, field,
-    -enorm_mul, ← T.mul_sum, NNReal.smul_def, zero_lt_iff,
+    -eNorm_mul, ← T.mul_sum, NNReal.smul_def, zero_lt_iff,
     inter_eq_left.2 o.1 ▸ measure_inter_eq_inv_relIndex isCompact_Kf o.2]
   simp [smul_def, α, ← lintegral_mul_const', Prod.mul_def] at hβ' ⊢
   rw [lintegral_lintegral_swap, ← lintegral_congr (lintegral_mul_left_eq_self _ ⟨_, ·⁻¹.2⟩),

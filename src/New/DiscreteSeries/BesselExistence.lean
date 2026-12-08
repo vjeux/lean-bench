@@ -222,7 +222,7 @@ lemma exists_isBesselFunction {𝔰 I ε} [Fintype I] [Frame 𝔰 ε] {x v A b l
     simp [f, smul_smul, ← mul_assoc, integral_smul_const, (by
       simpa [psiInFrame.eq_1 l 1, ne_of_gt, ← mul_assoc, mul_right_comm _ (ofReal _)] using
         (isIdempotentKernel_psiInFrame hG).integral_inv_mul_translate · 1)]
-    simp [enorm_smul, lintegral_const_mul', -enorm_mul]
+    simp [enorm_smul, lintegral_const_mul', -eNorm_mul]
     grw [hb, lintegral_mul_const'] <;> finiteness [(isIdempotentKernel_psiInFrame hG).2.comp_inv.2],
     measure_sublevel_ne_zero _ ∘
     _root_.le_zero_iff.1 ∘ (La.trans_eq <| by simp [·]), by simp [enorm_integral_le_lintegral_enorm,

@@ -26,6 +26,8 @@ noncomputable section
 open Matrix MeasureTheory Measure ENNReal Fintype ComplexConjugate InnerProductSpace Level Finset
   Function RCLike Place
 attribute [-simp] Subtype.forall Subtype.exists inv_mul_cancel₀
+-- `Set.univ_inter` is no longer a simp lemma in Mathlib v4.36.
+attribute [local simp] Set.univ_inter
 variable {A} [CommRing A] [StarRing A] [TopologicalSpace A] [MeasureSpace A] [P : Place A] {ι}
   [Fintype ι] {m} {𝔰 : Shape} (j : ℕ) {T : 𝔰.Form A} [IsHermUnit T.splitGram] {F :
   Level ι T m} (p q : ℕ → Aˣ)
@@ -130,7 +132,7 @@ lemma Gauge.lintegral_selfNorm_le [F.groupMeasure.IsHaarMeasure] {k d c} (hK :
   let Φ l g y := ∞ * W l g y ⊓ ‖F.upperPairing (l + 1) k g y‖ₑ ^ 2
   have V {l g y σ t} h : W l g y = W l (σ * g) (t * y) :=
     (lintegral_eq_of_dirac_mconv_eq (s := σ) (t := t) h).trans (by simp [W])
-  apply le_add_self.trans (Nat.decreasingInduction' (P := fun l ↦ ∃ ρ, SFinite ρ ∧ l * c + ∫⁻ x in
+  apply le_add_self.trans (Nat.decreasingInduction' (motive := fun l ↦ ∃ ρ, SFinite ρ ∧ l * c + ∫⁻ x in
     Γ.positionsOfSize, F.selfNorm l k x ∂F.groupMeasure ≤ 𝔰.n * c ∧ F.groupMeasure = ascConv
     heisenbergMeasure l ∗ₘ ρ ∧ (∏ a ∈ range l, if a < 𝔰.ϱ then Γ.floorConst a else 1) * ∫⁻ g, ∫⁻ y,
     Φ l g y ∂ρ ∂descConv F.floorMeasure 0 (l + 1) ≤ c) (fun l h _ ⟨ρ, _, z, e, i⟩ ↦ (fun a ↦ ⟨_,
@@ -164,8 +166,9 @@ lemma Gauge.lintegral_selfNorm_le [F.groupMeasure.IsHaarMeasure] {k d c} (hK :
   simp +contextual only [Φ, ← V (ascConv_heisenbergMeasure_dirac_comm _ _), top_mul z]; split
   grw [Γ.parseval_heisenbergMeasure_of_box ⟨l, ‹_›⟩ F.g⁻¹ F.g 0 1 (hK.mono (by lia)) g y
     (fun s c ↦ by simp [hK.3 _ (floorGroup_anti ‹_› c.1), simpleRootSum_eq_zero_of_mem_besselH])
-    (fun n a H ↦ ⟨And.intro a (by simp at H; simpa using And.imp (exists_ne_zero_of_ae
-    ae_ascConv_mem_unipotentBelow) hK.isNear_of_upperPairing_ne_zero H), by simp⟩) (by
+    (fun n a H ↦ ⟨show n ∈ {m | _ ∧ _} from And.intro a (by
+      simp at H; simpa using And.imp (exists_ne_zero_of_ae ae_ascConv_mem_unipotentBelow)
+        hK.isNear_of_upperPairing_ne_zero H), by simp⟩) (by
     rintro _ ⟨u, ⟨_, h₁, e₀⟩, _, o, k⟩
     obtain ⟨t, ht, ν, hν, rfl⟩ :=
       exists_floorGroup_mul_unipotentBelow (unitriGroup_anti l.le_succ o)
@@ -406,7 +409,8 @@ lemma Gauge.formModulus_sq_le_of_char {η} (hφ : ∀ z ∈ Γ.ofSize (200 * �
     Γ.amplitude_support_and_plancherel ht k' K ((weylElem j p)⁻¹ * (g * x))
   grw [integral_congr_ae (e.mono fun σ s ↦ (integral_congr_ae (v.mono fun τ s' ↦ ?_)).trans
     ((integral_const_mul ..).trans (congrArg _ integral_conj))),
-    ← setIntegral_eq_integral_of_ae_compl_eq_zero (e.mono fun _ h ↦ not_imp_comm.1
+    ← setIntegral_eq_integral_of_ae_compl_eq_zero
+    (s := {x | t.1.1 *ᵥ orbitPoint j x ∈ Size.vecsOfSize (60 * 𝔰.n ^ 2 + 6)}) (e.mono fun _ h ↦ not_imp_comm.1
     (h ∘ left_ne_zero_of_mul)), enorm_integral_le_lintegral_enorm, sq_lintegral_le _
     (Measurable.aemeasurable _) fun _ ↦ by rw [enorm_mul, mul_pow, enorm_conj]]
   refine (mul_le_mul' (setLIntegral_le_lintegral ..)
@@ -441,7 +445,7 @@ lemma Gauge.formModulus_sq_le_of_heads {i} (hi : j = i + 1) (h : ξ =
     hj⟩ (-ξ * p i) (p i)⁻¹ 1 (r g) k' g (g * x) (fun s c ↦ by
     simp_rw [simpleRootSum, ← sum_sub_distrib, mul_sum]; congr with b
     simp [-besselFrame_castSucc]; grind [floorUnipotent_superdiag_eq_zero b c, Units.mul_inv])
-    (fun n a e ↦ ⟨by
+    (fun n a e ↦ ⟨show n ∈ {m | _} by
     simp [invWeight, u] at e; have N {w} :=
       inv_mul_cancel_left w (n * g) ▸ k'.isNear_of_upperPairing_ne_zero e.2.2
     exact And.intro (Γ.exists_hasMatSize_of_isNear hj hp e.1 N) (And.intro a

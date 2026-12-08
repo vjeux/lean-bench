@@ -52,6 +52,7 @@ lemma localInner_boxIndicator_mulVec (g : GL n _) : localInner S (boxIndicator n
     ← integral_complex_ofReal, localInner, ← integral_indicator isOpen_integralBox.measurableSet]
   simp [mem_Ô, cutGL, ↓idem_mul_mem_Ô, apply_ite, ite_apply]; grind
 
+open scoped Pointwise in
 /-- Fourier transform of a translated box: over x integral off S, the integral of 1(x+m)
 χ(z*(x+m)_S) c 1(z), with 1 the indicator of integrality on S, is c if z is integral on S ∪
 S̄ and 0 otherwise. -/

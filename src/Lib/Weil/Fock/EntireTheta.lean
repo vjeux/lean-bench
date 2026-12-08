@@ -15,7 +15,8 @@ open Complex ComplexConjugate Matrix Prod
 variable {E} [Field E] [CMType E] [WeilData E] {n} [Fintype n] {s} {V : Space E n s} {f : 𝒮 V}
 
 omit [Fintype n] in
-@[fun_prop] lemma Space.continuous_realVec : Continuous (realVec : _ → n → 𝔸 E) := by continuity
+@[fun_prop] lemma Space.continuous_realVec : Continuous (realVec : _ → n → 𝔸 E) := by
+  refine continuous_pi fun i ↦ ?_; simp only [realVec, AddMonoidHom.mk'_apply]; fun_prop
 
 /-- For f in 𝒮(V), the function Θ_f(y) = θ(ϱ(y)f)·exp(|y|²/2) of a real vector y in Fock
 coordinates, placed in the adelic vectors with finite part zero. -/

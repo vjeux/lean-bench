@@ -56,8 +56,12 @@ lemma HCParam.IsKHighest.casimirK_bound_of_highest {J : I → End ℂ H} (hx : l
   obtain ⟨μ, z, ⟨u, f⟩, o, _, T⟩ := l.exists_highest_vector (U ⊓ Uᗮ.comap (A - ofReal _ • 1))
     ((S.hasEigenvalue_eigenvalues rfl t).imp bot_unique fun u ↦ by
     simpa [B, ← orthogonalProjectionOnto_eq_zero_iff] using ·.le (x := u))
-    fun a b f y ↦ .imp (by tauto) fun t u v ↦ by simpa [A, h.1, ← End.mul_apply, (k ..).eq,
-    f, ((k ..).mul_right (commute_E_casimirK ..)).eq] using t _ (hU b a f.symm v)
+    fun a b f y ↦ .imp (by tauto) fun t u v ↦ by
+      simpa only [Algebra.smul_mul_assoc, Complex.coe_smul, LinearMap.sub_apply,
+        LinearMap.smul_apply, ← Module.End.mul_apply, one_mul, CStarModule.inner_sub_right,
+        CStarModule.inner_smul_right_real, real_smul, sub_eq_zero, Module.End.one_apply, h.1, f,
+        units_mul_self, Units.val_one, cast_one, map_sub, LinearMap.map_smul_of_tower,
+        ((k ..).mul_right (commute_E_casimirK ..)).eq, (k ..).eq, A] using t _ (hU b a f.symm v)
   have ⟨w, hw, e⟩ := not_forall₂.1 (inner_self_ne_zero.2 o <| hx.filtration_le_of_word_mem
     (innerSLFlip ℂ z).ker (by simp_all [h.1]) · (hs u))
   have p : l.IsKHighest ρ (wordWeight ν w) z := ⟨fun a ↦ by
