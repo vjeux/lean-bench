@@ -122,9 +122,14 @@ class SignFrame (J ε : outParam _) where (p : GL n ℂ) (gram_eq : p.1ᴴ * J *
 
 variable {ε : _} {A J} {l : @HCParam n ε} [p : SignFrame J ε] [IsHermInvolution J]
 
+omit [IsHermInvolution J] in
 /-- The isomorphism of topological groups U(J) → U(diag ε), g ↦ p⁻¹gp, for an invertible p with
 p*Jp = diag(ε). -/
 def frameEquiv : U J ≃ₜ* USign ε := .mk (U.conj _ p.2).symm
+  (continuous_U_iff_matrix.2 (by simp only [MulEquiv.toFun_eq_coe, U.conj_symm_apply_coe]; fun_prop))
+  -- not via `continuous_U_iff_matrix`, which would need `IsHermInvolution J` for the codomain
+  (.subtype_mk (Units.continuous_iff.2 ⟨(by simp only [Function.comp_def, Units.val_mul]; fun_prop),
+    (by simp only [_root_.mul_inv_rev, inv_inv, Units.val_mul]; fun_prop)⟩) _)
 
 /-- The function g ↦ ψ_λ(p⁻¹gp) on U(J), for l = 2λ and a frame p with p*Jp = diag(ε). -/
 def HCParam.psiInFrame (l : HCParam ε) (g : U J) := l.dsCoeff (frameEquiv g)

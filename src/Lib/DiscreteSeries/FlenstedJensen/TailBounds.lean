@@ -54,7 +54,8 @@ lemma measure_ball_le_integral_dsCoeff {S} [Group.{0} S] [MeasurableSpace S] [Me
   Measure S) [ν.IsMulRightInvariant] (j : S →* USign ε) (i : Integrable (‖l.dsCoeff <| j ·‖ ^ 2) ν)
   r (hr : r ≥ 1) : ν {s | ‖(j s).1.1‖ ≤ r} ≤ .ofReal ((2000 * (card n + L + 1) ^ 6 * r ^ 2) ^
   (2 * card n ^ 2)) * .ofReal (∫ s, 4 * ‖l.dsCoeff (j s)‖ ^ 2 ∂ν) := by
-  grw [← (i.const_mul _).measure_le_integral (.of_forall (by simp)) fun _ ↦
+  grw [← (i.const_mul _).measure_le_integral (.of_forall (by simp))
+    (s := {s | ‖(j s).1.1 - 1‖ ≤ (200 * (card n + L + 1 : ℝ) ^ 5)⁻¹}) fun _ ↦
     (by grw [← half_le_norm_dsCoeff hL le_rfl ·]; grind)]
   apply (measure_ball_le_covering ν j 1 (by bound) hr _).trans' <;> simp [field]; grind
 
