@@ -121,8 +121,9 @@ lemma Gf.mem_of_Kf_le_of_supportedOn_le {H} (hK : Kf E n ≤ H) (hw : ∀ w, sup
   have ⟨S, f, h⟩ := hasBasis_cofinite.eventually_iff.1 g.eventually_atPlace_mem_Kw
   induction S, f using Set.Finite.induction_on generalizing g
   exact hK (by grind)
-  grind [g.exists_supportedOn_mul_trivialOn {‹_›}, atPlace_eq_one_or, mul_mem, -mem_supportedOn,
-    Set.mem_insert_iff]
+  rename_i a s _ _ ih
+  obtain ⟨x, hx, y, hy, rfl, -⟩ := g.exists_supportedOn_mul_trivialOn {a}
+  exact mul_mem (hw a hx) (ih y (by grind [atPlace_eq_one_or hx hy, -mem_supportedOn]))
 
 variable {S : Finset (FinPlace E)} (hS : ∀ w ∈ S, star w ∉ S) (hw :
   _ ≠ w) (g : GL n (LocField w)) {u : FinPlace E}

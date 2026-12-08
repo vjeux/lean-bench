@@ -176,10 +176,15 @@ lemma simClassOf_eq_dualMap : simClassOf g = simClassOf g.dualMap := let ⟨_, _
     lsum ..
     ≪≫ₗ E.dualMap) (by simp [toDual, DFunLike.ext_iff, E, ← AEval'.X_smul_of, -map_smul_of_tower])
 
+-- The iff lemmas of the local simp set above have private `_simp_1` auxiliary lemmas, which this
+-- exposed instance may not use; they are passed as terms here instead.
+attribute [-simp] injective_id range_eq_top finrank_zero_iff mkQ_surjective subsingleton_iff_eq_bot
+  Subtype.coe_eq_iff in
 instance : CommRing (Hall k) := by
   refine' { mul_assoc := _, .. } <;> intros <;> ext _ g
   any_goals solve | simp [simClassOf_endOnQuot (g' := g) 1 _ ⟨⊥, _⟩ surjective_id rfl,
-    simClassOf_endOnSub (g := g) .id]
+    simClassOf_endOnSub (g := g) .id, (injective_id), (finrank_zero_iff), (subsingleton_iff_eq_bot),
+    (Subtype.coe_eq_iff)]
   have (W : StableSubspace g) := And.intro (StableSubspace.sum_comap (g :=
     W.endOnSub) W.1.subtype (congrFun rfl)) (StableSubspace.sum_comap (g' :=
     W.endOnQuot) (g := g) W.1.mkQ (by aesop)); simp_all [mul_assoc, Finset.sum_comm]
@@ -188,7 +193,7 @@ instance : CommRing (Hall k) := by
   nth_rw 2 [simClassOf_eq_dualMap]; simp; apply Finset.sum_nbij' (⟨dualAnnihilator ·, by aesop⟩)
     (⟨dualCoannihilator ·, by grind [mem_dualCoannihilator, g.dualMap_apply]⟩) <;> simp_intro W
   rw [simClassOf_eq_dualMap, mul_comm, simClassOf_eq_dualMap, simClassOf_endOnSub W.1.mkQ.dualMap,
-    simClassOf_endOnQuot W.1.subtype.dualMap] <;> aesop
+    simClassOf_endOnQuot W.1.subtype.dualMap] <;> aesop (add safe apply mkQ_surjective)
 
 lemma Hall.one_sub_constOne_pow_eq_zero m : ∀ c, c.dim < m → ((1 - constOne : Hall k) ^ m) c = 0 :=
   m.recAux nofun fun _ ↦ (mul_apply_eq_zero_of_dim_lt · (by simp_all [sub_eq_add_neg]))
@@ -272,7 +277,8 @@ lemma Hall.blockAverage_mul (H : Hall k) (a : End k V) (b : End k W) :
   simp [mul_simClassOf, ↓blockAverage_simClassOf, finMean, div_mul_div_comm, ← Nat.cast_mul,
     sum_mul_sum, ← sum_prod_type', ← sum_sigma', ← this.sum_comp]
   rw [sum_sigma, Finset.sum_div]; congr with ⟨⟨A⟩, ⟨B⟩⟩
-  simp_rw [S, by simpa using (B.compatibleMaps A).card_eq_card_quotient_mul_card, ← card_prod,
+  simp_rw [S, by simpa only [Nat.card_eq_fintype_card] using
+    (B.compatibleMaps A).card_eq_card_quotient_mul_card, ← card_prod,
     ← finMean_eq]
   refine (congrArg finMean ?_).trans (finMean_comp_surjective (.mk' (fun (⟨y, h⟩, _) ↦
     (y.restrict (id h), B.mapQ A y (id h))) (by clear * -; aesop)) (fun ⟨α, β⟩ ↦ by

@@ -44,7 +44,8 @@ lemma cokerKerIndex_mul_of_exact (hf : Injective f) (h : Exact f g) (hg : Surjec
     simp_all [Exact, ψ, hg.forall, ← hf.eq_iff]
     use fun b x ↦ by grind [h (l • x - b)], by grind
   rw [← snd_prod f (l : End ..), ← coprod_inr (-g) (l : End ..)]
-  convert (cokerKerIndex_comp (ψ.rangeRestrict ∘ₗ inl ..) (fst .. ∘ₗ ψ.range.subtype)).2 ∘ .inl <;>
+  intro h0
+  convert (cokerKerIndex_comp (ψ.rangeRestrict ∘ₗ inl ..) (fst .. ∘ₗ ψ.range.subtype)).2 (.inl ?_) <;>
     simp_all [↓cokerKerIndex_comp, exact_iff, range_inr, range_inl, ← ker_eq_bot, ← range_eq_top,
     range_coprod, sup_comm, inf_comm]
   aesop

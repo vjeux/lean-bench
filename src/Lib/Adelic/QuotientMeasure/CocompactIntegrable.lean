@@ -137,7 +137,9 @@ lemma integral_tsum_orbit {y} (hy : (stabilizer Λ y).map i = S) (hD : ∀ z, z 
   S.FixesLeft (k y) ∧ (∫⁻ x, tsum (‖k · x‖ₑ) ∂Γ.qms μ < ∞ ∨ Integrable (k y) (S.qms μ) → Integrable
     (k y) (S.qms μ) ∧ ∫ x, ∑' z : D, k z x ∂Γ.qms μ = (S.qms μ)[k y] ∧ ∑' z : D, (Γ.qms μ)[k z] =
     (S.qms μ)[k y]) := ⟨by subst hy; simp_all; grind, (by convert (integral_tsum_block hi (C := {y})
-  (h := ·) ..) <;> aesop_cat) ∘ Or.imp (by grw [← ·, ← tsum_comp_le_tsum_of_injective]; simp) (·.2)⟩
+  (D := D) (k := k) (Γ := Γ) (S := S) (μ := μ) (h := ·) ..) <;> aesop_cat) ∘ Or.imp
+  (by grw [← ·, ← tsum_comp_le_tsum_of_injective]; simp : _ → ∫⁻ x, ∑' y : D, ‖k y x‖ₑ ∂Γ.qms μ < ∞)
+  (·.2)⟩
 
 end
 

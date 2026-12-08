@@ -156,7 +156,7 @@ def HoldsCorestrictions (Y' : AddSubgroup (Z1 (M.restrictTo U).ρ)) (Y : AddSubg
 omit [IsTopologicalGroup Γ] [CompactSpace Γ] in
 lemma resH2_swap {U V α} : (M.restrictTo V).resH2 (subgroupOf U V) (M.resH2 _ α) = 0 →
   (M.restrictTo U).resH2 (V.subgroupOf U) (M.resH2 _ α) = 0 := α.ind' fun _ ↦ (pairMapH2 (.mk
-  (.mk' (fun g ↦ ⟨⟨_, g.2⟩, g.1.2⟩ : V.subgroupOf U → U.subgroupOf V) (by simp))) _).congr_arg
+  (.mk' (fun g ↦ ⟨⟨_, g.2⟩, g.1.2⟩ : V.subgroupOf U → U.subgroupOf V) (by simp)) (by continuity)) _).congr_arg
 
 /-- Let α in H²(Γ, M) die on open normal W. Suppose that for open U ⊇ W and open normal V ⊇ W of
 prime index in U, if α − s (s in S) dies on V, some α − s' dies on U. Then α ∈ S. -/

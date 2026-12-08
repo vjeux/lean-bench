@@ -56,7 +56,7 @@ lemma ax_exists_near_fixed (J : Subgroup (Gp p)) {x : ℂ_[p]} (hx : ∀ g ∈ J
       <;> simp; grind [smul_coe_Cp, dist_smul, =_ dist_eq_norm]))).trans (by simp_all [f, T,
       ← coe_eq, norm_sum_le_of_forall_le_of_nonneg])).trans'; simp_all [hT.ne_empty,
       leadingCoeff, -map_natCast, norm_eq_zpow_neg_valuation, le_inv_mul_iff₀', NeZero.pos]
-    nth_grw 1 [← cast_pow, le_of_dvd hT.card_pos pow_padicValNat_dvd, card_filter_le, h]
+    nth_grw 1 [← cast_pow, le_of_dvd hT.card_pos (pow_multiplicity_dvd _ _), card_filter_le, h]
     simp [mul_pow, ← rpow_mul_natCast, ← rpow_add_natCast, field]; ring; rfl)
   (denseRange_coe.exists_dist_lt x (by bound : 0 < ε / 16)).rec fun z ↦ by
    grw [dist_eq_norm, ← H ((minpoly ℚ_[p] z).aroots _) lt_log2_self.le] <;> simp (disch :=

@@ -70,8 +70,8 @@ lemma map_nablaBasis_eq_mul_weylEval (φ : _ →ₗ[R] R) (h : φ (nablaBasis R 
   diagramWeight (rankAt n) κ (τ, e τ a) ≤ tableauWeight i τ a) : φ (nablaBasis R n κ i) =
   φ (weylKernel n κ (permArray e)) * weylEval n κ (permArray e) i := by
   by_cases! p : ∀ τ h j s, e τ ((i τ).1 h j s) < h; rw [mul_comm, ← smul_eq_mul, ← map_smul]
-  simp [nablaBasis, ← C_mul', ← prod_mul_distrib, ← det_mul, -prod_const]; congr!; ext
-  rw [mul_apply, sum_eq_ite ⟨_, p ..⟩] <;> aesop
+  simp [nablaBasis, ← C_mul', ← prod_mul_distrib, ← det_mul, -prod_const]; congr!; ext : 1
+  rw [Matrix.mul_apply, sum_eq_ite ⟨_, p ..⟩] <;> aesop
   choose τ k j s p using p; convert (mul_zero _).symm; by_contra
   simpa [p.not_gt] using (sum_tableauWeight_le i τ ((Iio k).map (e τ).symm)).2 (by
     grw [← h ‹_›]; simp [← Nat.Iio_eq_range, ← Fin.map_valEmbedding_Iio]) _ j s

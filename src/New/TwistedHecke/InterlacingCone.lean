@@ -84,7 +84,8 @@ lemma volume_inter_slab_eq_signed_sum {v : Fin (m + 1) → _} (hP : 1 < P) D {Ω
   · simpa [↓integral_finsetSum, integrable_indicator_iff, fun σ ↦
       (by simp [S, hΩ, pieriCone, -permStep_apply]; use ?_ <;> fun_prop :
       MeasurableSet (S σ 1 univ) ∧ MeasurableSet (S 1 σ Ω)), ↓(V ..).trans_lt (mul_lt_top coe_lt_top
-      (isBounded_inter_slab ..).measure_lt_top), -enorm_mul, Measure.real, hc, field, card_perm,
+      (isBounded_inter_slab ..).measure_lt_top), -eNorm_mul, eNorm_ne_top, Measure.real, hc, field,
+      card_perm, Set.univ_inter,
       ↓← ((prodCongrLeft fun g : Fin m → _ ↦ .mulRight (List.ofFn g).prod⁻¹).trans
         (consEquiv fun _ ↦ Perm
       (Fin k))).sum_comp, sum_prod_type_right, ← sum_mul, div_eq_inv_mul, abs_unit_intCast, V, by

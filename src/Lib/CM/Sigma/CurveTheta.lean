@@ -351,7 +351,7 @@ lemma phiThetaCube_spec : ∀ z, z + C.t ∉ C.Λ → C.σ z ^ 2 = C.translatedW
     (EqOn.deriv · C.isClosed_lattice.1.preimage_of_continuous) x
   simp [phiThetaCube]; grind [exp_ne_zero, by
     simpa (disch := fun_prop) using
-      EqOn.deriv (fun _ hx ↦ e hx) C.isClosed_lattice.1.preimage_of_continuous
+      EqOn.deriv (fun _ hx ↦ e hx) (C.isClosed_lattice.1.preimage_of_continuous (f := (· + C.t)))
       (by simp : 0 + C.t ∉ _)]
 
 /-- For a CM datum, G² + a₁σ²θG = σ⁶ + σ²θ⁴ on ℂ, where G is `CMLattice.phiThetaCube`: the cubic φ²

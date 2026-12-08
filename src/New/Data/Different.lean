@@ -192,7 +192,7 @@ lemma Parameters.phi_mul v v' x : Φ (v * v') x = Φ v (P.galOfPlace s v' x) := 
 
 lemma Parameters.galOfPlace_zeta v : P.galOfPlace s v (P.ζ s) =
   P.ζ s ^ (P.placeClass dvd_rfl v).1.val := by
-  simp [placeClass, placeMulEquiv, ζ, IsCyclotomicExtension.autEquivPow_spec]
+  simp [placeClass, placeMulEquiv, ζ]; exact IsCyclotomicExtension.autEquivPow_spec ..
 
 /-- For every natural number s, the power 2^(s+1) divides N₁ = 3^c 2^s N₀. -/
 lemma Parameters.two_pow_dvd_N₁ : 2 ^ (s + 1) ∣ P.N₁ s := by grind [Parameters, towerDeg,

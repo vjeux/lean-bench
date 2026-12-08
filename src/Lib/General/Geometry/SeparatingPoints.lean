@@ -34,7 +34,8 @@ lemma exists_generic_member {φ : P → (_ ⟶ X)} (u : IsOpen U) (n : IsConnect
   HolomorphicAt φ b) : ∃ b ∈ U, ∀ c ∈ U,
   φ b (closedPoint ℂ) ⤳ φ c (closedPoint ℂ) := have ⟨c, m⟩ := n.1
   have K {V} hV c (hc : c ∈ closure V ∩ U) : ∃ b ∈ V,
-    _ := have ⟨W, hW, h0⟩ := exists_isAffineOpen_landsIn _
+    c ∈ interior {e | φ b (closedPoint ℂ) ⤳ φ e (closedPoint ℂ)} :=
+    have ⟨W, hW, h0⟩ := exists_isAffineOpen_landsIn _
     have := countable_sections s hW
     have ⟨N, ⟨o, m, k⟩, H⟩ := (LocallyConnectedSpace.open_connected_basis c).mem_iff.1
       ((u.eventually_mem hc.2).and (h _ hc.2 (isRegularOn_ofSection 0) h0).1)
