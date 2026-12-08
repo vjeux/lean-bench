@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `core/deriving` at f699a23,
+  core/Deriving.lean (elaboration): deriving DecidableEq, BEq, Repr, Hashable, Ord, ToJson, FromJson on large types.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 2372 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 8405 declarations, 67454297 bytes, SHA-256 `4cf9afbc75185cc4d675f861e13b87b5840b998482645cca6164d17ad1e9c976`.
+file: tests/lean-bench/core-deriving.ndjson
+outcome: accept
+timeout: 114

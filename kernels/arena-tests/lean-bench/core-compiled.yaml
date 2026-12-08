@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `core/compiled` at f699a23,
+  core/CompiledExe (runtime): the same programs compiled to native code by lake build, at larger sizes (only the run is timed).
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 208 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 4346 declarations, 24674847 bytes, SHA-256 `73952ff96b7c0b373e1bf4c8ae8d99eda005bdd7260785754809be8a71399f42`.
+file: tests/lean-bench/core-compiled.ndjson
+outcome: accept
+timeout: 60

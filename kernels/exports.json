@@ -1,0 +1,746 @@
+{
+  "suite": "lean-bench",
+  "format": 1,
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "lean_version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+  "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+  "exports": [
+    {
+      "program": "core/simp",
+      "file": "core-simp.ndjson",
+      "category": "tactics",
+      "modules": [
+        "LeanBench.Simp"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 89,
+      "internal_not_roots": 6,
+      "examples_named": 25,
+      "bytes": 57647538,
+      "lines": 1216874,
+      "sha256": "8139f11000affa2183e6f299ca1c2044c864377369abe4a19a9dc08b575544cd",
+      "declarations": {
+        "axiom": 42,
+        "def": 758,
+        "inductive": 99,
+        "opaque": 1,
+        "quot": 4,
+        "thm": 915
+      },
+      "axioms": [
+        "BubbleSort.L",
+        "BubbleSort.N",
+        "BubbleSort.f",
+        "BubbleSort.iter",
+        "BubbleSort.iter_succ",
+        "BubbleSort.iter_zero",
+        "BubbleSort.nil",
+        "BubbleSort.s",
+        "BubbleSort.swap",
+        "BubbleSort.z",
+        "Classical.choice",
+        "LocalHyps.L",
+        "LocalHyps.N",
+        "LocalHyps.V",
+        "LocalHyps.a",
+        "LocalHyps.b",
+        "LocalHyps.c1",
+        "LocalHyps.c10",
+        "LocalHyps.c11",
+        "LocalHyps.c12",
+        "LocalHyps.c13",
+        "LocalHyps.c14",
+        "LocalHyps.c15",
+        "LocalHyps.c16",
+        "LocalHyps.c2",
+        "LocalHyps.c3",
+        "LocalHyps.c4",
+        "LocalHyps.c5",
+        "LocalHyps.c6",
+        "LocalHyps.c7",
+        "LocalHyps.c8",
+        "LocalHyps.c9",
+        "LocalHyps.f",
+        "LocalHyps.iter",
+        "LocalHyps.iter_succ",
+        "LocalHyps.iter_zero",
+        "LocalHyps.nil",
+        "LocalHyps.s",
+        "LocalHyps.swap",
+        "LocalHyps.z",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 16.728484564,
+      "export_s": 2.734569919
+    },
+    {
+      "program": "core/grind",
+      "file": "core-grind.ndjson",
+      "category": "tactics",
+      "modules": [
+        "LeanBench.Grind"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 387,
+      "internal_not_roots": 794,
+      "examples_named": 9,
+      "bytes": 26501426,
+      "lines": 513088,
+      "sha256": "cc27af0b9bb592d7397fdf81afabe49273190121b3782e37e2ba60800a29f52f",
+      "declarations": {
+        "axiom": 3,
+        "def": 1540,
+        "inductive": 174,
+        "opaque": 2,
+        "quot": 4,
+        "thm": 3440
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 10.932834117,
+      "export_s": 1.313293556
+    },
+    {
+      "program": "core/omega",
+      "file": "core-omega.ndjson",
+      "category": "tactics",
+      "modules": [
+        "LeanBench.Omega"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 53,
+      "internal_not_roots": 42,
+      "examples_named": 0,
+      "bytes": 15893572,
+      "lines": 327387,
+      "sha256": "cedd6231a5ef41bbc57b2a6214f661ec153737a5f7d73a2ee883b9c3d8648eee",
+      "declarations": {
+        "axiom": 3,
+        "def": 735,
+        "inductive": 82,
+        "opaque": 1,
+        "quot": 4,
+        "thm": 822
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 21.663743084,
+      "export_s": 0.883947408
+    },
+    {
+      "program": "core/decide",
+      "file": "core-decide.ndjson",
+      "category": "kernel",
+      "modules": [
+        "LeanBench.Decide"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 22,
+      "internal_not_roots": 24,
+      "examples_named": 0,
+      "bytes": 802842,
+      "lines": 14936,
+      "sha256": "7461afcf6f9e176aff75d46dc03422e126d5919fc1384540ed0797d4b6e4fe36",
+      "declarations": {
+        "def": 219,
+        "inductive": 31,
+        "thm": 103
+      },
+      "axioms": [],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 17.671397816,
+      "export_s": 0.375715607
+    },
+    {
+      "program": "core/bv-decide",
+      "file": "core-bv-decide.ndjson",
+      "category": "tactics",
+      "modules": [
+        "LeanBench.BvDecide"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 18,
+      "internal_not_roots": 38,
+      "examples_named": 7,
+      "bytes": 179638980,
+      "lines": 1567397,
+      "sha256": "a3e2b3b16bd8c4b9af0950d85d8f803f08d7a5f0c3f691254e80306e06bb3170",
+      "declarations": {
+        "axiom": 13,
+        "def": 2802,
+        "inductive": 271,
+        "opaque": 12,
+        "quot": 4,
+        "thm": 5889
+      },
+      "axioms": [
+        "Classical.choice",
+        "Inequality.lean_bench_example_28._native.bv_decide.ax_1",
+        "Inequality.lean_bench_example_35._native.bv_decide.ax_1",
+        "Inequality.lean_bench_example_43._native.bv_decide.ax_1",
+        "Inequality.lean_bench_example_46._native.bv_decide.ax_1",
+        "Inequality.lean_bench_example_51._native.bv_decide.ax_1",
+        "Inequality.lean_bench_example_58._native.bv_decide.ax_1",
+        "Inequality.lean_bench_example_64._native.bv_decide.ax_1",
+        "Mul.bitvec_InstCombineShift__351._native.bv_decide.ax_1",
+        "Quot.sound",
+        "RealWorld.parity32_correct._native.bv_decide.ax_1",
+        "RealWorld.popcount32_correct._native.bv_decide.ax_1",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 17.627455315,
+      "export_s": 4.194963033
+    },
+    {
+      "program": "core/interpreter",
+      "file": "core-interpreter.ndjson",
+      "category": "runtime",
+      "modules": [
+        "LeanBench.Interpreter"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 206,
+      "internal_not_roots": 67,
+      "examples_named": 0,
+      "bytes": 5561679,
+      "lines": 106765,
+      "sha256": "85c871d64dcedd89a0ac8e629673f5cf122531d095b0128ad3ef9740f1e74652",
+      "declarations": {
+        "axiom": 3,
+        "def": 933,
+        "inductive": 96,
+        "opaque": 9,
+        "quot": 4,
+        "thm": 783
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 18.970044663,
+      "export_s": 0.558917231
+    },
+    {
+      "program": "core/compiled",
+      "file": "core-compiled.ndjson",
+      "category": "runtime",
+      "modules": [
+        "Main"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 208,
+      "internal_not_roots": 67,
+      "examples_named": 0,
+      "bytes": 24674847,
+      "lines": 488459,
+      "sha256": "73952ff96b7c0b373e1bf4c8ae8d99eda005bdd7260785754809be8a71399f42",
+      "declarations": {
+        "axiom": 3,
+        "def": 1599,
+        "inductive": 149,
+        "opaque": 15,
+        "quot": 4,
+        "thm": 2576
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 2.346958471,
+      "export_s": 1.277107276
+    },
+    {
+      "program": "core/codegen",
+      "file": "core-codegen.ndjson",
+      "category": "compiler",
+      "modules": [
+        "LeanBench.Codegen"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 217,
+      "internal_not_roots": 6,
+      "examples_named": 0,
+      "bytes": 19452635,
+      "lines": 383027,
+      "sha256": "978296e2a19b0bac7a243f1301604c8324d6c73e3fde3ef4214ae8894be00f2c",
+      "declarations": {
+        "axiom": 3,
+        "def": 1446,
+        "inductive": 143,
+        "opaque": 1,
+        "quot": 4,
+        "thm": 2207
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 17.75577097,
+      "export_s": 1.122169128
+    },
+    {
+      "program": "core/wf-recursion",
+      "file": "core-wf-recursion.ndjson",
+      "category": "elaboration",
+      "modules": [
+        "LeanBench.WfRecursion"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 3253,
+      "internal_not_roots": 1153,
+      "examples_named": 0,
+      "bytes": 55899276,
+      "lines": 1020356,
+      "sha256": "78642ee3d0f8d24bb8055eee13ad3e31f85ff22a276752f35f45982022f5d56c",
+      "declarations": {
+        "axiom": 3,
+        "def": 3229,
+        "inductive": 336,
+        "opaque": 35,
+        "quot": 4,
+        "thm": 5029
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 12.786824207,
+      "export_s": 3.248946947
+    },
+    {
+      "program": "core/structural",
+      "file": "core-structural.ndjson",
+      "category": "elaboration",
+      "modules": [
+        "LeanBench.StructuralMatch"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 377,
+      "internal_not_roots": 599,
+      "examples_named": 3,
+      "bytes": 42577567,
+      "lines": 814726,
+      "sha256": "a794a0e2030c160e5467960202d46065de98478f4439face762e14120a62eb46",
+      "declarations": {
+        "axiom": 3,
+        "def": 2129,
+        "inductive": 331,
+        "opaque": 34,
+        "quot": 4,
+        "thm": 3094
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 17.077574481,
+      "export_s": 2.598089393
+    },
+    {
+      "program": "core/deriving",
+      "file": "core-deriving.ndjson",
+      "category": "elaboration",
+      "modules": [
+        "LeanBench.Deriving"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 2372,
+      "internal_not_roots": 640,
+      "examples_named": 2,
+      "bytes": 67454297,
+      "lines": 1207373,
+      "sha256": "4cf9afbc75185cc4d675f861e13b87b5840b998482645cca6164d17ad1e9c976",
+      "declarations": {
+        "axiom": 3,
+        "def": 3468,
+        "inductive": 383,
+        "opaque": 62,
+        "quot": 4,
+        "thm": 4485
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 17.344115386,
+      "export_s": 3.270758776
+    },
+    {
+      "program": "core/parser-macro",
+      "file": "core-parser-macro.ndjson",
+      "category": "elaboration",
+      "modules": [
+        "LeanBench.ParserMacro"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 2047,
+      "internal_not_roots": 169,
+      "examples_named": 0,
+      "bytes": 8116557,
+      "lines": 176308,
+      "sha256": "3273b4b3a8ee059c3f65616f25ac686b255385a418ba50a34f7192e00902d638",
+      "declarations": {
+        "axiom": 1,
+        "def": 2319,
+        "inductive": 56,
+        "thm": 158
+      },
+      "axioms": [
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 21.052936464,
+      "export_s": 0.688551416
+    },
+    {
+      "program": "core/structures",
+      "file": "core-structures.ndjson",
+      "category": "elaboration",
+      "modules": [
+        "LeanBench.Structures"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 512,
+      "internal_not_roots": 359,
+      "examples_named": 47,
+      "bytes": 3043575,
+      "lines": 56788,
+      "sha256": "3cc42ee626058e2b155bf1ea04535e402735b614205fc0ab03f920122d0e881a",
+      "declarations": {
+        "axiom": 2,
+        "def": 697,
+        "inductive": 81,
+        "quot": 4,
+        "thm": 416
+      },
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 12.551956112,
+      "export_s": 0.467753156
+    },
+    {
+      "program": "core/lake-parallel",
+      "file": "core-lake-parallel.ndjson",
+      "category": "build",
+      "modules": [
+        "LakeParallel.A0",
+        "LakeParallel.A1",
+        "LakeParallel.A10",
+        "LakeParallel.A11",
+        "LakeParallel.A12",
+        "LakeParallel.A13",
+        "LakeParallel.A14",
+        "LakeParallel.A15",
+        "LakeParallel.A16",
+        "LakeParallel.A17",
+        "LakeParallel.A18",
+        "LakeParallel.A19",
+        "LakeParallel.A2",
+        "LakeParallel.A20",
+        "LakeParallel.A21",
+        "LakeParallel.A22",
+        "LakeParallel.A23",
+        "LakeParallel.A3",
+        "LakeParallel.A4",
+        "LakeParallel.A5",
+        "LakeParallel.A6",
+        "LakeParallel.A7",
+        "LakeParallel.A8",
+        "LakeParallel.A9",
+        "LakeParallel.B0",
+        "LakeParallel.B1",
+        "LakeParallel.B10",
+        "LakeParallel.B11",
+        "LakeParallel.B2",
+        "LakeParallel.B3",
+        "LakeParallel.B4",
+        "LakeParallel.B5",
+        "LakeParallel.B6",
+        "LakeParallel.B7",
+        "LakeParallel.B8",
+        "LakeParallel.B9",
+        "LakeParallel.Base",
+        "LakeParallel.C0",
+        "LakeParallel.C1",
+        "LakeParallel.C2",
+        "LakeParallel.C3",
+        "LakeParallel"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 6364,
+      "internal_not_roots": 2483,
+      "examples_named": 0,
+      "bytes": 33021027,
+      "lines": 636835,
+      "sha256": "a3807e46476aa180fed4be288244843d9dbbdd2bacf1bf5174535442cf412812",
+      "declarations": {
+        "axiom": 3,
+        "def": 2787,
+        "inductive": 181,
+        "opaque": 7,
+        "quot": 4,
+        "thm": 10010
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 10.075951681,
+      "export_s": 2.076244746
+    },
+    {
+      "program": "mathlib/startup",
+      "file": "mathlib-startup.ndjson",
+      "category": "build",
+      "modules": [
+        "LeanBench.MathlibStartup"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 9,
+      "internal_not_roots": 0,
+      "examples_named": 9,
+      "bytes": 56552858,
+      "lines": 1068114,
+      "sha256": "270f6c58cfe452b4a1801839fd1a44377dd18590e085af819b914a5785c51355",
+      "declarations": {
+        "axiom": 3,
+        "def": 3763,
+        "inductive": 508,
+        "opaque": 14,
+        "quot": 4,
+        "thm": 8829
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 4.257497876,
+      "export_s": 5.80866216
+    },
+    {
+      "program": "mathlib/typeclass-grh",
+      "file": "mathlib-typeclass-grh.ndjson",
+      "category": "elaboration",
+      "modules": [
+        "LeanBench.StickelbergerInteger"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 7,
+      "internal_not_roots": 48,
+      "examples_named": 0,
+      "bytes": 492565068,
+      "lines": 9135212,
+      "sha256": "344268eb0ab6964a5f700a5a5a1784a4da18a4b301e45bb6353a9e075a0a1e8a",
+      "declarations": {
+        "axiom": 3,
+        "def": 13114,
+        "inductive": 1205,
+        "opaque": 49,
+        "quot": 4,
+        "thm": 52935
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 61.331995654,
+      "export_s": 24.679417075
+    },
+    {
+      "program": "mathlib/kernel-grh",
+      "file": "mathlib-kernel-grh.ndjson",
+      "category": "kernel",
+      "modules": [
+        "Lib.PadicComparison.Crystalline.CrystallineClasses"
+      ],
+      "roots_from": "the theorems the program re-checks with `#kernel_recheck`",
+      "roots": 4,
+      "internal_not_roots": 0,
+      "examples_named": 0,
+      "bytes": 787448826,
+      "lines": 14614482,
+      "sha256": "d930ec2b27f34efa1f3f2ce653f3ef59caa193a86fa644a872a2c4413b05de13",
+      "declarations": {
+        "axiom": 3,
+        "def": 17514,
+        "inductive": 1510,
+        "opaque": 42,
+        "quot": 4,
+        "thm": 65060
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 0.000035224,
+      "export_s": 37.102892691
+    },
+    {
+      "program": "mathlib/linter-grh",
+      "file": "mathlib-linter-grh.ndjson",
+      "category": "elaboration",
+      "modules": [
+        "LeanBench.EigenQuotient"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 6,
+      "internal_not_roots": 2,
+      "examples_named": 0,
+      "bytes": 603628978,
+      "lines": 11270171,
+      "sha256": "ae7f5e8008e4e4aaa3c659864de388a5178ee55cdc8a9c49cadced53ab097122",
+      "declarations": {
+        "axiom": 3,
+        "def": 14164,
+        "inductive": 1186,
+        "opaque": 43,
+        "quot": 4,
+        "thm": 57318
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 97.363347346,
+      "export_s": 28.288471164
+    },
+    {
+      "program": "mathlib/aesop",
+      "file": "mathlib-aesop.ndjson",
+      "category": "tactics",
+      "modules": [
+        "LeanBench.Aesop"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 49,
+      "internal_not_roots": 0,
+      "examples_named": 36,
+      "bytes": 71326208,
+      "lines": 1335256,
+      "sha256": "35e11a4c29408877dc25b3032ef81960ec34cb0ff27d8499b7661e3e20369730",
+      "declarations": {
+        "axiom": 3,
+        "def": 4356,
+        "inductive": 596,
+        "opaque": 14,
+        "quot": 4,
+        "thm": 11040
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 16.153839358,
+      "export_s": 6.245972011
+    },
+    {
+      "program": "mathlib/tactics",
+      "file": "mathlib-tactics.ndjson",
+      "category": "tactics",
+      "modules": [
+        "LeanBench.MathlibTactics"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 45,
+      "internal_not_roots": 7,
+      "examples_named": 45,
+      "bytes": 88916636,
+      "lines": 1714844,
+      "sha256": "1ab929bce31485a51f07f0181116de4cf175200ba3928d6263ddcfed4946a8c8",
+      "declarations": {
+        "axiom": 3,
+        "def": 3815,
+        "inductive": 511,
+        "opaque": 14,
+        "quot": 4,
+        "thm": 9164
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.35.0",
+      "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "format_version": "3.1.0",
+      "compile_s": 11.692360324,
+      "export_s": 6.73683595
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `core/bv-decide` at f699a23,
+  core/BvDecide.lean (tactics): bv_decide: bit-blasting, the CaDiCaL SAT solver, LRAT certificate checking.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 18 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 8991 declarations, 179638980 bytes, SHA-256 `a3e2b3b16bd8c4b9af0950d85d8f803f08d7a5f0c3f691254e80306e06bb3170`.
+file: tests/lean-bench/core-bv-decide.ndjson
+outcome: accept
+timeout: 183

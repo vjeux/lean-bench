@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `core/decide` at f699a23,
+  core/Decide.lean (kernel): decide and decide +kernel: evaluation by reduction in the elaborator and in the kernel.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 22 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 353 declarations, 802842 bytes, SHA-256 `7461afcf6f9e176aff75d46dc03422e126d5919fc1384540ed0797d4b6e4fe36`.
+file: tests/lean-bench/core-decide.ndjson
+outcome: accept
+timeout: 143

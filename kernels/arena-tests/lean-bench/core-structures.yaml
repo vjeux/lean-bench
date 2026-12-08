@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `core/structures` at f699a23,
+  core/Structures.lean (elaboration): an algebraic hierarchy with extends and diamonds; unifying instances reached along different paths.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 512 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 1200 declarations, 3043575 bytes, SHA-256 `3cc42ee626058e2b155bf1ea04535e402735b614205fc0ab03f920122d0e881a`.
+file: tests/lean-bench/core-structures.ndjson
+outcome: accept
+timeout: 60

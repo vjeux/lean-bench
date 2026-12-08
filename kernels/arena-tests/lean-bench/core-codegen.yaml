@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `core/codegen` at f699a23,
+  core/Codegen.lean (compiler): the compiler pipeline (LCNF, specialization, IR) on long do blocks, let chains and specializations.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 217 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 3804 declarations, 19452635 bytes, SHA-256 `978296e2a19b0bac7a243f1301604c8324d6c73e3fde3ef4214ae8894be00f2c`.
+file: tests/lean-bench/core-codegen.ndjson
+outcome: accept
+timeout: 60

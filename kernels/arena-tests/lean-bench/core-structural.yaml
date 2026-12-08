@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `core/structural` at f699a23,
+  core/StructuralMatch.lean (elaboration): structural recursion and the match compiler: nested patterns, splitters, hundreds of alternatives.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 377 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 5595 declarations, 42577567 bytes, SHA-256 `a794a0e2030c160e5467960202d46065de98478f4439face762e14120a62eb46`.
+file: tests/lean-bench/core-structural.ndjson
+outcome: accept
+timeout: 81

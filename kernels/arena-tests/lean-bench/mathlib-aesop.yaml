@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `mathlib/aesop` at f699a23,
+  mathlib/bench/Aesop.lean (tactics): Aesop proof search (run by the interpreter): 2^n case splits, subst chains, rule sets, continuity.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 49 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 16013 declarations, 71326208 bytes, SHA-256 `35e11a4c29408877dc25b3032ef81960ec34cb0ff27d8499b7661e3e20369730`.
+file: tests/lean-bench/mathlib-aesop.ndjson
+outcome: accept
+timeout: 88

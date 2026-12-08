@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `mathlib/linter-grh` at f699a23,
+  mathlib/bench/grh/EigenQuotient.lean (elaboration): the linter.unusedSectionVars check on a huge proof with many variables, plus Aesop's subst rule in the interpreter.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 6 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 72718 declarations, 603628978 bytes, SHA-256 `ae7f5e8008e4e4aaa3c659864de388a5178ee55cdc8a9c49cadced53ab097122`.
+file: tests/lean-bench/mathlib-linter-grh.ndjson
+outcome: accept
+timeout: 600

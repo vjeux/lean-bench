@@ -364,6 +364,740 @@ most 4% for all programs but one). A full run of the suite (one run of each prog
 7 minutes on it, after a setup of about 7 minutes for a new toolchain (downloading Mathlib's
 oleans, building the vendored library).
 
+<!-- kernels:begin -->
+## Kernel checkers: every independent Lean kernel on the benchmark exports
+
+Lean's own kernel is one of many implementations of Lean's type checker. The
+[Lean Kernel Arena](https://arena.lean-lang.org) lists 37 checkers, written in Rust, Lean, C++,
+Haskell, C#, Java, Fortran, COBOL, Common Lisp, x86 assembly, Solidity, RPython, Aver, Vow and
+plain TeX. This section runs all of them on exports of the 20 programs of the suite, together
+with four more: OxiLean's `oxilean-verify`, and three that ship with Lean v4.35.0 (the hardened
+build of the official kernel, `leanchecker-paranoid`, and `lake check` with and without
+`--paranoid`). Measured on 7 December 2026.
+
+**What is measured: kernel re-checking only.** Each program was compiled once with Lean
+v4.35.0 and exported with the toolchain's `leanexport` (the NDJSON format 3.1.0 of
+[lean4export](https://github.com/leanprover/lean4export)). A checker reads that file and type
+checks every declaration in it. Elaboration, tactics, compilation and Lake are not measured, so
+these numbers say nothing about the other categories of the suite: a program that is heavy for
+the elaborator can be light for the kernel, and the other way around.
+
+### The exports
+
+| Program | Roots | Declarations | Export (MB) | SHA-256 | Official instructions (G) | Official wall M1 (s) | Official wall M2 (s) | Official wall M3 (s) | Official wall M4 (s) |
+|---|--:|--:|--:|---|--:|--:|--:|--:|--:|
+| core/simp | 89 | 1819 | 57.6 | `8139f11000af…` | 28.4 | 4.53 | 4.81 | 4.57 | 4.81 |
+| core/grind | 387 | 5163 | 26.5 | `cc27af0b9bb5…` | 28.5 | 4.38 | 4.44 | 4.37 | 4.24 |
+| core/omega | 53 | 1647 | 15.9 | `cedd6231a5ef…` | 21.7 | 3.18 | 3.28 | 3.19 | 3.45 |
+| core/decide | 22 | 353 | 0.8 | `7461afcf6f9e…` | 71.6 | 14.3 | 14.6 | 14.4 | 14.7 |
+| core/bv-decide | 18 | 8991 | 179.6 | `a3e2b3b16bd8…` | 123 | 18.3 | 18.6 | 18.2 | 18.5 |
+| core/interpreter | 206 | 1828 | 5.6 | `85c871d64dce…` | 3.99 | 0.51 | 0.55 | 0.53 | 0.52 |
+| core/compiled | 208 | 4346 | 24.7 | `73952ff96b7c…` | 30.3 | 4.44 | 4.48 | 4.61 | 4.45 |
+| core/codegen | 217 | 3804 | 19.5 | `978296e2a19b…` | 21.9 | 3.18 | 3.27 | 3.25 | 3.27 |
+| core/wf-recursion | 3253 | 8636 | 55.9 | `78642ee3d0f8…` | 68.9 | 10.1 | 10.6 | 10.2 | 10.0 |
+| core/structural | 377 | 5595 | 42.6 | `a794a0e2030c…` | 53.3 | 8.09 | 8.13 | 7.96 | 8.43 |
+| core/deriving | 2372 | 8405 | 67.5 | `4cf9afbc7518…` | 77.1 | 11.3 | 11.4 | 11.1 | 11.2 |
+| core/parser-macro | 2047 | 2534 | 8.1 | `3273b4b3a8ee…` | 4.31 | 0.47 | 0.47 | 0.47 | 0.47 |
+| core/structures | 512 | 1200 | 3.0 | `3cc42ee62605…` | 2.38 | 0.30 | 0.31 | 0.30 | 0.31 |
+| core/lake-parallel | 6364 | 12992 | 33.0 | `a3807e46476a…` | 470 | 101 | 110 | 106 | 109 |
+| mathlib/startup | 9 | 13121 | 56.6 | `270f6c58cfe4…` | 49.8 | 7.29 | 7.00 | 7.25 | 7.13 |
+| mathlib/typeclass-grh | 7 | 67310 | 492.6 | `344268eb0ab6…` | 562 | 93.5 | 96.7 | 94.8 | 93.9 |
+| mathlib/kernel-grh | 4 | 84133 | 787.4 | `d930ec2b27f3…` | 1677 | 356 | 344 | 354 | 346 |
+| mathlib/linter-grh | 6 | 72718 | 603.6 | `ae7f5e8008e4…` | 822 | 148 | 151 | 156 | 149 |
+| mathlib/aesop | 49 | 16013 | 71.3 | `35e11a4c2940…` | 61.2 | 8.75 | 8.80 | 8.76 | 8.62 |
+| mathlib/tactics | 45 | 13511 | 88.9 | `1ab929bce314…` | 69.2 | 10.1 | 10.2 | 10.4 | 10.6 |
+| **total** | | **334119** | **2641** | | **4247** | **808** | **813** | **821** | **808** |
+
+*Official instructions* are those of the official checker (Lean v4.35.0's `leanchecker`) on
+M1; on the four machines they agree within 0.5% for every program. Its wall time is given on
+every machine, since each machine's own run is the reference for the checkers that ran there.
+
+How the exports are made (`lean-bench kernels export`, in [`runner/src/kernels.rs`](runner/src/kernels.rs)):
+
+- Each program is compiled with `lean -o`: the Mathlib programs with the `LEAN_PATH` of the
+  pinned Mathlib project, `core/compiled` and `core/lake-parallel` with `lake build` (all their
+  modules are exported together). The constants of the program's own modules are listed from
+  their `.olean` files, and `leanexport <modules> -- <constants>` exports those *roots* and
+  their dependency closure. A core program brings in only the part of `Init`, `Std` and `Lean`
+  it uses, and a Mathlib program only the part of Mathlib it uses.
+- Constants with internal names (`_unsafe_rec`, `_sunfold`, macro implementations, …) are not
+  roots, as `leanexport` does by default for whole modules; they are in the export when a root
+  uses them.
+- An `example` is not a constant, so its proof would not be exported. Each `example` is renamed
+  to `theorem lean_bench_example_<line>` (`noncomputable def` when it has no type) before
+  compiling, which keeps every proof the program checks.
+- `mathlib/kernel-grh` re-checks four theorems of grh with `Kernel.Environment.addDecl`. Its
+  export is those four theorems and their closure.
+- The exports are 2.6 GB, so they are not committed. [`kernels/exports.json`](kernels/exports.json)
+  lists their roots, declarations by kind, axioms, sizes and SHA-256, and
+  [`kernels/arena-tests/`](kernels/arena-tests) holds the arena test definitions made from them.
+
+### How the checkers ran
+
+Each checker was built from its definition in the arena's `checkers/` directory at
+[`9921794`](https://github.com/leanprover/lean-kernel-arena/commit/992179410db7959a6fa98dc5eb4c3a9af21a8184),
+at the revision pinned there. Every one of them built. The four additions are defined in
+[`kernels/checkers/`](kernels/checkers). The exports were added to the arena as a test group
+`lean-bench/` (`lean-bench kernels arena-tests`), with the expected outcome *accept*, and run with
+the arena's own harness (`lka.py run`). The harness records the exit status: 0 accepted,
+1 rejected, 2 declined (the checker says it cannot handle the input), anything else an error,
+and a run killed at its timeout is a timeout. It measures wall time, CPU time and retired
+instructions with `perf stat`, over all threads and child processes, and the peak RSS with GNU
+time.
+
+Each checker ran once on each export, with the number of threads it declares to the arena, on
+one of four identical machines (of the type described under [Hardware](#hardware)), one run at
+a time per machine. The official checker ran on all four, and each machine's run of it is the
+reference for the checkers that ran there:
+
+| Machine | CPU | Cores | Memory (GiB) | OS | Linux | Checkers run there |
+|---|---|--:|--:|---|---|---|
+| M1 | AMD EPYC-Genoa Processor | 40 | 98.1 | CentOS Stream 9 | 6.16.1 | alien, canonical-min, kefir, lake-check-paranoid, logos-kernel, mathgraph, nano-lean, nanoclo, pestka, rpylean, vow-lean-kernel (and official) |
+| M2 | AMD EPYC-Genoa Processor | 40 | 98.1 | CentOS Stream 9 | 6.16.1 | con-ron, eink0rn, gruszka, kiota, lake-check, lean4cobol, metalean-fast, metalean-slow, mini, nanoda, oxilean (and official) |
+| M3 | AMD EPYC-Genoa Processor | 40 | 98.1 | CentOS Stream 9 | 6.16.1 | con-leche, kefir-wasm, lazylean, official-paranoid, overfull, pestka-wasm, sokonanoda, tenet-hs, tenet-jvm (and official) |
+| M4 | AMD EPYC-Genoa Processor | 40 | 98.1 | CentOS Stream 9 | 6.16.1 | con-agua, con-ron-stream, evmlean, ind-models, lean4lean, nanobruijn, nanoclo-fortran, official-nightly, tenet (and official) |
+
+Instruction counts hardly depend on the machine: the official checker's totals on the four
+machines differ by 0.5%, and its total wall time by 1.6% (up to 8% for a single program,
+`core/lake-parallel`). A second run of `gruszka` (4 threads) on another machine agreed within
+1% in instructions on every program above 1 G instructions, and within 15% in wall time on its
+sub-second runs. Ratios that differ by a few percent are within the noise, and so are the wall
+times of runs well under a second.
+
+Timeouts follow the arena's: 10× the official checker's wall time on M1, but at most the larger
+of 600 s and 3× that time, and at least 60 s. That is 60 s for most core programs, 600 s for
+`core/lake-parallel`, `mathlib/typeclass-grh` and `mathlib/linter-grh`, and 1069 s for
+`mathlib/kernel-grh`. Some checkers set a smaller timeout of their own in the arena
+(30 s for `vow-lean-kernel`, `overfull` and `mini`).
+
+### Results
+
+One row per checker. Checkers that accept all 20 programs come first, ordered by the geometric
+mean of their instruction count relative to the official checker; the other rows are ordered by
+how many programs they accept. The means and totals are over the programs the checker
+accepts, so rows with fewer accepted programs are not directly comparable with the rest.
+Instructions are summed over all threads, so for a multi-threaded checker they measure the total
+work and the wall time shows the parallel speedup. *Threads declared* is what the checker
+declares to the arena; *CPU ÷ wall* is how many cores it actually kept busy on average (CPU time
+over wall time, over its accepted runs). They differ: several checkers declare one thread to the
+arena and run worker threads anyway (`nanoda`, `nanobruijn`, `nanoclo` and `sokonanoda` are
+configured with four, and `rpylean` keeps five cores busy).
+
+| Checker | Language | Threads declared | CPU ÷ wall | Machine | Accepted | Not accepted | Instructions ÷ official (geo. mean) | Wall ÷ official (geo. mean) | Instructions (G, accepted) | Wall (s, accepted) | Peak RSS (MiB) |
+|---|---|--:|--:|---|--:|---|--:|--:|--:|--:|--:|
+| nano-lean | Rust | 4 | 3.2 | M1 | 20/20 |  | 0.062 | 0.044 | 188 | 18.5 | 1394 |
+| gruszka | Rust | 4 | 3.5 | M2 | 20/20 |  | 0.077 | 0.038 | 215 | 12.9 | 804 |
+| alien | Common Lisp | 1 | 1.0 | M1 | 20/20 |  | 0.089 | 0.17 | 273 | 70.2 | 5232 |
+| rpylean | RPython | 1 | 5.3 | M1 | 20/20 |  | 0.095 | 0.037 | 245 | 13.7 | 960 |
+| pestka | Aver | 4 | 3.2 | M1 | 20/20 |  | 0.18 | 0.10 | 585 | 48.1 | 1237 |
+| lazylean | C++ | 4 | 3.6 | M3 | 20/20 |  | 0.46 | 0.17 | 1993 | 94.0 | 1054 |
+| nanoda | Rust | 1 | 2.9 | M2 | 20/20 |  | 0.54 | 0.21 | 2446 | 158 | 2315 |
+| nanobruijn | Rust | 1 | 2.8 | M4 | 20/20 |  | 0.58 | 0.23 | 2120 | 129 | 987 |
+| eink0rn | Haskell | 8 | 4.6 | M2 | 20/20 |  | 0.82 | 0.28 | 4166 | 172 | 3545 |
+| official-nightly | C++ | 1 | 1.0 | M4 | 20/20 |  | 0.83 | 0.85 | 3407 | 700 | 2676 |
+| pestka-wasm | Aver | 1 | 1.7 | M3 | 20/20 |  | 0.85 | 0.60 | 2589 | 280 | 4070 |
+| official | C++ | 1 | 1.0 | M1,M2,M3,M4 | 20/20 |  | 1.00 | 1.00 | 4247 | 808 | 2650 |
+| tenet-hs | Haskell | 1 | 1.0 | M3 | 20/20 |  | 1.11 | 1.24 | 6324 | 1116 | 4794 |
+| tenet-jvm | Java | 1 | 1.4 | M3 | 20/20 |  | 1.12 | 0.70 | 2916 | 455 | 28066 |
+| official-paranoid | C++ | 1 | 1.0 | M3 | 20/20 |  | 1.34 | 1.16 | 5616 | 922 | 3171 |
+| tenet | C# | 4 | 4.6 | M4 | 20/20 |  | 1.35 | 0.38 | 5392 | 201 | 10462 |
+| ind-models | Lean | 1 | 1.0 | M4 | 20/20 |  | 1.50 | 1.33 | 5417 | 765 | 2666 |
+| metalean-fast | Lean | 8 | 3.9 | M2 | 20/20 |  | 2.33 | 0.91 | 13680 | 641 | 8980 |
+| mathgraph | Rust | 2 | 1.7 | M1 | 19/20 | 1 timeout | 0.081 | 0.083 | 217 | 33.9 | 1378 |
+| sokonanoda | Rust | 1 | 2.7 | M3 | 19/20 | 1 timeout | 0.081 | 0.057 | 220 | 21.8 | 1676 |
+| kefir | Rust | 1 | 1.0 | M1 | 19/20 | 1 declined | 0.19 | 0.24 | 639 | 130 | 532 |
+| kefir-wasm | Rust | 1 | 1.1 | M3 | 19/20 | 1 declined | 0.39 | 0.34 | 899 | 158 | 881 |
+| lean4lean | Lean | 1 | 1.0 | M4 | 19/20 | 1 rejected | 1.28 | 1.22 | 4657 | 793 | 1363 |
+| nanoclo | Rust | 1 | 3.2 | M1 | 18/20 | 1 rejected, 1 timeout | 0.29 | 0.12 | 1179 | 70.3 | 2121 |
+| con-ron | Rust | 4 | 3.0 | M2 | 18/20 | 1 declined, 1 error | 0.48 | 0.15 | 1453 | 66.4 | 1024 |
+| con-ron-stream | Rust | 4 | 3.2 | M4 | 18/20 | 2 declined | 0.49 | 0.15 | 1473 | 62.9 | 902 |
+| con-agua | x86 assembly | 4 | 3.1 | M4 | 18/20 | 2 declined | 0.59 | 0.19 | 1763 | 74.5 | 1860 |
+| con-leche | Lean | 4 | 3.7 | M3 | 18/20 | 2 declined | 0.72 | 0.22 | 2523 | 105 | 1134 |
+| kiota | Rust | 1 | 1.0 | M2 | 18/20 | 1 declined, 1 timeout | 0.73 | 0.74 | 5298 | 1064 | 4324 |
+| nanoclo-fortran | Fortran | 4 | 3.1 | M4 | 18/20 | 2 timeout | 0.77 | 0.30 | 3000 | 169 | 4667 |
+| lake-check | C++ | 1 | 1.0 | M2 | 18/20 | 2 rejected | 1.32 | 1.21 | 4912 | 859 | 1374 |
+| oxilean | Rust | 1 | 1.0 | M2 | 16/20 | 2 declined, 2 rejected | 1.12 | 0.94 | 4047 | 601 | 2353 |
+| lake-check-paranoid | C++ | 1 | 1.5 | M1 | 16/20 | 3 rejected, 1 timeout | 6.56 | 4.62 | 14391 | 1640 | 988 |
+| logos-kernel | Rust | 1 | 1.0 | M1 | 10/20 | 5 declined, 5 timeout | 0.075 | 0.19 | 179 | 78.8 | 4194 |
+| vow-lean-kernel | Vow | 1 | 1.0 | M1 | 2/20 | 1 declined, 17 timeout | 27.7 | 22.9 | 177 | 18.6 | 55 |
+| canonical-min | Lean | 1 | – | M1 | 0/20 | 8 declined, 12 rejected | – | – | – | – | – |
+| evmlean | Solidity | 1 | – | M4 | 0/20 | 20 declined | – | – | – | – | – |
+| lean4cobol | COBOL | 1 | – | M2 | 0/20 | 1 declined, 19 rejected | – | – | – | – | – |
+| metalean-slow | Lean | 1 | – | M2 | 0/20 | 20 declined | – | – | – | – | – |
+| mini | Lean | 1 | – | M2 | 0/20 | 20 declined | – | – | – | – | – |
+| overfull | TeX | 1 | – | M3 | 0/20 | 20 timeout | – | – | – | – | – |
+
+Instructions relative to the official checker, per program (✗ rejected, – declined,
+⌛ timeout, 💥 error):
+
+| Checker | simp | grind | omega | decide | bv-decide | interpreter | compiled | codegen | wf-recursion | structural | deriving | parser-macro | structures | lake-parallel | startup | typeclass-grh | kernel-grh | linter-grh | aesop | tactics |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| nano-lean | 0.074 | 0.076 | 0.071 | 0.17 | 0.057 | 0.071 | 0.065 | 0.062 | 0.070 | 0.061 | 0.069 | 0.061 | 0.066 | 0.069 | 0.054 | 0.044 | 0.027 | 0.040 | 0.055 | 0.062 |
+| gruszka | 0.11 | 0.090 | 0.084 | 0.19 | 0.091 | 0.10 | 0.078 | 0.078 | 0.091 | 0.072 | 0.074 | 0.10 | 0.11 | 0.015 | 0.073 | 0.060 | 0.037 | 0.054 | 0.074 | 0.10 |
+| alien | 0.088 | 0.097 | 0.10 | 1.55 | 0.20 | 0.25 | 0.075 | 0.090 | 0.060 | 0.21 | 0.077 | 0.23 | 0.39 | 0.006 | 0.052 | 0.037 | 0.023 | 0.034 | 0.051 | 0.055 |
+| rpylean | 0.11 | 0.12 | 0.15 | 0.11 | 0.11 | 0.13 | 0.10 | 0.11 | 0.13 | 0.098 | 0.12 | 0.11 | 0.15 | 0.035 | 0.091 | 0.068 | 0.039 | 0.057 | 0.091 | 0.092 |
+| pestka | 0.15 | 0.22 | 0.22 | 0.38 | 0.25 | 0.21 | 0.20 | 0.19 | 0.22 | 0.17 | 0.24 | 0.19 | 0.22 | 0.038 | 0.18 | 0.16 | 0.11 | 0.16 | 0.18 | 0.21 |
+| lazylean | 0.27 | 0.39 | 0.67 | 0.37 | 0.61 | 0.38 | 0.58 | 0.54 | 0.59 | 0.58 | 0.55 | 0.21 | 0.42 | 0.38 | 0.46 | 0.55 | 0.39 | 0.60 | 0.47 | 0.52 |
+| nanoda | 0.37 | 0.55 | 0.66 | 0.92 | 0.44 | 0.42 | 0.59 | 0.57 | 0.70 | 0.59 | 0.59 | 0.38 | 0.47 | 0.81 | 0.47 | 0.50 | 0.57 | 0.52 | 0.47 | 0.47 |
+| nanobruijn | 0.34 | 1.64 | 0.57 | 0.84 | 0.43 | 0.53 | 0.57 | 0.66 | 0.71 | 0.56 | 0.59 | 0.52 | 0.58 | 0.77 | 0.53 | 0.48 | 0.41 | 0.47 | 0.52 | 0.50 |
+| eink0rn | 0.50 | 0.60 | 2.38 | 1.07 | 1.02 | 0.78 | 0.78 | 0.68 | 1.23 | 0.78 | 0.86 | 0.68 | 0.62 | 0.57 | 0.53 | 0.65 | 1.17 | 1.12 | 0.58 | 1.23 |
+| official-nightly | 0.90 | 0.82 | 0.79 | 0.77 | 0.81 | 0.88 | 0.80 | 0.81 | 0.81 | 0.80 | 0.80 | 0.93 | 0.89 | 0.77 | 0.85 | 0.82 | 0.80 | 0.83 | 0.85 | 0.85 |
+| pestka-wasm | 0.88 | 0.91 | 1.07 | 1.08 | 0.85 | 2.19 | 0.81 | 0.89 | 0.87 | 0.69 | 0.80 | 2.14 | 2.92 | 0.077 | 0.76 | 0.65 | 0.57 | 0.74 | 0.76 | 0.95 |
+| official | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| tenet-hs | 0.90 | 1.09 | 1.39 | 1.64 | 1.12 | 0.79 | 1.11 | 1.06 | 1.25 | 1.12 | 1.22 | 0.80 | 0.81 | 1.37 | 0.93 | 1.11 | 1.91 | 1.30 | 0.93 | 0.98 |
+| tenet-jvm | 1.27 | 1.15 | 1.28 | 1.02 | 0.71 | 3.54 | 1.11 | 1.41 | 1.06 | 0.96 | 0.93 | 2.86 | 5.22 | 0.51 | 0.96 | 0.61 | 0.65 | 0.66 | 0.88 | 0.87 |
+| official-paranoid | 1.39 | 1.36 | 1.35 | 1.41 | 1.30 | 1.31 | 1.33 | 1.33 | 1.33 | 1.33 | 1.34 | 1.32 | 1.25 | 1.33 | 1.35 | 1.34 | 1.32 | 1.33 | 1.35 | 1.36 |
+| tenet | 0.97 | 1.46 | 1.64 | 1.09 | 1.21 | 1.61 | 1.60 | 1.55 | 1.51 | 1.46 | 1.38 | 1.34 | 1.79 | 1.20 | 1.45 | 0.94 | 1.48 | 1.06 | 1.62 | 1.16 |
+| ind-models | 1.12 | 1.27 | 1.13 | 1.00 | 1.32 | 1.66 | 1.16 | 1.22 | 8.04 | 1.36 | 3.92 | 1.63 | 2.20 | 1.02 | 1.53 | 1.14 | 1.08 | 1.11 | 1.56 | 1.39 |
+| metalean-fast | 1.70 | 1.79 | 2.21 | 1.78 | 9.02 | 1.99 | 1.98 | 6.27 | 1.87 | 2.11 | 1.98 | 1.41 | 1.99 | 1.84 | 1.97 | 2.28 | 4.11 | 2.87 | 1.98 | 1.94 |
+| mathgraph | 0.29 | 0.097 | ⌛ | 0.25 | 0.076 | 0.099 | 0.078 | 0.076 | 0.11 | 0.080 | 0.12 | 0.071 | 0.10 | 0.015 | 0.073 | 0.056 | 0.034 | 0.051 | 0.073 | 0.087 |
+| sokonanoda | 0.29 | 0.098 | ⌛ | 0.25 | 0.078 | 0.094 | 0.080 | 0.077 | 0.10 | 0.081 | 0.11 | 0.068 | 0.089 | 0.022 | 0.071 | 0.057 | 0.035 | 0.052 | 0.071 | 0.086 |
+| kefir | 0.25 | 0.20 | 0.17 | 0.27 | – | 0.22 | 0.18 | 0.18 | 0.31 | 0.20 | 0.23 | 0.18 | 0.21 | 0.036 | 0.21 | 0.20 | 0.13 | 0.19 | 0.22 | 0.23 |
+| kefir-wasm | 0.47 | 0.41 | 0.40 | 0.37 | – | 1.23 | 0.37 | 0.42 | 0.47 | 0.35 | 0.36 | 1.06 | 1.61 | 0.054 | 0.37 | 0.27 | 0.17 | 0.25 | 0.36 | 0.37 |
+| lean4lean | 1.09 | 1.26 | 1.45 | ✗ | 1.37 | 1.21 | 1.47 | 1.42 | 1.37 | 1.44 | 1.37 | 1.24 | 1.26 | 1.46 | 1.24 | 1.23 | 0.85 | 1.24 | 1.23 | 1.23 |
+| nanoclo | 0.16 | 0.31 | ✗ | 0.37 | ⌛ | 0.27 | 0.31 | 0.31 | 0.45 | 0.34 | 0.34 | 0.21 | 0.24 | 0.35 | 0.30 | 0.29 | 0.23 | 0.35 | 0.30 | 0.31 |
+| con-ron | – | 0.45 | 0.51 | 0.75 | 💥 | 0.79 | 0.51 | 0.54 | 0.50 | 0.48 | 0.48 | 0.60 | 0.55 | 0.65 | 0.40 | 0.35 | 0.23 | 0.34 | 0.39 | 0.40 |
+| con-ron-stream | – | 0.45 | 0.52 | 0.78 | – | 0.80 | 0.52 | 0.55 | 0.51 | 0.49 | 0.49 | 0.61 | 0.56 | 0.65 | 0.40 | 0.36 | 0.24 | 0.35 | 0.40 | 0.41 |
+| con-agua | – | 0.56 | 0.66 | 1.01 | – | 1.03 | 0.66 | 0.69 | 0.63 | 0.61 | 0.59 | 0.78 | 0.66 | 0.88 | 0.47 | 0.40 | 0.27 | 0.39 | 0.46 | 0.48 |
+| con-leche | – | 0.71 | 0.75 | 1.14 | – | 0.69 | 0.73 | 0.74 | 0.78 | 0.75 | 0.73 | 0.68 | 0.74 | 1.14 | 0.66 | 0.62 | 0.42 | 0.61 | 0.66 | 0.65 |
+| kiota | 0.49 | 0.75 | 0.72 | 0.75 | – | 0.57 | 0.59 | ⌛ | 0.86 | 0.62 | 0.79 | 0.55 | 0.52 | 0.59 | 0.62 | 0.95 | 1.76 | 1.41 | 0.66 | 0.67 |
+| nanoclo-fortran | 0.56 | 0.68 | ⌛ | 0.82 | ⌛ | 0.65 | 0.68 | 0.69 | 2.65 | 0.82 | 1.25 | 0.60 | 0.58 | 0.62 | 0.71 | 0.73 | 0.58 | 0.91 | 0.74 | 0.74 |
+| lake-check | ✗ | 1.34 | 1.26 | 1.01 | ✗ | 1.56 | 1.29 | 1.32 | 1.29 | 1.28 | 1.31 | 1.75 | 1.57 | 1.03 | 1.41 | 1.31 | 1.16 | 1.26 | 1.41 | 1.45 |
+| oxilean | 0.83 | 1.12 | 1.17 | 1.36 | 1.46 | 1.02 | 1.21 | 1.15 | – | – | ✗ | ✗ | 1.01 | 1.13 | 1.19 | 1.17 | 0.77 | 1.14 | 1.23 | 1.11 |
+| lake-check-paranoid | ✗ | 6.23 | 6.60 | ✗ | ✗ | 7.59 | 6.67 | 6.74 | 8.31 | 6.59 | 6.76 | 7.12 | 6.49 | 7.05 | 6.01 | 5.72 | ⌛ | 5.59 | 5.98 | 5.97 |
+| logos-kernel | ⌛ | 0.10 | ⌛ | ⌛ | 0.089 | 0.095 | – | – | – | ⌛ | – | 0.077 | 0.096 | – | 0.071 | 0.081 | 0.038 | 0.056 | 0.075 | ⌛ |
+| vow-lean-kernel | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | 28.2 | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | – | 27.3 | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ |
+| canonical-min | ✗ | ✗ | ✗ | ✗ | ✗ | – | – | ✗ | – | – | ✗ | ✗ | ✗ | ✗ | ✗ | – | – | – | ✗ | – |
+| evmlean | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| lean4cobol | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| metalean-slow | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| mini | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| overfull | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ |
+
+<details><summary>Wall time relative to the official checker on the same machine, per program</summary>
+
+| Checker | simp | grind | omega | decide | bv-decide | interpreter | compiled | codegen | wf-recursion | structural | deriving | parser-macro | structures | lake-parallel | startup | typeclass-grh | kernel-grh | linter-grh | aesop | tactics |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| nano-lean | 0.073 | 0.064 | 0.073 | 0.086 | 0.042 | 0.062 | 0.053 | 0.050 | 0.040 | 0.040 | 0.038 | 0.063 | 0.068 | 0.016 | 0.041 | 0.029 | 0.014 | 0.024 | 0.041 | 0.045 |
+| gruszka | 0.061 | 0.065 | 0.070 | 0.093 | 0.043 | 0.10 | 0.041 | 0.047 | 0.029 | 0.032 | 0.028 | 0.15 | 0.14 | 0.003 | 0.035 | 0.019 | 0.009 | 0.015 | 0.034 | 0.041 |
+| alien | 0.15 | 0.21 | 0.22 | 1.46 | 0.22 | 0.63 | 0.16 | 0.20 | 0.11 | 0.22 | 0.18 | 0.59 | 0.93 | 0.010 | 0.11 | 0.082 | 0.039 | 0.070 | 0.11 | 0.11 |
+| rpylean | 0.11 | 0.051 | 0.12 | 0.042 | 0.052 | 0.071 | 0.040 | 0.037 | 0.026 | 0.028 | 0.040 | 0.094 | 0.082 | 0.003 | 0.037 | 0.024 | 0.010 | 0.017 | 0.039 | 0.040 |
+| pestka | 0.12 | 0.15 | 0.17 | 0.16 | 0.14 | 0.19 | 0.10 | 0.10 | 0.095 | 0.087 | 0.12 | 0.22 | 0.24 | 0.011 | 0.11 | 0.083 | 0.042 | 0.074 | 0.11 | 0.11 |
+| lazylean | 0.25 | 0.16 | 0.53 | 0.19 | 0.28 | 0.19 | 0.18 | 0.17 | 0.17 | 0.19 | 0.18 | 0.14 | 0.20 | 0.062 | 0.14 | 0.15 | 0.084 | 0.13 | 0.15 | 0.16 |
+| nanoda | 0.20 | 0.31 | 0.46 | 0.42 | 0.15 | 0.19 | 0.18 | 0.18 | 0.20 | 0.18 | 0.19 | 0.23 | 0.20 | 0.12 | 0.19 | 0.19 | 0.22 | 0.17 | 0.20 | 0.19 |
+| nanobruijn | 0.19 | 0.98 | 0.39 | 0.55 | 0.17 | 0.24 | 0.19 | 0.22 | 0.24 | 0.17 | 0.21 | 0.33 | 0.27 | 0.11 | 0.22 | 0.20 | 0.11 | 0.18 | 0.23 | 0.20 |
+| eink0rn | 0.25 | 0.25 | 1.75 | 0.40 | 0.41 | 0.35 | 0.23 | 0.21 | 0.40 | 0.18 | 0.23 | 0.38 | 0.42 | 0.055 | 0.20 | 0.16 | 0.23 | 0.20 | 0.26 | 0.50 |
+| official-nightly | 0.88 | 0.88 | 0.77 | 0.88 | 0.86 | 0.84 | 0.85 | 0.82 | 0.84 | 0.80 | 0.81 | 0.90 | 0.86 | 0.95 | 0.86 | 0.85 | 0.85 | 0.86 | 0.90 | 0.83 |
+| pestka-wasm | 0.53 | 0.66 | 0.78 | 0.54 | 0.54 | 1.81 | 0.63 | 0.68 | 0.58 | 0.52 | 0.61 | 2.15 | 2.48 | 0.040 | 0.66 | 0.45 | 0.28 | 0.43 | 0.62 | 0.65 |
+| official | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| tenet-hs | 0.77 | 1.31 | 1.82 | 1.64 | 1.36 | 1.15 | 1.33 | 1.28 | 1.39 | 1.37 | 1.44 | 0.97 | 1.10 | 1.03 | 1.11 | 1.15 | 1.60 | 1.19 | 1.14 | 1.08 |
+| tenet-jvm | 0.52 | 0.70 | 0.73 | 0.64 | 0.63 | 1.36 | 0.64 | 0.72 | 0.67 | 0.67 | 0.63 | 1.34 | 1.65 | 0.39 | 0.67 | 0.60 | 0.56 | 0.57 | 0.65 | 0.59 |
+| official-paranoid | 1.22 | 1.19 | 1.28 | 1.43 | 1.16 | 1.06 | 1.13 | 1.13 | 1.19 | 1.17 | 1.17 | 1.10 | 1.07 | 1.06 | 1.13 | 1.19 | 1.12 | 1.08 | 1.16 | 1.16 |
+| tenet | 0.42 | 0.52 | 0.69 | 0.42 | 0.31 | 0.79 | 0.42 | 0.47 | 0.35 | 0.35 | 0.30 | 0.65 | 0.96 | 0.19 | 0.35 | 0.17 | 0.28 | 0.17 | 0.37 | 0.26 |
+| ind-models | 1.00 | 1.18 | 1.03 | 1.00 | 1.12 | 1.81 | 1.02 | 1.13 | 6.89 | 1.12 | 3.16 | 1.93 | 2.49 | 0.54 | 1.45 | 0.95 | 0.81 | 0.85 | 1.52 | 1.22 |
+| metalean-fast | 0.90 | 0.78 | 1.45 | 0.98 | 5.32 | 0.96 | 0.56 | 12.4 | 0.44 | 0.64 | 0.48 | 1.06 | 1.22 | 0.27 | 0.70 | 0.56 | 0.79 | 0.53 | 0.74 | 0.70 |
+| mathgraph | 0.28 | 0.15 | ⌛ | 0.33 | 0.059 | 0.14 | 0.078 | 0.072 | 0.094 | 0.073 | 0.13 | 0.11 | 0.17 | 0.008 | 0.078 | 0.049 | 0.024 | 0.042 | 0.078 | 0.095 |
+| sokonanoda | 0.27 | 0.11 | ⌛ | 0.23 | 0.042 | 0.092 | 0.052 | 0.048 | 0.060 | 0.045 | 0.072 | 0.15 | 0.12 | 0.006 | 0.047 | 0.029 | 0.014 | 0.024 | 0.049 | 0.071 |
+| kefir | 0.31 | 0.29 | 0.24 | 0.35 | – | 0.33 | 0.24 | 0.24 | 0.36 | 0.26 | 0.28 | 0.26 | 0.30 | 0.032 | 0.28 | 0.24 | 0.12 | 0.22 | 0.30 | 0.31 |
+| kefir-wasm | 0.45 | 0.37 | 0.35 | 0.40 | – | 0.72 | 0.32 | 0.35 | 0.45 | 0.34 | 0.36 | 0.73 | 0.91 | 0.036 | 0.36 | 0.29 | 0.15 | 0.25 | 0.37 | 0.39 |
+| lean4lean | 0.92 | 1.33 | 1.34 | ✗ | 1.38 | 1.20 | 1.50 | 1.40 | 1.39 | 1.39 | 1.48 | 1.19 | 1.18 | 1.30 | 1.19 | 1.15 | 0.72 | 1.14 | 1.22 | 1.10 |
+| nanoclo | 0.12 | 0.18 | ✗ | 0.15 | ⌛ | 0.13 | 0.13 | 0.15 | 0.14 | 0.12 | 0.12 | 0.15 | 0.13 | 0.059 | 0.13 | 0.12 | 0.066 | 0.12 | 0.12 | 0.15 |
+| con-ron | – | 0.20 | 0.33 | 0.35 | 💥 | 0.33 | 0.14 | 0.15 | 0.12 | 0.12 | 0.13 | 0.35 | 0.29 | 0.091 | 0.13 | 0.099 | 0.053 | 0.084 | 0.13 | 0.12 |
+| con-ron-stream | – | 0.20 | 0.33 | 0.38 | – | 0.36 | 0.14 | 0.14 | 0.12 | 0.12 | 0.13 | 0.40 | 0.31 | 0.090 | 0.12 | 0.088 | 0.049 | 0.080 | 0.12 | 0.12 |
+| con-agua | – | 0.28 | 0.38 | 0.43 | – | 0.47 | 0.17 | 0.17 | 0.15 | 0.15 | 0.17 | 0.49 | 0.38 | 0.11 | 0.15 | 0.11 | 0.057 | 0.090 | 0.15 | 0.14 |
+| con-leche | – | 0.32 | 0.60 | 0.65 | – | 0.29 | 0.20 | 0.21 | 0.19 | 0.20 | 0.20 | 0.26 | 0.32 | 0.19 | 0.17 | 0.14 | 0.078 | 0.12 | 0.19 | 0.19 |
+| kiota | 0.32 | 0.88 | 0.73 | 1.02 | – | 0.55 | 0.60 | ⌛ | 0.94 | 0.61 | 0.88 | 0.47 | 0.48 | 0.56 | 0.67 | 1.11 | 1.66 | 1.69 | 0.72 | 0.69 |
+| nanoclo-fortran | 0.41 | 0.45 | ⌛ | 0.57 | ⌛ | 0.28 | 0.26 | 0.37 | 0.72 | 0.25 | 0.36 | 0.34 | 0.25 | 0.12 | 0.27 | 0.25 | 0.16 | 0.28 | 0.29 | 0.33 |
+| lake-check | ✗ | 1.17 | 1.18 | 1.02 | ✗ | 1.40 | 1.20 | 1.15 | 1.14 | 1.19 | 1.19 | 1.72 | 1.54 | 0.98 | 1.27 | 1.13 | 1.08 | 1.10 | 1.26 | 1.25 |
+| oxilean | 0.67 | 0.90 | 1.14 | 0.92 | 1.26 | 0.96 | 1.10 | 1.02 | – | – | ✗ | ✗ | 0.98 | 0.53 | 1.14 | 1.06 | 0.61 | 0.95 | 1.18 | 1.05 |
+| lake-check-paranoid | ✗ | 4.72 | 5.87 | ✗ | ✗ | 5.90 | 4.65 | 4.63 | 4.85 | 4.28 | 4.49 | 6.08 | 5.18 | 3.78 | 4.11 | 3.92 | ⌛ | 3.80 | 4.28 | 4.28 |
+| logos-kernel | ⌛ | 0.26 | ⌛ | ⌛ | 0.19 | 0.21 | – | – | – | ⌛ | – | 0.20 | 0.23 | – | 0.19 | 0.22 | 0.078 | 0.15 | 0.22 | ⌛ |
+| vow-lean-kernel | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | 22.4 | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | – | 23.4 | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ |
+| canonical-min | ✗ | ✗ | ✗ | ✗ | ✗ | – | – | ✗ | – | – | ✗ | ✗ | ✗ | ✗ | ✗ | – | – | – | ✗ | – |
+| evmlean | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| lean4cobol | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| metalean-slow | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| mini | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| overfull | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ |
+
+</details>
+
+### Findings
+
+- **Most independent checkers are faster than Lean's own kernel.** Besides the official checker,
+  17 checkers accept all 20 exports, and 11 of them need fewer instructions (geometric mean over
+  the programs). The fastest need 6–10% of the official checker's instructions: `nano-lean`
+  (Rust, 4 threads) checks the 20 exports with 188 G instructions in 18.5 s, against 4247 G and
+  808 s for the official checker; `gruszka` (Rust, 4 threads) takes 12.9 s, `rpylean` (RPython,
+  about 5 cores) 13.7 s and `alien` (Common Lisp, one thread) 70 s. `mathgraph` and `sokonanoda`
+  are as fast but time out on `core/omega`.
+- **The gap is largest where the kernel computes.** The official checker spends 356 s on
+  `mathlib/kernel-grh` (whose largest proof takes the kernel 20 s), 101 s on
+  `core/lake-parallel` (42 modules of `decide` proofs) and 14 s on `core/decide`. `gruszka` needs
+  3.1 s, 0.32 s and 1.4 s for them, and `rpylean` 3.7 s, 0.27 s and 0.59 s; `alien`, on one
+  thread, needs 39 G instructions for `mathlib/kernel-grh` against the official checker's
+  1677 G.
+  `core/decide` is the program where the fast checkers gain least: `nano-lean` needs 0.17× the
+  official checker's instructions there, against about 0.06× elsewhere, and `alien` 1.55×, its
+  only program slower than the official checker.
+- **Lean's own variants.** The nightly of 2026-11-14 needs 0.83× the instructions of v4.35.0's
+  checker (0.85× the time). The hardened build `leanchecker-paranoid` needs 1.34× (1.16× the
+  time). `lake check` needs 1.32×, but the same as the official checker on `core/decide`, whose
+  export is 0.8 MB, so its overhead grows with the size of the export. It rejects `core/simp` and
+  `core/bv-decide` by design, because they declare axioms of their own (`bv_decide` adds one per
+  call). `lake check --paranoid` runs six kernels one after the other (6.6× the instructions) and
+  accepts only when all of them do. It also rejects `core/decide`: the copies of lean4lean,
+  con-leche and con-ron bundled with v4.35.0 give up on `Primes.prime_20011._proof_1` (a
+  deterministic timeout, and "fuel exhausted: defeq loop"), while the arena's newer con-leche and
+  con-ron accept it.
+- **Crashes.** `con-ron` overflows its stack on `core/bv-decide` (SIGABRT). `nanoclo` overflows
+  its stack on `core/omega`; the arena's wrapper for it turns every failure into exit code 1, so
+  this is recorded as a rejection.
+- **Wrong rejections.** `oxilean` rejects the `sizeOf` equation that Lean generates for a nested
+  inductive type (`ParserMacro.JVal._sizeOf_3_eq` in `core/parser-macro`,
+  `Deriving.Json'._sizeOf_3_eq` in `core/deriving`, and in each the lemma that uses it), with a
+  type mismatch between a type and its β-reduct. `lean4cobol` rejects every export at its last
+  record, as it rejects the arena's own `init` test. `canonical-min` rejects 12 programs without
+  giving a reason; it describes itself as incomplete. `lean4lean` reports its deterministic
+  timeout on `core/decide` as a rejection.
+- **Timeouts.** `core/omega`, which the official checker checks in 3.2 s, trips the most
+  checkers: `mathgraph`, `sokonanoda`, `nanoclo-fortran` and `logos-kernel` all exceed its 60 s.
+  On `core/bv-decide`, `nanoclo` and `nanoclo-fortran` exceed 183 s while their memory grows until
+  the machine has to swap; swap was turned off on all machines after these two runs, so that a
+  runaway checker is killed instead of slowing its machine down. `kiota` exceeds 60 s on
+  `core/codegen`, and `logos-kernel` times out on four more programs. Within its own 30 s limit,
+  `vow-lean-kernel` finishes two programs, and `overfull` none.
+- **Declines.** `con-leche`, `con-ron`, `con-ron-stream` and `con-agua` support only the three
+  standard axioms, so they decline `core/simp` and `core/bv-decide`. `kefir` and `kefir-wasm`
+  decline `core/bv-decide` because one of its records is larger than they allow, and `kiota`
+  because of a depth limit of its weak head normalization. `logos-kernel` declines five programs
+  (a recursion depth limit on a proof about `ByteArray.utf8DecodeChar?` from `Init`), `oxilean`
+  two (nested inductive types, which it does not support, and in `core/wf-recursion` one
+  declaration over its budget), `canonical-min` eight (inductive types it cannot translate),
+  `evmlean` all 20 (it declines exports larger than 512 KB), and `mini` and `metalean-slow` all
+  20 (`Nat` literals).
+
+<details><summary>Every run that did not end in an acceptance, with the end of the checker's output</summary>
+
+| Checker | Program | Status | Exit | Wall (s) | Output |
+|---|---|---|--:|--:|---|
+| mathgraph | omega | timeout | -9 | 60.7 | `Killed after exceeding the timeout of 60.0 s.` |
+| sokonanoda | omega | timeout | -9 | 60.9 | `Killed after exceeding the timeout of 60.0 s.` |
+| kefir | bv-decide | declined | 2 | 4.68 | `{"protocol":"kefir-result-1","outcome":"decline","code":"resource.reco … 53333","work_charged":"459914472","peak_live_capacity_bytes":"3386612293"},"detail":"not_requested"}` |
+| kefir-wasm | bv-decide | declined | 2 | 5.95 | `(Use 'node --trace-warnings ...' to show where the warning was created … 53333","work_charged":"459914472","peak_live_capacity_bytes":"3386612293"},"detail":"not_requested"}` |
+| lean4lean | decide | rejected | 1 | 7.42 | `uncaught exception: at Primes.prime_20011._proof_1: (kernel) determini … roof_1: lean4lean took 3796 ⏎ [anonymous]:thmDecl FinQuant.distrib_fin._proof_1: lean4lean took 2024` |
+| nanoclo | omega | rejected | 1 | 11.2 | `thread 'thread_3' (1644658) has overflowed its stack ⏎ fatal runtime error: stack overflow, aborting` |
+| nanoclo | bv-decide | timeout | -9 | 195 | `Killed after exceeding the timeout of 3.05 min.` |
+| con-ron | simp | declined | 2 | 0.33 | `con-ron: declined: non-standard axiom (BubbleSort.L); con-leche does not support such axioms at the moment [at axiom BubbleSort.L, fold position 347] (--verified) t=0.324s` |
+| con-ron | bv-decide | error | 134 | 3.67 | `thread '<unknown>' (1451863) has overflowed its stack ⏎ fatal runtime error: stack overflow, aborting` |
+| con-ron-stream | simp | declined | 2 | 0.21 | `of-only deferred across 916 lazy thm/opaque decls), store=36897 expr n … t support such axioms at the moment [at axiom BubbleSort.L, fold position 347] (--verified) t=0.197s` |
+| con-ron-stream | bv-decide | declined | 2 | 2.77 | `jeux/kb/arena/_build/tests/lean-bench/core-bv-decide.ndjson (8992 reco … m Inequality.lean_bench_example_28._native.bv_decide.ax_1, fold position 8725] (--verified) t=2.664s` |
+| con-agua | simp | declined | 2 | 0.41 | `declined: non-standard axiom (…); con-leche does not support such axioms at the moment` |
+| con-agua | bv-decide | declined | 2 | 2.65 | `declined: non-standard axiom (…); con-leche does not support such axioms at the moment` |
+| con-leche | simp | declined | 2 | 0.15 | `con-leche: stats: phases: parse 0.1s (index 0.0s), check 0.0s ⏎ con-le … not support such axioms at the moment [at axiom BubbleSort.L, fold position 347] (--verified) t=0.1s` |
+| con-leche | bv-decide | declined | 2 | 3.13 | `con-leche: stats: phases: parse 0.5s (index 0.0s), check 2.5s ⏎ con-le … iom Inequality.lean_bench_example_28._native.bv_decide.ax_1, fold position 8725] (--verified) t=3.0s` |
+| kiota | bv-decide | declined | 2 | 16.5 | `…. …))))))) ((λ Nat. (λ Nat. (λ Std.Tactic.BVDecide.BVExpr #1. (λ Std. … 32 (instOfNatNat 32)) (OfNat.ofNat .{0} Nat 16843009 (instOfNatNat 16843009))))).0[PProd].0[PProd]))` |
+| kiota | codegen | timeout | -9 | 60.0 | `[decl #700] def Std.Packages.PreorderOfLEArgs.beq_iff_le_and_ge._autoP … ] def Nonempty.casesOn ⏎ INTERN_CALLS 100000000 nodes=2969008 ⏎ INTERN_CALLS 200000000 nodes=3869364` |
+| nanoclo-fortran | omega | timeout | -9 | 60.8 | `Killed after exceeding the timeout of 60.0 s.` |
+| nanoclo-fortran | bv-decide | timeout | -9 | 315 | `Killed after exceeding the timeout of 3.05 min.` |
+| lake-check | simp | rejected | 1 | 7.23 | `bbleSort.N, BubbleSort.iter, BubbleSort.s, BubbleSort.z, BubbleSort.f, … ocalHyps.c15, LocalHyps.c16, LocalHyps.nil, LocalHyps.iter_succ, LocalHyps.iter_zero, LocalHyps.swap` |
+| lake-check | bv-decide | rejected | 1 | 22.5 | `s: Classical.choice, propext, Quot.sound, Inequality.lean_bench_exampl … alWorld.parity32_correct._native.bv_decide.ax_1, RealWorld.popcount32_correct._native.bv_decide.ax_1` |
+| oxilean | wf-recursion | declined | 2 | 15.8 | `7676 verified · 960 unsupported · 0 rejected` |
+| oxilean | structural | declined | 2 | 9.18 | `5493 verified · 102 unsupported · 0 rejected` |
+| oxilean | deriving | rejected | 1 | 15.6 | `8300 verified · 103 unsupported · 2 rejected` |
+| oxilean | parser-macro | rejected | 1 | 0.42 | `2532 verified · 0 unsupported · 2 rejected` |
+| lake-check-paranoid | simp | rejected | 1 | 16.1 | `Running con-leche kernel on solution ⏎ con-leche kernel rejected the s … ed the solution ⏎ Running Lean default kernel on solution ⏎ Lean default kernel accepts the solution` |
+| lake-check-paranoid | decide | rejected | 1 | 69.3 | `Running con-leche kernel on solution ⏎ con-leche kernel rejected the s … ed the solution ⏎ Running Lean default kernel on solution ⏎ Lean default kernel accepts the solution` |
+| lake-check-paranoid | bv-decide | rejected | 1 | 73.5 | `Running con-leche kernel on solution ⏎ con-leche kernel rejected the s … ed the solution ⏎ Running Lean default kernel on solution ⏎ Lean default kernel accepts the solution` |
+| lake-check-paranoid | kernel-grh | timeout | -9 | 1069 | `con-leche: accepted 84133 declarations (--verified) ⏎ con-leche kernel … rations (--verified) ⏎ con-ron kernel accepts the solution ⏎ Running Lean default kernel on solution` |
+| logos-kernel | simp | timeout | -9 | 61.2 | `Killed after exceeding the timeout of 60.0 s.` |
+| logos-kernel | omega | timeout | -9 | 61.2 | `Killed after exceeding the timeout of 60.0 s.` |
+| logos-kernel | decide | timeout | -9 | 145 | `Killed after exceeding the timeout of 2.38 min.` |
+| logos-kernel | compiled | declined | 2 | 6.01 | `declined: declaration '_private.Init.Data.String.Decode.0.ByteArray.utf8DecodeChar?.assemble₂._proof_1': recursion depth limit reached ⏎ at export line 170796` |
+| logos-kernel | codegen | declined | 2 | 5.89 | `declined: declaration '_private.Init.Data.String.Decode.0.ByteArray.utf8DecodeChar?.assemble₂._proof_1': recursion depth limit reached ⏎ at export line 183809` |
+| logos-kernel | wf-recursion | declined | 2 | 6.91 | `declined: declaration '_private.Init.Data.String.Decode.0.ByteArray.utf8DecodeChar?.assemble₂._proof_1': recursion depth limit reached ⏎ at export line 760644` |
+| logos-kernel | structural | timeout | -9 | 82.6 | `Killed after exceeding the timeout of 81.0 s.` |
+| logos-kernel | deriving | declined | 2 | 6.93 | `declined: declaration '_private.Init.Data.String.Decode.0.ByteArray.utf8DecodeChar?.assemble₂._proof_1': recursion depth limit reached ⏎ at export line 654073` |
+| logos-kernel | lake-parallel | declined | 2 | 6.42 | `declined: declaration '_private.Init.Data.String.Decode.0.ByteArray.utf8DecodeChar?.assemble₂._proof_1': recursion depth limit reached ⏎ at export line 160780` |
+| logos-kernel | tactics | timeout | -9 | 103 | `Killed after exceeding the timeout of 1.70 min.` |
+| vow-lean-kernel | simp | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| vow-lean-kernel | grind | timeout | -9 | 30.0 | `Checking decl 2200/5557 arena=473251 ⏎ Checking decl 2300/5557 arena=4 … 2500/5557 arena=473251 ⏎ Checking decl 2600/5557 arena=473251 ⏎ Checking decl 2700/5557 arena=473251` |
+| vow-lean-kernel | omega | timeout | -9 | 30.0 | `Checking decl 1100/1837 arena=314482 ⏎ Checking decl 1200/1837 arena=3 … 1400/1837 arena=314482 ⏎ Checking decl 1500/1837 arena=314482 ⏎ Checking decl 1600/1837 arena=314482` |
+| vow-lean-kernel | decide | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s. ⏎ Checking decl 0/420 arena=12067 ⏎ Checking decl 100/420 arena=12067 ⏎ Checking decl 200/420 arena=12067` |
+| vow-lean-kernel | bv-decide | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| vow-lean-kernel | compiled | timeout | -9 | 30.0 | `Checking decl 2300/4710 arena=458831 ⏎ Checking decl 2400/4710 arena=4 … 2600/4710 arena=458831 ⏎ Checking decl 2700/4710 arena=458831 ⏎ Checking decl 2800/4710 arena=458831` |
+| vow-lean-kernel | codegen | timeout | -9 | 30.0 | `Checking decl 900/4119 arena=356179 ⏎ Checking decl 1000/4119 arena=35 … 1200/4119 arena=356179 ⏎ Checking decl 1300/4119 arena=356179 ⏎ Checking decl 1400/4119 arena=356179` |
+| vow-lean-kernel | wf-recursion | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| vow-lean-kernel | structural | timeout | -9 | 30.0 | `Checking decl 500/6544 arena=765004 ⏎ Checking decl 600/6544 arena=765 … l 800/6544 arena=765004 ⏎ Checking decl 900/6544 arena=765004 ⏎ Checking decl 1000/6544 arena=765004` |
+| vow-lean-kernel | deriving | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| vow-lean-kernel | parser-macro | declined | 2 | 17.6 | `Checking decl 2100/2673 arena=168502 ⏎ Checking decl 2200/2673 arena=1 … 2400/2673 arena=168502 ⏎ Checking decl 2500/2673 arena=168502 ⏎ Checking decl 2600/2673 arena=168502` |
+| vow-lean-kernel | lake-parallel | timeout | -9 | 30.0 | `Checking decl 1000/13414 arena=578756 ⏎ Checking decl 1100/13414 arena … 0/13414 arena=578756 ⏎ Checking decl 1400/13414 arena=578756 ⏎ Checking decl 1500/13414 arena=578756` |
+| vow-lean-kernel | startup | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| vow-lean-kernel | typeclass-grh | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| vow-lean-kernel | kernel-grh | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| vow-lean-kernel | linter-grh | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| vow-lean-kernel | aesop | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| vow-lean-kernel | tactics | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| canonical-min | simp | rejected | 1 | 2.73 | `Rejected.` |
+| canonical-min | grind | rejected | 1 | 1.81 | `Rejected.` |
+| canonical-min | omega | rejected | 1 | 1.47 | `Rejected.` |
+| canonical-min | decide | rejected | 1 | 1.00 | `Rejected.` |
+| canonical-min | bv-decide | rejected | 1 | 19.9 | `Rejected.` |
+| canonical-min | interpreter | declined | 2 | 1.13 | `Declined: unsupported declaration kind for BinaryTrees.Tree` |
+| canonical-min | compiled | declined | 2 | 1.73 | `Declined: unsupported declaration kind for BinaryTrees.Tree` |
+| canonical-min | codegen | rejected | 1 | 1.59 | `Rejected.` |
+| canonical-min | wf-recursion | declined | 2 | 2.70 | `Declined: unsupported declaration kind for WF.Generated.G.S0` |
+| canonical-min | structural | declined | 2 | 2.40 | `Declined: unsupported declaration kind for Structural.Expr` |
+| canonical-min | deriving | rejected | 1 | 3.02 | `Rejected.` |
+| canonical-min | parser-macro | rejected | 1 | 1.26 | `Rejected.` |
+| canonical-min | structures | rejected | 1 | 1.07 | `Rejected.` |
+| canonical-min | lake-parallel | rejected | 1 | 2.02 | `Rejected.` |
+| canonical-min | startup | rejected | 1 | 2.88 | `Rejected.` |
+| canonical-min | typeclass-grh | declined | 2 | 17.1 | `Declined: unsupported declaration kind for NPow` |
+| canonical-min | kernel-grh | declined | 2 | 25.5 | `Declined: unsupported declaration kind for Fact` |
+| canonical-min | linter-grh | declined | 2 | 20.2 | `Declined: unsupported declaration kind for Fact` |
+| canonical-min | aesop | rejected | 1 | 3.21 | `Rejected.` |
+| canonical-min | tactics | declined | 2 | 3.96 | `Declined: unsupported declaration kind for NPow` |
+| evmlean | simp | declined | 2 | 0.27 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | grind | declined | 2 | 0.27 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | omega | declined | 2 | 0.28 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | decide | declined | 2 | 0.26 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | bv-decide | declined | 2 | 0.89 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | interpreter | declined | 2 | 0.26 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | compiled | declined | 2 | 0.26 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | codegen | declined | 2 | 0.29 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | wf-recursion | declined | 2 | 0.26 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | structural | declined | 2 | 0.26 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | deriving | declined | 2 | 0.27 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | parser-macro | declined | 2 | 0.27 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | structures | declined | 2 | 0.30 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | lake-parallel | declined | 2 | 0.28 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | startup | declined | 2 | 0.26 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | typeclass-grh | declined | 2 | 0.27 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | kernel-grh | declined | 2 | 0.27 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | linter-grh | declined | 2 | 0.27 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | aesop | declined | 2 | 0.27 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| evmlean | tactics | declined | 2 | 0.26 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| lean4cobol | simp | rejected | 1 | 18.8 | `rejected at record 00000000000001216874 ⏎ records=1216874 names=11681 levels=266 exprs=1207850 longest=1407` |
+| lean4cobol | grind | rejected | 1 | 4.72 | `rejected at record 00000000000000513088 ⏎ records=513088 names=34604 levels=266 exprs=480222 longest=1810` |
+| lean4cobol | omega | rejected | 1 | 2.87 | `rejected at record 00000000000000327387 ⏎ records=327387 names=11200 levels=164 exprs=317236 longest=1393` |
+| lean4cobol | decide | rejected | 1 | 0.31 | `rejected at record 00000000000000014936 ⏎ records=14936 names=2486 levels=135 exprs=14459 longest=665` |
+| lean4cobol | bv-decide | declined | 2 | 13.8 | `declined: unsupported feature or resource limit ⏎ records=1551293 names=62106 levels=148 exprs=1480138 longest=583921` |
+| lean4cobol | interpreter | rejected | 1 | 1.14 | `rejected at record 00000000000000106765 ⏎ records=106765 names=10933 levels=195 exprs=97016 longest=1393` |
+| lean4cobol | compiled | rejected | 1 | 4.33 | `rejected at record 00000000000000488459 ⏎ records=488459 names=25164 levels=246 exprs=461900 longest=3389` |
+| lean4cobol | codegen | rejected | 1 | 3.44 | `rejected at record 00000000000000383027 ⏎ records=383027 names=22973 levels=253 exprs=359733 longest=1393` |
+| lean4cobol | wf-recursion | rejected | 1 | 90.5 | `rejected at record 00000000000001020356 ⏎ records=1020356 names=45767 levels=821 exprs=5944631 longest=26268` |
+| lean4cobol | structural | rejected | 1 | 8.27 | `rejected at record 00000000000000814726 ⏎ records=814726 names=44014 levels=314 exprs=779234 longest=3769` |
+| lean4cobol | deriving | rejected | 1 | 11.0 | `rejected at record 00000000000001207373 ⏎ records=1207373 names=62480 levels=286 exprs=1139485 longest=47508` |
+| lean4cobol | parser-macro | rejected | 1 | 1.58 | `rejected at record 00000000000000176308 ⏎ records=176308 names=5243 levels=189 exprs=171660 longest=2372` |
+| lean4cobol | structures | rejected | 1 | 0.67 | `rejected at record 00000000000000056788 ⏎ records=56788 names=6111 levels=185 exprs=52605 longest=2372` |
+| lean4cobol | lake-parallel | rejected | 1 | 5.79 | `rejected at record 00000000000000636835 ⏎ records=636835 names=45008 levels=228 exprs=581893 longest=1807` |
+| lean4cobol | startup | rejected | 1 | 9.54 | `rejected at record 00000000000001068114 ⏎ records=1068114 names=79206 levels=409 exprs=978883 longest=1807` |
+| lean4cobol | typeclass-grh | rejected | 1 | 81.5 | `rejected at record 00000000000009135212 ⏎ records=9135212 names=425681 levels=3360 exprs=8642397 longest=1807` |
+| lean4cobol | kernel-grh | rejected | 1 | 128 | `rejected at record 00000000000014614482 ⏎ records=14614482 names=537966 levels=6979 exprs=13988976 longest=5009` |
+| lean4cobol | linter-grh | rejected | 1 | 100 | `rejected at record 00000000000011270171 ⏎ records=11270171 names=469769 levels=4547 exprs=10726716 longest=1807` |
+| lean4cobol | aesop | rejected | 1 | 12.0 | `rejected at record 00000000000001335256 ⏎ records=1335256 names=94256 levels=482 exprs=1229590 longest=1807` |
+| lean4cobol | tactics | rejected | 1 | 14.8 | `rejected at record 00000000000001714844 ⏎ records=1714844 names=82408 levels=407 exprs=1622068 longest=1807` |
+| metalean-slow | simp | declined | 2 | 1.09 | `total 1819 nested 1 dropped 12 autoParam erased 9 ⏎ line 796: Metalean … cline.literal) ⏎ Lean.Syntax ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | grind | declined | 2 | 10.3 | `total 5163 nested 1 dropped 45 autoParam erased 43 ⏎ line 7228: Metale … cline.literal) ⏎ Lean.Syntax ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | omega | declined | 2 | 0.36 | `total 1647 nested 1 dropped 6 autoParam erased 6 ⏎ line 744: Metalean. … cline.literal) ⏎ Lean.Syntax ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | decide | declined | 2 | 0.08 | `total 353 nested 0 dropped 0 autoParam erased 0 ⏎ line 844: Metalean.F … an.Frontend.Decline.literal) ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | bv-decide | declined | 2 | 3.89 | `total 8991 nested 1 dropped 23 autoParam erased 20 ⏎ line 744: Metalea … cline.literal) ⏎ Lean.Syntax ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | interpreter | declined | 2 | 0.23 | `total 1828 nested 1 dropped 9 autoParam erased 22 ⏎ line 436: Metalean … cline.literal) ⏎ Lean.Syntax ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | compiled | declined | 2 | 0.59 | `total 4346 nested 1 dropped 24 autoParam erased 37 ⏎ line 433: Metalea … cline.literal) ⏎ Lean.Syntax ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | codegen | declined | 2 | 0.48 | `total 3804 nested 1 dropped 42 autoParam erased 40 ⏎ line 2194: Metale … cline.literal) ⏎ Lean.Syntax ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | wf-recursion | declined | 2 | 1.30 | `Lean.PrefixTreeNode ⏎ Lean.MessageData ⏎ Lean.Elab.InfoTree ⏎ Lean.Language.SnapshotTree ⏎ WF.Rose ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | structural | declined | 2 | 0.88 | `Lean.Json ⏎ Lean.PrefixTreeNode ⏎ Lean.MessageData ⏎ Lean.Elab.InfoTree ⏎ Lean.Language.SnapshotTree ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | deriving | declined | 2 | 1.52 | `Lean.Elab.InfoTree ⏎ Lean.Language.SnapshotTree ⏎ Deriving.Json' ⏎ Deriving.Stmt ⏎ Deriving.Term ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | parser-macro | declined | 2 | 0.22 | `total 2534 nested 1 dropped 1257 autoParam erased 0 ⏎ line 865: Metale … .literal) ⏎ ParserMacro.JVal ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | structures | declined | 2 | 0.12 | `total 1200 nested 0 dropped 0 autoParam erased 0 ⏎ line 823: Metalean. … an.Frontend.Decline.literal) ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | lake-parallel | declined | 2 | 0.76 | `total 12992 nested 1 dropped 26 autoParam erased 23 ⏎ line 823: Metale … cline.literal) ⏎ Lean.Syntax ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | startup | declined | 2 | 1.22 | `total 13121 nested 1 dropped 96 autoParam erased 210 ⏎ line 855: Metal … cline.literal) ⏎ Lean.Syntax ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | typeclass-grh | declined | 2 | 9.60 | `total 67310 nested 1 dropped 642 autoParam erased 1196 ⏎ line 406: Met … cline.literal) ⏎ Lean.Syntax ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | kernel-grh | declined | 2 | 15.0 | `total 84133 nested 1 dropped 561 autoParam erased 1639 ⏎ line 392: Met … cline.literal) ⏎ Lean.Syntax ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | linter-grh | declined | 2 | 11.7 | `total 72718 nested 1 dropped 267 autoParam erased 1208 ⏎ line 392: Met … cline.literal) ⏎ Lean.Syntax ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | aesop | declined | 2 | 1.55 | `total 16013 nested 1 dropped 105 autoParam erased 222 ⏎ line 635: Meta … cline.literal) ⏎ Lean.Syntax ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| metalean-slow | tactics | declined | 2 | 1.78 | `total 13511 nested 1 dropped 96 autoParam erased 210 ⏎ line 366: Metal … cline.literal) ⏎ Lean.Syntax ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| mini | simp | declined | 2 | 1.45 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | grind | declined | 2 | 0.19 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | omega | declined | 2 | 0.19 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | decide | declined | 2 | 0.06 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | bv-decide | declined | 2 | 0.13 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | interpreter | declined | 2 | 0.05 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | compiled | declined | 2 | 0.05 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | codegen | declined | 2 | 0.08 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | wf-recursion | declined | 2 | 0.09 | `Declinig to handle due to parse error: ⏎ Mutual inductive ''WF.Generated.G.S0 not supported` |
+| mini | structural | declined | 2 | 0.05 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | deriving | declined | 2 | 0.05 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | parser-macro | declined | 2 | 0.07 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | structures | declined | 2 | 0.05 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | lake-parallel | declined | 2 | 0.05 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | startup | declined | 2 | 0.05 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | typeclass-grh | declined | 2 | 0.05 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | kernel-grh | declined | 2 | 0.05 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | linter-grh | declined | 2 | 0.05 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | aesop | declined | 2 | 0.06 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| mini | tactics | declined | 2 | 0.05 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| overfull | simp | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | grind | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | omega | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | decide | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | bv-decide | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | interpreter | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | compiled | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | codegen | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | wf-recursion | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | structural | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | deriving | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | parser-macro | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | structures | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | lake-parallel | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | startup | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | typeclass-grh | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | kernel-grh | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | linter-grh | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | aesop | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| overfull | tactics | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+
+</details>
+
+<!-- kernels-lts:begin -->
+### A computation-heavy proof: Left to Solve's arxiv-2609.15081
+
+One more export, from outside the suite: the proof that `212 ≤ χ(B_211)` from
+[Left to Solve](https://github.com/lefttosolve2/open-math-agents) (`proofs/arxiv-2609.15081.lean`
+at `1789ce62`), whose 77 `decide` steps keep Lean's kernel busy for about 19 minutes. It was
+compiled with Lean v4.33.1 against formal-conjectures `9097e2f9` (Mathlib `0df444a`), with the
+statement file `statements/arxiv-2609.15081.lean` staged in it as the library module
+`OMAStatements.S_arxiv_2609_15081`; compiling the proof took 1240 s. It was exported with
+lean4export at `15f6055`, the last version for Lean v4.33 (which ships no `leanexport`), by
+`lean-bench kernels export-module`: the 7 non-internal constants of the proof's module and their
+dependency closure, 33,064 declarations, 192 MB (SHA-256 `56c79efe8fc6c4f9…`, see
+[`kernels/exports-lts.json`](kernels/exports-lts.json)).
+
+The official checker (v4.35.0's `leanchecker`) ran on M4 only, with a timeout of 3600 s, and
+took 1136 s. Every other checker ran on the machine where it ran the suite, with a timeout of
+600 s, about half of the official checker's time, so a timeout here means more than half of the
+official checker's time. The ratios are relative to the official run on M4.
+
+| Checker | Language | Threads declared | CPU ÷ wall | Machine | Accepted | Not accepted | Instructions ÷ official (geo. mean) | Wall ÷ official (geo. mean) | Instructions (G, accepted) | Wall (s, accepted) | Peak RSS (MiB) |
+|---|---|--:|--:|---|--:|---|--:|--:|--:|--:|--:|
+| nano-lean | Rust | 4 | 3.5 | M1 | 1/1 |  | 0.073 | 0.020 | 354 | 22.3 | 2812 |
+| gruszka | Rust | 4 | 4.0 | M2 | 1/1 |  | 0.090 | 0.019 | 439 | 21.4 | 1258 |
+| alien | Common Lisp | 1 | 1.0 | M1 | 1/1 |  | 0.11 | 0.12 | 549 | 135 | 11222 |
+| logos-kernel | Rust | 1 | 1.0 | M1 | 1/1 |  | 0.19 | 0.30 | 902 | 340 | 13878 |
+| nanoclo | Rust | 1 | 3.9 | M1 | 1/1 |  | 0.20 | 0.049 | 992 | 56.1 | 2950 |
+| pestka | Aver | 4 | 3.9 | M1 | 1/1 |  | 0.21 | 0.047 | 1036 | 53.0 | 937 |
+| kefir | Rust | 1 | 1.0 | M1 | 1/1 |  | 0.27 | 0.23 | 1311 | 256 | 567 |
+| sokonanoda | Rust | 1 | 2.9 | M3 | 1/1 |  | 0.28 | 0.16 | 1362 | 187 | 17856 |
+| lazylean | C++ | 4 | 4.0 | M3 | 1/1 |  | 0.28 | 0.065 | 1375 | 73.8 | 761 |
+| mathgraph | Rust | 2 | 1.5 | M1 | 1/1 |  | 0.28 | 0.32 | 1386 | 368 | 18561 |
+| tenet-jvm | Java | 1 | 1.2 | M3 | 1/1 |  | 0.40 | 0.44 | 1962 | 501 | 26636 |
+| kefir-wasm | Rust | 1 | 1.0 | M3 | 1/1 |  | 0.44 | 0.36 | 2131 | 411 | 956 |
+| con-ron | Rust | 4 | 3.9 | M2 | 1/1 |  | 0.55 | 0.12 | 2675 | 139 | 4868 |
+| nanoclo-fortran | Fortran | 4 | 3.9 | M4 | 1/1 |  | 0.60 | 0.21 | 2898 | 244 | 16313 |
+| rpylean | RPython | 1 | 16.2 | M1 | 1/1 |  | 0.67 | 0.030 | 3245 | 34.3 | 1761 |
+| con-ron-stream | Rust | 4 | 3.9 | M4 | 1/1 |  | 0.68 | 0.17 | 3312 | 196 | 3489 |
+| pestka-wasm | Aver | 1 | 1.6 | M3 | 1/1 |  | 0.68 | 0.31 | 3316 | 357 | 2940 |
+| nanobruijn | Rust | 1 | 3.9 | M4 | 1/1 |  | 0.73 | 0.25 | 3546 | 287 | 5589 |
+| con-agua | x86 assembly | 4 | 3.9 | M4 | 1/1 |  | 0.77 | 0.17 | 3749 | 190 | 5735 |
+| nanoda | Rust | 1 | 3.9 | M2 | 1/1 |  | 0.78 | 0.24 | 3818 | 275 | 3964 |
+| con-leche | Lean | 4 | 3.9 | M3 | 1/1 |  | 0.96 | 0.25 | 4665 | 287 | 4082 |
+| official | C++ | 1 | 1.0 | M4 | 1/1 |  | 1.00 | 1.00 | 4869 | 1136 | 1881 |
+| metalean-fast | Lean | 8 | 7.6 | M2 | 1/1 |  | 2.20 | 0.32 | 10700 | 369 | 9924 |
+| canonical-min | Lean | 1 | – | M1 | 0/1 | 1 declined | – | – | – | – | – |
+| eink0rn | Haskell | 8 | – | M2 | 0/1 | 1 timeout | – | – | – | – | – |
+| evmlean | Solidity | 1 | – | M4 | 0/1 | 1 declined | – | – | – | – | – |
+| ind-models | Lean | 1 | – | M4 | 0/1 | 1 timeout | – | – | – | – | – |
+| kiota | Rust | 1 | – | M2 | 0/1 | 1 declined | – | – | – | – | – |
+| lake-check | C++ | 1 | – | M2 | 0/1 | 1 timeout | – | – | – | – | – |
+| lake-check-paranoid | C++ | 1 | – | M1 | 0/1 | 1 timeout | – | – | – | – | – |
+| lean4cobol | COBOL | 1 | – | M2 | 0/1 | 1 timeout | – | – | – | – | – |
+| lean4lean | Lean | 1 | – | M4 | 0/1 | 1 rejected | – | – | – | – | – |
+| metalean-slow | Lean | 1 | – | M2 | 0/1 | 1 declined | – | – | – | – | – |
+| mini | Lean | 1 | – | M2 | 0/1 | 1 declined | – | – | – | – | – |
+| official-nightly | C++ | 1 | – | M4 | 0/1 | 1 timeout | – | – | – | – | – |
+| official-paranoid | C++ | 1 | – | M3 | 0/1 | 1 timeout | – | – | – | – | – |
+| overfull | TeX | 1 | – | M3 | 0/1 | 1 timeout | – | – | – | – | – |
+| oxilean | Rust | 1 | – | M2 | 0/1 | 1 declined | – | – | – | – | – |
+| tenet | C# | 4 | – | M4 | 0/1 | 1 rejected | – | – | – | – | – |
+| tenet-hs | Haskell | 1 | – | M3 | 0/1 | 1 timeout | – | – | – | – | – |
+| vow-lean-kernel | Vow | 1 | – | M1 | 0/1 | 1 timeout | – | – | – | – | – |
+
+22 checkers accept the proof besides the official checker, all of them in less time. The
+evaluation based ones gain the most: `gruszka` (21 s) and `nano-lean` (22 s) check it about 50
+times faster than the official checker with 0.07–0.09× its instructions, `rpylean` takes 34 s
+(keeping 16 cores busy), `pestka` 53 s, `nanoclo` 56 s, `lazylean` 74 s, and `alien`, on one
+thread, 135 s with 0.11× the instructions. `sokonanoda` and `mathgraph` need about 0.28× the
+instructions but take 3 and 6 minutes, with a peak memory of 17–18 GB. `tenet` runs out of stack
+on `searchAfterSeven_spec` and reports it as a rejection, `lean4lean` rejects the export because
+its prelude is that of Lean v4.33.1 (it checks the prelude against the Lean it is built with),
+and `kiota` declines a `Nat` literal of more than 256 bits. `oxilean` declines (9 declarations
+over its budget), and so do `canonical-min`, `evmlean`, `mini` and `metalean-slow`. The official
+checker's own variants (`official-nightly`, `official-paranoid`, `lake check` with and without
+`--paranoid`), `ind-models`, `tenet-hs`, `eink0rn` and `lean4cobol` take more than 600 s, and
+`overfull` and `vow-lean-kernel` stop at their own limit of 30 s.
+
+<details><summary>Every run that did not end in an acceptance, with the end of the checker's output</summary>
+
+| Checker | Program | Status | Exit | Wall (s) | Output |
+|---|---|---|--:|--:|---|
+| canonical-min | arxiv-2609.15081 | declined | 2 | 7.15 | `Declined: unsupported declaration kind for _private.OMAProofs.Arxiv_2609_15081.0.OMA.RainbowCascade.Entry` |
+| eink0rn | arxiv-2609.15081 | timeout | -9 | 601 | `Killed after exceeding the timeout of 10.0 min.` |
+| evmlean | arxiv-2609.15081 | declined | 2 | 0.99 | `evmlean: export exceeds EVMLEAN_MAX_BYTES=512000; declining` |
+| ind-models | arxiv-2609.15081 | timeout | -9 | 600 | `Killed after exceeding the timeout of 10.0 min.` |
+| kiota | arxiv-2609.15081 | declined | 2 | 186 | `INTERN_CALLS 200000000 nodes=9146506 ⏎ [decl #32000] theorem _private. … .0.OMA.RainbowCascade.searchAfterEleven_complete] Nat literal countdown from a literal over 256 bits` |
+| lake-check | arxiv-2609.15081 | timeout | -9 | 600 | `Killed after exceeding the timeout of 10.0 min. ⏎ Running Lean default kernel on solution` |
+| lake-check-paranoid | arxiv-2609.15081 | timeout | -9 | 600 | `Killed after exceeding the timeout of 10.0 min. ⏎ Running Lean paranoid kernel on solution` |
+| lean4cobol | arxiv-2609.15081 | timeout | -9 | 600 | `Killed after exceeding the timeout of 10.0 min.` |
+| lean4lean | arxiv-2609.15081 | rejected | 1 | 5.32 | `uncaught exception: at Nat.mod: (kernel) unknown constant 'Bool.Reflects'` |
+| metalean-slow | arxiv-2609.15081 | declined | 2 | 5.12 | `total 33064 nested 1 dropped 83 autoParam erased 488 ⏎ line 3073: Meta … cline.literal) ⏎ Lean.Syntax ⏎ Metalean.Frontend.Failure.decline (Metalean.Frontend.Decline.literal)` |
+| mini | arxiv-2609.15081 | declined | 2 | 0.07 | `Declinig to handle due to parse error: ⏎ The mini kernel does not support nat literals larger than 10` |
+| official-nightly | arxiv-2609.15081 | timeout | -9 | 600 | `Killed after exceeding the timeout of 10.0 min.` |
+| official-paranoid | arxiv-2609.15081 | timeout | -9 | 600 | `Killed after exceeding the timeout of 10.0 min.` |
+| overfull | arxiv-2609.15081 | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+| oxilean | arxiv-2609.15081 | declined | 2 | 555 | `33055 verified · 9 unsupported · 0 rejected` |
+| tenet | arxiv-2609.15081 | rejected | 1 | 247 | `FAIL thm _private.OMAProofs.Arxiv_2609_15081.0.OMA.RainbowCascade.sear … ction is running away) ⏎ FAILED: 33063 checked, 1 failed, 0 skipped, 34643 constants, 246.0s, 4 jobs` |
+| tenet-hs | arxiv-2609.15081 | timeout | -9 | 600 | `Killed after exceeding the timeout of 10.0 min.` |
+| vow-lean-kernel | arxiv-2609.15081 | timeout | -9 | 30.0 | `Killed after exceeding the timeout of 30.0 s.` |
+
+</details>
+
+The raw results are in [`results/kernels-lts-2026-12-07.json`](results/kernels-lts-2026-12-07.json).
+<!-- kernels-lts:end -->
+
+### The checkers
+
+- **nano-lean** (Rust): [sdiehl/nano-lean](https://github.com/sdiehl/nano-lean) at `c0b4239` — A parallel Lean 4 kernel written in Rust using hash-consing and de Bruijn indices.
+- **gruszka** (Rust): [jasisz/gruszka](https://github.com/jasisz/gruszka) at `1eb4f7e` — **Gruszka** is a Lean 4 kernel written in Rust.
+- **alien** (Common Lisp): [tani/alien](https://github.com/tani/alien) at `13cd627` — Alien is an independent Lean 4 kernel checker written in Common Lisp, using normalization by evaluation.
+- **rpylean** (RPython): [Julian/rpylean](https://github.com/Julian/rpylean) at `6407dda` — **rpylean** - A Lean type checker written in (R)Python.
+- **pestka** (Aver): [jasisz/pestka](https://github.com/jasisz/pestka) at `667826b` — **Pestka** is a type checker for Lean 4 exports written in [Aver](https://github.com/jasisz/aver), a statically typed language designed for AI to write and humans to review, which compiles to Rust.
+- **lazylean** (C++): [corun1024/lazylean](https://github.com/corun1024/lazylean) at `68c66fa` — **lazylean** — a Lean 4 kernel in C++ whose reduction engine is a lazy abstract machine in the style of the Coq kernel's `cClosure`, rather than Lean's substitution-based `whnf`.
+- **nanoda** (Rust): [ammkrn/nanoda_lib](https://github.com/ammkrn/nanoda_lib) at `7aa17cf` — **Nanoda** - An alternative Lean 4 kernel implementation in Rust.
+- **nanobruijn** (Rust): [nomeata/nanobruijn](https://github.com/nomeata/nanobruijn) at `2712fa6` — **Nanobruijn** - An experimental Lean 4 kernel using pure de Bruijn indices.
+- **eink0rn** (Haskell): [Timeroot/eink0rn](https://github.com/Timeroot/eink0rn) at `ca5c1d2` — **eink0rn** — a Lean 4 kernel in Haskell, written clean-room, that normalises the surface language away before checking anything.
+- **official-nightly** (C++): Lean nightly-2026-11-14 — The official Lean 4 kernel checker implementation (nightly release).
+- **pestka-wasm** (Aver): [jasisz/pestka](https://github.com/jasisz/pestka) at `667826b` — **pestka-wasm** is the [Pestka](https://github.com/jasisz/pestka) kernel as WebAssembly.
+- **official** (C++): Lean v4.35.0 — The official Lean 4 kernel checker implementation.
+- **tenet-hs** (Haskell): [keithadler/tenet-hs](https://github.com/keithadler/tenet-hs) at `cbe7855` — [**tenet-hs**](https://github.com/keithadler/tenet-hs) is an independent implementation of the Lean 4 kernel in Haskell, written from the type theory and the reference kernel's behavior rather than translated from it.
+- **tenet-jvm** (Java): [keithadler/tenet-jvm](https://github.com/keithadler/tenet-jvm) at `030f734` — [**tenet-jvm**](https://github.com/keithadler/tenet-jvm) is an independent implementation of the Lean 4 kernel in Java, written from the type theory and the reference kernel's behavior rather than translated from it.
+- **official-paranoid** (C++, added for lean-bench): Lean v4.35.0 — The official Lean 4 kernel checker built with a hardened allocator (`leanchecker-paranoid`, shipped with Lean v4.35.0).
+- **tenet** (C#): [keithadler/tenet](https://github.com/keithadler/tenet) at `5046488` — [**Tenet**](https://github.com/keithadler/tenet) is an independent implementation of the Lean 4 kernel in C# on .NET, written from the type theory and the reference kernel's behavior rather than translated from it.
+- **ind-models** (Lean): [nomeata/lean-inductive-models](https://github.com/nomeata/lean-inductive-models) at `86caadd` — [**lean-inductive-models**](https://github.com/nomeata/lean-inductive-models) is a Lean 4 NDJSON-to-NDJSON filter and standalone model checker.
+- **metalean-fast** (Lean): [intgrah/metalean](https://github.com/intgrah/metalean) at `cc8ccb6` — Verified typechecker with some effort made to make performance viable.
+- **mathgraph** (Rust): [metalogiclabs/mathgraph-lean-kernel](https://github.com/metalogiclabs/mathgraph-lean-kernel) at `bc704ee` — MathGraph's Lean checker is a testbed for verifier-preserving checker development.
+- **sokonanoda** (Rust): [intgrah/sokonanoda](https://github.com/intgrah/sokonanoda) at `9a021b6` — sokonanoda: conversion checking uses closures.
+- **kefir** (Rust): [dmitrykorolev/kefir](https://github.com/dmitrykorolev/kefir) at `6544873` — **K**ernel **E**nforcing **F**ormal **I**nference **R**ules — an independent external proof checker for Lean 4, in Rust, built for low peak memory.
+- **kefir-wasm** (Rust): [dmitrykorolev/kefir](https://github.com/dmitrykorolev/kefir) at `6544873` — **kefir-wasm** is the [kefir](https://github.com/dmitrykorolev/kefir) checker built for `wasm32-wasip1` from the same Rust source and commit as the `kefir` entry, and run under Node's WASI on V8.
+- **lean4lean** (Lean): [digama0/lean4lean](https://github.com/digama0/lean4lean) at `932afa1` — [**Lean4Lean**](https://github.com/digama0/lean4lean/) is an implementation of the Lean 4 kernel written in (mostly) pure Lean 4.
+- **nanoclo** (Rust): [sgraf812/nanoclo](https://github.com/sgraf812/nanoclo) at `b8cefd0` — **nanoclo** — a Lean 4 kernel based on *delayed substitutions*.
+- **con-ron** (Rust): [leanprover/con-ron](https://github.com/leanprover/con-ron) at `88739d4` — [**con-ron**](https://github.com/leanprover/con-ron) is [con-leche](https://github.com/leanprover/con-leche) ported to Rust: the same checking algorithm, but with its own term representation — expressions are hash-consed into per-constructor arrays and named by 32-bit handles, with a persistent…
+- **con-ron-stream** (Rust): [liaoliaojun/con-ron](https://github.com/liaoliaojun/con-ron) at `92e8450` — [con-ron-stream](https://github.com/liaoliaojun/con-ron/tree/feat/con-ron-stream) is an experimental disk-backed driver for con-ron.
+- **con-agua** (x86 assembly): [leanprover/con-agua](https://github.com/leanprover/con-agua) at `104d9cb` — [**con-agua**](https://github.com/leanprover/con-agua) is [con-leche](https://github.com/leanprover/con-leche) reimplemented at the level of x86-64 assembly: a close clone of [con-ron](https://github.com/leanprover/con-ron)'s checker, written in a small first-order language, compiled by a verified…
+- **con-leche** (Lean): [leanprover/con-leche](https://github.com/leanprover/con-leche) at `ac26ce1` — [**con-leche**](https://github.com/leanprover/con-leche) is an external Lean checker with a consistency proof: if it accepts a set of declarations, then they have a model in set theory (ZFC with enough inaccessibles) — one set per constant under which every constant is a member of its type — and in…
+- **kiota** (Rust): [sankalpsthakur/kiota](https://github.com/sankalpsthakur/kiota) at `f7c0960` — **kiota** — a from-scratch Lean 4 kernel in Rust that re-derives K-likeness and ι instead of trusting those export fields.
+- **nanoclo-fortran** (Fortran): [kim-em/nanoclo-fortran](https://github.com/kim-em/nanoclo-fortran) at `b3a13ef` — Fortran 2018 translation of nanoclo's delayed-substitution Lean 4 kernel.
+- **lake-check** (C++, added for lean-bench): Lean v4.35.0 — `lake check --from-export` (Lean v4.35.0): the official kernel in a bubblewrap sandbox, plus a check that only the three standard axioms are used.
+- **oxilean** (Rust, added for lean-bench): [cool-japan/oxilean](https://github.com/cool-japan/oxilean) 0.1.6 — OxiLean's `oxilean-verify` (https://github.com/cool-japan/oxilean), an independent Lean 4 proof checker in Rust, built from crates.io.
+- **lake-check-paranoid** (C++, added for lean-bench): Lean v4.35.0 — `lake check --from-export --paranoid` (Lean v4.35.0): the official kernel, its hardened build, and the lean4lean, nanoda, con-leche and con-ron bundled with Lean, all of which must accept.
+- **logos-kernel** (Rust): [Brahmastra-Labs/logicaffeine](https://github.com/Brahmastra-Labs/logicaffeine) at `1e6ad5b` — **logos-kernel** — the kernel core of [LOGOS](https://logicaffeine.com), a Lean 4 checker in Rust.
+- **vow-lean-kernel** (Vow): [pmatos/vow-lean-kernel](https://github.com/pmatos/vow-lean-kernel) at `da68038` — A Lean 4 kernel (proof checker) written in [**Vow**](https://github.com/vow-lang/vow), a young systems language.
+- **canonical-min** (Lean): [FrederickPu/Canonical-min](https://github.com/FrederickPu/Canonical-min) at `0acb45d` — Canonical-min is a minimal inhabitation solver and type checker for dependent type theory.
+- **evmlean** (Solidity): [FawadHa1der/evm_proof_checker](https://github.com/FawadHa1der/evm_proof_checker) at `7157f68` — A Lean 4 kernel implemented in Solidity and executed on the Ethereum Virtual Machine.
+- **lean4cobol** (COBOL): [kim-em/lean4cobol](https://github.com/kim-em/lean4cobol.git) at `d2e7b79` — A GnuCOBOL 3.2 port of lean4lean's executable kernel.
+- **metalean-slow** (Lean): [intgrah/metalean](https://github.com/intgrah/metalean) at `cc8ccb6` — Verified typechecker designed for algorithmic simplicity over speed.
+- **mini** (Lean): [nomeata/lean-mini-kernel](https://github.com/nomeata/lean-mini-kernel) at `3a88e8c` — A small, naive and incomplete implementation of a Lean kernel from scratch.
+- **overfull** (TeX): [kim-em/overfull](https://github.com/kim-em/overfull) at `b275736` — A Lean kernel checker in plain TeX.
+
+### The arena's own numbers on Mathlib
+
+For context, the whole of Mathlib (Lean v4.36.0, a 5.9 GB export) as measured by the arena's CI
+on 2026-12-06 07:51:16 UTC (arena commit `992179410db7959a6fa98dc5eb4c3a9af21a8184`, from
+[`results.json`](https://arena.lean-lang.org/results.json); a copy of these results is in
+[`results/arena-mathlib-2026-12-06.json`](results/arena-mathlib-2026-12-06.json)). The arena runs
+on other machines, with a timeout of 4120 s for this test, so its times are not comparable with
+the tables above:
+
+| Checker | Status | Wall (s) | CPU (s) | Instructions (G) | Peak RSS (MiB) | Run on |
+|---|---|--:|--:|--:|--:|---|
+| gruszka | accepted | 24.9 | 87.8 | 476 | 1916 | 2026-12-03 |
+| nano-lean | accepted | 33.6 | 110 | 375 | 5147 | 2026-12-06 |
+| sokonanoda | accepted | 46.3 | 155 | 527 | 5071 | 2026-11-22 |
+| rpylean | accepted | 62.3 | 281 | 538 | 4182 | 2026-12-02 |
+| mathgraph | accepted | 76.6 | 146 | 524 | 4753 | 2026-11-26 |
+| con-ron-stream | accepted | 108 | 368 | 3490 | 3585 | 2026-11-26 |
+| alien | accepted | 119 | 117 | 340 | 10953 | 2026-12-06 |
+| pestka | accepted | 139 | 476 | 1494 | 3576 | 2026-12-03 |
+| con-ron | accepted | 172 | 448 | 3440 | 4197 | 2026-11-30 |
+| con-leche | accepted | 187 | 735 | 6096 | 4992 | 2026-11-30 |
+| nanoclo | accepted | 200 | 658 | 3011 | 7581 | 2026-11-22 |
+| kefir | accepted | 255 | 255 | 1801 | 2511 | 2026-11-28 |
+| con-agua | accepted | 276 | 931 | 3928 | 11575 | 2026-11-30 |
+| eink0rn | accepted | 289 | 1708 | 10611 | 13759 | 2026-11-22 |
+| kefir-wasm | accepted | 294 | 295 | 2405 | 2753 | 2026-11-28 |
+| nanobruijn | accepted | 312 | 973 | 4705 | 7013 | 2026-11-22 |
+| nanoda | accepted | 355 | 1202 | 5773 | 6077 | 2026-11-30 |
+| tenet | accepted | 541 | 2677 | 17052 | 11722 | 2026-11-22 |
+| pestka-wasm | accepted | 716 | 1213 | 6884 | 10035 | 2026-12-03 |
+| tenet-jvm | accepted | 1221 | 1362 | 7566 | 12433 | 2026-11-24 |
+| ind-models | accepted | 1302 | 1302 | 12942 | 6155 | 2026-11-22 |
+| official-nightly | accepted | 1892 | 1891 | 9815 | 10146 | 2026-11-22 |
+| lean4lean | accepted | 1938 | 1937 | 14543 | 10141 | 2026-11-22 |
+| official | accepted | 2234 | 2234 | 12095 | 10142 | 2026-11-22 |
+| tenet-hs | accepted | 2497 | 2503 | 19273 | 11765 | 2026-11-22 |
+| kiota | accepted | 2961 | 2960 | 13246 | 6425 | 2026-11-26 |
+| canonical-min | rejected | 151 | 150 | 2094 | 12526 | 2026-11-22 |
+| evmlean | declined | – | – | – | – | 2026-11-22 |
+| lazylean | timeout | 3600 | – | – | – | 2026-11-22 |
+| lean4cobol | declined | – | – | – | – | 2026-11-22 |
+| logos-kernel | declined | 13.4 | 12.9 | 19.5 | 4939 | 2026-11-22 |
+| metalean-fast | rejected | 198 | 601 | 4493 | 3837 | 2026-11-22 |
+| metalean-slow | declined | 90.3 | 89.5 | 1421 | 2271 | 2026-11-22 |
+| mini | declined | – | – | – | – | 2026-11-22 |
+| nanoclo-fortran | error | 377 | 1152 | 3978 | 14951 | 2026-11-22 |
+| overfull | timeout | 30.0 | – | – | – | 2026-11-22 |
+| vow-lean-kernel | timeout | 30.0 | – | – | – | 2026-11-22 |
+
+### Reproducing
+
+From the root of this repository, with [Nix](https://nixos.org) for the arena's development
+shell (`elan`, Rust, GHC, .NET, a JDK, Node, TeX, …):
+
+```sh
+cargo build --release --manifest-path runner/Cargo.toml
+LB=$PWD/runner/target/release/lean-bench
+$LB setup --toolchain v4.35.0 --filter mathlib/            # Mathlib, for the Mathlib programs
+$LB kernels export --toolchain v4.35.0 --out-dir exports   # writes exports/*.ndjson and exports/exports.json
+git clone https://github.com/leanprover/lean-kernel-arena arena && cd arena
+git checkout 992179410db7959a6fa98dc5eb4c3a9af21a8184 && cp ../kernels/checkers/*.yaml checkers/
+nix develop -c ./lka.py build-checker                      # all checkers (or one name or glob)
+# a first official run gives the timeouts of the tests
+$LB --suite .. kernels arena-tests --exports ../exports --arena . --min-timeout 3600
+nix develop -c ./lka.py build-test 'lean-bench/*'
+nix develop -c ./lka.py run --checker official --test 'lean-bench/*'
+$LB --suite .. kernels arena-tests --exports ../exports --arena . --official-results _results
+nix develop -c ./lka.py build-test 'lean-bench/*'
+nix develop -c ./lka.py run --checker <checker> --test 'lean-bench/*'   # for each checker
+$LB kernels collect --arena . --exports ../exports/exports.json --machine-id M1 --out kernels-M1.json
+$LB kernels merge --out kernels.json kernels-M*.json       # results of several machines
+```
+
+The tables of this section are generated from the committed results, so they can be
+regenerated, and a new result file shown the same way:
+
+```sh
+$LB kernels table results/kernels-2026-12-07.json --arena-results results/arena-mathlib-2026-12-06.json \
+  --template kernels/README.template.md --readme README.md
+$LB kernels table results/kernels-lts-2026-12-07.json --reference-machine M4 \
+  --template kernels/README-lts.template.md --readme README.md --marker kernels-lts
+```
+
+The raw results, with every run's status, exit code, wall and CPU time, instructions, peak RSS
+and, when it did not accept, the end of the checker's output, are in
+[`results/kernels-2026-12-07.json`](results/kernels-2026-12-07.json).
+<!-- kernels:end -->
+
 ## License
 
 Apache License 2.0 ([LICENSE](LICENSE)). The programs include files from the Lean 4 repository

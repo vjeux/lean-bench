@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `mathlib/typeclass-grh` at f699a23,
+  mathlib/bench/grh/StickelbergerInteger.lean (elaboration): type class resolution, most of it on instance problems stuck on metavariables that elaboration postpones and retries.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 7 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 67310 declarations, 492565068 bytes, SHA-256 `344268eb0ab6964a5f700a5a5a1784a4da18a4b301e45bb6353a9e075a0a1e8a`.
+file: tests/lean-bench/mathlib-typeclass-grh.ndjson
+outcome: accept
+timeout: 600

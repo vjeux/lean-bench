@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `core/wf-recursion` at f699a23,
+  core/WfRecursion.lean (elaboration): well-founded recursion: termination proofs, mutual and nested recursion, equation lemmas, fun_induction.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 3253 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 8636 declarations, 55899276 bytes, SHA-256 `78642ee3d0f8d24bb8055eee13ad3e31f85ff22a276752f35f45982022f5d56c`.
+file: tests/lean-bench/core-wf-recursion.ndjson
+outcome: accept
+timeout: 102

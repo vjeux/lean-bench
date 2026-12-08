@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `mathlib/startup` at f699a23,
+  mathlib/bench/MathlibStartup.lean (build): import Mathlib, then the first use of common tactics.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 9 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 13121 declarations, 56552858 bytes, SHA-256 `270f6c58cfe452b4a1801839fd1a44377dd18590e085af819b914a5785c51355`.
+file: tests/lean-bench/mathlib-startup.ndjson
+outcome: accept
+timeout: 73

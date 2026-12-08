@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `core/interpreter` at f699a23,
+  core/Interpreter.lean (runtime): #eval of CPU-heavy pure programs in the IR interpreter.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 206 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 1828 declarations, 5561679 bytes, SHA-256 `85c871d64dcedd89a0ac8e629673f5cf122531d095b0128ad3ef9740f1e74652`.
+file: tests/lean-bench/core-interpreter.ndjson
+outcome: accept
+timeout: 60

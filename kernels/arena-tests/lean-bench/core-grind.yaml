@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `core/grind` at f699a23,
+  core/Grind.lean (tactics): grind: E-matching and case splits on 400 List lemmas, ring and linear arithmetic solvers.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 387 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 5163 declarations, 26501426 bytes, SHA-256 `cc27af0b9bb592d7397fdf81afabe49273190121b3782e37e2ba60800a29f52f`.
+file: tests/lean-bench/core-grind.ndjson
+outcome: accept
+timeout: 60

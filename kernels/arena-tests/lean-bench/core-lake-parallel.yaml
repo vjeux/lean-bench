@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `core/lake-parallel` at f699a23,
+  core/LakeParallel (build): lake build of a 42-module package with a wide import graph (parallel elaboration).
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 6364 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 12992 declarations, 33021027 bytes, SHA-256 `a3807e46476aa180fed4be288244843d9dbbdd2bacf1bf5174535442cf412812`.
+file: tests/lean-bench/core-lake-parallel.ndjson
+outcome: accept
+timeout: 600

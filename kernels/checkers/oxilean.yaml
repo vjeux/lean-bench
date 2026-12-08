@@ -3,11 +3,12 @@
 # "unsupported" and still exits 0; such a run is recorded as a decline here, since not
 # everything was checked. The larger `corpus` budget is used, without the per-declaration
 # wall-clock deadline (the test's timeout bounds the run).
+# There is no `url` field, since the arena would clone the repository; the build installs
+# the crate.
 version: "0.1.6"
 description: |
   OxiLean's `oxilean-verify` (https://github.com/cool-japan/oxilean), an independent Lean 4
-  proof checker in Rust, built from crates.io (the arena's `url` field is left out, since the
-  arena would clone the repository).
+  proof checker in Rust, built from crates.io.
 language: rust
 build: |
   cargo install oxilean-verify --version 0.1.6 --locked --root "$PWD"

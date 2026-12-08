@@ -1,0 +1,43 @@
+{
+  "suite": "lean-bench",
+  "format": 1,
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "lean_version": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "lean_githash": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+  "exports": [
+    {
+      "program": "lts/arxiv-2609.15081",
+      "file": "lts-arxiv-2609.15081.ndjson",
+      "category": "kernel",
+      "source": "proofs/arxiv-2609.15081.lean of https://github.com/lefttosolve2/open-math-agents (1789ce62), importing statements/arxiv-2609.15081.lean staged as OMAStatements.S_arxiv_2609_15081 in google-deepmind/formal-conjectures 9097e2f9 (Mathlib 0df444a, Lean v4.33.1)",
+      "modules": [
+        "OMAProofs.Arxiv_2609_15081"
+      ],
+      "roots_from": "every constant of the program's modules whose name is not internal",
+      "roots": 7,
+      "internal_not_roots": 582,
+      "examples_named": 0,
+      "bytes": 192029897,
+      "lines": 3579896,
+      "sha256": "56c79efe8fc6c4f9dd1900aae011fc6b607296c0683c7c8629ce2a3747a841d6",
+      "declarations": {
+        "axiom": 3,
+        "def": 7826,
+        "inductive": 744,
+        "opaque": 18,
+        "quot": 4,
+        "thm": 24469
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "lean_version": "4.33.1",
+      "lean_githash": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+      "format_version": "3.1.0",
+      "compile_s": 4.146370114,
+      "export_s": 11.239343244
+    }
+  ]
+}

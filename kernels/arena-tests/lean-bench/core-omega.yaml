@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `core/omega` at f699a23,
+  core/Omega.lean (tactics): omega: Fourier-Motzkin elimination, case splits on truncated subtraction, min/max, div/mod, bv_omega.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 53 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 1647 declarations, 15893572 bytes, SHA-256 `cedd6231a5ef41bbc57b2a6214f661ec153737a5f7d73a2ee883b9c3d8648eee`.
+file: tests/lean-bench/core-omega.ndjson
+outcome: accept
+timeout: 60

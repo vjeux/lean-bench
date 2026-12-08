@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `core/simp` at f699a23,
+  core/Simp.lean (tactics): simp: first-order rewriting of a large term, local hypotheses, AC normalization, simp_all.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 89 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 1819 declarations, 57647538 bytes, SHA-256 `8139f11000affa2183e6f299ca1c2044c864377369abe4a19a9dc08b575544cd`.
+file: tests/lean-bench/core-simp.ndjson
+outcome: accept
+timeout: 60

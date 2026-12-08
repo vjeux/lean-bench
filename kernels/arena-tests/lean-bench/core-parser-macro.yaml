@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `core/parser-macro` at f699a23,
+  core/ParserMacro.lean (elaboration): syntax categories, macro_rules, notations and a large body of text written in them.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 2047 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 2534 declarations, 8116557 bytes, SHA-256 `3273b4b3a8ee059c3f65616f25ac686b255385a418ba50a34f7192e00902d638`.
+file: tests/lean-bench/core-parser-macro.ndjson
+outcome: accept
+timeout: 60

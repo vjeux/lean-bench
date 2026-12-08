@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `mathlib/kernel-grh` at f699a23,
+  mathlib/bench/KernelCheck.lean (kernel): kernel type checking of very large proof terms, re-checked with Kernel.Environment.addDecl.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 4 root constants (the theorems the program re-checks with `#kernel_recheck`) and their
+  dependency closure, 84133 declarations, 787448826 bytes, SHA-256 `d930ec2b27f34efa1f3f2ce653f3ef59caa193a86fa644a872a2c4413b05de13`.
+file: tests/lean-bench/mathlib-kernel-grh.ndjson
+outcome: accept
+timeout: 1069

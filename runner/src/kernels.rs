@@ -842,6 +842,13 @@ pub struct ArenaTestsArgs {
     /// The lean-bench commit the exports were made from, for the test descriptions.
     #[arg(long)]
     pub commit: Option<String>,
+    /// The arena test group (directory under `tests/`) to write.
+    #[arg(long, default_value = "lean-bench")]
+    pub group: String,
+    /// The same timeout, in seconds, for every test (instead of one derived from the official
+    /// checker's results).
+    #[arg(long)]
+    pub timeout: Option<u64>,
 }
 
 /// The fields of an arena result file (`_results/<checker>_<test>.json`) that are used here.
@@ -870,16 +877,15 @@ struct ArenaResult {
     date: Option<String>,
 }
 
-const TEST_GROUP: &str = "lean-bench";
-
-fn arena_results(dir: &Path) -> Result<Vec<ArenaResult>, String> {
+/// The arena result files in `dir` of tests in the test group `group`.
+fn arena_results(dir: &Path, group: &str) -> Result<Vec<ArenaResult>, String> {
     let mut out = vec![];
     let entries = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     for e in entries {
         let p = e.map_err(|e| e.to_string())?.path();
         if p.extension().is_some_and(|x| x == "json") {
             let r: ArenaResult = read_json(&p)?;
-            if r.test.starts_with(&format!("{TEST_GROUP}/")) {
+            if r.test.starts_with(&format!("{group}/")) {
                 out.push(r);
             }
         }
@@ -891,9 +897,10 @@ fn arena_results(dir: &Path) -> Result<Vec<ArenaResult>, String> {
 fn arena_tests(suite: &Path, args: &ArenaTestsArgs) -> Result<(), String> {
     let exports: ExportsFile = read_json(&args.exports.join("exports.json"))?;
     let m = manifest::load(suite)?;
+    let group = &args.group;
     let official: HashMap<String, f64> = match &args.official_results {
         None => HashMap::new(),
-        Some(dir) => arena_results(dir)?
+        Some(dir) => arena_results(dir, group)?
             .into_iter()
             .filter(|r| r.checker == args.official)
             .map(|r| {
@@ -905,20 +912,21 @@ fn arena_tests(suite: &Path, args: &ArenaTestsArgs) -> Result<(), String> {
             })
             .collect::<Result<_, _>>()?,
     };
-    let dir = args.arena.join("tests").join(TEST_GROUP);
+    let dir = args.arena.join("tests").join(group);
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     for e in &exports.exports {
         let st = stem(&e.program);
-        let test = format!("{TEST_GROUP}/{st}");
-        let timeout = match official.get(&test) {
-            Some(w) => {
+        let test = format!("{group}/{st}");
+        let timeout = match (args.timeout, official.get(&test)) {
+            (Some(t), _) => t,
+            (None, Some(w)) => {
                 let t = (w * args.factor).min((w * args.large_factor).max(args.large_floor));
                 (t.ceil() as u64).max(args.min_timeout)
             }
-            None if args.official_results.is_some() => {
+            (None, None) if args.official_results.is_some() => {
                 return Err(format!("no result of {} on {test}", args.official))
             }
-            None => args.min_timeout,
+            (None, None) => args.min_timeout,
         };
         let src = args.exports.join(&e.file);
         let dst = dir.join(&e.file);
@@ -928,17 +936,28 @@ fn arena_tests(suite: &Path, args: &ArenaTestsArgs) -> Result<(), String> {
                 std::fs::copy(&src, &dst).map_err(|err| format!("copy {} -> {}: {err}", src.display(), dst.display()))?;
             }
         }
-        let b = m.bench.iter().find(|b| b.name == e.program);
-        let what = b.map(|b| format!("{} ({}): {}", b.path, b.category, b.description)).unwrap_or_default();
         let decls: u64 = e.declarations.values().sum();
-        let at = args.commit.as_deref().map(|c| format!(" at {c}")).unwrap_or_default();
+        let (what, how) = match (&e.source, m.bench.iter().find(|b| b.name == e.program)) {
+            (Some(src), _) => (
+                format!("The program `{}`: {src}.", e.program),
+                format!("Exported with `lean-bench kernels export-module --toolchain {}`", exports.toolchain),
+            ),
+            (None, Some(b)) => {
+                let at = args.commit.as_deref().map(|c| format!(" at {c}")).unwrap_or_default();
+                (
+                    format!(
+                        "The [lean-bench](https://github.com/vjeux/lean-bench) program `{}`{at},\n  {} ({}): {}.",
+                        e.program, b.path, b.category, b.description
+                    ),
+                    format!("Exported with `lean-bench kernels export --toolchain {}`", exports.toolchain),
+                )
+            }
+            (None, None) => return Err(format!("{} is neither a program of the suite nor has a source", e.program)),
+        };
         let yaml = format!(
-            "description: |\n  The [lean-bench](https://github.com/vjeux/lean-bench) program `{prog}`{at},\n  {what}.\n\n  \
-             Exported with `lean-bench kernels export --toolchain {tc}` (Lean {ver}, leanexport\n  format {fmt}): \
+            "description: |\n  {what}\n\n  {how} (Lean {ver}, export\n  format {fmt}): \
              {roots} root constants ({roots_from}) and their\n  dependency closure, {decls} declarations, {bytes} bytes, \
-             SHA-256 `{sha}`.\nfile: tests/{TEST_GROUP}/{file}\noutcome: accept\ntimeout: {timeout}\n",
-            prog = e.program,
-            tc = exports.toolchain,
+             SHA-256 `{sha}`.\nfile: tests/{group}/{file}\noutcome: accept\ntimeout: {timeout}\n",
             ver = e.lean_version,
             fmt = e.format_version,
             roots = e.roots,
@@ -972,6 +991,9 @@ pub struct CollectArgs {
     /// Checkers to leave out (results of trial runs).
     #[arg(long)]
     pub exclude_checker: Vec<String>,
+    /// The arena test group the results are of.
+    #[arg(long, default_value = "lean-bench")]
+    pub group: String,
     #[arg(long)]
     pub out: PathBuf,
 }
@@ -1049,10 +1071,52 @@ fn yaml_str(v: &serde_yaml::Value, k: &str) -> Option<String> {
     }
 }
 
-/// The first sentence-ish line of a checker's Markdown description.
+/// The first sentence of the first paragraph of a checker's Markdown description.
 fn first_line(desc: &str) -> String {
-    let line = desc.lines().map(str::trim).find(|l| !l.is_empty()).unwrap_or("");
-    line.chars().take(300).collect()
+    let para: Vec<&str> = desc
+        .lines()
+        .map(str::trim)
+        .skip_while(|l| l.is_empty())
+        .take_while(|l| !l.is_empty())
+        .collect();
+    let para = para.join(" ");
+    let end = para
+        .match_indices(". ")
+        .map(|(i, _)| i + 1)
+        .find(|&i| i >= 20)
+        .unwrap_or(para.len());
+    let s = &para[..end];
+    if s.chars().count() <= 300 {
+        return s.to_string();
+    }
+    // Too long: cut at a word boundary.
+    let cut: String = s.chars().take(300).collect();
+    let cut = cut.rsplit_once(' ').map(|(a, _)| a).unwrap_or(&cut);
+    format!("{}…", cut.trim_end_matches([',', ';', ':']))
+}
+
+/// How the arena's language identifiers are written in prose.
+fn lang_name(id: &str) -> String {
+    match id {
+        "rust" => "Rust",
+        "cpp" => "C++",
+        "csharp" => "C#",
+        "common-lisp" => "Common Lisp",
+        "python" => "RPython",
+        "lean" => "Lean",
+        "haskell" => "Haskell",
+        "java" => "Java",
+        "fortran" => "Fortran",
+        "cobol" => "COBOL",
+        "x86" => "x86 assembly",
+        "solidity" => "Solidity",
+        "tex" => "TeX",
+        "aver" => "Aver",
+        "vow" => "Vow",
+        "ocaml" => "OCaml",
+        other => other,
+    }
+    .to_string()
 }
 
 fn checker_info(arena: &Path, name: &str) -> Result<CheckerInfo, String> {
@@ -1107,17 +1171,20 @@ fn collect(args: &CollectArgs) -> Result<(), String> {
     let by_file: HashMap<String, String> = exports.exports.iter().map(|e| (stem(&e.program), e.program.clone())).collect();
     let mut results = vec![];
     let mut names = BTreeSet::new();
-    for r in arena_results(&args.arena.join("_results"))? {
+    let arena_dir = args.arena.canonicalize().map_err(|e| format!("{}: {e}", args.arena.display()))?.display().to_string();
+    let group = &args.group;
+    for r in arena_results(&args.arena.join("_results"), group)? {
         if args.exclude_checker.contains(&r.checker) {
             continue;
         }
-        let st = r.test.trim_start_matches(&format!("{TEST_GROUP}/")).to_string();
+        let st = r.test.trim_start_matches(&format!("{group}/")).to_string();
         let program = by_file.get(&st).cloned().ok_or_else(|| format!("{}: not one of the exports", r.test))?;
         names.insert(r.checker.clone());
         let message = if r.status == "accepted" {
             None
         } else {
-            Some(tail_text(r.stdout.as_deref().unwrap_or(""), r.stderr.as_deref().unwrap_or("")))
+            // Paths into the local arena checkout say nothing about the run.
+            Some(tail_text(r.stdout.as_deref().unwrap_or(""), r.stderr.as_deref().unwrap_or("")).replace(&arena_dir, "<arena>"))
         };
         results.push(KernelResult {
             checker: r.checker,
@@ -1135,7 +1202,7 @@ fn collect(args: &CollectArgs) -> Result<(), String> {
         });
     }
     if results.is_empty() {
-        return Err(format!("no results on {TEST_GROUP}/ tests in {}", args.arena.join("_results").display()));
+        return Err(format!("no results on {group}/ tests in {}", args.arena.join("_results").display()));
     }
     let checkers = names.iter().map(|n| checker_info(&args.arena, n)).collect::<Result<Vec<_>, _>>()?;
     let commit = Command::new("git")
@@ -1233,6 +1300,25 @@ pub struct TableArgs {
     /// Mathlib numbers.
     #[arg(long)]
     pub arena_results: Option<PathBuf>,
+    /// Compare every result with the official checker on this machine instead of the one on
+    /// the machine the result is from (when the official checker ran on one machine only).
+    #[arg(long)]
+    pub reference_machine: Option<String>,
+    /// Substitute the tables into this template (`{{summary}}`, `{{instructions}}`, `{{wall}}`,
+    /// `{{exports}}`, `{{machines}}`, `{{failures}}`, `{{checkers}}`, `{{arena-mathlib}}`,
+    /// `{{arena-date}}`, `{{arena-commit}}`) instead of printing them one after the other.
+    #[arg(long)]
+    pub template: Option<PathBuf>,
+    /// Write the result between `<!-- <marker>:begin -->` and `<!-- <marker>:end -->` in this
+    /// file (the README) instead of printing it.
+    #[arg(long)]
+    pub readme: Option<PathBuf>,
+    #[arg(long, default_value = "kernels")]
+    pub marker: String,
+    /// Also write the arena's metadata and its results on `mathlib` (without the checkers'
+    /// output) from `--arena-results` to this file.
+    #[arg(long)]
+    pub arena_subset_out: Option<PathBuf>,
 }
 
 fn fmt_ratio(x: f64) -> String {
@@ -1297,6 +1383,8 @@ fn table(args: &TableArgs) -> Result<(), String> {
         }
         official.insert((r.machine.clone(), r.program.clone()), r);
     }
+    // The machine whose official run is the reference for a result on `m`.
+    let refm = |m: &str| args.reference_machine.clone().unwrap_or_else(|| m.to_string());
     let get = |c: &str, p: &str| f.results.iter().find(|r| r.checker == c && r.program == p);
     struct Row {
         name: String,
@@ -1308,22 +1396,26 @@ fn table(args: &TableArgs) -> Result<(), String> {
         instr: u64,
         wall: f64,
         rss: f64,
+        cpu: f64,
         all_accepted: bool,
     }
     let mut rows = vec![];
     for c in &f.checkers {
         let rs: Vec<&KernelResult> = programs.iter().filter_map(|p| get(&c.name, p)).collect();
-        let machines: BTreeSet<&str> = rs.iter().map(|r| r.machine.as_str()).collect();
+        // The machines the checker ran on (the reference ran on every machine).
+        let machines: BTreeSet<&str> =
+            f.results.iter().filter(|r| r.checker == c.name).map(|r| r.machine.as_str()).collect();
         let (mut ri, mut rw) = (vec![], vec![]);
         let mut others = BTreeMap::new();
-        let (mut instr, mut wall, mut rss, mut accepted) = (0u64, 0.0, 0.0f64, 0);
+        let (mut instr, mut wall, mut rss, mut accepted, mut cpu) = (0u64, 0.0, 0.0f64, 0, 0.0);
         for r in &rs {
             if r.status == "accepted" {
                 accepted += 1;
                 instr += r.instructions;
                 wall += r.wall_s;
+                cpu += r.cpu_s;
                 rss = rss.max(r.max_rss_mib);
-                if let Some(o) = official.get(&(r.machine.clone(), r.program.clone())) {
+                if let Some(o) = official.get(&(refm(&r.machine), r.program.clone())) {
                     if r.instructions > 0 && o.instructions > 0 {
                         ri.push(r.instructions as f64 / o.instructions as f64);
                     }
@@ -1343,6 +1435,7 @@ fn table(args: &TableArgs) -> Result<(), String> {
             instr,
             wall,
             rss,
+            cpu,
             all_accepted: accepted == programs.len(),
         });
     }
@@ -1354,45 +1447,78 @@ fn table(args: &TableArgs) -> Result<(), String> {
     });
     let lang = |n: &str| f.checkers.iter().find(|c| c.name == n).map(|c| c.language.clone()).unwrap_or_default();
     let threads = |n: &str| f.checkers.iter().find(|c| c.name == n).map(|c| c.threads).unwrap_or(1);
-    println!("| Checker | Language | Threads | Machine | Accepted | Not accepted | Instructions ÷ official (geo. mean) | Wall ÷ official (geo. mean) | Instructions (G, accepted) | Wall (s, accepted) | Peak RSS (MiB) |");
-    println!("|---|---|--:|---|--:|---|--:|--:|--:|--:|--:|");
+    // Every table goes into a named section, printed in order or substituted into a template.
+    let mut sections: Vec<(&'static str, String)> = vec![];
+    let mut s = String::new();
+    macro_rules! out {
+        ($($arg:tt)*) => {{
+            s.push_str(&format!($($arg)*));
+            s.push('\n');
+        }};
+    }
+    // The machines.
+    out!("| Machine | CPU | Cores | Memory (GiB) | OS | Linux | Checkers run there |");
+    out!("|---|---|--:|--:|---|---|---|");
+    for m in &f.machines {
+        let id = m.id.clone().unwrap_or_default();
+        let mut on: Vec<&str> = f
+            .checkers
+            .iter()
+            .filter(|c| c.name != args.official && f.results.iter().any(|r| r.checker == c.name && r.machine == id))
+            .map(|c| c.name.as_str())
+            .collect();
+        on.sort();
+        out!(
+            "| {id} | {} | {} | {} | {} | {} | {} (and {}) |",
+            m.cpu,
+            m.logical_cpus,
+            m.memory_gib,
+            m.os,
+            m.kernel,
+            on.join(", "),
+            args.official
+        );
+    }
+    sections.push(("machines", std::mem::take(&mut s)));
+    out!("| Checker | Language | Threads declared | CPU ÷ wall | Machine | Accepted | Not accepted | Instructions ÷ official (geo. mean) | Wall ÷ official (geo. mean) | Instructions (G, accepted) | Wall (s, accepted) | Peak RSS (MiB) |");
+    out!("|---|---|--:|--:|---|--:|---|--:|--:|--:|--:|--:|");
     for r in &rows {
         let others: Vec<String> = r.others.iter().map(|(k, v)| format!("{v} {k}")).collect();
-        println!(
-            "| {} | {} | {} | {} | {}/{} | {} | {} | {} | {} | {} | {:.0} |",
+        let none = r.accepted == 0;
+        out!(
+            "| {} | {} | {} | {} | {} | {}/{} | {} | {} | {} | {} | {} | {} |",
             r.name,
-            lang(&r.name),
+            lang_name(&lang(&r.name)),
             threads(&r.name),
+            if none || r.wall <= 0.0 { "–".into() } else { format!("{:.1}", r.cpu / r.wall) },
             r.machine,
             r.accepted,
             programs.len(),
             others.join(", "),
             r.gm_instr.map(fmt_ratio).unwrap_or_else(|| "–".into()),
             r.gm_wall.map(fmt_ratio).unwrap_or_else(|| "–".into()),
-            fmt_ginstr(r.instr),
-            fmt_secs(r.wall),
-            r.rss
+            if none { "–".into() } else { fmt_ginstr(r.instr) },
+            if none { "–".into() } else { fmt_secs(r.wall) },
+            if none { "–".into() } else { format!("{:.0}", r.rss) }
         );
     }
-    println!();
+    sections.push(("summary", std::mem::take(&mut s)));
     // Checkers × programs.
-    for (title, metric) in [("instructions", 0), ("wall time", 1)] {
-        println!("{} relative to the official checker on the same machine (✗ rejected, – declined, ⌛ timeout, 💥 error):", title);
-        println!();
+    for (name, metric) in [("instructions", 0), ("wall", 1)] {
         let mut head = String::from("| Checker |");
         let mut sep = String::from("|---|");
         for p in &programs {
             head.push_str(&format!(" {} |", short(p)));
             sep.push_str("--:|");
         }
-        println!("{head}");
-        println!("{sep}");
+        out!("{head}");
+        out!("{sep}");
         for row in &rows {
             let mut line = format!("| {} |", row.name);
             for p in &programs {
                 let cell = match get(&row.name, p) {
                     None => "".to_string(),
-                    Some(r) if r.status == "accepted" => match official.get(&(r.machine.clone(), p.clone())) {
+                    Some(r) if r.status == "accepted" => match official.get(&(refm(&r.machine), p.clone())) {
                         Some(o) if metric == 0 && o.instructions > 0 && r.instructions > 0 => {
                             fmt_ratio(r.instructions as f64 / o.instructions as f64)
                         }
@@ -1403,48 +1529,92 @@ fn table(args: &TableArgs) -> Result<(), String> {
                 };
                 line.push_str(&format!(" {cell} |"));
             }
-            println!("{line}");
+            out!("{line}");
         }
-        println!();
+        sections.push((name, std::mem::take(&mut s)));
     }
     // The reference itself, per machine.
-    println!("The official checker (absolute):");
-    println!();
     let mut machines: Vec<String> = f.machines.iter().filter_map(|m| m.id.clone()).collect();
     machines.sort();
-    let mut head = String::from("| Program | Declarations | Export (MB) | Instructions (G) |");
-    let mut sep = String::from("|---|--:|--:|--:|");
+    let mut head = String::from("| Program | Roots | Declarations | Export (MB) | SHA-256 | Official instructions (G) |");
+    let mut sep = String::from("|---|--:|--:|--:|---|--:|");
     for m in &machines {
-        head.push_str(&format!(" Wall {m} (s) |"));
+        head.push_str(&format!(" Official wall {m} (s) |"));
         sep.push_str("--:|");
     }
-    println!("{head}");
-    println!("{sep}");
+    out!("{head}");
+    out!("{sep}");
+    let (mut tot_decls, mut tot_bytes) = (0u64, 0u64);
+    let mut tot_instr: BTreeMap<String, u64> = BTreeMap::new();
+    let mut tot_wall: BTreeMap<String, f64> = BTreeMap::new();
     for e in &f.exports.exports {
         let decls: u64 = e.declarations.values().sum();
+        tot_decls += decls;
+        tot_bytes += e.bytes;
         let instr: Vec<u64> = machines.iter().filter_map(|m| official.get(&(m.clone(), e.program.clone())).map(|r| r.instructions)).collect();
         let mut line = format!(
-            "| {} | {} | {:.1} | {} |",
+            "| {} | {} | {} | {:.1} | `{}…` | {} |",
             e.program,
+            e.roots,
             decls,
             e.bytes as f64 / 1e6,
+            &e.sha256[..12],
             instr.first().map(|i| fmt_ginstr(*i)).unwrap_or_default()
         );
         for m in &machines {
-            line.push_str(&format!(
-                " {} |",
-                official.get(&(m.clone(), e.program.clone())).map(|r| fmt_secs(r.wall_s)).unwrap_or_default()
-            ));
+            if let Some(r) = official.get(&(m.clone(), e.program.clone())) {
+                *tot_instr.entry(m.clone()).or_insert(0) += r.instructions;
+                *tot_wall.entry(m.clone()).or_insert(0.0) += r.wall_s;
+                line.push_str(&format!(" {} |", fmt_secs(r.wall_s)));
+            } else {
+                line.push_str(" |");
+            }
         }
-        println!("{line}");
+        out!("{line}");
     }
-    println!();
+    let mut line = format!(
+        "| **total** | | **{tot_decls}** | **{:.0}** | | **{}** |",
+        tot_bytes as f64 / 1e6,
+        machines.first().and_then(|m| tot_instr.get(m)).map(|i| fmt_ginstr(*i)).unwrap_or_default()
+    );
+    for m in &machines {
+        line.push_str(&format!(" **{}** |", tot_wall.get(m).map(|w| fmt_secs(*w)).unwrap_or_default()));
+    }
+    out!("{line}");
+    sections.push(("exports", std::mem::take(&mut s)));
     if let Some(p) = &args.arena_results {
         let v: serde_json::Value = read_json(p)?;
-        println!("The arena's own results on `mathlib` ({}):", v["meta"]["timestamp"].as_str().unwrap_or("?"));
-        println!();
-        println!("| Checker | Status | Wall (s) | CPU (s) | Instructions (G) | Peak RSS (MiB) |");
-        println!("|---|---|--:|--:|--:|--:|");
+        sections.push(("arena-date", v["meta"]["timestamp"].as_str().unwrap_or("?").to_string()));
+        sections.push(("arena-commit", v["meta"]["git_revision"].as_str().unwrap_or("?").to_string()));
+        if let Some(out) = &args.arena_subset_out {
+            // The arena's metadata, its checkers' names and versions, and its results on
+            // `mathlib` without the checkers' output.
+            let results: Vec<serde_json::Value> = v["results"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|r| r["test"] == "mathlib")
+                .map(|r| {
+                    let mut r = r.clone();
+                    if let Some(o) = r.as_object_mut() {
+                        o.remove("stdout");
+                        o.remove("stderr");
+                    }
+                    r
+                })
+                .collect();
+            let checkers: Vec<serde_json::Value> = v["checkers"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|c| serde_json::json!({"name": c["name"], "language": c["language"], "version": c["version"], "url": c["url"], "rev": c["rev"]}))
+                .collect();
+            let test = v["tests"].as_array().into_iter().flatten().find(|t| t["name"] == "mathlib").cloned();
+            let subset = serde_json::json!({"meta": v["meta"], "test": test, "checkers": checkers, "results": results});
+            write_json(out, &subset)?;
+        }
+        out!("| Checker | Status | Wall (s) | CPU (s) | Instructions (G) | Peak RSS (MiB) | Run on |");
+        out!("|---|---|--:|--:|--:|--:|---|");
         let mut rs: Vec<&serde_json::Value> =
             v["results"].as_array().into_iter().flatten().filter(|r| r["test"] == "mathlib").collect();
         rs.sort_by(|a, b| {
@@ -1452,17 +1622,111 @@ fn table(args: &TableArgs) -> Result<(), String> {
             w(a).partial_cmp(&w(b)).unwrap()
         });
         for r in rs {
-            println!(
-                "| {} | {} | {} | {} | {} | {:.0} |",
+            // A measurement of 0 means none was made (a declared decline, or a killed run).
+            let num = |k: &str, f: &dyn Fn(f64) -> String| match r[k].as_f64() {
+                Some(x) if x > 0.0 => f(x),
+                _ => "–".to_string(),
+            };
+            out!(
+                "| {} | {} | {} | {} | {} | {} | {} |",
                 r["checker"].as_str().unwrap_or(""),
                 r["status"].as_str().unwrap_or(""),
-                fmt_secs(r["wall_time"].as_f64().unwrap_or(0.0)),
-                fmt_secs(r["cpu_time"].as_f64().unwrap_or(0.0)),
-                fmt_ginstr(r["instructions"].as_f64().unwrap_or(0.0) as u64),
-                r["max_rss"].as_f64().unwrap_or(0.0) / 1024.0 / 1024.0
+                num("wall_time", &|x| fmt_secs(x)),
+                num("cpu_time", &|x| fmt_secs(x)),
+                num("instructions", &|x| fmt_ginstr(x as u64)),
+                num("max_rss", &|x| format!("{:.0}", x / 1024.0 / 1024.0)),
+                r["date"].as_str().unwrap_or("").split(' ').next().unwrap_or("")
             );
         }
-        println!();
+        sections.push(("arena-mathlib", std::mem::take(&mut s)));
+    }
+    // Why the runs that did not end in an acceptance did not.
+    out!("| Checker | Program | Status | Exit | Wall (s) | Output |");
+    out!("|---|---|---|--:|--:|---|");
+    for row in &rows {
+        for p in &programs {
+            if let Some(r) = get(&row.name, p).filter(|r| r.status != "accepted") {
+                let msg = r
+                    .message
+                    .as_deref()
+                    .unwrap_or("")
+                    .lines()
+                    .map(str::trim)
+                    .filter(|l| !l.is_empty())
+                    .collect::<Vec<_>>()
+                    .join(" ⏎ ")
+                    .replace('|', "\\|");
+                // Long output: its beginning and its end (a verdict can be at either).
+                let n = msg.chars().count();
+                let msg: String = if n > 180 {
+                    format!(
+                        "{} … {}",
+                        msg.chars().take(70).collect::<String>(),
+                        msg.chars().skip(n - 100).collect::<String>()
+                    )
+                } else {
+                    msg
+                };
+                out!(
+                    "| {} | {} | {} | {} | {} | {} |",
+                    row.name,
+                    short(p),
+                    r.status,
+                    r.exit_code.map(|c| c.to_string()).unwrap_or_default(),
+                    fmt_secs(r.wall_s),
+                    if msg.is_empty() { String::new() } else { format!("`{}`", msg.replace('`', "'")) }
+                );
+            }
+        }
+    }
+    sections.push(("failures", std::mem::take(&mut s)));
+    // One line per checker.
+    for row in &rows {
+        if let Some(c) = f.checkers.iter().find(|c| c.name == row.name) {
+            let at = match (&c.url, &c.rev) {
+                (Some(u), Some(r)) => format!("[{}]({u}) at `{}`", u.trim_start_matches("https://github.com/").trim_end_matches(".git"), &r[..r.len().min(7)]),
+                (Some(u), None) => format!("[{}]({u}) {}", u.trim_start_matches("https://github.com/").trim_end_matches(".git"), c.version.as_deref().unwrap_or("")),
+                (None, _) => format!("Lean {}", c.version.as_deref().unwrap_or("")),
+            };
+            out!(
+                "- **{}** ({}{}): {} — {}",
+                c.name,
+                lang_name(&c.language),
+                if c.source == "local" { ", added for lean-bench" } else { "" },
+                at,
+                if c.description.ends_with('…') { c.description.clone() } else { c.description.trim_end_matches('.').to_string() + "." }
+            );
+        }
+    }
+    sections.push(("checkers", std::mem::take(&mut s)));
+    let text = match &args.template {
+        None => sections.iter().map(|(n, t)| format!("<!-- {n} -->\n{t}\n")).collect::<String>(),
+        Some(tp) => {
+            let mut t = std::fs::read_to_string(tp).map_err(|e| format!("{}: {e}", tp.display()))?;
+            for (n, body) in &sections {
+                t = t.replace(&format!("{{{{{n}}}}}"), body.trim_end_matches('\n'));
+            }
+            if let Some(i) = t.find("{{") {
+                return Err(format!("{}: no section for {}", tp.display(), &t[i..(i + 40).min(t.len())]));
+            }
+            t
+        }
+    };
+    match &args.readme {
+        None => print!("{text}"),
+        Some(readme) => {
+            // Replace what is between the markers (kept) with the filled template.
+            let (begin, end) = (format!("<!-- {}:begin -->", args.marker), format!("<!-- {}:end -->", args.marker));
+            let old = std::fs::read_to_string(readme).map_err(|e| format!("{}: {e}", readme.display()))?;
+            let new = match (old.find(&begin), old.find(&end)) {
+                (Some(b), Some(e)) if b < e => {
+                    format!("{}{begin}\n{}\n{}", &old[..b], text.trim_end_matches('\n'), &old[e..])
+                }
+                _ => return Err(format!("{}: no {begin} … {end} region", readme.display())),
+            };
+            std::fs::write(readme, new).map_err(|e| format!("{}: {e}", readme.display()))?;
+            eprintln!("lean-bench: updated {}", readme.display());
+        }
     }
     Ok(())
 }

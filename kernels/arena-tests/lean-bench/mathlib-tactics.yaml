@@ -1,0 +1,10 @@
+description: |
+  The [lean-bench](https://github.com/vjeux/lean-bench) program `mathlib/tactics` at f699a23,
+  mathlib/bench/MathlibTactics.lean (tactics): ring, linarith, nlinarith, norm_num, positivity, field_simp, gcongr.
+
+  Exported with `lean-bench kernels export --toolchain leanprover/lean4:v4.35.0` (Lean 4.35.0, export
+  format 3.1.0): 45 root constants (every constant of the program's modules whose name is not internal) and their
+  dependency closure, 13511 declarations, 88916636 bytes, SHA-256 `1ab929bce31485a51f07f0181116de4cf175200ba3928d6263ddcfed4946a8c8`.
+file: tests/lean-bench/mathlib-tactics.ndjson
+outcome: accept
+timeout: 102
