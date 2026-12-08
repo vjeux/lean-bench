@@ -103,7 +103,8 @@ variable {K} [Algebra K Ω] [MulSemiringAction Γ Ω] [IsProGalois Γ K Ω]
 the chosen place above v, followed by the map induced by inclusion. -/
 noncomputable def artinAt (v : FinPlace K) :=
   (QuotientGroup.map _ (_root_.commutator Γ).topologicalClosure
-  (decompGroup ..).subtype (Set.MapsTo.closure (map_derivedSeries_le_derivedSeries _ 1 ⟨·, ·, rfl⟩)
+  (decompGroup ..).subtype (Set.MapsTo.closure
+    (Subgroup.map_derivedSeries_le_derivedSeries _ 1 ⟨·, ·, rfl⟩)
   (by fun_prop))).comp (localArtin Γ (placeOver v) v)
 
 /-- The global Artin map from finite ideles to Γ^ab, chosen so that χ(Art a) = ∑_v χ(Art_v a_v)

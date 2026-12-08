@@ -78,7 +78,8 @@ lemma HasFundDomain.isCovolOneLattice [BorelSpace B] :
   ⟨lintegral_one ▸ (lintegral_congr (h · |>.rec fun a _ ↦ by
     simp; rw [tsum_eq_single ⟨_, a, rfl⟩] <;> simp_all [f.range.vadd_def]; grind)).trans
   ((lintegral_addOrbitMeasure_lintegral
-  (measurable_one.indicator m)).trans (by aesop))⟩ ⟨C, c, (h · |>.rec (by tauto))⟩
+  (measurable_one.indicator m)).trans (by aesop (add simp Set.univ_inter)))⟩
+  ⟨C, c, (h · |>.rec (by tauto))⟩
 
 /-- For totally complex E with chosen embeddings Φ, some measure-preserving ℝ-linear isomorphism
 from Minkowski space to ℂ^{infinite places} sends the mixed embedding of each x in E to

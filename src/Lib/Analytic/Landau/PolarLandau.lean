@@ -109,13 +109,17 @@ lemma IsPolar.landau {r} (h : IsPolar E r) {β : ℝ} (hβ : 0 < β) (hr : ∀ x
   have H ρ u := ((ContinuousWithinAt.tendsto (by fun_prop (disch := aesop))).sub (h ρ
     (hβ.trans u))).congr fun z ↦ (.symm (mul_sub ..) : _ = _ * Ψ z)
   obtain ⟨a, ha⟩ := exists_isLUB (Sᶜ.insert_nonempty β) ⟨2 + β, (by grind [e ⟨·, 0⟩])⟩
-  obtain ⟨A, T⟩ := interior_maximal (fun x ↦ (·.not_ge.imp_symm (ha.1 <| .inr ·))) isOpen_Ioi,
+  obtain ⟨A, T⟩ := interior_maximal (t := Set.Ioi a) (fun x ↦ (·.not_ge.imp_symm (ha.1 <| .inr ·)))
+    isOpen_Ioi,
     ((hasDerivAt_id' a).ofReal_comp.tendsto_nhdsNE one_ne_zero).mono_left (nhdsGT_le_nhdsNE a)
-  obtain ⟨N : Meromorphic Ψ, G⟩ := fun _ ↦ by fun_prop, analyticOnNhd_complexMGF.mono (@A ·.re)
+  obtain ⟨N : Meromorphic Ψ, G⟩ := fun _ ↦ by fun_prop,
+    analyticOnNhd_complexMGF.mono (s := {z : ℂ | z.re ∈ Set.Ioi a}) (@A ·.re)
   have I {ρ} hρ := eventuallyEq_iff_sub.2 <| meromorphicOrderAt_eq_top_iff.1 <| ((
    N.meromorphicOn.fun_sub G.meromorphicOn).meromorphicOrderAt_ne_top_of_isPreconnected (x := ρ)
    (convex_halfSpace_re_gt a).isPreconnected hρ (by grind : a < re ⟨a ⊔ β + 3, 0⟩)).mtr <|
-   meromorphicOrderAt_eq_top_iff.2 (mem_nhdsWithin.2 ⟨_, isOpen_re_gt (2 + β), by clear hr; grind⟩)
+   meromorphicOrderAt_eq_top_iff.2 (mem_nhdsWithin.2 ⟨_, isOpen_re_gt (2 + β), by
+     clear hr; simp only [Set.subset_def, Set.mem_inter_iff, Set.mem_setOf_eq, Set.mem_compl_iff,
+     Set.mem_singleton_iff]; grind⟩)
   obtain rfl | p := (ha.1 (.inl rfl)).eq_or_lt
   simpa using tendsto_nhds_unique ((H ρ hρ).congr' (I hρ).mul_left)
     (tendsto_inf_left (.mul (.sub_const le_rfl ρ) (G _ hρ).continuousAt))

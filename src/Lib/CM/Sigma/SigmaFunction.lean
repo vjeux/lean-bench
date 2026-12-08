@@ -28,7 +28,8 @@ type (nB, χⁿ) have no common zero. -/
 lemma IsAppellHumbert.exists_apply_ne_zero {L : Submodule ℤ V} [IsFullRankLattice L] {B :
   LatticeForm L} {χ : V → ℂ} (hB : IsAppellHumbert B χ)
   [IsPosRiemann B] z : ∀ n > 1, ∃ f ∈ (n • B).thetaSpace (χ ^ n), f z ≠ 0
-  | n + 2, _ => hB.exists_theta_ne_zero.rec fun _ ⟨k@⟨_, _⟩, hs⟩ ↦ not_subset.1 fun h ↦ hs (((
+  | n + 2, _ => hB.exists_theta_ne_zero.rec fun _ ⟨k@⟨_, _⟩, hs⟩ ↦
+    (not_subset (t := {f : V → ℂ | f z = 0})).1 fun h ↦ hs (((
 add_left_surjective z).comp ((MulAction.surjective₀ (by norm_cast : -(n + 1 : ℝ) ≠ 0)).comp
 (add_left_surjective (-z)))).injective_comp_right (eq_zero_of_entire_mul_eq_zero k.1 (by fun_prop)
     (funext fun a ↦ by simpa [thetaShift_apply] using
