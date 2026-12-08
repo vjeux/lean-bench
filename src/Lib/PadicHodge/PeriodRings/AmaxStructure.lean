@@ -295,7 +295,7 @@ lemma exists_reduction_mod_p : ∃ F : _ →+* _,
   F y = 0 := have := by simpa [image_pair] using congr($(map_quotient_self (span {↑p, xi})).map C)
   (@exists_lift _ _ _ _ (by simpa [*] using {}) (algebraMap ..) .X (by aesop)).imp fun F H ↦
     (⟨·, (exists_p_pow_dvd_sub_aeval · 1 |>.rec fun P hP ↦ ⟨by simp_all [dvd_def], fun _ ↦ by
-    obtain ⟨a, b, rfl⟩ := mem_span_pair.1 (by simpa [*, ext_iff, eq_zero_iff_mem,
+    obtain ⟨a, b, rfl⟩ := mem_span_pair.1 (by simpa [*, Polynomial.ext_iff, eq_zero_iff_mem,
       ← mem_map_C_iff, image_pair] using map_dvd F hP)
     simp_all [mul_left_comm, dvd_sub_left, dvd_add]⟩)⟩)
     (by simp [*, aeval_def, eval₂, sum, Polynomial.map])
