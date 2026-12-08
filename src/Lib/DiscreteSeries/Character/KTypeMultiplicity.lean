@@ -48,7 +48,8 @@ lemma Orbital.weyl_character_kTypeChar (hl : l.Injective) (hν : IsKDominant ε 
   (∃ P, ∀ x, ν.kTypeChar (diagTorusK x) = torusEval x P) ∧ ∀ x, torusEval x (l.rootProd Eq) *
   ν.kTypeChar (diagTorusK x) = torusEval x (alternant ε (ν + l.lowerCount Eq)) := by
   let := Classical.decEq ℤˣ; let m τ := {i // ε i = τ}
-  choose q hq using (exists_equiv_fin_lt_iff (n := m ·) hl.injOn.injective)
+  choose q hq using fun τ ↦ exists_equiv_fin_lt_iff (n := m τ) (l := (l ·.1)) fun _ _ h ↦
+    Subtype.ext (hl h)
   let p τ := (q τ).symm.trans Fin.revPerm
   let g τ := ((List.ofFn (ν <| q τ ·.rev)).getD · 0)
   let κ τ k := (g τ (k - 1) - g τ k).toNat; let e τ := g τ 0 - diagramWeight (rankAt m) κ (τ, 0)

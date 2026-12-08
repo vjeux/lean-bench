@@ -66,7 +66,7 @@ lemma frob_iff_eq_frobElem_pow [IsDomain R] : (∀ x, φ (galOfPlaceInt v x) = �
   rcases of_not_dvd R hc.1, chiK_cases P.d p, (hc.1 <| · ▸ by grind [Parameters] : p ≠ 2),
     em (Even n)
   simp [val_lt, (val_injective _).eq_iff, Units.val_inj, (isRoot_cyclotomic_iff.1 (map_cyclotomic _
-    φ ▸ (isPrimitiveRoot_zetaInt.isRoot_cyclotomic one_le).map)).injOn_pow.eq_iff,
+    φ ▸ (isPrimitiveRoot_zetaInt.isRoot_cyclotomic one_le).map (f := φ))).injOn_pow.eq_iff,
     frob_ext hc.1 φ n he, (Subtype.ext (galOfPlace_zeta _) : galOfPlaceInt _ (zetaInt ..) =
     zetaInt .. ^ _), mul_left_eq_self₀, placeClass, mul_pow]
   erw [← sq_eq_zero_iff, map_sqrtNegDInt_sq (.comp ..)]
