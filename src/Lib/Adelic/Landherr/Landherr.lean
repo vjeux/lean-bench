@@ -30,6 +30,7 @@ lemma exists_norm_eq_norm_one_add_mul (σ : Matrix Unit Unit (𝔸 E)) : ∃ a b
   use f (-2⁻¹) (x * e + star e - 1), f 2⁻¹ (x * star e + 1 - e)
   simp [f, update, ← ext_iff, Prod.ext_iff]; grind [star_mul]
 
+open scoped Pointwise in
 /-- Hasse principle for representing 1: over a stably unramified CM field E (`StablyUnram`), if a
 hermitian matrix J over E has an adelic vector z with zᴴJz = 1, it has a vector v over E
 with vᴴJv = 1. -/

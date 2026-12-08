@@ -24,7 +24,8 @@ lemma nonempty_splittingChar {E : Type} [Field E] [CMType E] [StablyUnram E] (hE
   y → ∃ δ : (𝓞 E)ˣ, ∏ w, Φ w (δ : E) = 1 ∧ y * star (δ : E) = δ) : Nonempty (SplittingChar E) := by
   have (x : (𝔸 E)ˣ) v := left_ne_zero_of_mul_eq_one congr($(x.3).1 v)
   let S : (𝔸 E)ˣ →ₜ* Circle := ⟨.mk' (fun x ↦ ⟨∏ w, x.1.1 w / ‖x.1.1 w‖, by simp_all [unitSphere,
-    prod_eq_zero_iff]⟩) (by aesop (add simp mul_div_mul_comm)), by fun_prop (disch := aesop)⟩
+    prod_eq_zero_iff]⟩) (by aesop (add simp mul_div_mul_comm)), by
+    dsimp only [MonoidHom.mk']; fun_prop (disch := aesop)⟩
   obtain ⟨χ, k, H⟩ := exists_monoidHom_extend (C := Circle) (d :=
     Surjective.divisibleBy _ exp_surjective exp_zsmul) ((idelesUnitOff ∅).comap
     (map (.snd ..))).subtype (S.domRestrict _) ((Units.map toAdele.1).coprod
