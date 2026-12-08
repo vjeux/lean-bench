@@ -93,13 +93,16 @@ lemma exists_abs_sub_thetaSum_le (h : 0 < r) (hr :
   have c := by simpa [g, vadd_def, mul_add, *] using Y.imp (sub_mem_sub · X.1) ((Ô K).sub_mem · X.2)
   have J {ρ a} := (hasCompactSupport_adelicTent_mul ρ d a).integrable (ν := volume)
   have H ρ (h : ρ ≤ 1 := by bound) := (summable_of_hasFiniteSupport
-    (tendsto_coe_cofinite_of_isDiscrete _ ⟨‹_›⟩ (Filter.mem_cocompact'.2 ⟨_,
+    (f := fun x : j.range ↦ adelicTent ρ d
+      (Prod.map val val (b * (γ : (mixedSpace K)ˣ × (𝔸f K)ˣ)) * (x : mixedSpace K × 𝔸f K)))
+    (tendsto_coe_cofinite_of_isDiscrete _ ⟨‹_›⟩ ((Filter.mem_cocompact' (s := {x : mixedSpace K × 𝔸f K |
+      adelicTent ρ d (Prod.map val val (b * (γ : (mixedSpace K)ˣ × (𝔸f K)ˣ)) * x) = 0})).2 ⟨_,
     hasCompactSupport_adelicTent_mul ρ d (b * γ),
     _root_.subset_closure⟩))).hasSum_iff.2 ((gi.tsum_eq (gs · ∘ mt (by simp [·, h]))).symm.trans (.trans
     (by simp [g]; ac_nf) ((Equiv.mulLeft γ).tsum_eq (adelicTent ρ d <| .map val val <| · * b))))
   use (hD.sum_restrict ▸ (hasSum_integral_measure (hD.sum_restrict ▸ J)).sub (H _)
     ).norm_le_of_bounded ((H _).mul_left _) fun y ↦ @Convex.integral_mem _ _ _ _ _ _ _ _ _
-    ⟨by simpa⟩ (convex_closedBall ..) isClosed_closedBall (ae_restrict_of_forall_mem
+    ⟨by simpa [Set.univ_inter]⟩ (convex_closedBall ..) isClosed_closedBall (ae_restrict_of_forall_mem
     (mF.const_vadd _) (forall_mem_image.2 fun z u ↦ ?_)) J.restrict
   have := (abs_dist_sub_le _ ((b * γ).1 * y.1.1) 1).trans ((dist_self_add_left
     ..).trans_le (norm_mul_le_of_le c.1.le (by simpa using (hR u).1)))

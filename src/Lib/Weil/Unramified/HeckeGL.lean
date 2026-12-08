@@ -58,9 +58,9 @@ lemma pow_pow_mem_localCongruence {q : ℕ} (hq : ↑q ∈ w.1) (h : g ∈ local
     g ^ q ^ k ∈ localCongruence n w k := k.rec (by simpa) fun k ih ↦ ⟨pow_mem h.1 _, by
   erw [pow_mul, ← mul_geom_sum]
   use v_matrix_mul_le (d := exp (-1)) ih.2
-    (by simpa using! (v.leSubmodule _).matrix.add_mem (sum_mem (t := range q) fun _ _ ↦
-    (pow_mem (pow_mem h _) _).2) (y := q) (by erw [diagonal_mem_matrix_iff] <;> simp_all
-    [← lt_mul_exp_iff_le, ← w.intValuation_lt_one_iff_mem, ← v_algebraMap_eq_intValuation]))⟩
+    (fun a b ↦ by simpa using! (v.leSubmodule _).matrix.add_mem (sum_mem (t := range q) fun c _ ↦
+    (pow_mem (pow_mem h (q ^ k)) c).2) (y := q) (by erw [diagonal_mem_matrix_iff] <;> simp_all
+    [← lt_mul_exp_iff_le, ← w.intValuation_lt_one_iff_mem, ← v_algebraMap_eq_intValuation]) a b)⟩
 
 /-- The map from E_w to the residue field at w that reduces integral elements and sends all
 others to 0. -/
@@ -78,8 +78,10 @@ lemma residueOrZero_coe y : residueOrZero y.1 = residue (LocInt w) y := dite_eq_
 set_option synthInstance.maxHeartbeats 200000 in
 lemma map_residueOrZero_mul {y : Matrix n n (LocField w)} (hz : ∀ i j, v (z i j) ≤ 1) (hy : ∀ i j,
   v (y i j) ≤ 1) : (z * y).map residueOrZero = z.map residueOrZero * y.map residueOrZero :=
-  ext (by simpa [Matrix.mul_apply, residueOrZero, *] using residueOrZero_coe (w := w) <| ∑ k,
-  ⟨_, hz · k⟩ * ⟨_, hy k ·⟩)
+  ext (by
+    have := residueOrZero_coe (w := w) <| ∑ k, ⟨_, hz · k⟩ * ⟨_, hy k ·⟩
+    simp [Matrix.mul_apply, residueOrZero, *] at this ⊢
+    convert this using 0; rfl)
 
 lemma card_sub_rank {k} [Field k] (x : Matrix m n k) : Fintype.card n - x.rank = finrank k
   x.mulVecLin.ker := by grind [finrank_pi, rank, x.mulVecLin.finrank_range_add_finrank_ker]

@@ -29,7 +29,7 @@ def stdLattice.finProjAction : Σ c,
     glMultiplier_inv, chiFin, chiAdelic, finIdeleAbs, Circle.norm_coe, abs_of_nonneg])⟩, _,
   (isLocallyConstant_of_eventually_mul ((isOpen_Kf.eventually_mem (by simp)).mono fun _ h g ↦ by
   simpa using! glMultiplier_mul_of_mem g (one_mem _) h)).continuous,
-  finMultiplier_eq_one_of_mem (by simp), finMultiplier_inv, by tauto⟩
+  finMultiplier_eq_one_of_mem (by simp), finMultiplier_inv, fun _ _ ↦ rfl⟩
 
 /-- The finite cocycle as a Gauss sum: c(g,s)Δ_f(s⁻¹)Δ_f(gs) = Δ_f(g)∑_{q∈Q} χ(γ(q)) for some finite
 Ô-module Q and function γ with χ(γ(tq)) = χ(t̄tγ(q)) for t in Ô, where t kills Q whenever ts⁻¹ is
@@ -45,9 +45,9 @@ lemma stdLattice.exists_gauss_sum_finProjAction (g s : Gf E ι) : ∃ (Q : Modul
   refine ⟨.of _ (M ⧸ submoduleOf _ M), this, _, by
     dsimp [finProjAction]; erw [integral_integral (((IsCompact.integrableOn ?k _ ((@continuous_psi₀
       E).comp _)).integrable_indicator ?m).congr ?r), ← integral_congr_ae ?r, integral_indicator ?m,
-      setIntegral_eq_finsum ?k ?o ?p, inter_comm, inter_assoc, inter_eq_right.2 fun _ ↦ (·.2.rec
-      add_mem), prod_inter_prod, measureReal_prod_prod, latticeMeasure_inter_eq_glMultiplier,
-      latticeMeasure_inter_eq_glMultiplier]
+      setIntegral_eq_finsum ?k ?o ?p, inter_comm, inter_assoc, inter_eq_right.2
+      (by intro _ h; exact h.2.rec add_mem), prod_inter_prod, measureReal_prod_prod,
+      latticeMeasure_inter_eq_glMultiplier, latticeMeasure_inter_eq_glMultiplier]
     simp [↓← finMultiplier.eq_1, ↓finMultiplier_inv, ← Complex.mul_conj']
     field_simp [finMultiplier_ne_zero]; rfl
     rotate_right; filter_upwards with p
@@ -78,6 +78,7 @@ lemma stdLattice.finProjAction_cocycle_eq_one_of_mem (hs : s ∈ Kf E ι) g :
     Fintype.sum_eq_single _ (absurd <| by
     simpa using k 1 · (by simpa using! hs.isIntMatrix_inv)), by simpa using h 0] using e
 
+open scoped Pointwise in
 /-- Triviality of the finite cocycle: every s in G_f lies in the subgroup
 `Heisenberg.IsVacuum.cocycleRadical` for the action `stdLattice.finProjAction` on the finite vacuum,
 that is, c(g,s) = 1 for all g in G_f. -/

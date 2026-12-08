@@ -162,9 +162,10 @@ lemma mem_of_cosets (P : Submodule ℂ _) (h : ∀ y, Ψ y ≠ 0 → ∃ U ∈ n
   have ⟨_, hN, L⟩ := exists_natCast_smul_mem_of_isCompact E isCompact_stdLattice (mem_comap'.1 w)
   have ⟨t, ht⟩ := isUnit_natCast_finAdele (E := E) hN
   have k q h x (b : t⁻¹.1 • (x - q) ∈ integralBox _ S) := @H _ (o q h)
-    (idem S • x) (L _ b (by simp [← ht, mul_left_comm t.1, sub_eq_add_neg]))
+    (idem S • x) (L _ (neg_mem b) (by simp [← ht, mul_left_comm t.1, sub_eq_add_neg]))
+  have hb (z) : z ∈ SetRel.ball _ z := refl_mem_uniformity w
   refine' (hΨ.eq_sum_cosetIndicator t _).elim fun _ e ↦ e.2 ▸ sum_smul_mem _ _ fun q _ ↦
-    h (y (idem S • q)) .. <;> grind [natCast_mem, mem_iInter, UniformSpace.mem_ball_self]
+    h (y (idem S • q)) .. <;> grind [natCast_mem, mem_iInter]
 
 end IsSchwartzBruhat
 

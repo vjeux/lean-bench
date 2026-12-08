@@ -43,7 +43,7 @@ lemma hasDerivAt_realWeil {ι : Type} [Fintype ι] {ε : ι → _} {γ : ℝ →
   have hB Q P := (hD P).hasDerivAt.map_clm (modelInner (polyVector ε Q))
   have : B 1 1 = 0 := by
     have := (hB 1 1).unique (by simpa [principalMinor_sign_eq_det, *] using! hd.inv)
-    simp_all [B, weilDeriv, trace, mul_apply, ← valueAt_apply, glOp, posProj, ← sum_neg_distrib]
+    simp_all [B, weilDeriv, trace, Matrix.mul_apply, ← valueAt_apply, glOp, posProj, ← sum_neg_distrib]
     congr! 2; clear * -; aesop (add simp [raiseOp, lowerOp, realVac])
   have e j P Q : B Q (raiseOp ε j P) = ε j * B (lowerOp ε j Q) P ∧
       ε j * B Q (lowerOp ε j P) = B (raiseOp ε j Q) P := by
@@ -105,7 +105,8 @@ lemma isDerivedAction_detTwist {ρ} F (c : ℤˣ) (hρ : ρ.ρ =
   c • F (NormedSpace.exp (c • Y.1))) : IsDerivedAction (detTwist f γ) (polyVector ε') ρ :=
   fun _ _ ↦ by apply (((hasDerivAt_zpow ..).comp 0 (hasDerivAt_det _ (hasDerivAt_exp_smul_const
   ..))).smul (hasDerivAt_realWeil _ (by simpa [h, smul_comm c] using!
-  (hasDerivAt_exp_smul_const ..).map_clm (.mk (c • F))) _)).congr_deriv <;> aesop
+  (hasDerivAt_exp_smul_const ..).map_clm (.mk (c • F) (c • F).continuous_of_finiteDimensional))
+  _)).congr_deriv <;> aesop
 
 /-- Suppose z and f(z) are positive definite, diag(d) commutes with f(z), and P ≠ 0 is killed by
 ∂_i∂_j whenever d_i = d_j and ε′_i ≠ ε′_j. Then ⟨v_P, π(z)v_P⟩ is a positive real, π being

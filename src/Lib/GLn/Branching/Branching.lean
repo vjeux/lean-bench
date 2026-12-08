@@ -201,7 +201,7 @@ lemma PolyRep.exists_int_branching_of_weylKernel {c : ℤ} {η : _ → ℤ} (hη
       submatrix, Y]
     rw [mul_left_comm]; clear * -; conv_rhs => simp +singlePass [← det_transpose]
     congr! <;> simp +instances (disch := grind) [ite_eq_right, ← Fin.eq_mk_iff_val_eq,
-      Nat.mod_eq_of_lt, Fin.add_def] <;> rfl⟩
+      Nat.mod_eq_of_lt, Fin.add_def, Function.swap] <;> rfl⟩
   obtain ⟨⟨θ, H⟩, _, s⟩ := R (borelMul (·.1) (fun (τ, i, j) ↦ ite (i = j) 1 (ite (i = 0) (-1) 0) *
     X (⟨τ, ι τ (.inr ())⟩, j - i)) X) (by simp [borelMul, sum_range_succ', mul_comm]),
     nabla_le_span_nablaBasis_mul_detPow
@@ -218,11 +218,15 @@ lemma PolyRep.exists_int_branching_of_weylKernel {c : ℤ} {η : _ → ℤ} (hη
   use (of B)ᵀ, funext fun y ↦ ?_, fun S _ _ g s ↦ toLin'.injective (ext_weylEval 0 fun y _ _ ↦
     toPoly_injective (isRegular_detPow.2 (funext (by
     simp [schur_mulVec_weylEval_of_detExp_zero, *, mul_smul, eval_rowSubst (n' := n), K,
-      ← eval_rowSubst, -blockScalar.eq_unfold, mul_left_comm]
-    simp [← smul_eval, ← map_smul, rowSubst_rowSubst, mul_comm (g ..)]
+      ← eval_rowSubst, -blockScalar.eq_unfold, mul_left_comm, -Matrix.transpose_of]
+    simp only [blockScalar.eq_unfold, reindex_apply, Pi.one_apply, diagonal_one, rowSubst_rowSubst,
+      submatrix_mul_equiv, fromBlocks_multiply, Matrix.mul_zero, add_zero, Matrix.zero_mul, one_mul,
+      zero_add, mul_comm (g ..), ← smul_eval, ← map_smul, ← rowSubst_branchVector, Matrix.mul_one,
+      mul_one]
     tauto) : L _ _ = L _ _)))
   simpa [Fintype.linearCombination_apply, K, L, detPow, ← dotProduct.eq_1, dotProduct_mulVec,
-    Fin.val_inj, Matrix.map.eq_1 (of _), vecMul_mulVec, ← transpose_map, weylGram_isSymm.eq] using
+    Fin.val_inj, Matrix.map.eq_1 (of _), vecMul_mulVec, ← transpose_map, weylGram_isSymm.eq,
+    -Matrix.transpose_of] using
     k y (permArray (rowPos n))
 
 /-- Branching from rank n+1 to n = |n_τ|: let κ = γ+κ', κ₀(h) = κ'(h)+γ(h+1) for 0<h<n, e₀ =
