@@ -42,7 +42,7 @@ lemma exists_form_eq_one (K : Matrix n n E) (j : Kᴴ = K) (z : Matrix n Unit (�
     1).exists_mem_open (((isOpen_set_pi finite_univ fun _ _ ↦ isOpen_re_gt 0).prod
     (f.cj.isOpen_biInter fun w _ ↦ (Valued.isOpen_sphere _ one_ne_zero).preimage (continuous_evalAt
     w))).preimage_of_continuous (f := fun x ↦ (xᴴ * K.map toAdele * x) () ())) ⟨z, by aesop⟩
-  simp_all [conjClosure, star_idem, union_comm, -compl_union, -mem_union, ← Matrix.map_mul]
+  simp_all [conjClosure, star_idem, union_comm, -compl_union, -compl_sup, -mem_union, ← Matrix.map_mul]
   choose u a using A finite_empty
   have o : (N u).1 ≠ 0 := by aesop
   choose v b c using A (finite_idele_val_ne_one (principalIdele (.mk0 _ o)))

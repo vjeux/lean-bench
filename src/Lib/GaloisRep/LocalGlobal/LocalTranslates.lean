@@ -96,7 +96,7 @@ lemma IsEigenform.of_mem_cyclicSpan {y P} (h : IsEigenform x.1 P) (hy :
   y ∈ cyclicSpan (localFormRep V κ hw).ρ x) (_ : y ≠ 0) : IsEigenform
   y.1 P := ⟨by simpa, h.2.mp (.mono ((toFinite {w}).star.insert w).compl_mem_cofinite fun _ _ ↦ (by
   peel ·; rw [hasHeckePolyAt_iff, mem_span] at *
-  use hy _ (by simp [-mem_supportedOn]; intros; rw [← mul_apply, ← map_mul,
+  use hy _ (by simp [-mem_supportedOn]; intros; rw [← Module.End.mul_apply, ← map_mul,
     commute_supportedOn_trivialOn ‹_›] <;> aesop)
   peel this.2; simpa using hy (eigenspace ..) (by simp_all [← heckeSplit_comm_of_trivialOn])))⟩
 
