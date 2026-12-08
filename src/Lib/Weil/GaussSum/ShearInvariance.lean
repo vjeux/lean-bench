@@ -63,11 +63,11 @@ lemma isPrimitiveMatrix_iff_isIntegralUnit_det {A : Matrix n n F} : IsPrimitiveM
 variable {χ s} {Ψ : Matrix n b F → ℂ}
 
 omit [Fintype b] in
-lemma Membership.mem.transpose_mem_schwartzBruhat : Ψ ∈ schwartzBruhat HasLeftInv →
-  (Ψ ·ᵀ) ∈ schwartzBruhat (HasLeftInv ·ᵀ) := (comp · _ fun _ ↦ id)
+lemma Membership.mem.transpose_mem_schwartzBruhat : Ψ ∈ schwartzBruhat {x | HasLeftInv x} →
+  (Ψ ·ᵀ) ∈ schwartzBruhat {x | HasLeftInv xᵀ} := (comp · _ fun _ ↦ id)
 
 lemma schwartzBruhat.of_support_primitive (h : IsLocallyConstant Ψ) (hs : ∀ y, Ψ y ≠ 0 →
-  IsPrimitiveMatrix O y) : Ψ ∈ schwartzBruhat HasLeftInv :=
+  IsPrimitiveMatrix O y) : Ψ ∈ schwartzBruhat {x | HasLeftInv x} :=
   ⟨h, isCompact_O.matrix.closure_of_subset (hs · · |>.1), (hs · · |>.2.imp (by simp))⟩
 
 lemma invOnUnits_eq_mul_of_unit {t x} (h : IsIntegralUnit t) : invOnUnits χ x = χ t * invOnUnits χ
@@ -92,14 +92,14 @@ lemma isPartner_stdRowDatum_stdColDatum [Fintype a]
 variable (χ) [hχ : TameLocalChar χ]
 
 lemma stdColDatum_mem_schwartzBruhat (hs : IsIntMatrix O s) :
-  stdColDatum χ s ∈ schwartzBruhat HasLeftInv := of_support_primitive (LocallyConstant.indicator ⟨_,
+  stdColDatum χ s ∈ schwartzBruhat {x | HasLeftInv x} := of_support_primitive (LocallyConstant.indicator ⟨_,
   hχ.isLocallyConstant_invOnUnits.comp_continuous (by fun_prop)⟩ ⟨isCompact_O.matrix.isClosed,
   isOpen_O.matrix⟩).2 (isPrimitiveMatrix_of_stdColDatum_ne_zero hs)
 
 omit [Fintype b] in
 /-- For tame χ, the function `stdRowDatum` e χ s is locally constant with compact support in the
 matrices that have a right inverse. -/
-lemma stdRowDatum_mem : stdRowDatum e χ s ∈ schwartzBruhat (HasLeftInv ·ᵀ) :=
+lemma stdRowDatum_mem : stdRowDatum e χ s ∈ schwartzBruhat {x | HasLeftInv xᵀ} :=
   comp (stdColDatum_mem_schwartzBruhat χ .one) _ (fun _ ⟨_, h⟩ ↦ hasLeftInv_invLastRows_transpose e
   (.mkOfMulEqOne _ _ h)) (continuous_matrix ((reindex_equiv e).1.2 (by
     rintro (_ | _) _ <;> simp <;> fun_prop)))
@@ -136,7 +136,8 @@ lemma exists_local_gauss_sum (hχ : TameLocalChar χ) {ψ} (hψ : HasIntegralCon
   have T (s : O.toAddSubgroup) := setIntegral_add_mem (ν :=
     volume) (invOnUnits χ * (ψ <| t * ·)) s.2
   by_cases k : ϖ.1 * t ∈ O
-  simpa [← d, hχ.resChar.inv_apply_eq_inv', field, volume_O, Measure.real, mul_comm] using
+  simpa [← d, hχ.resChar.inv_apply_eq_inv', field, volume_O, Measure.real, mul_comm,
+    Set.univ_inter] using
     ((integral_finsetSum _ fun r _ ↦ isCompact_O.integrableOn _).trans
     congr(∑ r, $(T (hχ.reduction_spec.1 r).choose))).symm.trans (setIntegral_congr_fun
     isCompact_O.measurableSet fun x hx ↦

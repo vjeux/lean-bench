@@ -48,14 +48,16 @@ lemma expSubst_sum {I t} {a : I → _} (h : ∀ i, (a i).constantCoeff = 0) : ex
   t.cons_induction (by simp [subst_zero_eq_C_constantCoeff]) (by simp_all [expSubst_add])
 
 lemma norm_natCast_eq_inv_pow_padicValNat : n ≠ 0 → ‖(n : ℂ_[p])‖ = (↑p)⁻¹ ^ padicValNat p n :=
-    (by simpa [Padic.norm_eq_zpow_neg_valuation, ·] using PadicComplex.norm_extends' p n)
+    (by simpa [Padic.norm_eq_zpow_neg_valuation, Nat.padicValNat_def, ·] using
+      PadicComplex.norm_extends' p n)
 
 /-- For p prime and n < p^K, one has 0 ≤ n/(p−1) − v_p(n!) ≤ K, a consequence of Legendre's
 formula. -/
 lemma padicValNat_factorial_mem_Icc (hn : n < p ^ K) : ↑(padicValNat p n !) ∈
     Set.Icc ((n : ℝ) / (p - 1) - K) (n / (p - 1)) := have := hp.1.one_lt; by
   simp_all [div_le_iff₀', le_div_iff₀', ← cast_pred this.le, ← digits_length_le_iff]; norm_cast
-  grw [mul_add, sub_one_mul_padicValNat_factorial, List.sum_le_length_nsmul _ (p - 1), hn] <;>
+  grw [Nat.padicValNat_def, mul_add, hp.out.sub_one_mul_multiplicity_factorial,
+    List.sum_le_length_nsmul _ (p - 1), hn] <;>
     grind [→ digits_lt_base]
 
 lemma rpow_le_norm_factorial :
@@ -79,8 +81,8 @@ lemma derivative_taylorVia [CharZero K] f : d⁄dX (taylorVia ι f) = taylorVia 
 attribute [local simp] CMLattice.derivative_taylorVia map_ofNat taylorVia sub_eq_add_neg
 
 lemma taylorAtZero_congr {f g} (h : ∀ z, z + C.t ∉ C.Λ → f z = g z) : taylorAtZero f =
-  taylorAtZero g := congr(.mk ($(Set.EqOn.iteratedDeriv_of_isOpen h
-  C.isClosed_lattice.1.preimage_of_continuous · (C.t_notMem ∘ by simp)) / _))
+  taylorAtZero g := congr(.mk ($(Set.EqOn.iteratedDeriv_of_isOpen (fun z hz ↦ h z hz)
+  (C.isClosed_lattice.1.preimage_of_continuous (f := (· + C.t))) · (C.t_notMem ∘ by simp)) / _))
 
 lemma taylorVia_curve_eq : taylorVia ι C.translatedWpDeriv ^ 2 + .C (ι C.a₁) * taylorVia ι
   C.translatedWp * taylorVia ι C.translatedWpDeriv = taylorVia ι C.translatedWp ^ 3 + taylorVia ι
@@ -297,7 +299,7 @@ lemma CMLattice.isSeriesGenerator_translatedWpDeriv : IsSeriesGenerator C.phiSer
 lemma CMLattice.taylorVia_translatedWp_mem_phiSeriesRing : taylorVia ιₚ C.translatedWp ∈
   C.phiSeriesRing := by apply (HenselianRing.is_henselian (I := .span {X}) _
   (@Cubic.monic_of_a_eq_one' _ 0 (1 - .C ⟨_, C.norm_a₁_le_one⟩ * X) (-X * X) _) 0 ..).imp fun _ h ↦
-  IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub h.1.map .. <;> simp_all [translatedWp,
+  IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub (h.1.map _) .. <;> simp_all [translatedWp,
   ← map.eq_def,
   Cubic.toPoly, Ideal.mem_span_singleton'] <;> grind [taylorVia_curve_eq, C, map_X, constantCoeff_X]
 

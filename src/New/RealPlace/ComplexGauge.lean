@@ -103,7 +103,7 @@ lemma RealPlaceSizes.haarRatio_spec : (hF.haarRatio ≠ 0 ∧ hF.haarRatio ≠ �
   simp [lintegral_const_mul', ← mul_assoc, row, gramDiscReal, B, o]
   gcongr 1; clear * - h
   simp (disch := bound) [cellDensity, prod_univ_castSucc, ENNReal.ofReal_mul', openCellConst,
-    pow_add, ← norm_prod, enorm, Finset.prod_pow]; ring; rfl
+    pow_add, ← norm_prod, eNorm, Finset.prod_pow]; ring; rfl
   erw [@lintegral_lintegral_swap (_ × _)]; gcongr with w
   repeat erw [lintegral_prod]
   gcongr with x; rw [lintegral_lintegral_swap, lintegral_prod]; gcongr 1 with y

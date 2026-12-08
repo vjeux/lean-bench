@@ -167,4 +167,4 @@ lemma mem_openCell_and_bounds_of_near {𝔰 M P Z Z'} (hg : M⁻¹ ≤
   ring; repeat first | bound | simp [*, cornerDefect, ← pow_add]
 
 lemma euclidean_enorm_sq_eq_sum {I} [Fintype I] (u : EuclideanSpace ℂ I) : ‖u‖ₑ ^ 2 =
-  ∑ i, ‖u i‖ₑ ^ 2 := by simp [enorm, u.nnnorm_eq, ← ENNReal.coe_pow]
+  ∑ i, ‖u i‖ₑ ^ 2 := by simp [eNorm, u.nnnorm_eq, ← ENNReal.coe_pow]

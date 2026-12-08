@@ -65,6 +65,9 @@ def unitaryLiePart : unitaryLie (signMatrix ε) := ⟨(2⁻¹ : ℝ) • (X - (s
 lemma eq_unitaryLiePart_add_I_smul X : X =
   unitaryLiePart ε X + I • unitaryLiePart ε (-I • X) := by ext; simp [unitaryLiePart]; grind [I_sq]
 
+-- `det_ne_zero` is a local simp lemma above; its private `_simp_1` auxiliary lemma cannot be used
+-- in this exposed definition, so it is passed as a term instead.
+attribute [-simp] det_ne_zero in
 /-- The gl_n(ℂ)-module of smooth E-valued functions on all matrices: Y in the Lie algebra of
 U(diag ε) differentiates along the field x ↦ xY, extended complex linearly. -/
 def rightDerivMat : GlModule n (SmoothMat n E) := let r X : End ℂ (SmoothMat n E) := (by
@@ -74,7 +77,7 @@ def rightDerivMat : GlModule n (SmoothMat n E) := let r X : End ℂ (SmoothMat n
     refine ⟨⟨⟨fun X ↦ r X + I • r (-I • X), ?_⟩, fun ⟨_, _⟩ ↦ ?_⟩, fun _ _ ↦ .trans ?_ (lie_def ..)⟩
     all_goals intros; ext f; simp +decide [r, lieBracket, -flip_apply, ← fderiv_apply_lieBracket
       (contDiffAt (n := ∞) f.2)]; simp [unitaryLiePart, mk_eq_add_mul_I, add_smul, smul_sub,
-      mul_smul, smul_smul I, @smul_comm ℂ]; module
+      (det_ne_zero), mul_smul, smul_smul I, @smul_comm ℂ]; module
 
 /-- The gl_n(ℂ)-module of smooth E-valued functions on U(diag ε) under complexified right
 derivatives. -/

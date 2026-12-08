@@ -54,7 +54,8 @@ lemma weak_approximation {S} (hS : S.Finite) : DenseRange fun p : V.Γ × trivia
   _ ↦ V.eventually_tendsto_cayleyMap g (idemAdele S.conjClosureᶜ) ((evalAt w).comp (snd ..))
   (continuous_evalAt w).snd' (by aesop))).exists.elim fun c h ↦ let π := Prod.map id (componentOn n
     S); mul_inv_cancel_left (π g) g ▸ mem_closure_of_frequently_of_tendsto (@.of_forall _ _
-    (comap_neBot fun _ ↦ by simpa using! (denseRange_rat_matrix_add hS.cj.exists_notMem 1).mem_nhds)
+    (comap_neBot fun _ ↦ by simpa using! (denseRange_rat_matrix_add
+      (show (S.conjClosureᶜ).Nonempty from hS.cj.exists_notMem) 1).mem_nhds)
     _ (let x := V.cayleyMap c ·.1; ⟨(⟨x, _, rfl⟩, ⟨(x⁻¹ * π (x * g⁻¹) * g).2, by aesop⟩), by
       aesop⟩)) (.mul_const _ (isClosedEmbedding_mat.tendsto_nhds_iff (g := π ∘ V.cayleyMap c ∘ _).2
     (tendsto_pi_nhds.2 fun i ↦ tendsto_pi_nhds.2 fun j ↦ .prodMk_nhds (tendsto_pi_nhds.2

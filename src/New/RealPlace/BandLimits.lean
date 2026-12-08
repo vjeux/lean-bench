@@ -115,7 +115,7 @@ lemma hasBandLimits_of_isCutBessel [Nonempty I]
     integral_congr_ae (.of_forall fun x ↦ .trans (b := β x * δ x) (by by_cases x ∈ s <;> simp [β, *,
     RCLike.conj_mul]) (integral_const_mul ..).symm), integral_integral_swap ⟨by fun_prop,
     (lintegral_prod_le _).trans_lt ?_⟩, enorm_integral_le_lintegral_enorm]
-  gcongr; simp [← inner_smul_right, integral_inner, hW.integrable_smul i, enorm, ← ENNReal.coe_mul,
+  gcongr; simp [← inner_smul_right, integral_inner, hW.integrable_smul i, eNorm, ← ENNReal.coe_mul,
     nnnorm_inner_le_nnnorm]
   simp_rw [uncurry, enorm_mul, lintegral_const_mul' _ _ enorm_ne_top]
   grw [f, lintegral_mul_const'] <;> finiteness [i.2]

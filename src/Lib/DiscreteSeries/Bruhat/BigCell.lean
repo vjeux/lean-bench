@@ -472,7 +472,7 @@ lemma Place.plancherel_inequality (η : Aˣ) {f : (ι → A) → ℂ} (hf : Inte
   (η * star v ⬝ᵥ w) * f w‖ₑ ^ 2 ≤ (P.c / P.md η) ^ card ι * ∫⁻ w, ‖f w‖ₑ ^ 2 := by
   obtain ⟨G, m, i, p, o, b⟩ := P.exists_plancherel_kernel
   grw [lintegral_mono fun v ↦ ((by fun_prop : Continuous fun x ↦ ‖(‖∫ w, P.ψ (η * star v ⬝ᵥ w) *
-    f w‖ ^ 2 * ∏ i, G (star x * v i) : ℂ)‖ₑ).tendsto' 0 _ (by simp [enorm, o])).liminf_eq.ge,
+    f w‖ ^ 2 * ∏ i, G (star x * v i) : ℂ)‖ₑ).tendsto' 0 _ (by simp [eNorm, o])).liminf_eq.ge,
     lintegral_liminf_le, liminf_le_of_frequently_le' ((mem_closure_iff_frequently.1
     (dense_of_ae ae_isUnit 0)).mono _)]; rintro _ ⟨u, rfl⟩; let g v (x : _ × _) :=
          (∏ i, G (v i)) * ψ (η * u⁻¹ * star v ⬝ᵥ (x.2 - x.1)) * (star (f x.1) * f x.2)
@@ -487,13 +487,13 @@ lemma Place.plancherel_inequality (η : Aˣ) {f : (ι → A) → ℂ} (hf : Inte
     ENNReal.mul_div_right_comm, ENNReal.div_self, ← star_mul, e, IsUnit.pow]
   grw [← ofReal_integral_norm_eq_lintegral_enorm (by exact J.integral_prod_left), mul_assoc, card,
     Real.ofReal_le_enorm, show ‖_‖ₑ = ‖∫ (v) (x), g v x‖ₑ by
-    simp [← e, abs_of_nonneg (p _), enorm]; norm_cast,
+    simp [← e, abs_of_nonneg (p _), eNorm]; norm_cast,
     integral_integral_swap J, enorm_integral_le_lintegral_enorm, volume_eq_prod,
     ← (measurePreserving_prod_add_swap ..).lintegral_comp, lintegral_prod_le,
     ← Finset.prod_const (lintegral ..), ← lintegral_pi_prod, ← lintegral_mul_const]
   gcongr _ * ∫⁻ z, ?_; any_goals fun_prop
   simpa [g, lintegral_add_right_eq_self (‖f ·‖ₑ ^ 2), lintegral_const_mul',
-    ← sq, ← rpow_mul_natCast] using mul_le_mul' (by simp [enorm, ← ofNNReal_finsetProd, dotProduct,
+    ← sq, ← rpow_mul_natCast] using mul_le_mul' (by simp [eNorm, ← ofNNReal_finsetProd, dotProduct,
     ← nnnorm_prod, ← integral_fintype_prod_volume_eq_prod, -AddChar.toMonoidHom_apply, mul_assoc,
     Finset.mul_sum, mul_left_comm, show ⇑ψ = ψ.toMonoidHom ∘ .ofAdd from
     rfl]) (lintegral_mul_le_Lp_mul_Lq _ .two_two hf.1.enorm (hf.comp_add_right z).1.enorm)

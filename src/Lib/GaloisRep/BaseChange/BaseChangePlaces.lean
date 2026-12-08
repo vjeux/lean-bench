@@ -112,7 +112,7 @@ variable {E E' n : _} [Field E] [CMType E] [Field E'] [CMType E'] [Algebra E E']
 variable (E') in
 /-- The set of finite places of E' lying above a place of S or above the complex conjugate of a
 place of S. -/
-def placesAbove := .below (L := E') E ⁻¹' S.conjClosure
+noncomputable def placesAbove := .below (L := E') E ⁻¹' S.conjClosure
 
 omit [CMType E] in
 lemma atPlace_galoisGf (g : Gf _ n) {v} h : (galoisGf σ g).atPlace u =
@@ -156,7 +156,7 @@ lemma adeleMap_idem_placesAbove : adeleMap σ (idem (placesAbove E' S)) =
 
 omit [CMType E'] in
 lemma IsStep.isClopen_normKer (hμ : IsStep E' μ) : IsClopen (normKer E' μ).carrier :=
-  OpenSubgroup.isClopen ⟨_, hμ.6.preimage_of_continuous⟩
+  OpenSubgroup.isClopen ⟨normKer E' μ, hμ.6.preimage_of_continuous⟩
 
 omit [CMType E'] in
 lemma IsStep.exists_gal_ne_one (hμ : IsStep E' μ) : ∃ σ : Gal(E'/E), σ ≠ 1 :=

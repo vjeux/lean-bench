@@ -37,7 +37,7 @@ variable {n w π j g i g' m} {ϖ : (LocField w)ˣ} {z : Matrix m n (LocField w)}
   (U : Submodule (ResField w) (n → ResField w)) (hg : g ∈ basicDoubleCoset n w j)
 
 lemma isOpen_localCongruence {m} : (localCongruence n w m).IsOpen := isOpen_congruenceGL
-  (isOpen_integer _) ((ext fun _ ↦ lt_mul_exp_iff_le (by simp)).subst (isOpen_v_lt ..))
+  (isOpen_integer _) ((Set.ext fun _ ↦ lt_mul_exp_iff_le (by simp)).subst (isOpen_v_lt ..))
 
 lemma mem_localCongruence_zero : g ∈ localCongruence n w 0 ↔ ∃ h, reduceGL ⟨g, h⟩ = 1 :=
   exists_prop.symm.trans (by
@@ -99,7 +99,8 @@ lemma diagGL_mem_basicDoubleCoset (h : v ϖ.1 =
   exp (-1)) s : let d := diagGL (if · ∈ s then ϖ else 1)
   d ∈ basicDoubleCoset n w #s ∧ finrank (ResField w)
     (residueKer d.1) = #s := by simp +decide [basicDoubleCoset, -coe_units_inv, ← map_inv,
-  diagonal_apply, apply_ite, ↓← card_sub_rank, *, ite_apply, rank_diagonal, ← card_compl]
+  diagonal_apply, apply_ite, ↓← card_sub_rank, *, ite_apply, rank_diagonal, ← card_compl,
+  Finset.univ_inter]
 
 include hg
 

@@ -19,7 +19,7 @@ variable {F F' N} [Field F] [Valued F ℤᵐ⁰] [Field F'] [Valued F' ℤᵐ⁰
 
 /-- The double coset I₁ diag(t) I₁ in GL_n(F), where I₁ = `proIwahori` is the pro-p Iwahori subgroup
 and t a family of nonzero elements of F. -/
-abbrev iwahoriDoubleCoset (t : Fin N → Fˣ) :=
+noncomputable abbrev iwahoriDoubleCoset (t : Fin N → Fˣ) :=
   doubleCoset (diagGL t) (SetLike.coe proIwahori) (SetLike.coe proIwahori)
 
 lemma diagGL_mem_proIwahori : diagGL t ∈ proIwahori ↔ ∀ i, v ((t i).1 - 1) < 1 := by

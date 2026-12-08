@@ -109,7 +109,7 @@ lemma exchange_of_partners {E} [Field E] [CMType E] [WeilData E] {n m r p b} [Fi
     c * ∫ h, pairTheta U W γ γ (localDatum U W y Ψ 𝔠.readsAt) (h, g) ∂U.quotMeasure := by
   let f := flipCoords (E := E) (s := s) star_normNegOne_mul_self (t := u) rfl
   have : IsRapidDatum
-    (f.realMap y) := by simpa [IsRapidDatum, weightedNorm, enorm, fun x ↦ (eq_of_forall_ge_iff (by
+    (f.realMap y) := by simpa [IsRapidDatum, weightedNorm, eNorm, fun x ↦ (eq_of_forall_ge_iff (by
     simp [f, flipCoords, starCoordEquiv, ↓pi_nnnorm_le_iff, nnnorm]; tauto) : ‖f.realEquiv
     x‖₊ = ‖x‖₊), ← (Heisenberg.IsVacuum.measurePreserving_equiv (realHeis 1) (realHeis 1)
     f.vac_realEquiv).lintegral_comp_emb f.realEquiv.measurableEmbedding] using! hy

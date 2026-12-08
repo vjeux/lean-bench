@@ -73,7 +73,7 @@ lemma exists_isTameExponent (hA : IsPlaceOver A w) f :
     hA.valuation_natCast_eq_one_iff.2 (mt algebraMap_ResField_eq_zero.2 (mod_cast H.1))
   choose π z u hz g using hA.exists_tameGenerator.choose_spec _ hv
   choose j _ G k using ((isRoot_cyclotomic_iff.1 (map_cyclotomic _ ρ ▸ (isRoot_cyclotomic_iff.2
-    g.toInteger_isPrimitiveRoot).map)).map_of_injective
+    g.toInteger_isPrimitiveRoot).map ρ)).map_of_injective
     IsFaithfulMulChar.injective).isPrimitiveRoot_iff.1 (Complex.isPrimitiveRoot_exp _ n.1)
   apply g.pow_of_coprime at G
   have r s h {a} e : IsTameExponent w A T _ s a := ⟨hA, by simp, h, ρ, π, z, (g.toInteger ^ j) ^
