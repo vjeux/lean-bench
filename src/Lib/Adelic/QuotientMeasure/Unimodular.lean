@@ -189,6 +189,7 @@ lemma isMulRightInvariant_of_finite_covolume (_ : IsFiniteMeasure (Γ.qms μ)) :
 instance [CompactSpace G] : IsMulRightInvariant μ :=
   isMulRightInvariant_of_finite_covolume (quotMeasure_bot.substr inferInstance)
 
+open scoped Pointwise in
 instance [IsMulRightInvariant μ] : IsInvInvariant μ := ⟨((haarMeasure_unique ..).congr
     (haarMeasure_unique _ (ofNonempty ⊔ .map _ continuous_inv (isOpenMap_inv G) ofNonempty))).2
     congr($(by simp [union_comm]) • _)⟩
@@ -204,9 +205,10 @@ by Γ is finite. -/
     c.measure_lt_top, prod_apply_symm (c.measurableSet.preimage (by fun_prop)), lintegral_count,
     ← measure_iUnion_le, iUnion_eq_univ_iff.2 (by simpa)]⟩
 
+open scoped Pointwise in
 /-- On a second countable locally compact group with a Haar measure μ that is also right
 invariant, every s-finite right invariant measure ν is dμ for some d in [0, ∞]. -/
 lemma exists_eq_smul_haar [μ.IsMulRightInvariant] {ν} [SFinite ν] (_ : ν.IsMulRightInvariant) :
   ∃ d : ENNReal, ν = d • μ := ⟨_, .symm (Measure.ext fun _ h ↦ by
-    simpa [lintegral_mul_right_eq_self, h.inv, mul_comm (μ _)] using
+    simpa [lintegral_mul_right_eq_self, h.inv, mul_comm (μ _), Set.univ_inter] using
     lintegral_orbitMeasure_lintegral (ν := μ) (μ := ν.inv) (measurable_one.indicator h.inv))⟩

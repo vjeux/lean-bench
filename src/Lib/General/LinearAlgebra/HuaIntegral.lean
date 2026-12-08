@@ -161,7 +161,7 @@ lemma principalMinor_of_forall_not (h : ∀ i, ¬p i) : principalMinor x p = 1 :
 satisfy Δ_p(xb) = Δ_p(x)Δ_p(b). -/
 lemma principalMinor_mul (h : ∀ i j k, p i → ¬p j → p k → x i j = 0 ∨ b j k = 0) :
   principalMinor (x * b) p = principalMinor x p * principalMinor b p := by
-  simp [principalMinor, toBlock_mul_eq_add p p, ← det_mul]; congr; aesop (add simp mul_apply)
+  simp [principalMinor, toBlock_mul_eq_add p p, ← det_mul]; congr; aesop (add simp Matrix.mul_apply)
 
 lemma principalMinor_submatrix (e : m ≃ n) : principalMinor (x.submatrix e e) (p <| e ·) =
   principalMinor x p := .symm (det_submatrix_equiv_self e.subtypeEquivOfSubtype _).symm
@@ -208,6 +208,6 @@ lemma hua_integral_le {ι κ : Type} [Fintype κ] {M : Matrix κ κ ℂ} S (hS :
   grw [pow_succ' (_ / _), mul_assoc, div_mul_comm, ENNReal.ofReal_mul, ← this, add_le_add_left hr,
     ← lintegral_add_right_eq_self _ (-a i ᵥ* S⁻¹), lintegral_eq_det_mul (C * S⁻¹)ᵀ]
   simp (disch := finiteness) only [← lintegral_const_mul', ← ENNReal.ofReal_mul]; congr! 3
-  any_goals simp [vecMulVec_eq Unit, mul_apply, RCLike.mul_conj, mul_pow, ↓mulVec_transpose, *,
+  any_goals simp [vecMulVec_eq Unit, Matrix.mul_apply, RCLike.mul_conj, mul_pow, ↓mulVec_transpose, *,
     ← conjTranspose_replicateRow, replicateRow_vecMul, Matrix.mul_assoc, det_add_mul, add_vecMul]
   rw_mod_cast [norm_of_nonneg]; field; repeat finiteness

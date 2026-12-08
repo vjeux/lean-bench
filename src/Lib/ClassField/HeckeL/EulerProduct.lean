@@ -185,7 +185,7 @@ continuous at s, and `eulerProd` at s is the exponential of minus this sum. -/
   choose _ A B using (log_euler_factor_bounds (s := ·) ha h.le)
   refine (fun C ↦ ⟨extendFrom_eq (subset_closure hs) (tendsto_inf_left C.cexp), .of_norm_bounded ?S
     (B s h'.le), C⟩) (tendsto_tsum_of_dominated_convergence ?S
-    (clog (by fun_prop (disch := simp)) <| A s h'.le ·) (.mono (le_mem_nhds h') B)).neg
+    (clog (by fun_prop (disch := simp [HeightOneSpectrum.ne_bot])) <| A s h'.le ·) (.mono (le_mem_nhds h') B)).neg
   apply ((summable_absNorm_rpow h).comp_injective asIdeal_injective).mul_left
 
 /-- If |a_v| ≤ 1 for all primes v of K and s > 1 is real, the Euler product ∏_v (1 − a_v
@@ -199,7 +199,8 @@ point 1, P(1) ≠ 0, and for real s > 1 putting the coefficients at Q to zero mu
 Euler product by P(s). -/
 lemma eulerProd_erase Q : let P s := ∏ w ∈ Q, (1 - a w * w.q ^ (-s))
   AnalyticAt ℝ (P ∘ ofReal) 1 ∧ P 1 ≠ 0 ∧ ∀ s > 1, eulerProd (indicator Qᶜ a) s = eulerProd a s * P
-    s := ⟨.comp (.restrictScalars (𝕜' := ℂ) (by fun_prop (disch := simp))) (ofRealCLM.analyticAt 1),
+    s := ⟨.comp (.restrictScalars (𝕜' := ℂ) (by fun_prop (disch := simp [HeightOneSpectrum.ne_bot])))
+    (ofRealCLM.analyticAt 1),
   prod_ne_zero_iff.2 fun w _ ↦ slitPlane_ne_zero (log_euler_factor_bounds ha le_rfl le_rfl w).2.1,
   fun s hs ↦ ((hasProd_eulerProd (by simp [indicator]; bound) hs).unique
   ((hasProd_eulerProd ha hs).congr_cofinite₀ (s := Q) (by simp [sub_eq_add_neg,
@@ -215,10 +216,10 @@ lemma hasPrimeDensity_of_tendsto {c} (hc : c ≠ 0) (h : Tendsto (fun s ↦ (s -
   have C : ContinuousOn Q (.Ioc 1 b) := .add (by fun_prop (disch := grind)) fun _ h ↦
     tendsto_inf_left (eulerProd_eq_exp ha h.1).2.2
   have S := (summable_of_sum_le (by aesop_cat) sum_inv_minFac_sq_le_finrank).mul_left _
-  ⟨_, (IsBoundedUnder.isBigO_one ℝ ⟨_, eventually_nhdsWithin_of_forall fun s h ↦
+  ⟨_, (IsBoundedUnder.isBigO_one ℝ ⟨_, eventually_nhdsWithin_of_forall fun s (h : s ∈ Set.Ioi 1) ↦
   tsum_of_norm_bounded S.hasSum (log_euler_factor_bounds ha le_rfl h.le · |>.1)⟩).add (((h.clog
     (by aesop)).const_add (Q b - ((Q b).exp / c).log)).isBigO_one ℝ), .mono (Ioc_mem_nhdsGT r) fun s
-    h ↦ by grind [(S.of_norm_bounded (log_euler_factor_bounds ha le_rfl h.1.le · |>.1)).hasSum.sub
+    (h : s ∈ Set.Ioc 1 b) ↦ by grind [(S.of_norm_bounded (log_euler_factor_bounds ha le_rfl h.1.le · |>.1)).hasSum.sub
     (eulerProd_eq_exp ha _).2.1.hasSum, isCoveringMap_exp.constOn_of_comp isPreconnected_Ioc
     (C.fun_sub (.clog (by fun_prop) H)) (by simp [*, exp_sub, exp_log])]⟩
 
@@ -232,7 +233,7 @@ lemma abs_log_norm_eulerProd_le {σ} (hσ : 2 ≤ σ) (hs : σ ≤ s) :
   grw [abs_re_le_norm, le_of_tendsto' (eulerProd_eq_exp ha (by bound)).2.1.hasSum.norm]; intro
   grw [← sum_inv_minFac_sq_le_finrank, mul_sum, sum_mul, norm_sum_le_of_le]; intro v
   grw [← @rpow_le_rpow_of_nonpos _ v.q, (log_euler_factor_bounds ha _ hs _).2.2, Nat.minFac_le,
-    rpow_sub] <;> simp [field] <;> grind [v.q_bounds]
+    rpow_sub] <;> simp [field] <;> grind [v.q_bounds, (Nat.one_le_cast.2 v.q_bounds.2.2.1 : (1 : ℝ) ≤ v.q)]
 
 omit ha
 
@@ -285,6 +286,6 @@ lemma hasPrimeDensity_card_degree_one L [Field L] [NumberField L] [Algebra K L] 
   peel 3 @hasPrimeDensity_const L ..
   convert! this.tsum_fiberwise (·.below K)
   erw [← ite_zero_mul, mul_right_comm, ← nsmul_eq_mul', ← tsum_const, tsum_congr,
-    (inclusion_injective _).tsum_eq]; simp; rintro w ⟨⟩ p -
+    (inclusion_injective _).tsum_eq]; simp [HeightOneSpectrum.ne_bot]; rintro w ⟨⟩ p -
   use rfl, .symm (p.pow_eq_iff.1 (absNorm_pow_inertiaDeg (under ..) _)).1
   repeat grind
