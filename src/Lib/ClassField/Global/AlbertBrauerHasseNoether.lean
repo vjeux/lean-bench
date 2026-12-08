@@ -59,7 +59,8 @@ lemma exists_hasPrimeDensity_ray_char (h : W.IsOpen) (h' : ∀ x, IsTotallyPosit
     ⟨⟨fun x ↦ Φ w x.1 / ‖Φ w x‖, by simp⟩, by simp [field]⟩) fun x H ↦ l (h' x fun φ ↦ not_le.1
     (H (.mk (Complex.ofRealHom.comp φ)) <| by simp [Φ, abs_of_nonpos ·, IsSelfAdjoint, ext_iff]))
   exact (IsHeckeOfType.exists_hasPrimeDensity (n := piecewise ‹_› 1 0)
-    ⟨ψ.ker_toHomUnits.substr (isOpen_mono l h), by simp_all [piecewise, ext_iff]⟩ Set.finite_empty
+    ⟨ψ.ker_toHomUnits.substr (isOpen_mono l h), by simp_all [piecewise, ext_iff, Finset.univ_inter]⟩
+    Set.finite_empty
     (‹¬_› <| by ext ⟨⟩; congrm $(·) _)).2.imp (by simp [heckeCoeff]; tauto)
 
 /-- Second inequality: for L/K Galois, an open subgroup W of the finite ideles containing
@@ -78,8 +79,8 @@ lemma second_inequality L [Field L] [NumberField L] [Algebra K L] [IsGalois K L]
     rintro ⟨w, ⟨⟩, q⟩
     specialize h (uniformizer _ / localNorm K w (uniformizer w))
     simp_all [v_localNorm (f := 1), ← adeleNorm_locIdele, index, (eq_one_iff _).2]
-    grw [(Finite.card_range_le _).trans' (Set.ncard_le_ncard fun _ ↦
-      (w.exists_gal_comap_eq ·.1.symm)), card_aut_eq_finrank]))
+    grw [(Finite.card_range_le _).trans' (Set.ncard_le_ncard (by exact fun _ ↦
+      (w.exists_gal_comap_eq ·.1.symm))), card_aut_eq_finrank]))
   have := (Nat.cast_pos.2 Nat.card_pos).trans_le this
   use ‹_›, ?_, fun c H ↦ ((HasPrimeDensity.sum (· (.ofMul c⁻¹)) hm).re_le_re
     (hasPrimeDensity_const 0) (H.mono ?_)).not_gt ?_ <;> simp_all [← Nat.cast_sum, ← mul_sum,
@@ -200,7 +201,8 @@ is a limit in K_v of norms from L to K, then χ vanishes on the local Artin symb
 lemma abelianLift_artinAt_of_mem_closure {v : FinPlace K} {u} (h : u.1 ∈ _root_.closure
     (.range (algebraMap K _ <| Algebra.norm K (S := L) ·)) := by exact adeleNorm_mem_closure) :
   abelianLift χ (artinAt Γ v u) = 1 := Units.isOpenMap_val.preimage_closure_subset_closure_preimage
-  h _ ⟨⟨((continuous_abelianLift χ).comp (continuous_hom_locField_units _)).1 {1}ᶜ ⟨⟩⟩, fun w ⟨z,
+  h {w | abelianLift χ (artinAt Γ v w) = 1}
+  ⟨⟨((continuous_abelianLift χ).comp (continuous_hom_locField_units _)).1 {1}ᶜ ⟨⟩⟩, fun w ⟨z,
   e⟩ ↦ (Units.ext e : ideleAt v (principalIdele (.map (Algebra.norm K) (.mk0 z (by simpa [·] using
   e.symm)))) = w) ▸ v.isPlaceOver_placeOver.abelianLift_artinAt_eq_one_iff.2
   (congrArg _ ((cyclicClass_eq_zero_iff_norm _).2 ⟨_, rfl⟩))⟩
@@ -236,7 +238,8 @@ lemma albert_brauer_hasse_noether α (h : ∀ {A : ClosurePlace} {v : FinPlace K
   wlog H : U.Normal ∧ Fact U.index.Prime
   · exact mem_of_prime_step ⊥ (W := ⟨_, have := U.finiteIndex_of_finite_quotient
       isOpen_of_isClosed_of_finiteIndex _ (normalCore_isClosed _ U.isClosed)⟩) (α.ind' (fun _ ↦
-    (pairMapH2 (.mk (inclusion U.normalCore_le)) .id).congr_arg) e) fun U V _ _ i p _ z ↦
+    (pairMapH2 (.mk (inclusion U.normalCore_le) (continuous_inclusion U.normalCore_le))
+      .id).congr_arg) e) fun U V _ _ i p _ z ↦
     (⟨_, z, this _ (z ▸ by simpa using! resH2_swap <| congrArg _ <| h ·.isPlaceOver_below) V (fun _
       ⟨j, _⟩ ↦ i fun b ↦ c _ ⟨j.comp (toRingHom _ _ b⁻¹), by simp [mul_smul]; bound⟩) · ⟨‹_›, ⟨p⟩⟩⟩)
   obtain ⟨_, l⟩ := finrank_fixedFieldOf U.1 ▸ H

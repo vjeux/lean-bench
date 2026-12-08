@@ -22,6 +22,9 @@ variable {E : Type*} [Field E] [CMType E] [WeilData E] {n}
 @[simp] lemma heisRep_left_rho : (V.heisRep.left (adelicSum E s)).ρ y =
   V.ϱ (realVec y) := by simp [left]
 
+-- `Set.univ_inter` and `Set.univ_union` are no longer simp lemmas in Mathlib v4.36.
+attribute [local simp] Set.univ_inter Set.univ_union
+
 attribute [local simp] IsOpen.measurableSet isOpen_stdLattice fst_sum snd_sum Measure.real
   mem_integralBox finVec idem_mul_self smul_smul idem_apply smul_mem_stdLattice idem_mul_mem_Ô
   realVec rep_apply_apply stdForm finMultiplier_ne_zero finMultiplier_inv weilMultiplier

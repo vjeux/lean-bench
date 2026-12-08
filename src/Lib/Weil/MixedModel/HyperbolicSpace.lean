@@ -21,6 +21,9 @@ attribute [local simp ←] Complex.ofReal_mul Int.cast_mul ext_iff mul_assoc mul
 
 attribute [local simp] diagonal_apply Matrix.mul_apply mul_mem
 
+-- The reversed local simp lemmas above get private `_simp_1` auxiliary lemmas, which cannot be
+-- used in this exposed definition, so they are passed as terms instead.
+attribute [-simp] Complex.ofReal_mul Int.cast_mul Matrix.ext_iff mul_assoc mul_inv in
 variable (E p) in
 /-- Hyperbolic space of rank 2p: Gram matrix with blocks (0, 1; 1, 0), signs +1 on the first p
 and −1 on the last p coordinates, with an explicit adelic frame. -/
@@ -29,7 +32,9 @@ and −1 on the last p coordinates, with an explicit adelic frame. -/
     by refine ⟨fromBlocks 0 1 1 0, mkAdelicGL (fun _ ↦ ⟨(√2 : ℂ)⁻¹ • fromBlocks 1 (-1) 1 1,
       (√2 : ℂ)⁻¹ • fromBlocks 1 1 (-1) 1, ?_, ?_⟩, ⟨fromBlocks 1 (-c • 1) (ϵ • 1)
       ((c * star ϵ) • 1), fromBlocks (star ϵ • 1) 1 ((star c * ϵ) • 1) (-star c • 1), ?_, ?_⟩),
-      gram_mkAdelicGL ?_ ?_⟩ <;> simp [signMatrix] <;> grind [star_normNegOne_mul_self]
+      gram_mkAdelicGL ?_ ?_⟩ <;> simp [signMatrix, (Complex.ofReal_mul ..).symm, (Int.cast_mul ..).symm,
+        (Matrix.ext_iff).symm, (mul_assoc ..).symm, (mul_inv ..).symm] <;>
+      grind [star_normNegOne_mul_self]
 
 lemma signs_comp_refl {m} {t : m → ℤˣ} : t ∘ Equiv.refl m = t := rfl
 

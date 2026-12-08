@@ -115,12 +115,13 @@ lemma IntegralPlace.exists_isLatticeLevel {N} [IsHermUnit (latMiddleGram 𝔰 N)
   obtain ⟨t, hx⟩ : (∀ p, φ p 𝔰.z = p.1.1) ∧ star x ᵥ* J = Pi.single l 1 ∧ x l = 0 :=
     by simp +zetaDelta [entrywise, splitGram, latMiddleGram, diagonal]
   have M := measurable_unitary_of_coe (f := fun p ↦
-    U.of IsHermUnit.isUnit _ (exists_eichler_orbitPoint_eq (e := φ p) hx).1) (by fun_prop)
+    U.of IsHermUnit.isUnit _ (exists_eichler_orbitPoint_eq (e := φ p) hx).1)
+    (by simp only [U.val_of_coe]; fun_prop)
   have C := isClosed_of_entries_eq_one (J := J) (mem_floorGroup (l := 𝔰.n))
   have w := MeasurableEmbedding.subtype_coe C.measurableSet
   let ν : Measure besselH := .inv (haarMeasure ⟨⟨_, unitaryLevel_open_compact.2.inv.preimage_val
     C⟩, 1, by simp [unitaryLevel_open_compact.1.preimage_val.interior_eq]⟩)
-  have n := (w.map_apply ν (unitaryLevel R 1 J)).trans ((inv_apply ..).trans haarMeasure_self)
+  have n := (w.map_apply ν (unitaryLevel R 1 J)).trans ((Measure.inv_apply ..).trans haarMeasure_self)
   refine ⟨.mk F _ _ g _ _ _ (neZero_measureH := ⟨(by simp [·] at n)⟩) ⟨(ae_map_iff M.aemeasurable
     measurableSet_floorGroup).2 (.of_forall fun _ ↦ (exists_eichler_orbitPoint_eq hx).2.1 fun i
     k ↦ by simp [φ, ← mulVec_mulVec]; exact Finset.sum_eq_zero (by simp; grind [floorOf])),
@@ -147,11 +148,13 @@ lemma IntegralPlace.exists_isLatticeLevel {N} [IsHermUnit (latMiddleGram 𝔰 N)
 
 namespace IntegralPlace.IsStdLevel
 
+-- Some local simp lemmas are replaced by their terms (`-l, (l)`) below: their private `_simp_1`
+-- auxiliary lemmas cannot be referenced from this exposed definition.
 /-- The gauge of depth α, for a self-conjugate unit α of A lying in R: x has size j if α^j x ∈
 R, and Λ = 2/md(α). -/
 @[simp] noncomputable def gauge (α : Aˣ := 1) (hα : α.1 ∈ R := by simp)
     (sα : star α.1 = α := by simp [*] <;> ring) : Gauge F := by
-  have l := by simpa using ENNReal.div_le_div_left (md_le_one α hα) 2
+  have l : (2 : ENNReal) ≤ 2 / P.md α := by simpa using ENNReal.div_le_div_left (md_le_one α hα) 2
   obtain ⟨J, c, _, G, o⟩ := h.integral_data.1.isIntMatrix, le_two_of_pow_le_ofReal h.zeta_rank.1,
     h.zeta_rank, h.integral_data.2, one_le_two.trans l
   have L j : (md (α ^ j).1)⁻¹ ≤ (2 / P.md α) ^ j := by grw [← one_le_two]; simp [ENNReal.inv_pow]
@@ -175,8 +178,9 @@ R, and Λ = 2/md(α). -/
       rw [Matrix.mul_assoc, Matrix.mul_apply]
       simp [apply_inr_of_mem_besselU (inv_mem hu), -Subgroup.coe_inv, -InvMemClass.coe_inv,
         fun a ↦ show (N * Y) (eStar a) j = 0 from z (inr (inl a)) j])
-    simp [N] at this
-    simpa [*, W, ← smul_neg, (Matrix.ext (z <| inl ·) : v * Y = 0), -fromRows_mulVec] using!
+    simp [N, -funext_iff, (funext_iff)] at this
+    simpa [*, W, ← smul_neg, (Matrix.ext (z <| inl ·) : v * Y = 0), -fromRows_mulVec, -mul_mem,
+      (mul_mem), -funext_iff, (funext_iff)] using!
       And.intro (r.mulVec a) (((inv_mem hk).2.mul r).neg.mulVec a)
   refine ⟨P.contentIndex 0 ∘ Yᴴ.mulVec, by fun_prop, fun u ↦ ⟨le_iInf (exists_content · |>.elim
     fun t ⟨r, a, b, f⟩ ↦ .trans_eq (ENNReal.inv_le_inv.2 (md_le_volume (u := star t) fun x k ↦
@@ -187,7 +191,7 @@ R, and Λ = 2/md(α). -/
   have H {v w} (a : v ∈ intVectors R _) b : star v ⬝ᵥ T.splitGram *ᵥ w ∈ R :=
     sum_mem fun i _ ↦ mul_mem (isAdelic.1.1 (a i)) (J.mulVec b i)
   obtain ⟨_, ⟨a, b⟩, _, ⟨c, d⟩, e⟩ := a _ (w _ (single_mem_intVectors i))
-  simpa [entrywise, mul_comm] using isAdelic.1.1
+  simpa [entrywise, mul_comm, -sum_mem, (sum_mem), -mul_mem, (mul_mem)] using isAdelic.1.1
     ((e.trans (by simp [mulVec_sub, ← inverse_star_unit, G]; grind)).symm.subst
     (sub_mem (add_mem (H a d) (H b c)) (mul_mem G.2.1 (H b d))))
   exacts [(by grind [R.mul_mem · ·]), by simp_all [pow_succ'], ⟨by simp, by constructor
