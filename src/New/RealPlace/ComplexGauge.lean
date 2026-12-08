@@ -144,7 +144,7 @@ lemma exists_orthonormal_ker_lintegral_le {m ι : Type} [Fintype m] [Fintype ι]
   erw [setLIntegral_prod_symm]; simp [restrict_withDensity, Iic_inter_Ioi]
   grw [lintegral_withDensity_le_lintegral_mul, setLIntegral_le_iSup_mul,
     iSup₂_le (a := .ofReal (4 * 3 ^ 144))]
-  · simp (disch := positivity) [*]
+  · simp (disch := positivity) [*, Set.univ_inter]
     grw [pi_gt_three, pi_le_four, pi_le_four, h4, h4, h4]; ring; gcongr <;> bound
   simp; intros
   grw [← exp_one_lt_three, exp_one_pow, ← pow_div_factorial_le_exp _ _ s, pi_le_four]
@@ -162,8 +162,14 @@ lemma RealPlaceSizes.ten_le (hF : RealPlaceSizes 𝔰 ρ s b) : 4 ≤ ρ :=
 noncomputable def RealPlaceSizes.gauge (hF : RealPlaceSizes 𝔰 ρ s b) (hρ : ρ ≤ L := by rfl) :
   Gauge hF.complexLevel := by
   obtain ⟨hk, _, h4⟩ := hF.k_eq, hF.eight_mul_r_le_rho, hF.ten_le.trans hρ
-  refine ⟨⟨fun j ↦ {x | ‖x‖ ≤ L ^ j}, ?_, fun c k ↦ by
-    rify at c; simp_all [pow_succ']; grw [norm_sum_le, k]; simp; bound, ?_, ?_, by simp [
+  refine ⟨⟨fun j ↦ {x | ‖x‖ ≤ L ^ j}, (by
+    simp (disch := positivity) [pow_add, ← ofReal_norm, pow_right_comm, abs_of_pos] <;>
+      bound [two_le_pi, sq_nonneg (L - 1)]), fun c k ↦ by
+    rify at c; simp_all [pow_succ']; grw [norm_sum_le, k]; simp; bound, (by
+    simp (disch := positivity) [pow_add, ← ofReal_norm, pow_right_comm, abs_of_pos] <;>
+      bound [two_le_pi, sq_nonneg (L - 1)]), (by
+    simp (disch := positivity) [pow_add, ← ofReal_norm, pow_right_comm, abs_of_pos] <;>
+      bound [two_le_pi, sq_nonneg (L - 1)]), by simp [
     inv_eq_left_inv IsHermInvolution.mul_self,
     (entry_norm_bound_of_unitary IsHermInvolution.mem_unitary ..).trans, h4.trans']⟩,
     .ofReal L ^ 2, fun _ ↦ by simpa [closedBall] using isCompact_closedBall (0 : ℂ) _, ?_, ?_, by
@@ -172,17 +178,22 @@ noncomputable def RealPlaceSizes.gauge (hF : RealPlaceSizes 𝔰 ρ s b) (hρ : 
     ..).trans, hρ.trans'], fun u h i ↦ by simp_all; grind [PiLp.norm_apply_le (toLp 2 u) i], ?_, by
     simp (disch := positivity) [← mem_closedBall_zero_iff, -mem_closedBall]
     grw [pi_le_four, h4]; ring; bound, fun σ _ j _ h ↦ .trans_eq ?_ (mul_one _), ?_⟩
-  iterate 6 simp (disch := positivity) [pow_add, ← ofReal_norm, pow_right_comm, abs_of_pos] <;>
+  -- reversed simp lemmas as terms: their private `_simp` aux lemmas cannot be used in an exposed def
+  iterate 3 simp (disch := positivity) [pow_add, (ofReal_norm ..).symm, pow_right_comm, abs_of_pos,
+    -ofReal_norm, -ENNReal.ofReal_pow, (ENNReal.ofReal_pow ..).symm] <;>
     bound [two_le_pi, sq_nonneg (L - 1)]
   · grw [Measure.map_apply, prod_apply_symm, complexPlace_skewMeasure, lintegral_map_le,
       ← lintegral_cauchyPDF_eq_one 0 one_ne_zero, ← lintegral_const_mul]
     gcongr with r; grw [measure_mono (t := closedBall 0 (2 * L ^ j / ‖r + Complex.I‖) ×ˢ
       closedBall 0 (L ^ j)) fun p h ↦ ?_]
     · simp (disch := positivity) [norm_eq_sqrt_sq_add_sq, volume_eq_prod, cauchyPDF,
-        cauchyPDFReal, field]
+        cauchyPDFReal, field, -ENNReal.ofReal_pow, (ENNReal.ofReal_pow ..).symm,
+        -ofReal_coe_nnreal, (ofReal_coe_nnreal ..).symm, -ENNReal.ofReal_mul,
+        (ENNReal.ofReal_mul ..).symm]
       ring; grw [pi_le_four, pi_le_four, h4, h4, h4]; ring; bound
     simp (disch := positivity) [Place.flatChart, neg_add_eq_sub, mul_assoc,
-      inv_def (starRingEnd ℂ _), ← mul_sub] at h ⊢; nth_grw 1 [← abs_im_le_norm (_ - _),
+      inv_def (starRingEnd ℂ _), ← mul_sub, -pi_norm_le_iff_of_nonneg, (pi_norm_le_iff_of_nonneg ..)]
+      at h ⊢; nth_grw 1 [← abs_im_le_norm (_ - _),
       le_div_iff₀ (by simp [Complex.ext_iff]), norm_add_le] at *
     simp_all [entrywise, ← Finset.sum_add_distrib, mul_comm]; linarith
     all_goals measurability
@@ -208,11 +219,15 @@ noncomputable def RealPlaceSizes.gauge (hF : RealPlaceSizes 𝔰 ρ s b) (hρ : 
     use w, ⟨by simp [-mulVec_smul, w, show v * O = 0 from congr(toRows₁ $z)], (by simp; grind
       [norm_sub_le] : _ → _ → _) (k congr($z ∘ inr ∘ inl)) (k congr($z ∘ inr ∘ inr))⟩; simp_all [w]
   grw [← B, measure_mono (t := closedBall 0 (3 / |√‖r‖|)) fun t h ↦ ?_]
-  simp (disch := positivity) [field]; bound [pi_le_four, pi_gt_three]
+  simp (disch := positivity) [field, -ENNReal.ofReal_pow, (ENNReal.ofReal_pow ..).symm,
+    -ofReal_coe_nnreal, (ofReal_coe_nnreal ..).symm, -ENNReal.ofReal_mul, (ENNReal.ofReal_mul ..).symm]
+  bound [pi_le_four, pi_gt_three]
   obtain ⟨c, w, ⟨z, a, y, b, o⟩, e⟩ := @norm_inner_J₁_le 𝔰,
     (@B (|√‖r‖| / 9) (by simp)).imp (And.imp_left <| h ·)
   replace o := congr(‖$o‖).le
   simp [e, ← mem_ball_iff_norm', dotProduct_comm (star _), inner_toLp_toLp,
-    (toLp_surjective 2).forall] at *
+    (toLp_surjective 2).forall, -dotProduct_mulVec, (dotProduct_mulVec ..).symm, -ENNReal.ofReal_pow,
+    (ENNReal.ofReal_pow ..).symm, -ENNReal.ofReal_mul, (ENNReal.ofReal_mul ..).symm,
+    -ofReal_coe_nnreal, (ofReal_coe_nnreal ..).symm] at *
   grw [norm_sub_le, c, c, (norm_lt_of_mem_ball a.2).le, a.1.le, norm_lt_of_mem_ball b.2] at o
   simp [field]; bound
