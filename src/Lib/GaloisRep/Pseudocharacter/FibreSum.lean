@@ -202,4 +202,5 @@ lemma finsum_image_eq_zero_of_fibers {T C S} (hS : S.Finite) ψ {G : T → ℂ} 
   lift S to Finset T using hS; rw_mod_cast [finsum_mem_finset_eq_sum] at *
   rw [S.sum_image', ← S.sum_div, h₀, zero_div D]
   intros; rw [Finset.sum_eq_card_nsmul, nsmul_eq_mul, mul_div_cancel₀] <;>
-    simp_all [← hN, ← Set.ncard_coe_finset]; tauto
+    simp_all [← hN, ← Set.ncard_coe_finset]
+  exact ⟨Set.nonempty_iff_ne_empty.1 ⟨_, ‹_ ∈ S›, rfl⟩, S.finite_toSet.subset fun _ ↦ And.left⟩

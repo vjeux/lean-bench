@@ -64,6 +64,7 @@ attribute [local simp] realConv mul_assoc Prod.mul_def typeKernel U.one_le_norm
 variable {E n : _} [Field E] [CMType E] [Fintype n] {s : _} {V : Space E n s} {F : _ → ℂ} {α :
   GInf E s → ℂ}
 
+open scoped Pointwise in
 /-- For smooth compactly supported functions α_w on U(diag s), one per infinite place w, the
 compactly supported continuous function x ↦ ∏_w α_w(x_w⁻¹) on G_∞. -/
 noncomputable def bumpProduct (α : _ → Bumps s) := (⟨⟨fun x ↦ ∏ w, (α w).1.1 (x w)⁻¹, by fun_prop⟩,
