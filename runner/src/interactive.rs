@@ -614,14 +614,45 @@ pub fn run_proof_search(
         }
 
         let mut peak_rss = pgroup_rss_kb(pid);
-        // The snapshot path (`$/slean/snapshotCapture` + `$/slean/snapshotBranch`) when the
-        // server advertises it and `LEAN_BENCH_NO_SNAPSHOT_RPC` is unset: each run of
-        // consecutive non-`keep` probes on one hole is one capture and one parallel branch
-        // request instead of an edit per candidate; `keep` probes still edit the document.
-        let use_snapshots =
-            lsp.has_snapshot_rpc && std::env::var_os("LEAN_BENCH_NO_SNAPSHOT_RPC").is_none();
+        // The snapshot paths when the server advertises the RPC (`LEAN_BENCH_SNAPSHOT_MODE`:
+        // `holes`, the default, `tree` or `off`; `LEAN_BENCH_NO_SNAPSHOT_RPC` also means `off`).
+        // `holes`: each run of consecutive non-`keep` probes on one hole is one
+        // `$/slean/snapshotCapture` + one parallel `$/slean/snapshotBranch` instead of an edit
+        // per candidate, and `keep` probes still edit the document. `tree`: `keep` steps too run
+        // on snapshots (the holes a step opens are the goals of its child snapshot), and the
+        // document is edited once at the end, then checked for errors and `sorry`.
+        let mode = match std::env::var("LEAN_BENCH_SNAPSHOT_MODE").as_deref() {
+            _ if !lsp.has_snapshot_rpc || std::env::var_os("LEAN_BENCH_NO_SNAPSHOT_RPC").is_some() => "off",
+            Ok("off") => "off",
+            Ok("tree") => "tree",
+            _ => "holes",
+        };
+        let use_snapshots = mode == "holes";
         let start = Instant::now();
-        let mut idx = 0;
+        if mode == "tree" {
+            let final_text = tree_search(&mut lsp, &doc_uri, &base_text, &b.probes, deadline)?;
+            peak_rss = peak_rss.max(pgroup_rss_kb(pid));
+            version += 1;
+            lsp.latest_diags.clear();
+            lsp.notify(
+                "textDocument/didChange",
+                json!({
+                    "textDocument": { "uri": doc_uri, "version": version },
+                    "contentChanges": [{ "text": final_text }],
+                }),
+            )?;
+            lsp.wait_file_done(&doc_uri, version, deadline)?;
+            peak_rss = peak_rss.max(pgroup_rss_kb(pid));
+            let errs = lsp.error_count();
+            if errs > 0 {
+                return Err(format!(
+                    "the final proof has {errs} error(s): {}",
+                    lsp.first_error_msg().unwrap_or_default()
+                ));
+            }
+            base_text = final_text;
+        }
+        let mut idx = if mode == "tree" { b.probes.len() } else { 0 };
         while idx < b.probes.len() {
             let probe = &b.probes[idx];
             if use_snapshots && !probe.keep {
@@ -724,6 +755,107 @@ fn probe_candidate(find: &str, replace: &str, sorry_in_find: usize, hole_col: us
     Some(lines.join("\n"))
 }
 
+/// A hole probes work on: a snapshot, and for a hole a `keep` step opened, its goal there.
+#[derive(Clone, Debug)]
+struct HoleRef {
+    snapshot: String,
+    goal: Option<usize>,
+}
+
+/// Where `find` puts its hole (its last `sorry`) in `text`: the byte offset of the `sorry` in
+/// `find`, the hole's byte offset in `text` and its column.
+fn locate_hole(text: &str, find: &str, label: &str) -> Result<(usize, usize, usize), String> {
+    let at = text
+        .find(find)
+        .ok_or_else(|| format!("{label}: marker {find:?} not found in document"))?;
+    let sorry_in_find = find
+        .rfind("sorry")
+        .ok_or_else(|| format!("{label}: no `sorry` in {find:?}"))?;
+    let hole = at + sorry_in_find;
+    let col = hole - text[..hole].rfind('\n').map_or(0, |i| i + 1);
+    Ok((sorry_in_find, hole, col))
+}
+
+/// `$/slean/snapshotCapture` of the hole at byte `hole` of the server's document `text`.
+fn capture_hole(lsp: &mut LspClient, doc_uri: &str, text: &str, hole: usize, label: &str, deadline: Instant) -> Result<HoleRef, String> {
+    let (line, character) = lsp_position(text, hole);
+    let cap = lsp.request(
+        "$/slean/snapshotCapture",
+        json!({"textDocument": {"uri": doc_uri}, "line": line, "character": character}),
+        deadline,
+    )?;
+    let snapshot = cap
+        .get("snapshotId")
+        .and_then(Value::as_str)
+        .ok_or_else(|| format!("{label}: capture without a snapshotId: {cap}"))?
+        .to_string();
+    Ok(HoleRef { snapshot, goal: None })
+}
+
+/// `$/slean/snapshotBranch` of `candidates` on a hole, in parallel; one result per candidate.
+fn branch_hole(
+    lsp: &mut LspClient,
+    doc_uri: &str,
+    hole: &HoleRef,
+    candidates: &[String],
+    keep_children: bool,
+    label: &str,
+    deadline: Instant,
+) -> Result<Vec<Value>, String> {
+    let mut params = json!({
+        "textDocument": {"uri": doc_uri},
+        "snapshotId": hole.snapshot,
+        "candidates": candidates,
+        "keepChildren": keep_children,
+    });
+    if let Some(g) = hole.goal {
+        params["goalIndex"] = json!(g);
+    }
+    let branch = lsp.request("$/slean/snapshotBranch", params, deadline)?;
+    branch
+        .get("results")
+        .and_then(Value::as_array)
+        .filter(|r| r.len() == candidates.len())
+        .cloned()
+        .ok_or_else(|| format!("{label}: branch without one result per candidate: {branch}"))
+}
+
+/// Whether a candidate's spliced file has no error: it ran without error and left no goal
+/// (`sorry` is a warning).
+fn file_ok(r: &Value) -> bool {
+    r.get("ok").and_then(Value::as_bool) == Some(true)
+        && r.get("remainingGoals").and_then(Value::as_array).is_some_and(|g| g.is_empty())
+}
+
+/// The probes' `expect_ok` against their candidates' results.
+fn check_probes(probes: &[SearchProbe], results: &[Value], first_idx: usize) -> Result<(), String> {
+    for (k, (p, r)) in probes.iter().zip(results).enumerate() {
+        let ok = file_ok(r);
+        if p.expect_ok && !ok {
+            return Err(format!("probe {} ({:?}) expected ok, got: {}", first_idx + k + 1, p.replace, r));
+        }
+        if !p.expect_ok && ok {
+            return Err(format!(
+                "probe {} ({:?}) expected failure, but succeeded with 0 errors",
+                first_idx + k + 1,
+                p.replace
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// The candidates of probes on one hole (`find`'s `sorry` at column `col`).
+fn probe_candidates(probes: &[SearchProbe], sorry_in_find: usize, col: usize, label: &str) -> Result<Vec<String>, String> {
+    probes
+        .iter()
+        .map(|p| {
+            probe_candidate(&p.find, &p.replace, sorry_in_find, col)
+                .ok_or_else(|| format!("{label}: {:?} does not keep the text before the hole", p.replace))
+        })
+        .collect()
+}
+
 /// A run of non-`keep` probes on one hole through the snapshot RPC: the hole (the last `sorry`
 /// of `find`) captured once in the current document, every candidate branched in parallel in one
 /// request. A probe's verdict is the full-file one: the edited file has no error exactly when the
@@ -736,83 +868,159 @@ fn snapshot_probes(
     first_idx: usize,
     deadline: Instant,
 ) -> Result<(), String> {
-    let find = &probes[0].find;
     let label = format!("probe {}", first_idx + 1);
-    let at = text
-        .find(find.as_str())
-        .ok_or_else(|| format!("{label}: marker {find:?} not found in document"))?;
-    let sorry_in_find = find
-        .rfind("sorry")
-        .ok_or_else(|| format!("{label}: no `sorry` in {find:?}"))?;
-    let hole = at + sorry_in_find;
-    let (line, character) = lsp_position(text, hole);
-    let hole_col = hole - text[..hole].rfind('\n').map_or(0, |i| i + 1);
-    let candidates = probes
-        .iter()
-        .map(|p| {
-            probe_candidate(find, &p.replace, sorry_in_find, hole_col)
-                .ok_or_else(|| format!("{label}: {:?} does not keep the text before the hole", p.replace))
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-    let cap = lsp.request(
-        "$/slean/snapshotCapture",
-        json!({"textDocument": {"uri": doc_uri}, "line": line, "character": character}),
-        deadline,
-    )?;
-    let id = cap
-        .get("snapshotId")
-        .and_then(Value::as_str)
-        .ok_or_else(|| format!("{label}: capture without a snapshotId: {cap}"))?
-        .to_string();
-    let branch = lsp.request(
-        "$/slean/snapshotBranch",
-        json!({
-            "textDocument": {"uri": doc_uri},
-            "snapshotId": id,
-            "candidates": candidates,
-            "keepChildren": false,
-        }),
-        deadline,
-    )?;
-    let results = branch
-        .get("results")
-        .and_then(Value::as_array)
-        .filter(|r| r.len() == probes.len())
-        .ok_or_else(|| format!("{label}: branch without one result per candidate: {branch}"))?;
-    for (k, (p, r)) in probes.iter().zip(results).enumerate() {
-        let ok = r.get("ok").and_then(Value::as_bool) == Some(true);
-        let no_goals = r
-            .get("remainingGoals")
-            .and_then(Value::as_array)
-            .is_some_and(|g| g.is_empty());
-        let file_ok = ok && no_goals;
-        if p.expect_ok && !file_ok {
-            return Err(format!(
-                "probe {} ({:?}) expected ok, got: {}",
-                first_idx + k + 1,
-                p.replace,
-                r
-            ));
-        }
-        if !p.expect_ok && file_ok {
-            return Err(format!(
-                "probe {} ({:?}) expected failure, but succeeded with 0 errors",
-                first_idx + k + 1,
-                p.replace
-            ));
-        }
-    }
+    let (sorry_in_find, hole, col) = locate_hole(text, &probes[0].find, &label)?;
+    let candidates = probe_candidates(probes, sorry_in_find, col, &label)?;
+    let h = capture_hole(lsp, doc_uri, text, hole, &label, deadline)?;
+    let results = branch_hole(lsp, doc_uri, &h, &candidates, false, &label, deadline)?;
+    check_probes(probes, &results, first_idx)?;
     let _ = lsp.request(
         "$/slean/snapshotRelease",
-        json!({"textDocument": {"uri": doc_uri}, "snapshotIds": [id]}),
+        json!({"textDocument": {"uri": doc_uri}, "snapshotIds": [h.snapshot]}),
         deadline,
     )?;
     Ok(())
 }
 
+/// `replace` without the holes it opens (the `sorry`s at `holes`, byte offsets in `replace`):
+/// each such `sorry`'s line goes, and so does a bullet line left with nothing to run
+/// (`· -- SUB_1` above a removed `sorry`).
+fn strip_holes(replace: &str, holes: &[usize]) -> String {
+    let mut lines: Vec<(usize, &str)> = vec![];
+    let mut at = 0;
+    for l in replace.split('\n') {
+        lines.push((at, l));
+        at += l.len() + 1;
+    }
+    let mut drop = vec![false; lines.len()];
+    for &h in holes {
+        let Some(i) = lines.iter().rposition(|(start, _)| *start <= h) else { continue };
+        drop[i] = true;
+        let only_sorry = lines[i].1.trim() == "sorry";
+        if only_sorry && i > 0 {
+            let prev = lines[i - 1].1.trim_start();
+            let rest = prev.strip_prefix('·').map(str::trim_start);
+            let bullet_only = rest.is_some_and(|r| r.is_empty() || r.starts_with("--"));
+            if bullet_only {
+                drop[i - 1] = true;
+            }
+        }
+    }
+    lines
+        .iter()
+        .zip(drop)
+        .filter(|(_, d)| !d)
+        .map(|((_, l), _)| *l)
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// The tree-search mode: every probe on snapshots, the document untouched until the end.
+/// Holes of the original document are captured there; a `keep` step is checked like any probe,
+/// then run without the holes it opens (`strip_holes`) to get a child snapshot whose goals are
+/// those holes, in order, which later probes then work on (`goalIndex`). Returns the document
+/// with every `keep` edit applied, for the final edit and checks.
+fn tree_search(
+    lsp: &mut LspClient,
+    doc_uri: &str,
+    original: &str,
+    probes: &[SearchProbe],
+    deadline: Instant,
+) -> Result<String, String> {
+    let mut text = original.to_string();
+    let mut holes: std::collections::HashMap<String, HoleRef> = std::collections::HashMap::new();
+    let mut idx = 0;
+    while idx < probes.len() {
+        let p = &probes[idx];
+        let label = format!("probe {}", idx + 1);
+        let (sorry_in_find, at_text, col) = locate_hole(&text, &p.find, &label)?;
+        let hole = match holes.get(&p.find) {
+            Some(h) => h.clone(),
+            None => {
+                let (_, at_original, _) = locate_hole(original, &p.find, &label)?;
+                let h = capture_hole(lsp, doc_uri, original, at_original, &label, deadline)?;
+                holes.insert(p.find.clone(), h.clone());
+                h
+            }
+        };
+        if !p.keep {
+            let mut end = idx;
+            while end < probes.len() && !probes[end].keep && probes[end].find == p.find {
+                end += 1;
+            }
+            let candidates = probe_candidates(&probes[idx..end], sorry_in_find, col, &label)?;
+            let results = branch_hole(lsp, doc_uri, &hole, &candidates, false, &label, deadline)?;
+            check_probes(&probes[idx..end], &results, idx)?;
+            idx = end;
+            continue;
+        }
+        // The step as written (its new holes are `sorry`s) is checked like any probe; the holes
+        // it opens are later probes' holes inside the replaced text, in text order, and the step
+        // without them (`strip_holes`) leaves the child snapshot whose goals they are. Both run
+        // in one parallel request.
+        let candidate = probe_candidates(std::slice::from_ref(p), sorry_in_find, col, &label)?;
+        let start = at_text - sorry_in_find;
+        let edited = format!("{}{}{}", &text[..start], p.replace, &text[start + p.find.len()..]);
+        let region = start..start + p.replace.len();
+        let mut opened: Vec<(usize, String)> = vec![];
+        for later in &probes[idx + 1..] {
+            if holes.contains_key(&later.find) || opened.iter().any(|(_, f)| *f == later.find) {
+                continue;
+            }
+            if let (Some(q), Some(s)) = (edited.find(later.find.as_str()), later.find.rfind("sorry")) {
+                if region.contains(&(q + s)) {
+                    opened.push((q + s, later.find.clone()));
+                }
+            }
+        }
+        opened.sort();
+        let mut candidates = candidate;
+        if !opened.is_empty() {
+            let in_replace: Vec<usize> = opened.iter().map(|(o, _)| o - start).collect();
+            let step = SearchProbe { replace: strip_holes(&p.replace, &in_replace), ..p.clone() };
+            candidates.extend(probe_candidates(std::slice::from_ref(&step), sorry_in_find, col, &label)?);
+        }
+        let results = branch_hole(lsp, doc_uri, &hole, &candidates, !opened.is_empty(), &label, deadline)?;
+        check_probes(std::slice::from_ref(p), &results[..1], idx)?;
+        if let Some(r) = results.get(1) {
+            let goals = r.get("remainingGoals").and_then(Value::as_array).map_or(0, |g| g.len());
+            match r.get("childSnapshotId").and_then(Value::as_str) {
+                Some(child) if r.get("ok").and_then(Value::as_bool) == Some(true) && goals == opened.len() => {
+                    for (k, (_, find)) in opened.iter().enumerate() {
+                        holes.insert(find.clone(), HoleRef { snapshot: child.to_string(), goal: Some(k) });
+                    }
+                }
+                _ => {
+                    return Err(format!(
+                        "{label}: the step {:?} without its {} hole(s) does not leave one goal per hole: {r}",
+                        candidates[1],
+                        opened.len()
+                    ))
+                }
+            }
+        }
+        text = edited;
+        idx += 1;
+    }
+    Ok(text)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn steps_lose_the_holes_they_open() {
+        let replace = "  -- TREE_BODY\n  refine ⟨?_, ?_, ?_⟩\n  · -- SUB_1\n    sorry\n  · -- SUB_2\n    sorry";
+        let holes: Vec<usize> = replace.match_indices("sorry").map(|(i, _)| i).collect();
+        assert_eq!(strip_holes(replace, &holes), "  -- TREE_BODY\n  refine ⟨?_, ?_, ?_⟩");
+        let replace = "  · -- SUB_1\n    simp only [weight]\n    -- SUB_1B\n    sorry";
+        let h = replace.rfind("sorry").unwrap();
+        assert_eq!(
+            strip_holes(replace, &[h]),
+            "  · -- SUB_1\n    simp only [weight]\n    -- SUB_1B"
+        );
+    }
 
     #[test]
     fn probe_candidates_lose_the_hole_indentation() {
