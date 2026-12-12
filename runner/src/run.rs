@@ -264,8 +264,9 @@ fn prepare_all(suite: &Path, args: &SetupArgs, benches: &[&Bench]) -> Result<Vec
         k if k == n => args.mathlib_dir.iter().map(|d| d.trim_end_matches('/').to_string()).collect(),
         k => return Err(format!("give --mathlib-dir once or once per --toolchain ({n} toolchains, {k} directories)")),
     };
+    let needs_mathlib = benches.iter().any(|b| b.kind == Kind::Mathlib || b.mathlib);
     for d in &dirs {
-        if d.contains('/') || !suite.join(d).join("lakefile.toml").is_file() {
+        if needs_mathlib && (d.contains('/') || !suite.join(d).join("lakefile.toml").is_file()) {
             return Err(format!("--mathlib-dir {d}: not a Lake project directory at the top of the suite"));
         }
     }
