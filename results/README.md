@@ -14,6 +14,7 @@ Each file is the output of `lean-bench run` (see the top-level README for the fo
 | [`versions-tstack1g/`](versions-tstack1g/) | v4.24.0 to v4.30.0 and v4.35.0 with `lean --tstack=1048576` | `core/interpreter` | best of 3 |
 | [`mathlib-versions/`](mathlib-versions/) | v4.35.0 with `mathlib/` and `mathlib-v4.35.0-ported/`, v4.36.0 with `mathlib-v4.36.0/` (`run1` to `run3`); v4.35.0 and v4.36.0 with the module versions `mathlib-v4.35.0-module/` and `mathlib-v4.36.0-module/` (`run4`) | the 6 `mathlib/…` programs (`run1`), `mathlib/typeclass-grh` (`run2`, `run3`), the 4 that build on v4.36.0 (`run4`) | best of 3 |
 | [`versions-check/`](versions-check/) | v4.24.0, v4.35.0 and v4.37.0-rc2 again, with the warm-up of the files `lean` loads | one program per machine A, B, C | best of 3 |
+| [`slean-2026-12-12/`](slean-2026-12-12/) | `leanprover/lean4:v4.36.0` and [slean](https://github.com/vjeux/slean)'s profile-guided release build (`cargo xtask slean --pgo`, main `a7fcc7f50`), run interleaved on machine E (its README has the comparison and the three programs where slean is slower) | all 20, and `search/` again with `LEAN_BENCH_SNAPSHOT_MODE=tree` | best of 3 |
 
 Comparisons written by `lean-bench compare --json`:
 
@@ -21,6 +22,9 @@ Comparisons written by `lean-bench compare --json`:
   (patches and build configuration).
 - [`grh-perf-vs-base.json`](grh-perf-vs-base.json): `base-eb6cafb.json` → `grh-perf-run2.json`
   (patches only).
+- [`slean-2026-12-12/slean-pgo-vs-v4.36.0.json`](slean-2026-12-12/slean-pgo-vs-v4.36.0.json):
+  `slean-2026-12-12/v4.36.0.json` → `slean-2026-12-12/slean-pgo-a7fcc7f50.json` (and the same for
+  the `search/` files with `-search-tree`).
 
 Compare two files with `lean-bench compare base.json other.json`, or many with
 `lean-bench matrix base.json other.json…`.
@@ -39,3 +43,7 @@ README compares runs made on one machine. All four are:
 - OS: CentOS Stream 9, Linux 6.16, btrfs on a virtual disk
 - Shared development machines: other services were running, so each program was run three
   times and the fastest run is reported.
+
+Machine E, which measured [`slean-2026-12-12/`](slean-2026-12-12/), is a smaller machine of the
+same CPU: an AMD EPYC (Genoa) KVM virtual machine with 30 vCPUs and 78 GiB of memory, CentOS
+Stream 9, Linux 6.16, btrfs; shared too, measured in a window agreed with its other user.

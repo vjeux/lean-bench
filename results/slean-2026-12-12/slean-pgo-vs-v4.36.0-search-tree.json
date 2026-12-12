@@ -1,0 +1,49 @@
+{
+  "base_file": "results/slean-2026-12-12/v4.36.0-search-tree.json",
+  "other_file": "results/slean-2026-12-12/slean-pgo-a7fcc7f50-search-tree.json",
+  "base": {
+    "spec": "leanprover/lean4:v4.36.0",
+    "dir": "/home/vjeux/.elan/toolchains/leanprover--lean4---v4.36.0",
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "githash": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9"
+  },
+  "other": {
+    "spec": "/home/vjeux/slean-sat/tc/slean-pgo-a7fcc7f50",
+    "dir": "/home/vjeux/slean-sat/tc/slean-pgo-a7fcc7f50",
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "githash": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9"
+  },
+  "metric": "wall",
+  "programs": [
+    {
+      "name": "search/dsp-portfolio",
+      "category": "search",
+      "base": 6.560915681,
+      "other": 0.368060544,
+      "ratio": 0.05609895964154519,
+      "base_rss_mib": 519.8,
+      "other_rss_mib": 405.4,
+      "rss_ratio": 0.7799153520584841
+    },
+    {
+      "name": "search/tactic-tree",
+      "category": "search",
+      "base": 9.176909227,
+      "other": 0.514950651,
+      "ratio": 0.05611373483840607,
+      "base_rss_mib": 545.2,
+      "other_rss_mib": 428.0,
+      "rss_ratio": 0.78503301540719
+    }
+  ],
+  "categories": {
+    "search": {
+      "geomean": 0.05610634675360809,
+      "rss_geomean": 0.7824699998011629,
+      "programs": 2
+    }
+  },
+  "geomean": 0.05610634675360809,
+  "rss_geomean": 0.7824699998011629,
+  "not_compared": []
+}
