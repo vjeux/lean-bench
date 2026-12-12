@@ -35,10 +35,12 @@ pub fn table(suite: &Path, args: &TableArgs) -> Result<(), String> {
         );
     }
     let ok: Vec<_> = r.benchmarks.iter().filter(|x| x.ok).collect();
+    let max_rss = ok.iter().map(|x| x.max_rss_mib).fold(0.0_f64, f64::max);
     println!(
-        "| **total** | | | | **{:.1}** | **{:.1}** | |",
+        "| **total / peak** | | | | **{:.1}** | **{:.1}** | **{:.0}** |",
         ok.iter().map(|x| x.wall_s).sum::<f64>(),
-        ok.iter().map(|x| x.user_s).sum::<f64>()
+        ok.iter().map(|x| x.user_s).sum::<f64>(),
+        max_rss
     );
     Ok(())
 }

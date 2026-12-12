@@ -2,6 +2,7 @@
 
 mod compare;
 mod fsutil;
+mod interactive;
 mod kernels;
 mod machine;
 mod manifest;

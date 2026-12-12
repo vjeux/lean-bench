@@ -1,102 +1,73 @@
 # lean-bench
 
-A performance benchmark for the [Lean 4](https://github.com/leanprover/lean4) toolchain: 20
-Lean programs that each stress mostly one part of Lean (the elaborator, tactics, the kernel, the
-compiler, the interpreter, Lake), and a runner, written in Rust, that times them with any
-toolchain so that stock releases, forks and future versions can be compared on the same
-programs.
+A performance and memory benchmark suite for the [Lean 4](https://github.com/leanprover/lean4)
+toolchain: **20 non-overlapping benchmarks** that each isolate one distinct performance or memory
+regime — tactics, SAT/LRAT, elaboration, pretty-printing, type classes, kernel reduction,
+high-memory big proofs, codegen, interpreter vs native runtime, `module`-system Lake builds &
+early cutoff, interactive LSP & CLI mid-proof edits, AI proof search (`dsp-portfolio` &
+backtracking `tactic-tree`), and Mathlib startup + `exact?` library search — plus a Rust runner
+that compares **both timing (wall/user) and peak memory (Max RSS)** side-by-side across any
+toolchains.
 
-- `core/`: 14 programs that need nothing beyond Lean core (`Init`, `Std`, `Lean`).
-- `mathlib/`: a Lake project pinned to Mathlib
-  [`56a0058`](https://github.com/leanprover-community/mathlib4/commit/56a005855ea17e0b0958f73ec801ae140b0a1679)
-  with 6 programs, three of them taken from the
-  [compact Lean proof of the Riemann Hypothesis](https://github.com/lsernau/grh-lean), whose
-  slowest files hit hot spots of Lean itself.
-- `runner/`: the `lean-bench` command.
-- `results/`: committed results: the stock `v4.35.0` baseline, v4.34.0, and the `grh-perf` fork
-  against stock and against an unmodified v4.35.0 built the same way.
+- `core/`: 13 standalone programs covering tactics, SAT/LRAT, elaboration, kernel reduction, a
+  high-memory big proof (`core/big-proof`), compiler codegen, interpreter, and native runtime.
+- `build/ModulePkg/`: a 40-module Lean 4.36 `module`-system Lake package with heavy unexported
+  private proofs, used by `build/lake-parallel` (cold) and `build/lake-incremental` (no-op +
+  private proof-only leaf edit early cutoff).
+- `incremental/`: a 160-theorem edit target timed under both persistent LSP `didChange` +
+  `$/lean/plainGoal` (`incremental/lsp-proof-edit`) and CLI `lean` (`incremental/cli-proof-edit`,
+  measuring cold startup vs resident CLI daemons).
+- `search/`: AI proof-search workloads timed over `lean --server` (and native proof-state
+  snapshotting when advertised): Draft-Sketch-Prove portfolio (`search/dsp-portfolio`, 4 holes × 7
+  candidate tactics = 28 probes) and a 16-step backtracking tactic tree (`search/tactic-tree`).
+- `mathlib/`: a clean `v4.36.0` Lake project testing `import Mathlib` + first `exact?` library
+  search (`LazyDiscrTree`) + interpreted Mathlib tactics (`aesop`, `ring`, `linarith`, `nlinarith`,
+  `norm_num`, `positivity`, `field_simp`, `gcongr`).
+- `runner/`: the `lean-bench` command (reports both time and peak RSS with geometric means).
 
 ## Quick start
 
 ```sh
 cargo build --release --manifest-path runner/Cargo.toml
-runner/target/release/lean-bench run --toolchain leanprover/lean4:v4.35.0 --runs 3 --out results/mine.json
-runner/target/release/lean-bench compare results/v4.35.0.json results/mine.json
+runner/target/release/lean-bench run --toolchain leanprover/lean4:v4.36.0 --runs 3 --out results/mine.json
+runner/target/release/lean-bench compare results/v4.36.0.json results/mine.json
 ```
 
-The first `run` with a toolchain prepares it (untimed): it downloads Mathlib's prebuilt oleans
-(or builds Mathlib from source, see below), builds the vendored grh library, and builds the
-compiled executable. Everything it builds lives under `work/<toolchain>/`.
+The first `run` with a toolchain prepares any needed Lake targets untimed under `work/<toolchain>/`.
+19 of the 20 benchmarks need nothing beyond Lean core (`--exclude mathlib` runs them with zero
+Mathlib download).
 
-Requirements: Linux, [elan](https://github.com/leanprover/elan) (only to resolve toolchain
-names), Rust, git and network access for Mathlib, about 10 GB of disk per toolchain (Mathlib's
-oleans), and 16 GB of memory (the grh programs peak at 7–9 GB).
+## The 20 benchmarks
 
-## The programs
+Verified on stock `leanprover/lean4:v4.36.0` (single-run validation on a shared 30-core box; peak
+RSS is reported alongside wall and user time for every benchmark):
 
-Times are the stock `leanprover/lean4:v4.35.0` baseline, best of 3 runs, on the machine
-described under [Hardware](#hardware) ([`results/v4.35.0.json`](results/v4.35.0.json)).
+| Program | Category | Kind | What it stresses | Wall (s) | Max RSS (MiB) |
+|---|---|---|---|--:|--:|
+| [`core/simp`](core/Simp.lean) | tactics | `lean` | `simp` / `DiscrTree` rewriting, AC normalization, `simp_all` | 16.6 | 794 |
+| [`core/grind`](core/Grind.lean) | tactics | `lean` | `grind` E-matching, ring, linear arith + `omega` Fourier-Motzkin | 26.7 | 1577 |
+| [`core/bv-lrat`](core/BvLrat.lean) | tactics | `lean` | 80 small `bv_decide` goals (subprocess/FFI) + LNSym LRAT checks | 18.8 | 896 |
+| [`core/bv-sat`](core/BvSat.lean) | tactics | `lean` | hard UNSAT bit-vector & pigeonhole SAT search (CaDiCaL vs Kissat) | 15.9 | 860 |
+| [`core/parser-macro`](core/ParserMacro.lean) | elaboration | `lean` | syntax categories, `macro_rules`, notations, macro-heavy text | 20.2 | 1182 |
+| [`core/recursion-match`](core/RecursionMatch.lean) | elaboration | `lean` | structural match compiler + well-founded mutual recursion | 25.6 | 1927 |
+| [`core/pretty-print`](core/PrettyPrint.lean) | elaboration | `lean` | delaborator (`ppExpr`) & syntax formatter on rich dependent types | 5.1 | 1620 |
+| [`core/structures`](core/Structures.lean) | elaboration | `lean` | algebraic `extends` diamonds + postponed metavariable-stuck TC | 12.0 | 530 |
+| [`core/kernel-reduce`](core/KernelReduce.lean) | kernel | `lean` | `decide +kernel`, interval-arithmetic cert, deep let-DAG, nested eta | 36.0 | 962 |
+| [`core/big-proof`](core/BigProof.lean) | kernel | `lean` | high-memory 2,400-slab proof-tree assembly (~8.5M `Expr`s via `addDecl`) | 45.0 | 2511 |
+| [`core/codegen`](core/Codegen.lean) | compiler | `lean` | LCNF, specialization, IR on long `do` blocks & `let` chains | 17.3 | 772 |
+| [`core/interpreter`](core/Interpreter.lean) | runtime | `lean` | `#eval` in the IR interpreter (interpreter vs Cranelift JIT) | 16.9 | 1750 |
+| [`core/native-runtime`](core/NativeRuntime) | runtime | `lake-exe` | compiled native: allocator/RC, big-`Nat` GCD, `ByteArray` XXH64/scan | 6.3 | 125 |
+| [`build/lake-parallel`](build/ModulePkg) | build | `lake-build` | cold `lake build` of a 40-module Lean `module`-system package | 2.1 | 349 |
+| [`build/lake-incremental`](build/ModulePkg) | build | `lake-inc` | warm no-op `lake build` + private proof-only leaf edit (early cutoff) | 0.8 | 310 |
+| [`incremental/lsp-proof-edit`](incremental/ProofEdit.lean) | incremental | `lsp-edit` | 5 consecutive 1-line edits at theorem 40/160 via LSP `didChange` + `plainGoal` | 3.5 | 605 |
+| [`incremental/cli-proof-edit`](incremental/ProofEdit.lean) | incremental | `cli-edit` | exact same 5 edits via CLI `lean` (cold startup vs resident daemon) | 12.0 | 571 |
+| [`search/dsp-portfolio`](search/DspPortfolio.lean) | search | `proof-search` | Draft-Sketch-Prove: 4 `sorry` holes × 7 candidate tactics = 28 probes | 6.6 | 520 |
+| [`search/tactic-tree`](search/TacticTree.lean) | search | `proof-search` | 16-step backtracking tactic tree mid-file (`plainGoal` + backtracks) | 10.0 | 544 |
+| [`mathlib/startup-tactics`](mathlib/bench/StartupSearchTactics.lean) | mathlib | `mathlib` | `import Mathlib` + first `exact?` (`LazyDiscrTree`) + `aesop`/`ring`/etc. | — | ~7000 |
 
-| Program | Category | What it stresses | Source | Wall (s) | User (s) | Max RSS (MiB) |
-|---|---|---|---|--:|--:|--:|
-| [`core/simp`](core/Simp.lean) | tactics | simp: first-order rewriting of a large term, local hypotheses, AC normalization, simp_all | new; bubble sort and local-hypothesis parts after tests/elab_bench in lean4 | 16.3 | 16.0 | 795 |
-| [`core/grind`](core/Grind.lean) | tactics | grind: E-matching and case splits on 400 List lemmas, ring and linear arithmetic solvers | lean4 tests/elab_bench/grind_list2.lean and grind_ring_5.lean, plus new solver goals | 10.6 | 10.4 | 727 |
-| [`core/omega`](core/Omega.lean) | tactics | omega: Fourier-Motzkin elimination, case splits on truncated subtraction, min/max, div/mod, bv_omega | lean4 tests/elab_bench/big_omega.lean and omega_stress.lean, plus new problems | 16.1 | 15.8 | 1488 |
-| [`core/decide`](core/Decide.lean) | kernel | decide and decide +kernel: evaluation by reduction in the elaborator and in the kernel | new | 17.3 | 16.9 | 1573 |
-| [`core/bv-decide`](core/BvDecide.lean) | tactics | bv_decide: bit-blasting, the CaDiCaL SAT solver, LRAT certificate checking | lean4 tests/elab_bench/bv_decide_inequality.lean, bv_decide_realworld.lean, bv_decide_mul.lean | 17.4 | 16.7 | 1031 |
-| [`core/interpreter`](core/Interpreter.lean) | runtime | #eval of CPU-heavy pure programs in the IR interpreter | adapted from lean4 tests/compile_bench (binarytrees.st, rbmap, deriv, const_fold, qsort) | 19.4 | 19.0 | 1449 |
-| [`core/compiled`](core/CompiledExe) | runtime | the same programs compiled to native code by lake build, at larger sizes (only the run is timed) | adapted from lean4 tests/compile_bench (binarytrees.st, rbmap, deriv, const_fold, qsort) | 12.5 | 12.4 | 504 |
-| [`core/codegen`](core/Codegen.lean) | compiler | the compiler pipeline (LCNF, specialization, IR) on long do blocks, let chains and specializations | generated by gen/; long do blocks after lean4 tests/elab_bench/big_do.lean | 16.7 | 16.5 | 773 |
-| [`core/wf-recursion`](core/WfRecursion.lean) | elaboration | well-founded recursion: termination proofs, mutual and nested recursion, equation lemmas, fun_induction | new; generated mutual definitions after lean4 tests/elab_bench/mut_rec_wf.lean | 11.1 | 12.3 | 1786 |
-| [`core/structural`](core/StructuralMatch.lean) | elaboration | structural recursion and the match compiler: nested patterns, splitters, hundreds of alternatives | new; generated matches after lean4 tests/elab_bench/big_match.lean and big_match_nat.lean | 14.3 | 14.2 | 1862 |
-| [`core/deriving`](core/Deriving.lean) | elaboration | deriving DecidableEq, BEq, Repr, Hashable, Ord, ToJson, FromJson on large types | new; generated types after lean4 tests/elab_bench/big_deceq.lean and big_beq.lean | 15.8 | 15.3 | 1860 |
-| [`core/parser-macro`](core/ParserMacro.lean) | elaboration | syntax categories, macro_rules, notations and a large body of text written in them | generated by gen/ | 19.8 | 19.8 | 1177 |
-| [`core/structures`](core/Structures.lean) | elaboration | an algebraic hierarchy with extends and diamonds; unifying instances reached along different paths | new | 12.3 | 12.2 | 532 |
-| [`core/lake-parallel`](core/LakeParallel) | build | lake build of a 42-module package with a wide import graph (parallel elaboration) | generated by gen/ | 8.5 | 184.1 | 616 |
-| [`mathlib/startup`](mathlib/bench/MathlibStartup.lean) | build | import Mathlib, then the first use of common tactics | new | 4.0 | 2.3 | 6796 |
-| [`mathlib/typeclass-grh`](mathlib/bench/grh/StickelbergerInteger.lean) | elaboration | type class resolution, most of it on instance problems stuck on metavariables that elaboration postpones and retries | grh-lean grh-compact src/Lib/Cyclotomic/Voronoi/StickelbergerInteger.lean | 60.2 | 60.7 | 6934 |
-| [`mathlib/kernel-grh`](mathlib/bench/KernelCheck.lean) | kernel | kernel type checking of very large proof terms, re-checked with Kernel.Environment.addDecl | proofs of grh-lean grh-compact src/Lib/PadicComparison/Crystalline/CrystallineClasses.lean | 26.7 | 24.6 | 8866 |
-| [`mathlib/linter-grh`](mathlib/bench/grh/EigenQuotient.lean) | elaboration | the linter.unusedSectionVars check on a huge proof with many variables, plus Aesop's subst rule in the interpreter | grh-lean grh-compact src/Lib/Shimura/Eigenspace/EigenQuotient.lean (last lemma) | 97.1 | 94.9 | 7045 |
-| [`mathlib/aesop`](mathlib/bench/Aesop.lean) | tactics | Aesop proof search (run by the interpreter): 2^n case splits, subst chains, rule sets, continuity | new | 15.8 | 13.9 | 7016 |
-| [`mathlib/tactics`](mathlib/bench/MathlibTactics.lean) | tactics | ring, linarith, nlinarith, norm_num, positivity, field_simp, gcongr | new | 11.0 | 9.1 | 7116 |
-| **total** | | | | **423.0** | **586.9** | |
-
-What the less obvious ones measure:
-
-- **`mathlib/typeclass-grh`** is `StickelbergerInteger.lean` from the grh proof. About 35 s of
-  its 60 s is type class inference (Lean's profiler), almost all in its last lemma, where
-  instance problems are stuck on metavariables: elaboration postpones them and retries them, up
-  to the `maxSynthPendingDepth 3` that grh's lakefile sets.
-- **`mathlib/kernel-grh`** re-checks the proofs of grh's `CrystallineClasses.lean` with the
-  kernel (`Lean.Kernel.Environment.addDecl` on copies of the theorems); one of them takes the
-  kernel about 20 seconds. The file itself is built during setup, so only kernel type checking is
-  timed.
-- **`mathlib/linter-grh`** is the last lemma of grh's `EigenQuotient.lean`. About 55 s of its
-  97 s is the `linter.unusedSectionVars` check (Lean's profiler reports it as "elaboration", and
-  that time disappears with the linter off): for each automatically included section variable,
-  the linter looks for it in the proof term (`Expr.containsFVar`, in `Lean.Elab.MutualDef`),
-  and this proof term is huge. The lemma also runs Aesop's `subst` rule, which takes 13 s in the
-  interpreter. It is the one program over a minute, because the hot spot is a single lemma.
-- **`mathlib/aesop`** and **`mathlib/tactics`**: Aesop and Mathlib's tactics are not part of Lean,
-  so their code is not compiled into the `lean` binary and runs in Lean's IR interpreter.
-- **`core/interpreter`** and **`core/compiled`** run the same five programs (adapted from Lean's
-  `tests/compile_bench`), interpreted by `#eval` and compiled by `lake build` respectively. For
-  `core/compiled` only the run of the executable is timed.
-- **`core/codegen`**, **`core/parser-macro`** and **`core/lake-parallel`** are generated by
-  `gen/` (`cargo run --release --manifest-path gen/Cargo.toml`); the generated files are
-  committed.
-- **`core/lake-parallel`** builds a 42-module package from scratch (a fresh copy for every run),
-  so it measures Lake and parallel elaboration of modules: on this machine it uses about 20
-  cores. **`mathlib/startup`** measures `import Mathlib` (reading and memory-mapping the oleans)
-  and the first use of common tactics.
-
-The core programs set `Elab.async false`, so that their wall time is the sum of the work on the
-file rather than the longest of the proofs Lean elaborates in parallel; the grh programs keep the
-options they have in their own project.
-
-Every program runs to completion without errors or `sorry` on stock v4.35.0; the runner checks
-the exit code, rejects output that mentions `sorry`, and checks the expected output of the
-programs that print results.
+Every program runs to completion without errors or `sorry` on stock v4.36.0; the runner checks
+exit codes, rejects `sorry` on final states, verifies expected diagnostic/error outcomes on wrong
+proof-search probes, and checks expected stdout markers.
 
 ## Running
 
@@ -113,34 +84,25 @@ lean-bench list                                  # the programs
 lean-bench table <results.json>                  # the Markdown table above
 ```
 
-`run` times each selected program `N` times (default 1) and reports, for the run with the lowest
-wall time, the wall time, the user and system CPU time of the process and all its children, the
-peak resident set size of the largest process and the major page faults (from `wait4`). Programs
-run one at a time. Before each timed run of a `core/…` file, `run` reads the files `lean` loads
-from the toolchain's `lib/lean` (`.olean`, `.olean.server`, `.olean.private`, `.ir`,
-`libleanshared.so`), so that the run measures Lean rather than the disk; `--no-warm` turns that
-off (see "Lean versions" for why). With several `--toolchain`s (and one `--out` per toolchain, or
-`--out-dir`), `run` alternates between the toolchains for every program and run, so that changes
-in the machine's load affect them alike; that is the most reliable way to compare two toolchains.
-A program that fails is reported with the first error line of its output (`first_error`).
-`--mathlib-dir` gives a toolchain its own Mathlib project (for another Mathlib commit),
-`--label` names a toolchain in the output, `--lean-arg` passes an argument to `lean`,
-`--timeout` bounds every run, and `--machine-id` records a name for the machine with every
-program. How each kind of program is run:
+`compare` now prints **both timing (`wall` or `user`) and peak RSS (`MiB`) side-by-side** by
+default, with per-category and overall geometric mean ratios for both speed and memory (`--metric rss`
+shows RSS alone). How each kind of program is run:
 
-| kind | timed command |
+| kind | timed workload |
 |---|---|
 | `lean` (`core/*.lean`) | `<toolchain>/bin/lean <file>` |
-| `mathlib` (`mathlib/bench/**`) | `<toolchain>/bin/lean <file>` with the `LEAN_PATH` that `lake env` reports in the toolchain's copy of `mathlib/`, i.e. `lake env lean <file>` |
-| `lake-build` (`core/LakeParallel`) | `<toolchain>/bin/lake build` in a fresh copy of the project |
-| `lake-exe` (`core/CompiledExe`) | the executable built (untimed) by `<toolchain>/bin/lake build` |
+| `mathlib` (`mathlib/bench/**`) | `<toolchain>/bin/lean <file>` with `LEAN_PATH` from `mathlib/` |
+| `lake-build` (`build/ModulePkg`) | cold `<toolchain>/bin/lake build` in a fresh copy of the project |
+| `lake-inc` (`build/ModulePkg`) | untimed cold `lake build`, then timed no-op `lake build` + leaf-module edits |
+| `lake-exe` (`core/NativeRuntime`) | the executable built (untimed) by `<toolchain>/bin/lake build` |
+| `lsp-edit` (`incremental/*`) | persistent `lean --server`: untimed `didOpen`, then timed `didChange` + `waitForDiagnostics` + `$/lean/plainGoal` |
+| `cli-edit` (`incremental/*`) | untimed warmup `lean <file>`, then timed sequential edits + `lean <file>` |
+| `proof-search` (`search/*`) | persistent `lean --server`: untimed sketch open, then timed portfolio / backtracking tactic probes (using `$/slean/snapshotBranch` when advertised) |
 
 The result file is JSON: the toolchain (`lean --version`, `lean --githash`), the machine, and for
-each program the best run and every run. `compare` prints the ratio `other / base` of every
-program (below 1 means `other` is faster), the geometric mean per category and the geometric
-mean over all programs that succeeded in both files.
+each program the best run and every run (wall, user, sys, max RSS MiB, major faults).
 
-## Example: v4.34.0 against v4.35.0
+## Historical v1 results (v4.34.0 against v4.35.0)
 
 [`results/v4.34.0-core.json`](results/v4.34.0-core.json) holds the 14 core programs run with
 stock v4.34.0 on the same machine (best of 3). `lean-bench compare results/v4.35.0.json

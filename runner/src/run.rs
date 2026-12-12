@@ -243,7 +243,7 @@ fn prepare(
     // Logs of one toolchain run with two Mathlib projects must not overwrite each other.
     let logs = if mathlib_dir == "mathlib" { work.join("logs") } else { work.join(format!("logs-{mathlib_dir}")) };
     std::fs::create_dir_all(&logs).map_err(|e| format!("{}: {e}", logs.display()))?;
-    let mathlib_lean_path = if benches.iter().any(|b| b.kind == Kind::Mathlib) {
+    let mathlib_lean_path = if benches.iter().any(|b| b.kind == Kind::Mathlib || b.mathlib) {
         Some(prepare_mathlib(suite, &tc, &work, &logs, &mathlib_dir, cache, mathlib_from)?)
     } else {
         None
@@ -330,11 +330,15 @@ fn prepare_mathlib(
     let mut digest = String::new();
     for f in FILES {
         let p = src.join(f);
-        let bytes = std::fs::read(&p).map_err(|e| format!("{}: {e}", p.display()))?;
-        digest.push_str(&format!("{:016x}", crate::fsutil::bytes_digest(&bytes)));
+        if p.is_file() {
+            let bytes = std::fs::read(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+            digest.push_str(&format!("{:016x}", crate::fsutil::bytes_digest(&bytes)));
+        }
     }
     for d in DIRS {
-        digest.push_str(&format!("{:016x}", tree_digest(&src.join(d))?));
+        if src.join(d).is_dir() {
+            digest.push_str(&format!("{:016x}", tree_digest(&src.join(d))?));
+        }
     }
     let stamp_key = format!("{digest} {}", tc.githash);
     if let Ok(stamp) = std::fs::read_to_string(&stamp_path) {
@@ -346,11 +350,17 @@ fn prepare_mathlib(
     }
     std::fs::create_dir_all(&ws).map_err(|e| format!("{}: {e}", ws.display()))?;
     for f in FILES {
-        std::fs::copy(src.join(f), ws.join(f)).map_err(|e| format!("copy {f}: {e}"))?;
+        if src.join(f).is_file() {
+            std::fs::copy(src.join(f), ws.join(f)).map_err(|e| format!("copy {f}: {e}"))?;
+        }
     }
+    let mut has_grh = false;
     for d in DIRS {
-        remove_tree(&ws.join(d))?;
-        copy_tree(&src.join(d), &ws.join(d))?;
+        if src.join(d).is_dir() {
+            has_grh = true;
+            remove_tree(&ws.join(d))?;
+            copy_tree(&src.join(d), &ws.join(d))?;
+        }
     }
     // Mathlib's cache is keyed by the Lean githash: a toolchain with the githash of a Lean
     // release (an elan release, or a fork built at a release commit) gets prebuilt oleans, any
@@ -390,11 +400,12 @@ fn prepare_mathlib(
             ws.display()
         );
     }
-    eprintln!("lean-bench: lake build Mathlib GRH");
+    let build_targets: &[&str] = if has_grh { &["build", "Mathlib", "GRH"] } else { &["build", "Mathlib"] };
+    eprintln!("lean-bench: lake {}", build_targets.join(" "));
     let mut cmd = Command::new(tc.bin("lake"));
-    cmd.args(["build", "Mathlib", "GRH"]).current_dir(&ws);
+    cmd.args(build_targets).current_dir(&ws);
     toolchain_env(&mut cmd, tc);
-    let s = measure::run_checked(&mut cmd, SETUP_TIMEOUT, &logs.join("setup-mathlib-build.log"), "lake build Mathlib GRH")?;
+    let s = measure::run_checked(&mut cmd, SETUP_TIMEOUT, &logs.join("setup-mathlib-build.log"), "lake build Mathlib")?;
     eprintln!("lean-bench: Mathlib project ready ({:.0} s)", s.wall_s);
     let out = {
         let mut cmd = Command::new(tc.bin("lake"));
@@ -452,8 +463,8 @@ fn build_lake_exe(suite: &Path, p: &Prepared, b: &Bench) -> Result<f64, String> 
 /// The file or project of `b` for the toolchain of `p`: `mathlib/…` programs come from the
 /// toolchain's Mathlib project directory.
 fn bench_path(suite: &Path, p: &Prepared, b: &Bench) -> PathBuf {
-    match (b.kind, b.path.strip_prefix("mathlib/")) {
-        (Kind::Mathlib, Some(rest)) => suite.join(&p.mathlib_dir).join(rest),
+    match (b.kind == Kind::Mathlib || b.mathlib, b.path.strip_prefix("mathlib/")) {
+        (true, Some(rest)) => suite.join(&p.mathlib_dir).join(rest),
         _ => suite.join(&b.path),
     }
 }
@@ -490,6 +501,9 @@ fn timed_command(suite: &Path, p: &Prepared, b: &Bench) -> Result<Command, Strin
             cmd = Command::new(exe);
             cmd.args(&b.args).current_dir(&dir);
             toolchain_env(&mut cmd, &p.tc);
+        }
+        Kind::LakeInc | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch => {
+            return Err(format!("{}: handled by interactive runner", b.name));
         }
     }
     Ok(cmd)
@@ -597,11 +611,41 @@ fn measure_once(
     warm: bool,
 ) -> Result<Sample, (String, String)> {
     let log = p.logs.join(format!("{}.{}.log", log_name(&b.name), round + 1));
-    if warm && b.kind == Kind::Lean {
+    let secs = timeout.unwrap_or(b.timeout_s);
+    if warm && matches!(b.kind, Kind::Lean | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch) && !b.mathlib {
         warm_oleans(&p.tc.dir.join("lib").join("lean"));
     }
+    match b.kind {
+        Kind::LspEdit => {
+            let file = bench_path(suite, p, b);
+            let cwd = if b.mathlib { p.work.join(&p.mathlib_dir) } else { file.parent().unwrap_or(suite).to_path_buf() };
+            let lp = if b.mathlib { p.mathlib_lean_path.as_deref() } else { None };
+            return crate::interactive::run_lsp_edit(&p.tc, &file, &cwd, lp, &p.lean_args, b, secs, &log, toolchain_env)
+                .map_err(|e| (format!("run {}: {e}", round + 1), e));
+        }
+        Kind::CliEdit => {
+            let file = bench_path(suite, p, b);
+            let scratch = p.work.join("edits").join(format!("{}-{}", log_name(&b.name), round + 1));
+            let cwd = if b.mathlib { p.work.join(&p.mathlib_dir) } else { scratch.clone() };
+            let lp = if b.mathlib { p.mathlib_lean_path.as_deref() } else { None };
+            return crate::interactive::run_cli_edit(&p.tc, &file, &scratch, &cwd, lp, &p.lean_args, b, secs, &log, toolchain_env)
+                .map_err(|e| (format!("run {}: {e}", round + 1), e));
+        }
+        Kind::LakeInc => {
+            let dir = fresh_project(suite, p, b).map_err(|e| (e.clone(), e))?;
+            return crate::interactive::run_lake_inc(&p.tc, &dir, b, secs, &log, toolchain_env)
+                .map_err(|e| (format!("run {}: {e}", round + 1), e));
+        }
+        Kind::ProofSearch => {
+            let file = bench_path(suite, p, b);
+            let cwd = if b.mathlib { p.work.join(&p.mathlib_dir) } else { file.parent().unwrap_or(suite).to_path_buf() };
+            let lp = if b.mathlib { p.mathlib_lean_path.as_deref() } else { None };
+            return crate::interactive::run_proof_search(&p.tc, &file, &cwd, lp, &p.lean_args, b, secs, &log, toolchain_env)
+                .map_err(|e| (format!("run {}: {e}", round + 1), e));
+        }
+        _ => {}
+    }
     let mut cmd = timed_command(suite, p, b).map_err(|e| (e.clone(), e))?;
-    let secs = timeout.unwrap_or(b.timeout_s);
     let s = measure::run(&mut cmd, Duration::from_secs(secs), &log).map_err(|e| (e.clone(), e))?;
     if s.exit == Exit::Timeout {
         return Err((
@@ -718,7 +762,7 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
     let mut results: Vec<Vec<BenchResult>> = preps.iter().map(|_| vec![]).collect();
     let width = benches.iter().map(|b| b.name.len()).max().unwrap_or(0);
     let label_width = preps.iter().map(|p| p.label.len()).max().unwrap_or(0);
-    let uses_mathlib = benches.iter().any(|b| b.kind == Kind::Mathlib);
+    let uses_mathlib = benches.iter().any(|b| b.kind == Kind::Mathlib || b.mathlib);
     for (i, b) in benches.iter().enumerate() {
         let rs = run_bench(suite, &preps, b, args.runs, args.timeout, !args.no_warm);
         if n == 1 {

@@ -7,6 +7,10 @@
 //! Run from the repository root: `cargo run --release --manifest-path gen/Cargo.toml`.
 //! The output is deterministic; the generated files are committed.
 
+#![allow(dead_code)]
+
+mod v2;
+
 use std::fmt::Write as _;
 use std::path::Path;
 
@@ -753,5 +757,10 @@ fn main() {
             arith_defs: sz(6, 600),
         }),
     );
-    lake_parallel(&root, &LakeSizes { layer_a: sz(7, 24) });
+    v2::gen_bv_lrat(&root);
+    v2::gen_pretty_print(&root);
+    v2::gen_module_pkg(&root);
+    v2::gen_proof_edit(&root);
+    v2::gen_dsp_portfolio(&root);
+    v2::gen_tactic_tree(&root);
 }

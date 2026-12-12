@@ -1,5 +1,0 @@
-name = "LakeParallel"
-defaultTargets = ["LakeParallel"]
-
-[[lean_lib]]
-name = "LakeParallel"

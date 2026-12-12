@@ -421,3 +421,47 @@ theorem eta2 (c : Config3) :
 theorem update_twice (c : Config3) (n m : Nat) : update (update c n) m = update c m := rfl
 
 end BigStruct
+
+namespace PostponedTC
+
+/-!
+Stresses postponed type-class resolution stuck on metavariables (`synthPending` / `synthesizeSyntheticMVars`
+resumption loop, cf. lean4#14448 and lean4#16570): chained polymorphic literals and heterogeneous
+operations whose default instances only resolve after earlier pending constraints progress.
+-/
+
+class MixAdd (α β : Type) (γ : outParam Type) where
+  mix : α → β → γ
+
+instance [Add α] : MixAdd α α α := ⟨(· + ·)⟩
+instance : MixAdd Nat Int Int := ⟨fun n i => Int.ofNat n + i⟩
+instance : MixAdd Int Nat Int := ⟨fun i n => i + Int.ofNat n⟩
+
+def msum {α β γ : Type} [MixAdd α β γ] (a : α) (b : β) : γ := MixAdd.mix a b
+
+/-- Chained polymorphic operations with numeric literals forcing postponed TC resumption rounds. -/
+theorem postponed_chain_1 (x : Int) :
+    msum (msum (msum (msum (msum (msum (msum (msum x (1 : Nat)) (2 : Nat)) (3 : Nat)) (4 : Nat)) (5 : Nat)) (6 : Nat)) (7 : Nat)) (8 : Nat) =
+    x + 36 := by
+  simp only [msum, MixAdd.mix]
+  have h : ∀ n : Nat, Int.ofNat n = (n : Int) := fun _ => rfl
+  simp only [h]
+  omega
+
+theorem postponed_chain_2 (x y : Int) :
+    (msum (msum (msum (msum x (1 : Nat)) (2 : Nat)) (3 : Nat)) (4 : Nat)) +
+    (msum (msum (msum (msum y (5 : Nat)) (6 : Nat)) (7 : Nat)) (8 : Nat)) +
+    (msum (msum (msum (msum x (9 : Nat)) (10 : Nat)) (11 : Nat)) (12 : Nat)) +
+    (msum (msum (msum (msum y (13 : Nat)) (14 : Nat)) (15 : Nat)) (16 : Nat)) =
+    2 * x + 2 * y + 136 := by
+  simp only [msum, MixAdd.mix]
+  have h : ∀ n : Nat, Int.ofNat n = (n : Int) := fun _ => rfl
+  simp only [h]
+  omega
+
+theorem postponed_diamond_prod (a b c : (Int × Int) × (Int × Int)) :
+    a.1.1 + b.1.1 + c.1.1 + (0 + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9) =
+    c.1.1 + b.1.1 + a.1.1 + 45 := by
+  omega
+
+end PostponedTC

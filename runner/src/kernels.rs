@@ -502,10 +502,18 @@ fn export_one(
     let mut examples_named = 0;
     let t0 = Instant::now();
     match b.kind {
-        Kind::Lean | Kind::Mathlib => {
+        Kind::Lean | Kind::Mathlib | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch => {
             let file = suite.join(&b.path);
-            let text = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
-            if b.kind == Kind::Mathlib {
+            let mut text = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+            for edit in &b.edits {
+                text = text.replacen(&edit.find, &edit.replace, 1);
+            }
+            for probe in &b.probes {
+                if probe.keep {
+                    text = text.replacen(&probe.find, &probe.replace, 1);
+                }
+            }
+            if b.kind == Kind::Mathlib || b.mathlib {
                 lean_path.extend(mathlib.unwrap_or_default().iter().cloned());
             }
             if let Some((imports, ids)) = kernel_recheck(&text) {
@@ -546,7 +554,7 @@ fn export_one(
                 modules = vec![module];
             }
         }
-        Kind::LakeBuild | Kind::LakeExe => {
+        Kind::LakeBuild | Kind::LakeExe | Kind::LakeInc => {
             let proj = dir.join("proj");
             copy_tree(&suite.join(&b.path), &proj)?;
             examples_named = name_examples_in_tree(&proj)?;

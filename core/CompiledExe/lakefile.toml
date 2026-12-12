@@ -1,6 +1,0 @@
-name = "CompiledExe"
-defaultTargets = ["compiled-exe"]
-
-[[lean_exe]]
-name = "compiled-exe"
-root = "Main"

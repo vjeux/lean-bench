@@ -1,0 +1,5 @@
+name = "native-runtime"
+
+[[lean_exe]]
+name = "native-runtime"
+root = "Main"

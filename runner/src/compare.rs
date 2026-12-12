@@ -1,4 +1,4 @@
-//! `compare base.json other.json`.
+//! `compare base.json other.json`: reports both timing (wall/user) and peak memory (RSS).
 
 use crate::run::{BenchResult, Results, ToolchainInfo};
 use serde::Serialize;
@@ -8,7 +8,7 @@ use std::path::PathBuf;
 #[derive(clap::ValueEnum, Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Metric {
-    /// Wall-clock time of the best run.
+    /// Wall-clock time of the best run (default; peak RSS is always shown alongside).
     Wall,
     /// User CPU time of the best run (all threads and child processes).
     User,
@@ -22,7 +22,7 @@ pub struct CompareArgs {
     pub base: PathBuf,
     /// The results to compare against the baseline.
     pub other: PathBuf,
-    /// What to compare.
+    /// Primary metric to compare (peak RSS is always reported alongside time metrics).
     #[arg(long, value_enum, default_value_t = Metric::Wall)]
     pub metric: Metric,
     /// Also write the comparison as JSON to this file.
@@ -42,8 +42,11 @@ struct Comparison {
     programs: Vec<Row>,
     /// Geometric mean of the ratios per category.
     categories: BTreeMap<String, CategoryMean>,
-    /// Geometric mean of all ratios.
+    /// Geometric mean of all primary metric ratios.
     geomean: f64,
+    /// Geometric mean of all peak RSS ratios (`other / base`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    rss_geomean: Option<f64>,
     /// Programs that are missing from a file or failed in one.
     not_compared: Vec<String>,
 }
@@ -55,11 +58,19 @@ struct Row {
     base: f64,
     other: f64,
     ratio: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    base_rss_mib: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    other_rss_mib: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    rss_ratio: Option<f64>,
 }
 
 #[derive(Serialize)]
 struct CategoryMean {
     geomean: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    rss_geomean: Option<f64>,
     programs: usize,
 }
 
@@ -83,6 +94,7 @@ fn geomean(xs: &[f64]) -> f64 {
 pub fn compare(args: &CompareArgs) -> Result<(), String> {
     let base = load(&args.base)?;
     let other = load(&args.other)?;
+    let show_rss_pair = args.metric != Metric::Rss;
     let unit = if args.metric == Metric::Rss { "MiB" } else { "s" };
     println!("base:  {} ({})", base.toolchain.spec, base.toolchain.version);
     println!("other: {} ({})", other.toolchain.spec, other.toolchain.version);
@@ -98,43 +110,91 @@ pub fn compare(args: &CompareArgs) -> Result<(), String> {
             other.machine.memory_gib
         );
     }
-    println!("ratio = other / base ({}; below 1 means other is better)\n", match args.metric {
-        Metric::Wall => "wall time",
-        Metric::User => "user time",
-        Metric::Rss => "peak RSS",
-    });
+    println!(
+        "ratio = other / base ({}; below 1 means other is better)\n",
+        match args.metric {
+            Metric::Wall => "wall time + peak RSS",
+            Metric::User => "user time + peak RSS",
+            Metric::Rss => "peak RSS",
+        }
+    );
     let w = base.benchmarks.iter().map(|b| b.name.len()).max().unwrap_or(9).max(9);
     let wc = base.benchmarks.iter().map(|b| b.category.len()).max().unwrap_or(8).max(8);
-    println!(
-        "{:w$}  {:wc$}  {:>10}  {:>10}  {:>7}",
-        "benchmark",
-        "category",
-        format!("base {unit}"),
-        format!("other {unit}"),
-        "ratio"
-    );
+    if show_rss_pair {
+        println!(
+            "{:w$}  {:wc$}  {:>9}  {:>9}  {:>7}  {:>9}  {:>9}  {:>7}",
+            "benchmark",
+            "category",
+            format!("base {unit}"),
+            format!("other {unit}"),
+            "time x",
+            "base MiB",
+            "other MiB",
+            "rss x"
+        );
+    } else {
+        println!(
+            "{:w$}  {:wc$}  {:>10}  {:>10}  {:>7}",
+            "benchmark",
+            "category",
+            format!("base {unit}"),
+            format!("other {unit}"),
+            "ratio"
+        );
+    }
     let mut rows = vec![];
     let mut per_cat: BTreeMap<String, Vec<f64>> = BTreeMap::new();
+    let mut per_cat_rss: BTreeMap<String, Vec<f64>> = BTreeMap::new();
+    let mut all_rss_ratios = vec![];
     let mut skipped = vec![];
     for b in &base.benchmarks {
         let o = other.benchmarks.iter().find(|o| o.name == b.name);
         match o {
             Some(o) if b.ok && o.ok && value(b, args.metric) > 0.0 => {
                 let ratio = value(o, args.metric) / value(b, args.metric);
-                println!(
-                    "{:w$}  {:wc$}  {:10.2}  {:10.2}  {:7.3}",
-                    b.name,
-                    b.category,
-                    value(b, args.metric),
-                    value(o, args.metric),
-                    ratio
-                );
+                let rss_ratio = if show_rss_pair && b.max_rss_mib > 0.0 && o.max_rss_mib > 0.0 {
+                    Some(o.max_rss_mib / b.max_rss_mib)
+                } else {
+                    None
+                };
+                if show_rss_pair {
+                    let rss_str = rss_ratio
+                        .map(|r| format!("{r:7.3}"))
+                        .unwrap_or_else(|| "      –".into());
+                    println!(
+                        "{:w$}  {:wc$}  {:9.2}  {:9.2}  {:7.3}  {:9.0}  {:9.0}  {}",
+                        b.name,
+                        b.category,
+                        value(b, args.metric),
+                        value(o, args.metric),
+                        ratio,
+                        b.max_rss_mib,
+                        o.max_rss_mib,
+                        rss_str
+                    );
+                } else {
+                    println!(
+                        "{:w$}  {:wc$}  {:10.2}  {:10.2}  {:7.3}",
+                        b.name,
+                        b.category,
+                        value(b, args.metric),
+                        value(o, args.metric),
+                        ratio
+                    );
+                }
+                if let Some(rr) = rss_ratio {
+                    per_cat_rss.entry(b.category.clone()).or_default().push(rr);
+                    all_rss_ratios.push(rr);
+                }
                 rows.push(Row {
                     name: b.name.clone(),
                     category: b.category.clone(),
                     base: value(b, args.metric),
                     other: value(o, args.metric),
                     ratio,
+                    base_rss_mib: if show_rss_pair { Some(b.max_rss_mib) } else { None },
+                    other_rss_mib: if show_rss_pair { Some(o.max_rss_mib) } else { None },
+                    rss_ratio,
                 });
                 per_cat.entry(b.category.clone()).or_default().push(ratio);
             }
@@ -159,16 +219,36 @@ pub fn compare(args: &CompareArgs) -> Result<(), String> {
     if per_cat.len() > 1 {
         println!("\ngeometric mean per category:");
         for (c, rs) in &per_cat {
+            let rss_part = per_cat_rss
+                .get(c)
+                .filter(|v| !v.is_empty())
+                .map(|v| format!("  rss {:7.3}", geomean(v)))
+                .unwrap_or_default();
             println!(
-                "  {:wc$}  {:7.3}  ({} program{})",
+                "  {:wc$}  time {:7.3}{}  ({} program{})",
                 c,
                 geomean(rs),
+                rss_part,
                 rs.len(),
                 if rs.len() == 1 { "" } else { "s" }
             );
         }
     }
-    println!("\ngeometric mean ratio over {} programs: {:.3}", ratios.len(), geomean(&ratios));
+    let rss_gm = if !all_rss_ratios.is_empty() {
+        Some(geomean(&all_rss_ratios))
+    } else {
+        None
+    };
+    if let Some(rgm) = rss_gm {
+        println!(
+            "\ngeometric mean ratio over {} programs: time {:.3}, peak RSS {:.3}",
+            ratios.len(),
+            geomean(&ratios),
+            rgm
+        );
+    } else {
+        println!("\ngeometric mean ratio over {} programs: {:.3}", ratios.len(), geomean(&ratios));
+    }
     if !skipped.is_empty() {
         println!("not compared: {}", skipped.join(", "));
     }
@@ -182,9 +262,23 @@ pub fn compare(args: &CompareArgs) -> Result<(), String> {
             programs: rows,
             categories: per_cat
                 .iter()
-                .map(|(c, rs)| (c.clone(), CategoryMean { geomean: geomean(rs), programs: rs.len() }))
+                .map(|(c, rs)| {
+                    let rss_geomean = per_cat_rss
+                        .get(c)
+                        .filter(|v| !v.is_empty())
+                        .map(|v| geomean(v));
+                    (
+                        c.clone(),
+                        CategoryMean {
+                            geomean: geomean(rs),
+                            rss_geomean,
+                            programs: rs.len(),
+                        },
+                    )
+                })
                 .collect(),
             geomean: geomean(&ratios),
+            rss_geomean: rss_gm,
             not_compared: skipped,
         };
         let json = serde_json::to_string_pretty(&c).map_err(|e| e.to_string())?;
