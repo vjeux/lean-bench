@@ -102,6 +102,12 @@ shows RSS alone). How each kind of program is run:
 The result file is JSON: the toolchain (`lean --version`, `lean --githash`), the machine, and for
 each program the best run and every run (wall, user, sys, max RSS MiB, major faults).
 
+With several toolchains, `run` alternates between them for every program and run: in the given
+order on odd-numbered runs (1, 3, ...) and in reverse on even-numbered ones. On these machines the
+second of two back-to-back runs takes about 1.3% fewer cycles (an A/A test of one toolchain
+against itself), so a fixed order would favor the toolchains listed later. The result files
+measured before Dec 12 2026 (including `results/slean-2026-12-12/`) used the fixed order.
+
 ## Historical v1 results (v4.34.0 against v4.35.0)
 
 [`results/v4.34.0-core.json`](results/v4.34.0-core.json) holds the 14 core programs run with

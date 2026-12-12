@@ -23,6 +23,13 @@ Machine E: AMD EPYC (Genoa) KVM virtual machine, 30 vCPUs, 78 GiB, CentOS Stream
 6.16, btrfs. It is a shared development machine, measured in a window agreed with its other
 user, with no build or benchmark of theirs running.
 
+A possible bias of about 1% in slean's favor on time: this run used the runner's old fixed
+order, the stock toolchain first and slean second in every round. On these machines the second of
+two back-to-back runs takes about 1.3% fewer cycles (an A/A test found it after this run), so
+slean's times may be up to about 1% too low. The instruction counts and peak memory (RSS) are
+unaffected. The runner now reverses the order on every other run. This scorecard will be run
+again with it once slean's all-Rust build is ready.
+
 ```sh
 lean-bench run --toolchain leanprover/lean4:v4.36.0 --toolchain <slean-pgo-a7fcc7f50> \
   --label v4.36.0 --label slean-pgo-a7fcc7f50 --mathlib-from leanprover/lean4:v4.36.0 \

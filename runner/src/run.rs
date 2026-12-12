@@ -25,7 +25,8 @@ pub struct SetupArgs {
     /// elan toolchain name (`leanprover/lean4:v4.35.0`, `v4.35.0`, or a name made with
     /// `elan toolchain link`) or path to a toolchain directory holding bin/lean and bin/lake.
     /// Repeat it to run several toolchains; `run` then alternates between them for every
-    /// program and run.
+    /// program and run, in the given order on odd-numbered runs and in reverse on even-numbered
+    /// ones (so that no toolchain always runs in the same position).
     #[arg(long, required = true)]
     pub toolchain: Vec<String>,
     /// Only consider benchmarks whose name contains one of these substrings.
@@ -659,8 +660,17 @@ fn measure_once(
     }
 }
 
-/// Runs `b` `runs` times with every toolchain, alternating between the toolchains, so that
-/// slow drifts of the machine affect them alike.
+/// The order in which the toolchains run in round `round` (0-based): as given on even rounds,
+/// reversed on odd ones. On these machines the second of two back-to-back runs measures about
+/// 1.3% fewer cycles (an A/A test of one toolchain against itself), so a fixed order would favor
+/// the toolchains listed later; alternating the order gives each position to each toolchain.
+fn round_order(n: usize, round: u32) -> Vec<usize> {
+    if round % 2 == 0 { (0..n).collect() } else { (0..n).rev().collect() }
+}
+
+/// Runs `b` `runs` times with every toolchain, alternating between the toolchains (in reverse
+/// order on odd rounds, see [`round_order`]), so that slow drifts of the machine and the position
+/// within a round affect them alike.
 fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, timeout: Option<u64>, warm: bool) -> Vec<BenchResult> {
     let mut results: Vec<BenchResult> = preps.iter().map(|_| new_result(b)).collect();
     let mut best: Vec<Option<Sample>> = vec![None; preps.len()];
@@ -676,7 +686,8 @@ fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, timeout: Op
         }
     }
     for round in 0..runs {
-        for (k, p) in preps.iter().enumerate() {
+        for k in round_order(preps.len(), round) {
+            let p = &preps[k];
             if results[k].error.is_some() {
                 continue;
             }
@@ -824,4 +835,21 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
         return Err(format!("{} program run(s) failed: {}", failed.len(), failed.join(", ")));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::round_order;
+
+    /// Each toolchain takes each position as often as the others over two rounds, and a
+    /// single toolchain always runs alone.
+    #[test]
+    fn rounds_alternate_the_toolchain_order() {
+        assert_eq!(round_order(2, 0), vec![0, 1]);
+        assert_eq!(round_order(2, 1), vec![1, 0]);
+        assert_eq!(round_order(2, 2), vec![0, 1]);
+        assert_eq!(round_order(3, 1), vec![2, 1, 0]);
+        assert_eq!(round_order(1, 1), vec![0]);
+        assert_eq!(round_order(0, 0), Vec::<usize>::new());
+    }
 }
