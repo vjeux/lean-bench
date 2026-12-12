@@ -43,11 +43,12 @@ example : Nat.Prime 1009 := by norm_num
 
 example (a b c : ℚ) (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) :
     1 / a + 1 / b + 1 / c = (b * c + a * c + a * b) / (a * b * c) := by
-  field_simp; ring
+  field_simp
 
 example (a b c d : ℝ) (h1 : 0 ≤ a) (h2 : a ≤ b) (h3 : 0 ≤ c) (h4 : c ≤ d) :
     a * c + a ^ 2 ≤ b * d + b ^ 2 := by
   gcongr
+  linarith
 
 example (p q r s : Prop) (h1 : p → q) (h2 : q → r) (h3 : r → s) (h4 : p ∧ True) :
     s ∧ (q ∨ False) := by
