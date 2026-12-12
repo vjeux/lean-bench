@@ -97,7 +97,7 @@ shows RSS alone). How each kind of program is run:
 | `lake-exe` (`core/NativeRuntime`) | the executable built (untimed) by `<toolchain>/bin/lake build` |
 | `lsp-edit` (`incremental/*`) | persistent `lean --server`: untimed `didOpen`, then timed `didChange` + `waitForDiagnostics` + `$/lean/plainGoal` |
 | `cli-edit` (`incremental/*`) | untimed warmup `lean <file>`, then timed sequential edits + `lean <file>` |
-| `proof-search` (`search/*`) | persistent `lean --server`: untimed sketch open, then timed portfolio / backtracking tactic probes (using `$/slean/snapshotBranch` when advertised) |
+| `proof-search` (`search/*`) | persistent `lean --server`: untimed sketch open, then timed portfolio / backtracking tactic probes: one `didChange` + `waitForDiagnostics` per probe, or, when the server advertises `capabilities.experimental.sleanSnapshotRpc`, one `$/slean/snapshotCapture` + parallel `$/slean/snapshotBranch` per run of wrong probes on a hole and a `didChange` only for `keep` probes (`LEAN_BENCH_NO_SNAPSHOT_RPC=1` forces the edits) |
 
 The result file is JSON: the toolchain (`lean --version`, `lean --githash`), the machine, and for
 each program the best run and every run (wall, user, sys, max RSS MiB, major faults).

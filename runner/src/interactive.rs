@@ -566,8 +566,8 @@ pub fn run_lake_inc(
 }
 
 /// Run a `proof-search` benchmark (DSP portfolio or backtracking tactic tree) over `lean --server`.
-/// Uses native `$/slean/snapshotCapture` + `$/slean/snapshotBranch` when advertised by the server,
-/// falling back cleanly to standard LSP `didChange` + `waitForDiagnostics` on stock Lean.
+/// Uses `$/slean/snapshotCapture` + `$/slean/snapshotBranch` for runs of wrong probes when the server
+/// advertises them, and standard LSP `didChange` + `waitForDiagnostics` otherwise (stock Lean).
 pub fn run_proof_search(
     tc: &Toolchain,
     file: &Path,
@@ -614,8 +614,30 @@ pub fn run_proof_search(
         }
 
         let mut peak_rss = pgroup_rss_kb(pid);
+        // The snapshot path (`$/slean/snapshotCapture` + `$/slean/snapshotBranch`) when the
+        // server advertises it and `LEAN_BENCH_NO_SNAPSHOT_RPC` is unset: each run of
+        // consecutive non-`keep` probes on one hole is one capture and one parallel branch
+        // request instead of an edit per candidate; `keep` probes still edit the document.
+        let use_snapshots =
+            lsp.has_snapshot_rpc && std::env::var_os("LEAN_BENCH_NO_SNAPSHOT_RPC").is_none();
         let start = Instant::now();
-        for (idx, probe) in b.probes.iter().enumerate() {
+        let mut idx = 0;
+        while idx < b.probes.len() {
+            let probe = &b.probes[idx];
+            if use_snapshots && !probe.keep {
+                // The run of non-`keep` probes on this hole.
+                let mut end = idx;
+                while end < b.probes.len()
+                    && !b.probes[end].keep
+                    && b.probes[end].find == probe.find
+                {
+                    end += 1;
+                }
+                snapshot_probes(&mut lsp, &doc_uri, &base_text, &b.probes[idx..end], idx, deadline)?;
+                peak_rss = peak_rss.max(pgroup_rss_kb(pid));
+                idx = end;
+                continue;
+            }
             let trial_text = apply_edit(
                 &base_text,
                 &probe.find,
@@ -655,6 +677,7 @@ pub fn run_proof_search(
             if probe.keep {
                 base_text = trial_text;
             }
+            idx += 1;
         }
         let wall_s = start.elapsed().as_secs_f64();
         if lsp.has_sorry_warning() {
@@ -675,3 +698,133 @@ pub fn run_proof_search(
 /// Silence unused import warnings while keeping `EditStep` and `SearchProbe` referenced cleanly.
 #[allow(dead_code)]
 fn _types_check(_: &EditStep, _: &SearchProbe) {}
+
+/// The LSP position (line, UTF-16 column) of byte `offset` in `text`.
+fn lsp_position(text: &str, offset: usize) -> (usize, usize) {
+    let before = &text[..offset];
+    let line_start = before.rfind('\n').map_or(0, |i| i + 1);
+    (before.matches('\n').count(), text[line_start..offset].encode_utf16().count())
+}
+
+/// The candidate tactic of a probe: its `replace` after the text `find` has before its `sorry`,
+/// later lines without the hole's indentation (the file's indentation is relative to the hole).
+fn probe_candidate(find: &str, replace: &str, sorry_in_find: usize, hole_col: usize) -> Option<String> {
+    let rest = replace.strip_prefix(&find[..sorry_in_find])?;
+    let lines: Vec<String> = rest
+        .split('\n')
+        .enumerate()
+        .map(|(i, l)| {
+            if i == 0 {
+                return l.to_string();
+            }
+            let indent = l.len() - l.trim_start_matches(' ').len();
+            l[indent.min(hole_col)..].to_string()
+        })
+        .collect();
+    Some(lines.join("\n"))
+}
+
+/// A run of non-`keep` probes on one hole through the snapshot RPC: the hole (the last `sorry`
+/// of `find`) captured once in the current document, every candidate branched in parallel in one
+/// request. A probe's verdict is the full-file one: the edited file has no error exactly when the
+/// candidate runs without error and leaves no goal (`sorry` is a warning).
+fn snapshot_probes(
+    lsp: &mut LspClient,
+    doc_uri: &str,
+    text: &str,
+    probes: &[SearchProbe],
+    first_idx: usize,
+    deadline: Instant,
+) -> Result<(), String> {
+    let find = &probes[0].find;
+    let label = format!("probe {}", first_idx + 1);
+    let at = text
+        .find(find.as_str())
+        .ok_or_else(|| format!("{label}: marker {find:?} not found in document"))?;
+    let sorry_in_find = find
+        .rfind("sorry")
+        .ok_or_else(|| format!("{label}: no `sorry` in {find:?}"))?;
+    let hole = at + sorry_in_find;
+    let (line, character) = lsp_position(text, hole);
+    let hole_col = hole - text[..hole].rfind('\n').map_or(0, |i| i + 1);
+    let candidates = probes
+        .iter()
+        .map(|p| {
+            probe_candidate(find, &p.replace, sorry_in_find, hole_col)
+                .ok_or_else(|| format!("{label}: {:?} does not keep the text before the hole", p.replace))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let cap = lsp.request(
+        "$/slean/snapshotCapture",
+        json!({"textDocument": {"uri": doc_uri}, "line": line, "character": character}),
+        deadline,
+    )?;
+    let id = cap
+        .get("snapshotId")
+        .and_then(Value::as_str)
+        .ok_or_else(|| format!("{label}: capture without a snapshotId: {cap}"))?
+        .to_string();
+    let branch = lsp.request(
+        "$/slean/snapshotBranch",
+        json!({
+            "textDocument": {"uri": doc_uri},
+            "snapshotId": id,
+            "candidates": candidates,
+            "keepChildren": false,
+        }),
+        deadline,
+    )?;
+    let results = branch
+        .get("results")
+        .and_then(Value::as_array)
+        .filter(|r| r.len() == probes.len())
+        .ok_or_else(|| format!("{label}: branch without one result per candidate: {branch}"))?;
+    for (k, (p, r)) in probes.iter().zip(results).enumerate() {
+        let ok = r.get("ok").and_then(Value::as_bool) == Some(true);
+        let no_goals = r
+            .get("remainingGoals")
+            .and_then(Value::as_array)
+            .is_some_and(|g| g.is_empty());
+        let file_ok = ok && no_goals;
+        if p.expect_ok && !file_ok {
+            return Err(format!(
+                "probe {} ({:?}) expected ok, got: {}",
+                first_idx + k + 1,
+                p.replace,
+                r
+            ));
+        }
+        if !p.expect_ok && file_ok {
+            return Err(format!(
+                "probe {} ({:?}) expected failure, but succeeded with 0 errors",
+                first_idx + k + 1,
+                p.replace
+            ));
+        }
+    }
+    let _ = lsp.request(
+        "$/slean/snapshotRelease",
+        json!({"textDocument": {"uri": doc_uri}, "snapshotIds": [id]}),
+        deadline,
+    )?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn probe_candidates_lose_the_hole_indentation() {
+        let find = "  · -- SUB_1\n    sorry";
+        let s = find.rfind("sorry").unwrap();
+        assert_eq!(
+            probe_candidate(find, "  · -- SUB_1\n    simp only [weight]\n    -- SUB_1B\n    sorry", s, 4)
+                .as_deref(),
+            Some("simp only [weight]\n-- SUB_1B\nsorry")
+        );
+        assert_eq!(probe_candidate(find, "  · -- SUB_1\n    simp", s, 4).as_deref(), Some("simp"));
+        assert_eq!(probe_candidate(find, "  · -- OTHER\n    simp", s, 4), None);
+        assert_eq!(lsp_position("ab\n  é sorry", 8), (1, 4));
+    }
+}
