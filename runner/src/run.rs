@@ -202,6 +202,9 @@ fn toolchain_env(cmd: &mut Command, tc: &Toolchain) {
         path.push(p);
     }
     cmd.env("PATH", path);
+    for (k, v) in &tc.env {
+        cmd.env(k, v);
+    }
 }
 
 fn select<'a>(benches: &'a [Bench], args: &SetupArgs) -> Vec<&'a Bench> {

@@ -72,7 +72,7 @@ proof-search probes, and checks expected stdout markers.
 ## Running
 
 ```
-lean-bench run --toolchain <name or path>... [--filter <substring>]... [--exclude <substring>]...
+lean-bench run --toolchain <name or path>[@KEY=VALUE]... [--filter <substring>]... [--exclude <substring>]...
                [--runs N] [--out <file.json>]... [--out-dir <dir>] [--label <name>]...
                [--mathlib-cache auto|never] [--mathlib-from <name or path>] [--mathlib-dir <dir>]...
                [--timeout <seconds>] [--machine-id <id>] [--lean-arg <arg>]... [--no-warm]
@@ -86,7 +86,12 @@ lean-bench table <results.json>                  # the Markdown table above
 
 `compare` now prints **both timing (`wall` or `user`) and peak RSS (`MiB`) side-by-side** by
 default, with per-category and overall geometric mean ratios for both speed and memory (`--metric rss`
-shows RSS alone). How each kind of program is run:
+shows RSS alone).
+
+A toolchain may carry environment variables for every process it runs: `--toolchain
+<name or path>@KEY=VALUE[@KEY=VALUE...]`, labeled `<name>-KEY_VALUE`. Giving one build twice, with
+and without a switch (`--toolchain tc --toolchain tc@SLEAN_SAT_BITBLAST=0`), measures that switch
+in the same alternating order as two toolchains. How each kind of program is run:
 
 | kind | timed workload |
 |---|---|
