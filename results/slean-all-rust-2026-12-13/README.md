@@ -94,7 +94,8 @@ geometric mean ratio over 2 programs: time 0.045, peak RSS 0.752
 
 Over the 20 programs slean takes 0.468 of the release's time (2.14x faster) and 0.742 of its peak
 memory. The previous scorecard (`94fe2194a`, Dec 12 evening) had 0.526 and 0.765. By best run,
-19 of the 20 programs are faster than the release; `core/native-runtime` is not.
+19 of the 20 programs are faster than the release. The twentieth, `core/native-runtime` (1.022),
+runs the same executable on both toolchains (below), so it cannot differ.
 
 The best of three hides run-to-run spread, which was larger for slean in this window. These of
 slean's programs varied by more than 6%: `build/lake-parallel` 23%, `core/recursion-match` 12%,
@@ -122,12 +123,16 @@ for time, 0.973 for peak memory):
   0.624, `core/structures` 0.640 → 0.538, `core/recursion-match` 0.720 → 0.622, `core/grind`
   0.691 → 0.602, `core/simp` 0.519 → 0.459.
 
-The one program slower than the release is `core/native-runtime` (1.022): 6.32-6.47 s in all
-three runs against the release's 6.18-6.27, with user time 2-3% higher too. It is a compiled Lean
-program, so it measures the runtime (slean-rt against Lean's C++ runtime), not the elaborator.
-The previous scorecard had it at 0.980 (6.18 s). The runtime's allocator changed between the two
-builds (`57c63eec9`: heaps take back what other threads freed into them; `236ad5bb2`), so it is a
-lead for the runtime track, not yet measured.
+`core/native-runtime` (1.022: 6.32-6.47 s against the release's 6.18-6.27, user time 2-3% higher)
+is not a difference between the toolchains. Its two executables are byte-identical (the same
+SHA-256): slean emits the same C for it, and a Lake-built executable links the toolchain's
+`lib/lean/libleanrt.a`, which slean's toolchain carries over from the release unchanged, so
+slean-rt is not in it at all. The gap follows the file. Right after the window, alternating 3
+runs each with the machine loaded again, slean's copy of the executable used 6.29-6.49 s of user
+time from either working directory, the release's 6.22-6.23 s, and fresh copies (`cp`) of the
+two files 6.16 and 6.19 s. That points at where the kernel placed the file's pages, not at the
+code. The previous scorecard had this row at 0.980 the other way. It measures this setup's
+floor: about 2-4% between two copies of one program.
 
 Peak memory is higher than the release's on `incremental/lsp-proof-edit` (1.479, about 290 MiB
 more), `build/lake-parallel` (1.056) and `build/lake-incremental` (1.019).
