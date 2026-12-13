@@ -146,3 +146,22 @@ keep it, as editors do. With the same two toolchains, 3 runs, alternating (load 
 With these three rows replacing the scorecard's, the 29-program geometric mean is 0.506 for time
 and 0.827 for peak RSS. The everyday compilation geomean does not include these programs.
 `addendum-nodelay/` holds the result files.
+
+## Addendum: `setup/cold-cache-restore` with the published v4.36.0-slean.1.2.0 (15:30-15:50)
+
+The published release v4.36.0-slean.1.2.0 (installed by `elan toolchain install
+vjeux/slean:v4.36.0-slean.1.2.0`; its 5,305 files are identical to the install measured) and the
+published CDN channel v4.36.0-f6.3, served from a local copy identical to the published one, in
+a quiet window, 3 runs, alternating, each run in a memory-capped scope with a fresh cache:
+
+| toolchain | wall (s) | runs | user (s) | peak RSS (MiB) |
+|---|--:|---|--:|--:|
+| stock v4.36.0 (`lake exe cache get`, `lake build`) | 61.95 | 61.95, 64.82, 62.50 | 74.6 | 2756 |
+| slean 1.2.0 out of the box (`SLEAN_CDN`, `lake build`) | 100.59 (1.62x) | 100.59, 101.03, 109.32 | 251.1 | 11344 (4.1x) |
+| slean 1.2.0 with `SLEAN_NATIVE_SLEAN=1` | killed | | | over 40 GiB |
+
+Out of the box, 1.2.0 installs by writing Mathlib's module files, like main at noon, which took
+86 s (above). With `SLEAN_NATIVE_SLEAN=1`, which installs one store instead, the `lake` process
+went past the memory cap twice: 26.8 GiB in a 26 GiB scope, then 41.7 GiB in a 40 GiB scope, with
+swap off. The release notes now say so and advise leaving `SLEAN_NATIVE_SLEAN` unset with the CDN.
+`addendum-restore-1.2.0/` holds the result files.
