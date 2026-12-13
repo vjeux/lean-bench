@@ -152,3 +152,9 @@ pub fn tail(log: &Path, n: usize) -> String {
     let lines: Vec<&str> = text.lines().collect();
     lines[lines.len().saturating_sub(n)..].join("\n")
 }
+
+/// The process group of the child [`run`] is waiting for (0 when none), so that a watchdog of the
+/// caller's can stop it.
+pub fn current_child_pgid() -> i32 {
+    CHILD_PGID.load(Ordering::SeqCst)
+}

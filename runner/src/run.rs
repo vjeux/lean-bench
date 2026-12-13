@@ -536,7 +536,7 @@ fn timed_command(suite: &Path, p: &Prepared, b: &Bench) -> Result<Command, Strin
             cmd.args(&b.args).current_dir(&dir);
             toolchain_env(&mut cmd, &p.tc);
         }
-        Kind::LakeInc | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient => {
+        Kind::LakeInc | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient | Kind::CacheRestore => {
             return Err(format!("{}: handled by interactive runner", b.name));
         }
         Kind::Tool => {
@@ -695,6 +695,21 @@ fn measure_once(
         }
         Kind::LakeBuild if b.noop => {
             return lake_build_then_noop(suite, p, b, secs, &log).map_err(|e| (format!("run {}: {e}", round + 1), e));
+        }
+        Kind::CacheRestore => {
+            let scratch = p.work.join("restore").join(format!("{}-{}", log_name(&b.name), round + 1));
+            let mathlib_project = p.work.join(&p.mathlib_dir);
+            return crate::restore::run_cache_restore(
+                &p.tc,
+                &suite.join(&b.path),
+                &mathlib_project,
+                &scratch,
+                b,
+                secs,
+                &log,
+                toolchain_env,
+            )
+            .map_err(|e| (format!("run {}: {e}", round + 1), e));
         }
         _ => {}
     }

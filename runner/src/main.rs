@@ -9,6 +9,7 @@ mod manifest;
 mod matrix;
 mod measure;
 mod merge;
+mod restore;
 mod run;
 mod table;
 mod toolchain;

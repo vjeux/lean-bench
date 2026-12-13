@@ -554,7 +554,9 @@ fn export_one(
                 modules = vec![module];
             }
         }
-        Kind::Tool => return Err(format!("{}: a tool benchmark runs no program of its own to export", b.name)),
+        Kind::Tool | Kind::CacheRestore => {
+            return Err(format!("{}: a {} benchmark runs no program of its own to export", b.name, b.kind.as_str()))
+        }
         Kind::LakeBuild | Kind::LakeExe | Kind::LakeInc => {
             let proj = dir.join("proj");
             copy_tree(&suite.join(&b.path), &proj)?;

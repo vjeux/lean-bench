@@ -1,14 +1,15 @@
 # lean-bench
 
 A performance and memory benchmark suite for the [Lean 4](https://github.com/leanprover/lean4)
-toolchain: **28 benchmarks** that each isolate one distinct performance or memory
+toolchain: **29 benchmarks** that each isolate one distinct performance or memory
 regime — tactics, SAT/LRAT, elaboration, pretty-printing, type classes, kernel reduction,
 high-memory big proofs, codegen, interpreter vs native runtime, `module`-system Lake builds &
 early cutoff, interactive LSP & CLI mid-proof edits, AI proof search (`dsp-portfolio` &
 backtracking `tactic-tree`), Mathlib startup + `exact?` library search, and (v3) a long LSP editing
 session with memory growth, a `lakefile.lean` workspace, generated data with derived instances,
 doomed instance searches, a multi-client prover harness, library search over all of Mathlib, a
-`precompileModules` tactic package and kernel re-checking of compiled modules — plus a Rust runner
+`precompileModules` tactic package, kernel re-checking of compiled modules and a cold Mathlib cache
+restore over a throttled network — plus a Rust runner
 that compares **both timing (wall/user) and peak memory (Max RSS)** side-by-side across any
 toolchains.
 
@@ -74,7 +75,7 @@ exit codes, rejects `sorry` on final states, verifies expected diagnostic/error 
 proof-search probes, and checks expected stdout markers.
 
 
-## The v3 additions (Dec 13 2026): 8 more real-world programs
+## The v3 additions (Dec 13 2026): 9 more real-world programs
 
 The first 20 overlap only on purpose: `incremental/lsp-proof-edit` and
 `incremental/cli-proof-edit` share a file and its edits to compare an editor session against
@@ -92,10 +93,11 @@ that none of the 20 times, each next to its nearest neighbor:
 | [`mathlib/library-search`](mathlib/bench/LibrarySearch.lean) | mathlib | `mathlib` | `import Mathlib` + 30 library searches (`exact?`, `apply?`, `rw?`) over the `LazyDiscrTree` of every lemma (`mathlib/startup-tactics` times one first search together with the import and interpreted tactics) | 16.5 | 9424 |
 | [`build/precompile-tactics`](build/PrecompilePkg) | build | `lake-build` | cold `lake build` of a `precompileModules := true` tactic library (stock compiles it to C, links a shared library with clang and loads it into every downstream `lean`) + 12 modules whose 240 proofs run its tactics | 6.4 | 1604 |
 | [`verify/kernel-check`](mathlib) | kernel | `tool` | `leanchecker --fresh Mathlib.Logic.Relation`: the kernel re-checks every declaration of the module's import closure (Init, Batteries, the Mathlib modules below it) from the compiled `.olean` files, with no export step, on any Lean version that ships `leanchecker` (`core/kernel-reduce` times reduction inside elaboration) | 72.4 | 1066 |
+| [`setup/cold-cache-restore`](setup/MathlibConsumer) | setup | `cache-restore` | a new user's first build of a project requiring Mathlib: restore Mathlib's build from a cache served by the runner over loopback HTTP at 100 Mbit/s + 30 ms per request (stock: `lake exe cache get`; slean: `SLEAN_CDN`), then the first `lake build` (no other program downloads anything) | 60.9 | 2787 |
 
 Stock v4.36.0, single runs on the shared 30-core box (load 20-30). `lsp-soak`'s RSS column also
 gives the file worker's growth over the 25 edits; `repl-multi-client`'s RSS is the sum of the
-four sessions' peaks. `verify/kernel-check` uses `--fresh` on one module because stock v4.36.0's `leanchecker` crashes (SIGSEGV) when it re-checks several Mathlib modules in parallel (`leanchecker Mathlib.Logic`, 47 modules; `Mathlib.Order.Defs`, 5), while one module at a time passes. A ninth program, `setup/cold-cache-restore` (a cold Mathlib cache download from a throttled loopback server plus the first `lake build`), is in progress.
+four sessions' peaks. `verify/kernel-check` uses `--fresh` on one module because stock v4.36.0's `leanchecker` crashes (SIGSEGV) when it re-checks several Mathlib modules in parallel (`leanchecker Mathlib.Logic`, 47 modules; `Mathlib.Order.Defs`, 5), while one module at a time passes. The ninth, `setup/cold-cache-restore`, restores Mathlib's build into a fresh `import Mathlib` project from a cache the runner serves over loopback HTTP at 100 Mbit/s and 30 ms per request, then runs the first `lake build`. Stock v4.36.0 takes 60.9 s (`lake exe cache get` pulls 9,117 `.ltar` files, 439 MiB). A slean run needs a release toolchain (its `lib/lean/slean-core.slean`, which the CDN objects are deltas over) and slean-cdn accepting `http://` on loopback; until both exist, slean toolchains fail this program with that reason. The runner stops a step that fetched under 1 MiB in 240 s, rather than let it build Mathlib from source.
 
 `compare` reports, besides the geometric mean over every program, the **everyday compilation
 geometric mean**: every program but `core/interpreter` (`#eval` of CPU-heavy programs, where a JIT
@@ -140,6 +142,7 @@ in the same alternating order as two toolchains. How each kind of program is run
 | `proof-search` (`search/*`) | persistent `lean --server`: untimed sketch open, then timed portfolio / backtracking tactic probes: one `didChange` + `waitForDiagnostics` per probe, or, when the server advertises `capabilities.experimental.sleanSnapshotRpc`, slean's snapshot RPC, chosen by `LEAN_BENCH_SNAPSHOT_MODE`: `holes` (the default) runs each run of wrong probes on a hole as one `$/slean/snapshotCapture` + one parallel `$/slean/snapshotBranch` and still edits the document for `keep` probes; `tree` runs `keep` steps on snapshots too (the holes a step opens are the goals of its child snapshot, worked one at a time with `goalIndex`) and edits the document once at the end, then checks it for errors and `sorry`; `off` (or `LEAN_BENCH_NO_SNAPSHOT_RPC=1`) forces the edits |
 | `multi-client` (`prover/*`) | `clients` (default 4) concurrent `lean --server` sessions, each on its own copy of the file: untimed open, then timed from all sessions ready to the last done, each checking its share of the probes (the holes dealt out round-robin) with plain `didChange` + `waitForDiagnostics`; peak RSS is the sum of the sessions' peaks |
 | `tool` (`verify/kernel-check`) | `<toolchain>/bin/<tool> <args>` in the directory `path`, with Mathlib's `LEAN_PATH` when `mathlib = true` |
+| `cache-restore` (`setup/*`) | untimed: a copy of the project `path` with the package sources of the toolchain's Mathlib project and fresh cache directories; timed, with the runner serving the cache over loopback HTTP at `throttle_mbps` (100) and `rtt_ms` (30) per request: `lake exe cache get` (`MATHLIB_CACHE_GET_URL`) then `lake build` for stock Lean, `lake build` with `SLEAN_CDN` for slean; the served files come from `LEAN_BENCH_STOCK_CACHE` (default `~/.cache/mathlib`) and `LEAN_BENCH_SLEAN_CDN` (a channel directory) |
 
 The result file is JSON: the toolchain (`lean --version`, `lean --githash`), the machine, and for
 each program the best run and every run (wall, user, sys, max RSS MiB, major faults).

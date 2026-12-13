@@ -1356,3 +1356,18 @@ path = "mathlib"
 mathlib = true
 source = "the toolchain's leanchecker"
 description = "leanchecker --fresh: replay every declaration of a Mathlib module's import closure (Init, Batteries, Mathlib below it) through the kernel"
+
+# ---------------------------------------------------------------------------------------------
+# 29 (v3): a cold start of a Mathlib project from a remote build cache, over a throttled network.
+
+[[bench]]
+name = "setup/cold-cache-restore"
+category = "setup"
+kind = "cache-restore"
+path = "setup/MathlibConsumer"
+mathlib = true
+throttle_mbps = 100
+rtt_ms = 30
+timeout_s = 1800
+source = "hand-written"
+description = "cold Mathlib cache restore over loopback HTTP at 100 Mbit/s + 30 ms per request (stock: lake exe cache get; slean: SLEAN_CDN), then the first lake build"

@@ -1,6 +1,6 @@
 # lean-bench v3: the 8 new programs, validated (Dec 13 2026)
 
-Single runs of the 8 programs added in v3 on stock `leanprover/lean4:v4.36.0` and a slean gate
+Single runs of the programs added in v3 on stock `leanprover/lean4:v4.36.0` and a slean gate
 build (profile `gate`, not PGO) of main `accc8633e` with the parser-context leak fix (landed as
 `9b5160b2f`), on the shared 30-core machine E at load 20-30. These runs check that every program
 passes on both toolchains. They are not a scorecard: one run each, a busy machine, and no PGO.
@@ -15,6 +15,7 @@ passes on both toolchains. They are not a scorecard: one run each, a busy machin
 | mathlib/library-search | 16.54 | 20.50 | 1.239 | 9424 | 9247 | 0.981 |
 | build/precompile-tactics | 6.39 | 5.71 | 0.894 | 1604 | 1383 | 0.862 |
 | verify/kernel-check | 72.44 | 49.12 | 0.678 | 1066 | 1125 | 1.055 |
+| setup/cold-cache-restore | 60.94 | — | — | 2787 | — | — |
 
 What they found in slean, before any of them was committed:
 
@@ -29,5 +30,7 @@ What they found in slean, before any of them was committed:
   searches run on fewer threads.
 - `prover/repl-multi-client`: at parity (1.035). The `search/*` programs are 6x faster on slean
   through its snapshot requests, but four sessions making plain edits are not faster.
+
+`setup/cold-cache-restore` ran on stock only: a slean run needs a release toolchain (its core store, which CDN objects are deltas over) and slean-cdn accepting `http://` on loopback.
 
 `slean-gate-vs-v4.36.0.json` is the `compare --json` of the two files.

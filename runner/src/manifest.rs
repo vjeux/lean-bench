@@ -31,6 +31,9 @@ pub enum Kind {
     /// `<toolchain>/bin/<tool> <args>` in the directory `path` (with Mathlib's `LEAN_PATH` when
     /// `mathlib`), e.g. `leanchecker`.
     Tool,
+    /// A cold start of the Mathlib project `path` from a remote build cache served by the runner
+    /// over throttled loopback HTTP (see `restore.rs`).
+    CacheRestore,
 }
 
 impl Kind {
@@ -46,6 +49,7 @@ impl Kind {
             Kind::ProofSearch => "proof-search",
             Kind::MultiClient => "multi-client",
             Kind::Tool => "tool",
+            Kind::CacheRestore => "cache-restore",
         }
     }
 }
@@ -121,6 +125,11 @@ pub struct Bench {
     /// For `tool`: the toolchain binary to run (`bin/<tool>`).
     #[serde(default)]
     pub tool: Option<String>,
+    /// For `cache-restore`: the loopback server's bandwidth (Mbit/s) and delay per request (ms).
+    #[serde(default = "default_throttle_mbps")]
+    pub throttle_mbps: u64,
+    #[serde(default = "default_rtt_ms")]
+    pub rtt_ms: u64,
     /// Per-run timeout in seconds.
     #[serde(default = "default_timeout")]
     pub timeout_s: u64,
@@ -136,6 +145,14 @@ fn default_timeout() -> u64 {
 
 fn default_clients() -> usize {
     4
+}
+
+fn default_throttle_mbps() -> u64 {
+    100
+}
+
+fn default_rtt_ms() -> u64 {
+    30
 }
 
 #[derive(Deserialize)]
@@ -161,7 +178,7 @@ pub fn load(suite: &Path) -> Result<Manifest, String> {
             {
                 return Err(format!("{}: {} is not a file", b.name, p.display()))
             }
-            Kind::LakeBuild | Kind::LakeExe | Kind::LakeInc
+            Kind::LakeBuild | Kind::LakeExe | Kind::LakeInc | Kind::CacheRestore
                 if !p.join("lakefile.toml").is_file() && !p.join("lakefile.lean").is_file() =>
             {
                 return Err(format!("{}: {} holds no lakefile.toml or lakefile.lean", b.name, p.display()))
@@ -186,6 +203,9 @@ pub fn load(suite: &Path) -> Result<Manifest, String> {
         }
         if b.noop && b.kind != Kind::LakeBuild {
             return Err(format!("{}: `noop` is for kind lake-build", b.name));
+        }
+        if b.kind == Kind::CacheRestore && (!b.mathlib || b.throttle_mbps == 0) {
+            return Err(format!("{}: kind cache-restore needs `mathlib = true` and `throttle_mbps` > 0", b.name));
         }
     }
     Ok(m)

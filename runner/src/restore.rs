@@ -1,0 +1,348 @@
+//! `cache-restore`: a cold start of a Mathlib project from a remote build cache. The runner serves
+//! the cache from local disk through a loopback HTTP server that it throttles to a fixed bandwidth
+//! and a fixed delay per request (by default 100 Mbit/s and 30 ms), so every toolchain downloads
+//! over the same network. Then it times what a user runs after cloning such a project:
+//!
+//! * stock Lean: `lake exe cache get` (Mathlib's cache tool: it builds itself, downloads the
+//!   `.ltar` archives and unpacks them), then `lake build`;
+//! * slean: `lake build` with `SLEAN_CDN` naming the channel (it fetches the store object and the
+//!   Lake files, installs them and builds).
+//!
+//! The project is a copy of `path` (a project requiring Mathlib) with the package sources of the
+//! toolchain's prepared Mathlib project (their `.lake` build directories left out), and fresh cache
+//! directories, so nothing is found locally. The served files come from `LEAN_BENCH_STOCK_CACHE`
+//! (default `~/.cache/mathlib`, the `.ltar` files) and `LEAN_BENCH_SLEAN_CDN` (a channel directory:
+//! `index.json`, `<sha256>.slean`, `<sha256>.lake.tar.zst`).
+
+use crate::manifest::Bench;
+use crate::measure::{self, Exit, Sample};
+use crate::toolchain::Toolchain;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+/// Whether `tc` is a slean toolchain (it then restores through `SLEAN_CDN`).
+pub fn is_slean(tc: &Toolchain) -> bool {
+    tc.dir.join("slean-build.json").is_file() || tc.dir.join("lib/lean/slean-core.slean").is_file()
+}
+
+/// A token bucket shared by every connection: `rate` bytes per second.
+struct Bucket {
+    rate: f64,
+    state: Mutex<(Instant, f64)>,
+}
+
+impl Bucket {
+    /// Waits until `n` bytes may be sent.
+    fn take(&self, n: usize) {
+        let wait = {
+            let mut s = self.state.lock().unwrap();
+            let now = Instant::now();
+            // refill, holding at most a quarter second of burst
+            s.1 = (s.1 + now.duration_since(s.0).as_secs_f64() * self.rate).min(self.rate / 4.0);
+            s.0 = now;
+            s.1 -= n as f64;
+            if s.1 < 0.0 { Duration::from_secs_f64(-s.1 / self.rate) } else { Duration::ZERO }
+        };
+        if !wait.is_zero() {
+            std::thread::sleep(wait);
+        }
+    }
+}
+
+/// The loopback server: `/stock/...` serves the `.ltar` named by the path's last component from
+/// the stock directory; `/slean/<rest>` serves `<rest>` under the slean channel directory.
+struct Server {
+    stock: Option<PathBuf>,
+    slean: Option<PathBuf>,
+    bucket: Bucket,
+    rtt: Duration,
+    requests: AtomicU64,
+    bytes: AtomicU64,
+    misses: Mutex<Vec<String>>,
+}
+
+impl Server {
+    fn resolve(&self, path: &str) -> Option<PathBuf> {
+        let path = path.split('?').next().unwrap_or("");
+        if let Some(rest) = path.strip_prefix("/stock/") {
+            let name = rest.rsplit('/').next()?;
+            if name.is_empty() || name.contains("..") {
+                return None;
+            }
+            let f = self.stock.as_ref()?.join(name);
+            return f.is_file().then_some(f);
+        }
+        if let Some(rest) = path.strip_prefix("/slean/") {
+            if rest.split('/').any(|c| c == ".." || c.is_empty()) {
+                return None;
+            }
+            let f = self.slean.as_ref()?.join(rest);
+            return f.is_file().then_some(f);
+        }
+        None
+    }
+
+    fn handle(&self, stream: TcpStream) {
+        let _ = stream.set_nodelay(true);
+        let mut reader = BufReader::new(match stream.try_clone() {
+            Ok(s) => s,
+            Err(_) => return,
+        });
+        let mut out = stream;
+        loop {
+            let mut line = String::new();
+            match reader.read_line(&mut line) {
+                Ok(0) | Err(_) => return,
+                Ok(_) => {}
+            }
+            let mut parts = line.split_whitespace();
+            let (method, path) = (parts.next().unwrap_or("").to_string(), parts.next().unwrap_or("").to_string());
+            let mut close = false;
+            loop {
+                let mut h = String::new();
+                match reader.read_line(&mut h) {
+                    Ok(0) | Err(_) => return,
+                    Ok(_) => {}
+                }
+                let t = h.trim();
+                if t.is_empty() {
+                    break;
+                }
+                if t.to_ascii_lowercase().starts_with("connection:") && t.to_ascii_lowercase().contains("close") {
+                    close = true;
+                }
+            }
+            self.requests.fetch_add(1, Ordering::Relaxed);
+            std::thread::sleep(self.rtt);
+            let file = self.resolve(&path);
+            let Some(file) = file.filter(|_| method == "GET" || method == "HEAD") else {
+                let mut m = self.misses.lock().unwrap();
+                if m.len() < 20 {
+                    m.push(format!("{method} {path}"));
+                }
+                let _ = out.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n");
+                if close {
+                    return;
+                }
+                continue;
+            };
+            let len = std::fs::metadata(&file).map(|m| m.len()).unwrap_or(0);
+            let head = format!(
+                "HTTP/1.1 200 OK\r\nContent-Length: {len}\r\nContent-Type: application/octet-stream\r\n{}\r\n",
+                if close { "Connection: close\r\n" } else { "" }
+            );
+            if out.write_all(head.as_bytes()).is_err() {
+                return;
+            }
+            if method == "GET" {
+                let Ok(mut f) = std::fs::File::open(&file) else { return };
+                let mut buf = vec![0u8; 64 * 1024];
+                loop {
+                    let n = match f.read(&mut buf) {
+                        Ok(0) => break,
+                        Ok(n) => n,
+                        Err(_) => return,
+                    };
+                    self.bucket.take(n);
+                    if out.write_all(&buf[..n]).is_err() {
+                        return;
+                    }
+                    self.bytes.fetch_add(n as u64, Ordering::Relaxed);
+                }
+            }
+            if close {
+                return;
+            }
+        }
+    }
+}
+
+/// Copies `src` to `dst` with `cp -a --reflink=auto` (a copy on write where the file system has
+/// it, so the package sources cost no time or space).
+fn copy_dir(src: &Path, dst: &Path) -> Result<(), String> {
+    if let Some(parent) = dst.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+    }
+    let st = Command::new("cp")
+        .args(["-a", "--reflink=auto"])
+        .arg(src)
+        .arg(dst)
+        .status()
+        .map_err(|e| format!("cp: {e}"))?;
+    if !st.success() {
+        return Err(format!("cp -a {} {} failed", src.display(), dst.display()));
+    }
+    Ok(())
+}
+
+fn expand_home(p: &str) -> PathBuf {
+    match (p.strip_prefix("~/"), std::env::var_os("HOME")) {
+        (Some(rest), Some(h)) => PathBuf::from(h).join(rest),
+        _ => PathBuf::from(p),
+    }
+}
+
+/// Runs a `cache-restore` benchmark; see the module documentation.
+#[allow(clippy::too_many_arguments)]
+pub fn run_cache_restore(
+    tc: &Toolchain,
+    template: &Path,
+    mathlib_project: &Path,
+    scratch: &Path,
+    b: &Bench,
+    timeout_s: u64,
+    log: &Path,
+    toolchain_env_fn: impl Fn(&mut Command, &Toolchain),
+) -> Result<Sample, String> {
+    let slean = is_slean(tc);
+    let stock_dir = expand_home(&std::env::var("LEAN_BENCH_STOCK_CACHE").unwrap_or_else(|_| "~/.cache/mathlib".into()));
+    let slean_dir = std::env::var("LEAN_BENCH_SLEAN_CDN").ok().map(|p| expand_home(&p));
+    if slean && slean_dir.as_ref().is_none_or(|d| !d.join("index.json").is_file()) {
+        return Err("a slean toolchain restores from LEAN_BENCH_SLEAN_CDN, a channel directory with index.json".into());
+    }
+    if slean && !tc.dir.join("lib/lean/slean-core.slean").is_file() {
+        // CDN objects are deltas over a release's core store; without one, `lake build` would fall
+        // back to building Mathlib from source.
+        return Err(format!(
+            "{}: no lib/lean/slean-core.slean (a gate or development build): CDN objects install over a release's core store",
+            tc.dir.display()
+        ));
+    }
+    if !slean && !stock_dir.is_dir() {
+        return Err(format!("{}: no Mathlib cache to serve (LEAN_BENCH_STOCK_CACHE)", stock_dir.display()));
+    }
+    // Untimed: the project, with the package sources and no build outputs.
+    let _ = crate::fsutil::remove_tree(scratch);
+    let project = scratch.join("project");
+    copy_dir(template, &project)?;
+    let packages = mathlib_project.join(".lake").join("packages");
+    let rd = std::fs::read_dir(&packages).map_err(|e| format!("{}: {e}", packages.display()))?;
+    for e in rd.flatten() {
+        let dst = project.join(".lake").join("packages").join(e.file_name());
+        copy_dir(&e.path(), &dst)?;
+        let _ = crate::fsutil::remove_tree(&dst.join(".lake"));
+    }
+    if let Ok(m) = std::fs::read(mathlib_project.join("lake-manifest.json")) {
+        // the package pins of the prepared project (the same Mathlib tag as the template's)
+        let _ = std::fs::write(project.join("lake-manifest.json"), m);
+    }
+    let cache_home = scratch.join("cache");
+    std::fs::create_dir_all(&cache_home).map_err(|e| format!("{}: {e}", cache_home.display()))?;
+
+    let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| format!("bind: {e}"))?;
+    let port = listener.local_addr().map_err(|e| e.to_string())?.port();
+    listener.set_nonblocking(true).map_err(|e| e.to_string())?;
+    let server = Arc::new(Server {
+        stock: Some(stock_dir),
+        slean: slean_dir,
+        bucket: Bucket { rate: b.throttle_mbps as f64 * 1e6 / 8.0, state: Mutex::new((Instant::now(), 0.0)) },
+        rtt: Duration::from_millis(b.rtt_ms),
+        requests: AtomicU64::new(0),
+        bytes: AtomicU64::new(0),
+        misses: Mutex::new(vec![]),
+    });
+    let stop = Arc::new(AtomicBool::new(false));
+    let acceptor = {
+        let (server, stop) = (server.clone(), stop.clone());
+        std::thread::spawn(move || {
+            while !stop.load(Ordering::Relaxed) {
+                match listener.accept() {
+                    Ok((s, _)) => {
+                        let _ = s.set_nonblocking(false);
+                        let server = server.clone();
+                        std::thread::spawn(move || server.handle(s));
+                    }
+                    Err(_) => std::thread::sleep(Duration::from_millis(2)),
+                }
+            }
+        })
+    };
+    let url = format!("http://127.0.0.1:{port}");
+    let run = |args: &[&str], envs: &[(&str, String)], step_log: &Path| -> Result<Sample, String> {
+        let mut cmd = Command::new(tc.bin("lake"));
+        cmd.args(args).current_dir(&project);
+        toolchain_env_fn(&mut cmd, tc);
+        cmd.env("XDG_CACHE_HOME", &cache_home).env("MATHLIB_CACHE_DIR", cache_home.join("mathlib"));
+        for (k, v) in envs {
+            cmd.env(k, v);
+        }
+        let s = measure::run(&mut cmd, Duration::from_secs(timeout_s), step_log)?;
+        match s.exit {
+            Exit::Code(0) => Ok(s),
+            e => Err(format!("lake {}: {e}; log {}:\n{}", args.join(" "), step_log.display(), measure::tail(step_log, 30))),
+        }
+    };
+    // A toolchain that does not fetch from the server would build Mathlib from source (hours): if
+    // under 1 MiB was served after `FETCH_DEADLINE`, stop the step and fail.
+    const FETCH_DEADLINE: Duration = Duration::from_secs(240);
+    let gave_up = Arc::new(AtomicBool::new(false));
+    let watchdog = {
+        let (server, stop, gave_up) = (server.clone(), stop.clone(), gave_up.clone());
+        std::thread::spawn(move || {
+            let start = Instant::now();
+            while !stop.load(Ordering::Relaxed) {
+                if start.elapsed() > FETCH_DEADLINE && server.bytes.load(Ordering::Relaxed) < (1 << 20) {
+                    let pgid = measure::current_child_pgid();
+                    if pgid > 0 {
+                        gave_up.store(true, Ordering::Relaxed);
+                        // SAFETY: plain syscall on the process group of the step being measured.
+                        unsafe {
+                            libc::kill(-pgid, libc::SIGKILL);
+                        }
+                    }
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(200));
+            }
+        })
+    };
+    let result = (|| -> Result<Sample, String> {
+        if slean {
+            let channel = format!("{url}/slean");
+            run(&["build"], &[("SLEAN_CDN", channel)], log)
+        } else {
+            let get_log = log.with_extension("cache-get.log");
+            let mut total = run(&["exe", "cache", "get"], &[("MATHLIB_CACHE_GET_URL", format!("{url}/stock"))], &get_log)?;
+            let s = run(&["build"], &[], log)?;
+            total.wall_s += s.wall_s;
+            total.user_s += s.user_s;
+            total.sys_s += s.sys_s;
+            total.max_rss_kb = total.max_rss_kb.max(s.max_rss_kb);
+            total.major_faults += s.major_faults;
+            Ok(total)
+        }
+    })();
+    stop.store(true, Ordering::Relaxed);
+    let _ = acceptor.join();
+    let _ = watchdog.join();
+    if gave_up.load(Ordering::Relaxed) {
+        return Err(format!(
+            "under 1 MiB was fetched from the loopback server in {} s: the toolchain would build Mathlib from source; stopped",
+            FETCH_DEADLINE.as_secs()
+        ));
+    }
+    let note = format!(
+        "\nlean-bench cache-restore: {} requests, {} MiB served over {url} ({} Mbit/s, {} ms per request){}\n",
+        server.requests.load(Ordering::Relaxed),
+        server.bytes.load(Ordering::Relaxed) >> 20,
+        b.throttle_mbps,
+        b.rtt_ms,
+        {
+            let m = server.misses.lock().unwrap();
+            if m.is_empty() { String::new() } else { format!("; not found: {}", m.join(", ")) }
+        }
+    );
+    if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(log) {
+        let _ = f.write_all(note.as_bytes());
+    }
+    let s = result?;
+    if server.bytes.load(Ordering::Relaxed) == 0 {
+        return Err(format!("nothing was downloaded from the loopback server{}", note.trim_end()));
+    }
+    Ok(s)
+}
