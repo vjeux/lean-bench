@@ -15,6 +15,7 @@ Each file is the output of `lean-bench run` (see the top-level README for the fo
 | [`mathlib-versions/`](mathlib-versions/) | v4.35.0 with `mathlib/` and `mathlib-v4.35.0-ported/`, v4.36.0 with `mathlib-v4.36.0/` (`run1` to `run3`); v4.35.0 and v4.36.0 with the module versions `mathlib-v4.35.0-module/` and `mathlib-v4.36.0-module/` (`run4`) | the 6 `mathlib/…` programs (`run1`), `mathlib/typeclass-grh` (`run2`, `run3`), the 4 that build on v4.36.0 (`run4`) | best of 3 |
 | [`versions-check/`](versions-check/) | v4.24.0, v4.35.0 and v4.37.0-rc2 again, with the warm-up of the files `lean` loads | one program per machine A, B, C | best of 3 |
 | [`slean-2026-12-12/`](slean-2026-12-12/) | `leanprover/lean4:v4.36.0` and [slean](https://github.com/vjeux/slean)'s profile-guided release build (`cargo xtask slean --pgo`, main `a7fcc7f50`), run interleaved on machine E (its README has the comparison and the three programs where slean is slower) | all 20, and `search/` again with `LEAN_BENCH_SNAPSHOT_MODE=tree` | best of 3 |
+| [`slean-all-rust/`](slean-all-rust/) | `leanprover/lean4:v4.36.0` and slean built all-Rust after Gate 0 (main `94fe2194a`, every port on, `cargo xtask slean --pgo`; `link-check`: no compiled Lean code linked), run interleaved in alternating order on machine E (its README has the comparison, the moves since the morning and the two programs where slean is slower) | all 20, and `search/` again with `LEAN_BENCH_SNAPSHOT_MODE=tree` | best of 3 |
 
 Comparisons written by `lean-bench compare --json`:
 
@@ -25,6 +26,9 @@ Comparisons written by `lean-bench compare --json`:
 - [`slean-2026-12-12/slean-pgo-vs-v4.36.0.json`](slean-2026-12-12/slean-pgo-vs-v4.36.0.json):
   `slean-2026-12-12/v4.36.0.json` → `slean-2026-12-12/slean-pgo-a7fcc7f50.json` (and the same for
   the `search/` files with `-search-tree`).
+- [`slean-all-rust/slean-pgo-vs-v4.36.0.json`](slean-all-rust/slean-pgo-vs-v4.36.0.json):
+  `slean-all-rust/v4.36.0.json` → `slean-all-rust/slean-pgo-94fe2194a.json` (and the same for the
+  `search/` files with `-search-tree`).
 
 Compare two files with `lean-bench compare base.json other.json`, or many with
 `lean-bench matrix base.json other.json…`.
