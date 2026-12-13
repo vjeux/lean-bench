@@ -47,6 +47,12 @@ struct Comparison {
     /// Geometric mean of all peak RSS ratios (`other / base`).
     #[serde(skip_serializing_if = "Option::is_none")]
     rss_geomean: Option<f64>,
+    /// The everyday compilation geometric means (time, peak RSS): every program but
+    /// `core/interpreter` and the search/prover harnesses (see [`everyday`]).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    everyday_geomean: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    everyday_rss_geomean: Option<f64>,
     /// Programs that are missing from a file or failed in one.
     not_compared: Vec<String>,
 }
@@ -89,6 +95,26 @@ fn value(r: &BenchResult, m: Metric) -> f64 {
 
 fn geomean(xs: &[f64]) -> f64 {
     (xs.iter().map(|x| x.ln()).sum::<f64>() / xs.len() as f64).exp()
+}
+
+/// Whether a program counts toward the everyday compilation geometric mean: every program but
+/// `core/interpreter` (`#eval` of CPU-heavy programs, where a JIT against an interpreter gives
+/// 14-22x) and the proof-search and prover harnesses (`search/*`, `prover/*`, whose snapshot and
+/// session machinery gives similar factors). What a developer waits for when building, editing
+/// and checking real projects stays in, `core/native-runtime` included (its two executables may be
+/// byte-identical: the README of a result says so when they are).
+pub fn everyday(name: &str, category: &str) -> bool {
+    name != "core/interpreter" && category != "search" && category != "prover"
+}
+
+/// The median of a program's per-run worker RSS growth (lsp-edit programs), MiB.
+fn median_growth(r: &BenchResult) -> Option<f64> {
+    let mut v: Vec<f64> = r.samples.iter().filter_map(|s| s.rss_growth_mib).collect();
+    if v.is_empty() {
+        return None;
+    }
+    v.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    Some(v[v.len() / 2])
 }
 
 pub fn compare(args: &CompareArgs) -> Result<(), String> {
@@ -249,6 +275,32 @@ pub fn compare(args: &CompareArgs) -> Result<(), String> {
     } else {
         println!("\ngeometric mean ratio over {} programs: {:.3}", ratios.len(), geomean(&ratios));
     }
+    let every: Vec<&Row> = rows.iter().filter(|r| everyday(&r.name, &r.category)).collect();
+    let every_time: Vec<f64> = every.iter().map(|r| r.ratio).collect();
+    let every_rss: Vec<f64> = every.iter().filter_map(|r| r.rss_ratio).collect();
+    let everyday_gm = (!every_time.is_empty() && every_time.len() < rows.len()).then(|| geomean(&every_time));
+    let everyday_rss_gm = (everyday_gm.is_some() && !every_rss.is_empty()).then(|| geomean(&every_rss));
+    if let Some(e) = everyday_gm {
+        println!(
+            "everyday compilation geometric mean over {} programs (all but core/interpreter and the search/prover harnesses): time {:.3}{}",
+            every_time.len(),
+            e,
+            everyday_rss_gm.map(|r| format!(", peak RSS {r:.3}")).unwrap_or_default()
+        );
+    }
+    let mut growth_lines = vec![];
+    for b in &base.benchmarks {
+        let Some(o) = other.benchmarks.iter().find(|o| o.name == b.name) else { continue };
+        if let (Some(gb), Some(go)) = (median_growth(b), median_growth(o)) {
+            growth_lines.push(format!("  {:w$}  base {gb:+7.0} MiB  other {go:+7.0} MiB", b.name));
+        }
+    }
+    if !growth_lines.is_empty() {
+        println!("\nfile worker RSS growth over the edits (end minus start, median run):");
+        for l in &growth_lines {
+            println!("{l}");
+        }
+    }
     if !skipped.is_empty() {
         println!("not compared: {}", skipped.join(", "));
     }
@@ -279,6 +331,8 @@ pub fn compare(args: &CompareArgs) -> Result<(), String> {
                 .collect(),
             geomean: geomean(&ratios),
             rss_geomean: rss_gm,
+            everyday_geomean: everyday_gm,
+            everyday_rss_geomean: everyday_rss_gm,
             not_compared: skipped,
         };
         let json = serde_json::to_string_pretty(&c).map_err(|e| e.to_string())?;

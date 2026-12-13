@@ -136,3 +136,16 @@ floor: about 2-4% between two copies of one program.
 
 Peak memory is higher than the release's on `incremental/lsp-proof-edit` (1.479, about 290 MiB
 more), `build/lake-parallel` (1.056) and `build/lake-incremental` (1.019).
+
+`incremental/lsp-proof-edit`'s 1.479 was mostly a leak, found afterwards with cores of the file
+worker. Six closures slean built over the plain form of a function that borrows its arguments
+(`hygieneInfoFn` among them, on every `(`, tuple and type ascription) leaked one reference per
+call. Each leaked parser context held the environment it was parsed in, so the worker kept every
+edited version alive: after ~20 edits, 255 of its 364 MiB of live objects hung off 9,436 leaked
+contexts. slean `9b5160b2f` fixes it, and its spec 016 FR57 test refuses such closures. With the
+fix, the worker's live heap stays flat across edits (165 to 170 MiB over 12 more edits). What still
+grows is memory slean-rt's thread heaps keep after use, which the runtime track is purging. The
+peak also varied between runs (656-904 MiB, against the release's 608-616) because slean-rt maps
+its segments with transparent huge pages. Turning those off evens the peaks but costs 1.11x in
+time (`core/big-proof` 3.7x), so they stay. `incremental/lsp-soak` (25 edits, lean-bench v3) now
+reports the worker's memory growth directly.

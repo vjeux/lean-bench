@@ -10,6 +10,7 @@
 #![allow(dead_code)]
 
 mod v2;
+mod v3;
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -763,4 +764,10 @@ fn main() {
     v2::gen_proof_edit(&root);
     v2::gen_dsp_portfolio(&root);
     v2::gen_tactic_tree(&root);
+    v3::gen_soak(&root);
+    v3::gen_generated_data(&root);
+    v3::gen_doomed_search(&root);
+    v3::gen_repl_multi(&root);
+    v3::gen_lakefile_workspace(&root);
+    v3::gen_precompile_pkg(&root);
 }

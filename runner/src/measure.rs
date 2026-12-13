@@ -61,6 +61,9 @@ pub struct Sample {
     /// Page faults that had to read from disk (`ru_majflt`).
     pub major_faults: u64,
     pub exit: Exit,
+    /// For an LSP session: the file worker's resident memory after the last edit minus after the
+    /// untimed warmup (kB; negative when it shrank).
+    pub rss_growth_kb: Option<i64>,
 }
 
 fn tv(t: libc::timeval) -> f64 {
@@ -129,6 +132,7 @@ pub fn run(cmd: &mut Command, timeout: Duration, log: &Path) -> Result<Sample, S
         max_rss_kb: ru.ru_maxrss as u64,
         major_faults: ru.ru_majflt as u64,
         exit,
+        rss_growth_kb: None,
     })
 }
 

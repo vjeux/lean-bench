@@ -502,7 +502,7 @@ fn export_one(
     let mut examples_named = 0;
     let t0 = Instant::now();
     match b.kind {
-        Kind::Lean | Kind::Mathlib | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch => {
+        Kind::Lean | Kind::Mathlib | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient => {
             let file = suite.join(&b.path);
             let mut text = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
             for edit in &b.edits {
@@ -554,6 +554,7 @@ fn export_one(
                 modules = vec![module];
             }
         }
+        Kind::Tool => return Err(format!("{}: a tool benchmark runs no program of its own to export", b.name)),
         Kind::LakeBuild | Kind::LakeExe | Kind::LakeInc => {
             let proj = dir.join("proj");
             copy_tree(&suite.join(&b.path), &proj)?;

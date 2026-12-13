@@ -291,6 +291,10 @@ impl LspClient {
     }
 
     fn shutdown_and_reap(mut self, wall_s: f64, peak_rss_kb: u64) -> Sample {
+        // The file workers run in their own sessions (both servers `setsid` them), so the group
+        // kill below does not reach them: note them now, while they are still the server's
+        // children, and make sure they are gone at the end.
+        let workers = descendants(self.pid);
         let deadline = Instant::now() + Duration::from_secs(5);
         let _ = self.request("shutdown", Value::Null, deadline);
         let _ = self.notify("exit", Value::Null);
@@ -319,6 +323,12 @@ impl LspClient {
         unsafe {
             libc::kill(-self.pid, libc::SIGKILL);
         }
+        for w in workers {
+            // SAFETY: plain syscall on a pid that was this server's child a moment ago.
+            unsafe {
+                libc::kill(w, libc::SIGKILL);
+            }
+        }
         drop(self.child);
         Sample {
             wall_s,
@@ -327,8 +337,52 @@ impl LspClient {
             max_rss_kb: peak_rss_kb.max(ru.ru_maxrss as u64),
             major_faults: ru.ru_majflt as u64,
             exit: Exit::Code(0),
+            rss_growth_kb: None,
         }
     }
+}
+
+/// The processes descended from `pid` (its file workers, for a `lean --server`), from `/proc`.
+fn descendants(pid: libc::pid_t) -> Vec<libc::pid_t> {
+    let mut children: std::collections::HashMap<libc::pid_t, Vec<libc::pid_t>> = Default::default();
+    if let Ok(dir) = std::fs::read_dir("/proc") {
+        for e in dir.flatten() {
+            let Some(p) = e.file_name().to_str().and_then(|s| s.parse::<libc::pid_t>().ok()) else {
+                continue;
+            };
+            let Ok(stat) = std::fs::read_to_string(e.path().join("stat")) else { continue };
+            let Some(r) = stat.rfind(')') else { continue };
+            // fields after the command: state, ppid, ...
+            let ppid = stat[r + 2..].split_whitespace().nth(1).and_then(|v| v.parse().ok());
+            if let Some(pp) = ppid {
+                children.entry(pp).or_default().push(p);
+            }
+        }
+    }
+    let mut out = vec![];
+    let mut todo = vec![pid];
+    while let Some(p) = todo.pop() {
+        for &c in children.get(&p).map(|v| v.as_slice()).unwrap_or(&[]) {
+            out.push(c);
+            todo.push(c);
+        }
+    }
+    out
+}
+
+/// The resident memory (`VmRSS`, kB) of the processes descended from `pid`: a server's file
+/// workers.
+fn workers_rss_kb(pid: libc::pid_t) -> u64 {
+    descendants(pid)
+        .into_iter()
+        .filter_map(|p| std::fs::read_to_string(format!("/proc/{p}/status")).ok())
+        .filter_map(|s| {
+            s.lines()
+                .find_map(|l| l.strip_prefix("VmRSS:"))
+                .and_then(|v| v.split_whitespace().next())
+                .and_then(|v| v.parse::<u64>().ok())
+        })
+        .sum()
 }
 
 /// Run an `lsp-edit` benchmark: open file untimed, then time all `edits` via LSP `didChange` +
@@ -353,7 +407,7 @@ pub fn run_lsp_edit(
 
     let mut lsp = LspClient::start(tc, cwd, lean_path, lean_args, &b.args, log, toolchain_env_fn)?;
     let pid = lsp.pid;
-    let res = (|| -> Result<(f64, u64), String> {
+    let res = (|| -> Result<(f64, u64, i64), String> {
         lsp.initialize(&root_uri, deadline)?;
         let mut version: i64 = 1;
         lsp.notify(
@@ -378,6 +432,9 @@ pub fn run_lsp_edit(
         }
 
         let mut peak_rss = pgroup_rss_kb(pid);
+        // The file worker's resident memory once the file is elaborated, against after the
+        // last edit: what the edits leave behind (leaks, memory the allocator keeps).
+        let rss_start = workers_rss_kb(pid) as i64;
         let start = Instant::now();
         for (idx, edit) in b.edits.iter().enumerate() {
             text = apply_edit(&text, &edit.find, &edit.replace, &format!("edit {}", idx + 1))?;
@@ -408,11 +465,16 @@ pub fn run_lsp_edit(
         if lsp.has_sorry_warning() {
             return Err("final document uses sorry".into());
         }
-        Ok((wall_s, peak_rss))
+        let rss_end = workers_rss_kb(pid) as i64;
+        Ok((wall_s, peak_rss, rss_end - rss_start))
     })();
 
     match res {
-        Ok((wall_s, peak_rss)) => Ok(lsp.shutdown_and_reap(wall_s, peak_rss)),
+        Ok((wall_s, peak_rss, growth)) => {
+            let mut s = lsp.shutdown_and_reap(wall_s, peak_rss);
+            s.rss_growth_kb = Some(growth);
+            Ok(s)
+        }
         Err(e) => {
             let _ = lsp.shutdown_and_reap(0.0, 0);
             Err(e)
@@ -470,6 +532,7 @@ pub fn run_cli_edit(
         max_rss_kb: 0,
         major_faults: 0,
         exit: Exit::Code(0),
+        rss_growth_kb: None,
     };
     for (idx, edit) in b.edits.iter().enumerate() {
         text = apply_edit(&text, &edit.find, &edit.replace, &format!("edit {}", idx + 1))?;
@@ -1035,4 +1098,153 @@ mod tests {
         assert_eq!(probe_candidate(find, "  · -- OTHER\n    simp", s, 4), None);
         assert_eq!(lsp_position("ab\n  é sorry", 8), (1, 4));
     }
+}
+
+/// Run a `multi-client` benchmark: `b.clients` concurrent `lean --server` sessions, each on its
+/// own copy of `file` (in `scratch/client<k>/`), each checking its share of the probes with plain
+/// `didChange` edits and diagnostics, as the workers of an AI prover harness do on one header. The
+/// probes are grouped by hole (their `find` text, in order of first appearance); group `g` goes to
+/// client `g % clients`, so the clients work on different holes. No slean-specific request is
+/// used: both toolchains do the same work.
+///
+/// Untimed: every session elaborates the file once (the holes are `sorry`). Timed: from the moment
+/// all sessions are ready to the last one done. Peak RSS: the sum of the sessions' peaks, since
+/// they run at once; user and system time: their sum.
+#[allow(clippy::too_many_arguments)]
+pub fn run_multi_client(
+    tc: &Toolchain,
+    file: &Path,
+    scratch: &Path,
+    lean_path: Option<&str>,
+    lean_args: &[String],
+    b: &Bench,
+    timeout_s: u64,
+    log: &Path,
+    toolchain_env_fn: impl Fn(&mut Command, &Toolchain) + Sync,
+) -> Result<Sample, String> {
+    let deadline = Instant::now() + Duration::from_secs(timeout_s);
+    let base_text = std::fs::read_to_string(file).map_err(|e| format!("{}: {e}", file.display()))?;
+    let file_name = file.file_name().ok_or_else(|| format!("{}: no file name", file.display()))?;
+    let n = b.clients;
+    // Group the probes by hole and deal the groups out to the clients.
+    let mut holes: Vec<&str> = vec![];
+    for p in &b.probes {
+        if !holes.contains(&p.find.as_str()) {
+            holes.push(&p.find);
+        }
+    }
+    let share = |k: usize| -> Vec<(usize, &SearchProbe)> {
+        b.probes
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| holes.iter().position(|h| *h == p.find).unwrap_or(0) % n == k)
+            .collect()
+    };
+    let _ = crate::fsutil::remove_tree(scratch);
+    let barrier = std::sync::Barrier::new(n + 1);
+    let env_fn = &toolchain_env_fn;
+    let (start, results): (Instant, Vec<Result<(Instant, Sample), String>>) = std::thread::scope(|sc| {
+        let handles: Vec<_> = (0..n)
+            .map(|k| {
+                let probes = share(k);
+                let barrier = &barrier;
+                let base_text = base_text.clone();
+                sc.spawn(move || -> Result<(Instant, Sample), String> {
+                    let dir = scratch.join(format!("client{k}"));
+                    let path = dir.join(file_name);
+                    let ready = (|| -> Result<LspClient, String> {
+                        std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+                        std::fs::write(&path, &base_text).map_err(|e| format!("{}: {e}", path.display()))?;
+                        let client_log = log.with_extension(format!("client{k}.log"));
+                        let mut lsp = LspClient::start(tc, &dir, lean_path, lean_args, &b.args, &client_log, env_fn)?;
+                        let abs = dir.canonicalize().map_err(|e| format!("{}: {e}", dir.display()))?;
+                        lsp.initialize(&format!("file://{}", abs.display()), deadline)?;
+                        let uri = format!("file://{}", abs.join(file_name).display());
+                        lsp.notify(
+                            "textDocument/didOpen",
+                            json!({ "textDocument": { "uri": uri, "languageId": "lean4", "version": 1, "text": base_text } }),
+                        )?;
+                        lsp.wait_file_done(&uri, 1, deadline)?;
+                        if lsp.error_count() > 0 {
+                            let e = format!(
+                                "client {k}: the initial file has {} error(s): {}",
+                                lsp.error_count(),
+                                lsp.first_error_msg().unwrap_or_default()
+                            );
+                            let _ = lsp.shutdown_and_reap(0.0, 0);
+                            return Err(e);
+                        }
+                        Ok(lsp)
+                    })();
+                    // Every client reaches the barrier, ready or not, so that none waits forever.
+                    barrier.wait();
+                    let mut lsp = ready?;
+                    let uri = format!(
+                        "file://{}",
+                        dir.canonicalize().map_err(|e| format!("{}: {e}", dir.display()))?.join(file_name).display()
+                    );
+                    let mut text = base_text;
+                    let mut version: i64 = 1;
+                    let checked = (|| -> Result<(), String> {
+                        for (idx, probe) in &probes {
+                            let trial = apply_edit(&text, &probe.find, &probe.replace, &format!("probe {}", idx + 1))?;
+                            version += 1;
+                            lsp.latest_diags.clear();
+                            lsp.notify(
+                                "textDocument/didChange",
+                                json!({
+                                    "textDocument": { "uri": uri, "version": version },
+                                    "contentChanges": [{ "text": trial }],
+                                }),
+                            )?;
+                            lsp.wait_file_done(&uri, version, deadline)?;
+                            if let (Some(line), Some(col)) = (probe.goal_line, probe.goal_col) {
+                                let _ = lsp.plain_goal(&uri, line, col, deadline)?;
+                            }
+                            let errs = lsp.error_count();
+                            if probe.expect_ok && errs > 0 {
+                                return Err(format!(
+                                    "client {k}: probe {} ({:?}) expected ok, got {errs} error(s): {}",
+                                    idx + 1,
+                                    probe.replace,
+                                    lsp.first_error_msg().unwrap_or_default()
+                                ));
+                            }
+                            if !probe.expect_ok && errs == 0 {
+                                return Err(format!(
+                                    "client {k}: probe {} ({:?}) expected failure, but succeeded",
+                                    idx + 1,
+                                    probe.replace
+                                ));
+                            }
+                            if probe.keep {
+                                text = trial;
+                            }
+                        }
+                        Ok(())
+                    })();
+                    let end = Instant::now();
+                    let s = lsp.shutdown_and_reap(0.0, 0);
+                    checked.map(|()| (end, s))
+                })
+            })
+            .collect();
+        barrier.wait();
+        let start = Instant::now();
+        let out = handles
+            .into_iter()
+            .map(|h| h.join().unwrap_or_else(|_| Err("a client thread panicked".into())))
+            .collect();
+        (start, out)
+    });
+    let mut total = Sample { wall_s: 0.0, user_s: 0.0, sys_s: 0.0, max_rss_kb: 0, major_faults: 0, exit: Exit::Code(0), rss_growth_kb: None };
+    for r in results {
+        let (end, s) = r?;
+        total.wall_s = total.wall_s.max(end.duration_since(start).as_secs_f64());
+        total.user_s += s.user_s;
+        total.sys_s += s.sys_s;
+        total.max_rss_kb += s.max_rss_kb;
+        total.major_faults += s.major_faults;
+    }
+    Ok(total)
 }

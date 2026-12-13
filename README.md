@@ -1,11 +1,14 @@
 # lean-bench
 
 A performance and memory benchmark suite for the [Lean 4](https://github.com/leanprover/lean4)
-toolchain: **20 non-overlapping benchmarks** that each isolate one distinct performance or memory
+toolchain: **28 benchmarks** that each isolate one distinct performance or memory
 regime — tactics, SAT/LRAT, elaboration, pretty-printing, type classes, kernel reduction,
 high-memory big proofs, codegen, interpreter vs native runtime, `module`-system Lake builds &
 early cutoff, interactive LSP & CLI mid-proof edits, AI proof search (`dsp-portfolio` &
-backtracking `tactic-tree`), and Mathlib startup + `exact?` library search — plus a Rust runner
+backtracking `tactic-tree`), Mathlib startup + `exact?` library search, and (v3) a long LSP editing
+session with memory growth, a `lakefile.lean` workspace, generated data with derived instances,
+doomed instance searches, a multi-client prover harness, library search over all of Mathlib, a
+`precompileModules` tactic package and kernel re-checking of compiled modules — plus a Rust runner
 that compares **both timing (wall/user) and peak memory (Max RSS)** side-by-side across any
 toolchains.
 
@@ -34,7 +37,8 @@ runner/target/release/lean-bench compare results/v4.36.0.json results/mine.json
 ```
 
 The first `run` with a toolchain prepares any needed Lake targets untimed under `work/<toolchain>/`.
-19 of the 20 benchmarks need nothing beyond Lean core (`--exclude mathlib` runs them with zero
+Every program but `mathlib/*` and `verify/kernel-check` needs nothing beyond Lean core
+(`--exclude mathlib --exclude verify` runs them with zero
 Mathlib download).
 
 ## The 20 benchmarks
@@ -69,6 +73,37 @@ Every program runs to completion without errors or `sorry` on stock v4.36.0; the
 exit codes, rejects `sorry` on final states, verifies expected diagnostic/error outcomes on wrong
 proof-search probes, and checks expected stdout markers.
 
+
+## The v3 additions (Dec 13 2026): 8 more real-world programs
+
+The first 20 overlap only on purpose: `incremental/lsp-proof-edit` and
+`incremental/cli-proof-edit` share a file and its edits to compare an editor session against
+fresh `lean` runs, `build/lake-parallel` and `build/lake-incremental` share a package (cold against
+warm), and the two `search/*` programs are two shapes of one harness. v3 adds what real projects do
+that none of the 20 times, each next to its nearest neighbor:
+
+| Program | Category | Kind | What it adds (nearest existing program) | Wall (s) | Max RSS (MiB) |
+|---|---|---|---|--:|--:|
+| [`core/generated-data-heavy`](core/GeneratedData.lean) | elaboration | `lean` | a 10,000-entry data table compiled to code (`maxRecDepth` raised, as such files do) + 200 types deriving `DecidableEq`/`Repr`/`BEq`/`Hashable`/`Ord` (`core/codegen` compiles long `do` blocks; nothing else derives instances) | 24.3 | 1371 |
+| [`core/doomed-tc-search`](core/DoomedSearch.lean) | elaboration | `lean` | searches that fail and fall back: missing `Decidable` and class instances behind `first \| decide \| …`, `Nat`/`Int` `binop%` coercions, `acLt`-ordered AC `simp` (`core/structures` times searches that succeed) | 14.3 | 766 |
+| [`build/lakefile-lean-custom`](build/LakefileWorkspace) | build | `lake-build` | cold and then no-op `lake build` of a `lakefile.lean` workspace: Lake elaborates the configuration on every run, a local `require`d package, a custom target (`build/lake-parallel` is one TOML-configured package) | 4.3 | 848 |
+| [`incremental/lsp-soak`](incremental/Soak.lean) | incremental | `lsp-edit` | 25 edits in 5 rounds (rename a binder near the top, insert and remove a lemma mid-file, toggle the last proof), and the file worker's resident memory after them minus after the first elaboration (`incremental/lsp-proof-edit` makes 5 edits in one proof) | 15.7 | 563 (+44) |
+| [`prover/repl-multi-client`](prover/ReplMulti.lean) | prover | `multi-client` | 4 concurrent `lean --server` sessions on one header, 24 holes × 5 candidate tactics dealt out to them, plain `didChange` edits only (`search/*` is one session, with slean's snapshot RPC when the server has it) | 6.7 | 1906 |
+| [`mathlib/library-search`](mathlib/bench/LibrarySearch.lean) | mathlib | `mathlib` | `import Mathlib` + 30 library searches (`exact?`, `apply?`, `rw?`) over the `LazyDiscrTree` of every lemma (`mathlib/startup-tactics` times one first search together with the import and interpreted tactics) | 16.5 | 9424 |
+| [`build/precompile-tactics`](build/PrecompilePkg) | build | `lake-build` | cold `lake build` of a `precompileModules := true` tactic library (stock compiles it to C, links a shared library with clang and loads it into every downstream `lean`) + 12 modules whose 240 proofs run its tactics | 6.4 | 1604 |
+| [`verify/kernel-check`](mathlib) | kernel | `tool` | `leanchecker --fresh Mathlib.Logic.Relation`: the kernel re-checks every declaration of the module's import closure (Init, Batteries, the Mathlib modules below it) from the compiled `.olean` files, with no export step, on any Lean version that ships `leanchecker` (`core/kernel-reduce` times reduction inside elaboration) | 72.4 | 1066 |
+
+Stock v4.36.0, single runs on the shared 30-core box (load 20-30). `lsp-soak`'s RSS column also
+gives the file worker's growth over the 25 edits; `repl-multi-client`'s RSS is the sum of the
+four sessions' peaks. `verify/kernel-check` uses `--fresh` on one module because stock v4.36.0's `leanchecker` crashes (SIGSEGV) when it re-checks several Mathlib modules in parallel (`leanchecker Mathlib.Logic`, 47 modules; `Mathlib.Order.Defs`, 5), while one module at a time passes. A ninth program, `setup/cold-cache-restore` (a cold Mathlib cache download from a throttled loopback server plus the first `lake build`), is in progress.
+
+`compare` reports, besides the geometric mean over every program, the **everyday compilation
+geometric mean**: every program but `core/interpreter` (`#eval` of CPU-heavy programs, where a JIT
+against an interpreter gives 14-22x) and the `search/*` and `prover/*` harnesses (whose session
+and snapshot machinery gives similar factors). `core/native-runtime` stays in (a result's README
+says when its two executables are byte-identical). For `lsp-edit` programs it also lists the file
+worker's RSS growth (end minus start, median run) of both toolchains.
+
 ## Running
 
 ```
@@ -97,12 +132,14 @@ in the same alternating order as two toolchains. How each kind of program is run
 |---|---|
 | `lean` (`core/*.lean`) | `<toolchain>/bin/lean <file>` |
 | `mathlib` (`mathlib/bench/**`) | `<toolchain>/bin/lean <file>` with `LEAN_PATH` from `mathlib/` |
-| `lake-build` (`build/ModulePkg`) | cold `<toolchain>/bin/lake build` in a fresh copy of the project |
+| `lake-build` (`build/ModulePkg`, `build/LakefileWorkspace`) | cold `<toolchain>/bin/lake build` in a fresh copy of the project; with `noop = true`, then a no-op `lake build` there too (the two summed) |
 | `lake-inc` (`build/ModulePkg`) | untimed cold `lake build`, then timed no-op `lake build` + leaf-module edits |
 | `lake-exe` (`core/NativeRuntime`) | the executable built (untimed) by `<toolchain>/bin/lake build` |
-| `lsp-edit` (`incremental/*`) | persistent `lean --server`: untimed `didOpen`, then timed `didChange` + `waitForDiagnostics` + `$/lean/plainGoal` |
+| `lsp-edit` (`incremental/*`) | persistent `lean --server`: untimed `didOpen`, then timed `didChange` + `waitForDiagnostics` + `$/lean/plainGoal`; also records the file worker's RSS after the edits minus after the untimed open |
 | `cli-edit` (`incremental/*`) | untimed warmup `lean <file>`, then timed sequential edits + `lean <file>` |
 | `proof-search` (`search/*`) | persistent `lean --server`: untimed sketch open, then timed portfolio / backtracking tactic probes: one `didChange` + `waitForDiagnostics` per probe, or, when the server advertises `capabilities.experimental.sleanSnapshotRpc`, slean's snapshot RPC, chosen by `LEAN_BENCH_SNAPSHOT_MODE`: `holes` (the default) runs each run of wrong probes on a hole as one `$/slean/snapshotCapture` + one parallel `$/slean/snapshotBranch` and still edits the document for `keep` probes; `tree` runs `keep` steps on snapshots too (the holes a step opens are the goals of its child snapshot, worked one at a time with `goalIndex`) and edits the document once at the end, then checks it for errors and `sorry`; `off` (or `LEAN_BENCH_NO_SNAPSHOT_RPC=1`) forces the edits |
+| `multi-client` (`prover/*`) | `clients` (default 4) concurrent `lean --server` sessions, each on its own copy of the file: untimed open, then timed from all sessions ready to the last done, each checking its share of the probes (the holes dealt out round-robin) with plain `didChange` + `waitForDiagnostics`; peak RSS is the sum of the sessions' peaks |
+| `tool` (`verify/kernel-check`) | `<toolchain>/bin/<tool> <args>` in the directory `path`, with Mathlib's `LEAN_PATH` when `mathlib = true` |
 
 The result file is JSON: the toolchain (`lean --version`, `lean --githash`), the machine, and for
 each program the best run and every run (wall, user, sys, max RSS MiB, major faults).

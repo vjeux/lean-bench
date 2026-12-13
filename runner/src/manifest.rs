@@ -24,6 +24,13 @@ pub enum Kind {
     CliEdit,
     /// Proof-search probes (DSP portfolio / backtracking tactic tree) over `lean --server`.
     ProofSearch,
+    /// `clients` concurrent `lean --server` sessions, each checking its share of the probes (the
+    /// probes of every `clients`-th hole) on its own copy of the file, as an AI prover harness
+    /// with several workers on one header does.
+    MultiClient,
+    /// `<toolchain>/bin/<tool> <args>` in the directory `path` (with Mathlib's `LEAN_PATH` when
+    /// `mathlib`), e.g. `leanchecker`.
+    Tool,
 }
 
 impl Kind {
@@ -37,6 +44,8 @@ impl Kind {
             Kind::LspEdit => "lsp-edit",
             Kind::CliEdit => "cli-edit",
             Kind::ProofSearch => "proof-search",
+            Kind::MultiClient => "multi-client",
+            Kind::Tool => "tool",
         }
     }
 }
@@ -102,6 +111,16 @@ pub struct Bench {
     /// Substrings that must all appear in the program's output for a run to count.
     #[serde(default)]
     pub expect: Vec<String>,
+    /// Concurrent sessions of a `multi-client` benchmark.
+    #[serde(default = "default_clients")]
+    pub clients: usize,
+    /// For `lake-build`: also time a no-op `lake build` right after the cold one (the two are
+    /// summed), as a fresh checkout followed by a second build does.
+    #[serde(default)]
+    pub noop: bool,
+    /// For `tool`: the toolchain binary to run (`bin/<tool>`).
+    #[serde(default)]
+    pub tool: Option<String>,
     /// Per-run timeout in seconds.
     #[serde(default = "default_timeout")]
     pub timeout_s: u64,
@@ -113,6 +132,10 @@ pub struct Bench {
 
 fn default_timeout() -> u64 {
     900
+}
+
+fn default_clients() -> usize {
+    4
 }
 
 #[derive(Deserialize)]
@@ -133,16 +156,17 @@ pub fn load(suite: &Path) -> Result<Manifest, String> {
         }
         let p = suite.join(&b.path);
         match b.kind {
-            Kind::Lean | Kind::Mathlib | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch
+            Kind::Lean | Kind::Mathlib | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient
                 if !p.is_file() =>
             {
                 return Err(format!("{}: {} is not a file", b.name, p.display()))
             }
             Kind::LakeBuild | Kind::LakeExe | Kind::LakeInc
-                if !p.join("lakefile.toml").is_file() =>
+                if !p.join("lakefile.toml").is_file() && !p.join("lakefile.lean").is_file() =>
             {
-                return Err(format!("{}: {} holds no lakefile.toml", b.name, p.display()))
+                return Err(format!("{}: {} holds no lakefile.toml or lakefile.lean", b.name, p.display()))
             }
+            Kind::Tool if !p.is_dir() => return Err(format!("{}: {} is not a directory", b.name, p.display())),
             _ => {}
         }
         if b.kind == Kind::LakeExe && b.exe.is_none() {
@@ -151,8 +175,17 @@ pub fn load(suite: &Path) -> Result<Manifest, String> {
         if matches!(b.kind, Kind::LspEdit | Kind::CliEdit) && b.edits.is_empty() {
             return Err(format!("{}: kind {} needs `edits`", b.name, b.kind.as_str()));
         }
-        if b.kind == Kind::ProofSearch && b.probes.is_empty() {
-            return Err(format!("{}: kind proof-search needs `probes`", b.name));
+        if matches!(b.kind, Kind::ProofSearch | Kind::MultiClient) && b.probes.is_empty() {
+            return Err(format!("{}: kind {} needs `probes`", b.name, b.kind.as_str()));
+        }
+        if b.kind == Kind::MultiClient && b.clients == 0 {
+            return Err(format!("{}: kind multi-client needs `clients` > 0", b.name));
+        }
+        if b.kind == Kind::Tool && b.tool.is_none() {
+            return Err(format!("{}: kind tool needs `tool`", b.name));
+        }
+        if b.noop && b.kind != Kind::LakeBuild {
+            return Err(format!("{}: `noop` is for kind lake-build", b.name));
         }
     }
     Ok(m)

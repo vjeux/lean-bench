@@ -117,6 +117,10 @@ pub struct SampleOut {
     /// Major page faults of the run (pages read from disk); absent in results that predate it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub major_faults: Option<u64>,
+    /// For an LSP session: the file worker's resident memory after the last edit minus after the
+    /// untimed warmup (MiB).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rss_growth_mib: Option<f64>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -465,6 +469,31 @@ fn build_lake_exe(suite: &Path, p: &Prepared, b: &Bench) -> Result<f64, String> 
     Ok(s.wall_s)
 }
 
+/// A `lake-build` benchmark with `noop`: a cold `lake build` in a fresh copy of the project, then
+/// a no-op `lake build` there, both timed and summed (peak RSS: the larger).
+fn lake_build_then_noop(suite: &Path, p: &Prepared, b: &Bench, secs: u64, log: &Path) -> Result<Sample, String> {
+    let dir = fresh_project(suite, p, b)?;
+    let run = |what: &str, log: &Path| -> Result<Sample, String> {
+        let mut cmd = Command::new(p.tc.bin("lake"));
+        cmd.arg("build").args(&b.args).current_dir(&dir);
+        toolchain_env(&mut cmd, &p.tc);
+        let s = measure::run(&mut cmd, Duration::from_secs(secs), log)?;
+        match s.exit {
+            Exit::Code(0) => Ok(s),
+            e => Err(format!("{what} lake build: {e}; log {}:\n{}", log.display(), measure::tail(log, 30))),
+        }
+    };
+    let mut total = run("cold", log)?;
+    let noop_log = log.with_extension("noop.log");
+    let s = run("no-op", &noop_log)?;
+    total.wall_s += s.wall_s;
+    total.user_s += s.user_s;
+    total.sys_s += s.sys_s;
+    total.max_rss_kb = total.max_rss_kb.max(s.max_rss_kb);
+    total.major_faults += s.major_faults;
+    Ok(total)
+}
+
 /// The file or project of `b` for the toolchain of `p`: `mathlib/…` programs come from the
 /// toolchain's Mathlib project directory.
 fn bench_path(suite: &Path, p: &Prepared, b: &Bench) -> PathBuf {
@@ -507,8 +536,17 @@ fn timed_command(suite: &Path, p: &Prepared, b: &Bench) -> Result<Command, Strin
             cmd.args(&b.args).current_dir(&dir);
             toolchain_env(&mut cmd, &p.tc);
         }
-        Kind::LakeInc | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch => {
+        Kind::LakeInc | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient => {
             return Err(format!("{}: handled by interactive runner", b.name));
+        }
+        Kind::Tool => {
+            let tool = b.tool.as_deref().unwrap_or_default();
+            cmd = Command::new(p.tc.bin(tool));
+            cmd.args(&b.args).current_dir(suite.join(&b.path));
+            toolchain_env(&mut cmd, &p.tc);
+            if b.mathlib {
+                cmd.env("LEAN_PATH", p.mathlib_lean_path.as_deref().unwrap_or_default());
+            }
         }
     }
     Ok(cmd)
@@ -617,7 +655,7 @@ fn measure_once(
 ) -> Result<Sample, (String, String)> {
     let log = p.logs.join(format!("{}.{}.log", log_name(&b.name), round + 1));
     let secs = timeout.unwrap_or(b.timeout_s);
-    if warm && matches!(b.kind, Kind::Lean | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch) && !b.mathlib {
+    if warm && matches!(b.kind, Kind::Lean | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient | Kind::Tool) && !b.mathlib {
         warm_oleans(&p.tc.dir.join("lib").join("lean"));
     }
     match b.kind {
@@ -647,6 +685,16 @@ fn measure_once(
             let lp = if b.mathlib { p.mathlib_lean_path.as_deref() } else { None };
             return crate::interactive::run_proof_search(&p.tc, &file, &cwd, lp, &p.lean_args, b, secs, &log, toolchain_env)
                 .map_err(|e| (format!("run {}: {e}", round + 1), e));
+        }
+        Kind::MultiClient => {
+            let file = bench_path(suite, p, b);
+            let scratch = p.work.join("clients").join(format!("{}-{}", log_name(&b.name), round + 1));
+            let lp = if b.mathlib { p.mathlib_lean_path.as_deref() } else { None };
+            return crate::interactive::run_multi_client(&p.tc, &file, &scratch, lp, &p.lean_args, b, secs, &log, toolchain_env)
+                .map_err(|e| (format!("run {}: {e}", round + 1), e));
+        }
+        Kind::LakeBuild if b.noop => {
+            return lake_build_then_noop(suite, p, b, secs, &log).map_err(|e| (format!("run {}: {e}", round + 1), e));
         }
         _ => {}
     }
@@ -703,6 +751,7 @@ fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, timeout: Op
                         sys_s: s.sys_s,
                         max_rss_mib: mib(s.max_rss_kb),
                         major_faults: Some(s.major_faults),
+                        rss_growth_mib: s.rss_growth_kb.map(|k| (k as f64 / 1024.0 * 10.0).round() / 10.0),
                     });
                     if best[k].map_or(true, |bs| s.wall_s < bs.wall_s) {
                         best[k] = Some(s);
@@ -731,14 +780,16 @@ fn report_line(r: &BenchResult) -> String {
     if r.ok {
         let all: Vec<String> = r.samples.iter().map(|s| format!("{:.2}", s.wall_s)).collect();
         let faults: Vec<String> = r.samples.iter().filter_map(|s| s.major_faults).map(|f| f.to_string()).collect();
+        let growth: Vec<String> = r.samples.iter().filter_map(|s| s.rss_growth_mib).map(|g| format!("{g:+.0}")).collect();
         format!(
-            "{:8.2} s  user {:8.2} s  sys {:5.2} s  rss {:7.0} MiB{}{}",
+            "{:8.2} s  user {:8.2} s  sys {:5.2} s  rss {:7.0} MiB{}{}{}",
             r.wall_s,
             r.user_s,
             r.sys_s,
             r.max_rss_mib,
             if r.samples.len() > 1 { format!("  runs [{}]", all.join(", ")) } else { String::new() },
-            if faults.is_empty() { String::new() } else { format!("  major faults [{}]", faults.join(", ")) }
+            if faults.is_empty() { String::new() } else { format!("  major faults [{}]", faults.join(", ")) },
+            if growth.is_empty() { String::new() } else { format!("  worker RSS growth [{}] MiB", growth.join(", ")) }
         )
     } else {
         format!("FAILED\n{}", r.error.as_deref().unwrap_or(""))
