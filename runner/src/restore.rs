@@ -277,19 +277,32 @@ pub fn run_cache_restore(
             e => Err(format!("lake {}: {e}; log {}:\n{}", args.join(" "), step_log.display(), measure::tail(step_log, 30))),
         }
     };
-    // A toolchain that does not fetch from the server would build Mathlib from source (hours): if
-    // under 1 MiB was served after `FETCH_DEADLINE`, stop the step and fail.
+    // A toolchain that does not use the cache would build Mathlib from source (hours) on a shared
+    // machine: the step is stopped when under 1 MiB was served after `FETCH_DEADLINE`, or as soon as
+    // the build log shows a dependency module being built (only the project's own modules are).
     const FETCH_DEADLINE: Duration = Duration::from_secs(240);
-    let gave_up = Arc::new(AtomicBool::new(false));
+    let gave_up: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
     let watchdog = {
-        let (server, stop, gave_up) = (server.clone(), stop.clone(), gave_up.clone());
+        let (server, stop, gave_up, build_log) = (server.clone(), stop.clone(), gave_up.clone(), log.to_path_buf());
         std::thread::spawn(move || {
             let start = Instant::now();
+            let mut offset = 0u64;
+            let mut partial = String::new();
             while !stop.load(Ordering::Relaxed) {
+                let mut why = None;
                 if start.elapsed() > FETCH_DEADLINE && server.bytes.load(Ordering::Relaxed) < (1 << 20) {
+                    why = Some(format!(
+                        "under 1 MiB was fetched from the loopback server in {} s: the toolchain would build Mathlib from source",
+                        FETCH_DEADLINE.as_secs()
+                    ));
+                }
+                if let Some(m) = new_dependency_build(&build_log, &mut offset, &mut partial) {
+                    why = Some(format!("the cache was not used: the build started building dependency module {m}"));
+                }
+                if let Some(why) = why {
                     let pgid = measure::current_child_pgid();
                     if pgid > 0 {
-                        gave_up.store(true, Ordering::Relaxed);
+                        *gave_up.lock().unwrap() = Some(why);
                         // SAFETY: plain syscall on the process group of the step being measured.
                         unsafe {
                             libc::kill(-pgid, libc::SIGKILL);
@@ -320,11 +333,8 @@ pub fn run_cache_restore(
     stop.store(true, Ordering::Relaxed);
     let _ = acceptor.join();
     let _ = watchdog.join();
-    if gave_up.load(Ordering::Relaxed) {
-        return Err(format!(
-            "under 1 MiB was fetched from the loopback server in {} s: the toolchain would build Mathlib from source; stopped",
-            FETCH_DEADLINE.as_secs()
-        ));
+    if let Some(why) = gave_up.lock().unwrap().take() {
+        return Err(format!("{why}; stopped"));
     }
     let note = format!(
         "\nlean-bench cache-restore: {} requests, {} MiB served over {url} ({} Mbit/s, {} ms per request){}\n",
@@ -345,4 +355,61 @@ pub fn run_cache_restore(
         return Err(format!("nothing was downloaded from the loopback server{}", note.trim_end()));
     }
     Ok(s)
+}
+
+/// Reads what `log` gained since `offset` and returns the first module a `lake build` line
+/// reports building that is not the project's own (`Consumer…`): `✔ [12/345] Built Mathlib.X`.
+fn new_dependency_build(log: &Path, offset: &mut u64, partial: &mut String) -> Option<String> {
+    use std::io::{Seek, SeekFrom};
+    let mut f = std::fs::File::open(log).ok()?;
+    let len = f.metadata().ok()?.len();
+    if len < *offset {
+        // a new step's log replaced the file
+        *offset = 0;
+        partial.clear();
+    }
+    if len == *offset {
+        return None;
+    }
+    f.seek(SeekFrom::Start(*offset)).ok()?;
+    let mut buf = Vec::new();
+    f.take(len - *offset).read_to_end(&mut buf).ok()?;
+    *offset = len;
+    partial.push_str(&String::from_utf8_lossy(&buf));
+    let complete = match partial.rfind('\n') {
+        Some(i) => {
+            let rest = partial.split_off(i + 1);
+            std::mem::replace(partial, rest)
+        }
+        None => return None,
+    };
+    for line in complete.lines() {
+        if let Some((_, after)) = line.split_once("] Built ") {
+            let module = after.split_whitespace().next().unwrap_or("");
+            if !module.is_empty() && !module.starts_with("Consumer") {
+                return Some(module.to_string());
+            }
+        }
+    }
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A dependency module in a `lake build` log is found; the project's own modules are not.
+    #[test]
+    fn dependency_builds_are_found_in_the_log() {
+        let dir = std::env::temp_dir().join(format!("lean-bench-restore-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let log = dir.join("build.log");
+        std::fs::write(&log, "✔ [18250/18252] Built Consumer (6.0s)\n⚠ [18251/18252] Ran Consumer:irArts\n").unwrap();
+        let (mut off, mut partial) = (0, String::new());
+        assert_eq!(new_dependency_build(&log, &mut off, &mut partial), None);
+        let mut f = std::fs::OpenOptions::new().append(true).open(&log).unwrap();
+        f.write_all(b"\xe2\x9c\x94 [5/173] Built Batteries.Classes.SatisfiesM (269ms)\n").unwrap();
+        assert_eq!(new_dependency_build(&log, &mut off, &mut partial), Some("Batteries.Classes.SatisfiesM".into()));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }
