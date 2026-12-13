@@ -144,6 +144,8 @@ in the same alternating order as two toolchains. How each kind of program is run
 | `tool` (`verify/kernel-check`) | `<toolchain>/bin/<tool> <args>` in the directory `path`, with Mathlib's `LEAN_PATH` when `mathlib = true` |
 | `cache-restore` (`setup/*`) | untimed: a copy of the project `path` with the package sources of the toolchain's Mathlib project and fresh cache directories; timed, with the runner serving the cache over loopback HTTP at `throttle_mbps` (100) and `rtt_ms` (30) per request: `lake exe cache get` (`MATHLIB_CACHE_GET_URL`) then `lake build` for stock Lean, `lake build` with `SLEAN_CDN` for slean; the served files come from `LEAN_BENCH_STOCK_CACHE` (default `~/.cache/mathlib`) and `LEAN_BENCH_SLEAN_CDN` (a channel directory) |
 
+Before timing any Mathlib program, `run` and `setup` run two untimed `import Mathlib` per toolchain: a toolchain's first import of a module set can do one-time work (slean writes its import image then, in a child process, and the next run maps it cold), which a user's later runs do not pay.
+
 The result file is JSON: the toolchain (`lean --version`, `lean --githash`), the machine, and for
 each program the best run and every run (wall, user, sys, max RSS MiB, major faults).
 

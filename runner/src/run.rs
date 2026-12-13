@@ -252,11 +252,38 @@ fn prepare(
     let logs = if mathlib_dir == "mathlib" { work.join("logs") } else { work.join(format!("logs-{mathlib_dir}")) };
     std::fs::create_dir_all(&logs).map_err(|e| format!("{}: {e}", logs.display()))?;
     let mathlib_lean_path = if benches.iter().any(|b| b.kind == Kind::Mathlib || b.mathlib) {
-        Some(prepare_mathlib(suite, &tc, &work, &logs, &mathlib_dir, cache, mathlib_from)?)
+        let lp = prepare_mathlib(suite, &tc, &work, &logs, &mathlib_dir, cache, mathlib_from)?;
+        warm_mathlib(&tc, &work.join(&mathlib_dir), &lp, &logs)?;
+        Some(lp)
     } else {
         None
     };
     Ok(Prepared { tc, label, work, logs, mathlib_dir, mathlib_lean_path, lean_args: vec![] })
+}
+
+/// One untimed `import Mathlib` per toolchain before any Mathlib program is timed: a toolchain's
+/// first import of a module set can do one-time work (slean writes its import image in a child
+/// process then, and the next run maps it cold), which is not what a user's runs pay after the
+/// first. Stock Lean only reads its `.olean` files into the page cache here.
+fn warm_mathlib(tc: &Toolchain, project: &Path, lean_path: &str, logs: &Path) -> Result<(), String> {
+    let file = logs.join("warm-mathlib.lean");
+    std::fs::write(&file, "import Mathlib\n").map_err(|e| format!("{}: {e}", file.display()))?;
+    let mut cmd = Command::new(tc.bin("lean"));
+    cmd.arg(&file).current_dir(project);
+    toolchain_env(&mut cmd, tc);
+    cmd.env("LEAN_PATH", lean_path);
+    let log = logs.join("warm-mathlib.log");
+    let s = measure::run_checked(&mut cmd, SETUP_TIMEOUT, &log, "untimed `import Mathlib` warm-up")?;
+    eprintln!("lean-bench: untimed `import Mathlib` warm-up: {:.1} s", s.wall_s);
+    // A child process may still be writing what the first run left to it (slean's image).
+    let deadline = std::time::Instant::now() + Duration::from_secs(120);
+    let mut cmd2 = Command::new(tc.bin("lean"));
+    cmd2.arg(&file).current_dir(project);
+    toolchain_env(&mut cmd2, tc);
+    cmd2.env("LEAN_PATH", lean_path);
+    let s2 = measure::run_checked(&mut cmd2, deadline.saturating_duration_since(std::time::Instant::now()), &log, "second untimed `import Mathlib`")?;
+    eprintln!("lean-bench: second untimed `import Mathlib`: {:.1} s", s2.wall_s);
+    Ok(())
 }
 
 /// Prepares every toolchain of `args`, the `--mathlib-from` one first.
