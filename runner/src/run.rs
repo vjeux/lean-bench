@@ -121,6 +121,9 @@ pub struct SampleOut {
     /// untimed warmup (MiB).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rss_growth_mib: Option<f64>,
+    /// The same after the worker sat idle `LEAN_BENCH_SETTLE_MS` (default 6 s) after the last edit (MiB).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rss_settled_growth_mib: Option<f64>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -794,6 +797,7 @@ fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, timeout: Op
                         max_rss_mib: mib(s.max_rss_kb),
                         major_faults: Some(s.major_faults),
                         rss_growth_mib: s.rss_growth_kb.map(|k| (k as f64 / 1024.0 * 10.0).round() / 10.0),
+                        rss_settled_growth_mib: s.rss_settled_growth_kb.map(|k| (k as f64 / 1024.0 * 10.0).round() / 10.0),
                     });
                     if best[k].map_or(true, |bs| s.wall_s < bs.wall_s) {
                         best[k] = Some(s);
@@ -822,7 +826,14 @@ fn report_line(r: &BenchResult) -> String {
     if r.ok {
         let all: Vec<String> = r.samples.iter().map(|s| format!("{:.2}", s.wall_s)).collect();
         let faults: Vec<String> = r.samples.iter().filter_map(|s| s.major_faults).map(|f| f.to_string()).collect();
-        let growth: Vec<String> = r.samples.iter().filter_map(|s| s.rss_growth_mib).map(|g| format!("{g:+.0}")).collect();
+        let growth: Vec<String> = r
+            .samples
+            .iter()
+            .filter_map(|s| s.rss_growth_mib.map(|g| match s.rss_settled_growth_mib {
+                Some(st) => format!("{g:+.0}/{st:+.0}"),
+                None => format!("{g:+.0}"),
+            }))
+            .collect();
         format!(
             "{:8.2} s  user {:8.2} s  sys {:5.2} s  rss {:7.0} MiB{}{}{}",
             r.wall_s,
@@ -831,7 +842,7 @@ fn report_line(r: &BenchResult) -> String {
             r.max_rss_mib,
             if r.samples.len() > 1 { format!("  runs [{}]", all.join(", ")) } else { String::new() },
             if faults.is_empty() { String::new() } else { format!("  major faults [{}]", faults.join(", ")) },
-            if growth.is_empty() { String::new() } else { format!("  worker RSS growth [{}] MiB", growth.join(", ")) }
+            if growth.is_empty() { String::new() } else { format!("  worker RSS growth [{}] MiB (end/settled)", growth.join(", ")) }
         )
     } else {
         format!("FAILED\n{}", r.error.as_deref().unwrap_or(""))

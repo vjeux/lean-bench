@@ -108,3 +108,20 @@ file worker RSS growth over the edits (end minus start, median run):
 their machine; it will be measured when it lands.
 
 `slean-pgo-vs-v4.36.0.json` is the `compare --json` of the two files.
+
+## Addendum: `verify/kernel-check` with kernel-perf's fast `leanchecker` (13:01-13:09)
+
+kernel-perf's fast path for `leanchecker` landed after the scorecard (main `553c38fd8`), opt-in
+with `SLEAN_KERNEL=nbe` until the oracle has compared its outcomes. Measured the same way (3 runs,
+alternating, best run) with slean main `c98edad0c` (profile-guided, a development toolchain, not
+release-packaged), on the same machine outside a quiet window (load 19-32):
+
+| `leanchecker --fresh Mathlib.Logic.Relation` | wall (s) | runs | user (s) | peak RSS (MiB) |
+|---|--:|---|--:|--:|
+| stock v4.36.0 | 72.20 | 72.20, 72.31, 76.30 | 70.2 | 1062 |
+| slean, default kernel | 42.68 (0.591) | 42.97, 42.68, 54.99 | 40.8 | 1102 (1.038) |
+| slean, `SLEAN_KERNEL=nbe` | **4.01 (0.056)** | 4.01, 4.09, 4.51 | 20.4 | 3657 (3.44) |
+
+The fast path re-checks the 136k declarations of the module's import closure 18x faster than
+stock, on all cores, with 3.4x the memory. Its output is byte-identical to stock's (kernel-perf).
+`addendum-nbe/` holds the three result files.

@@ -109,7 +109,15 @@ pub fn everyday(name: &str, category: &str) -> bool {
 
 /// The median of a program's per-run worker RSS growth (lsp-edit programs), MiB.
 fn median_growth(r: &BenchResult) -> Option<f64> {
-    let mut v: Vec<f64> = r.samples.iter().filter_map(|s| s.rss_growth_mib).collect();
+    median_of(r.samples.iter().filter_map(|s| s.rss_growth_mib).collect())
+}
+
+/// The median of a program's per-run settled worker RSS growth (after the idle pause), MiB.
+fn median_settled(r: &BenchResult) -> Option<f64> {
+    median_of(r.samples.iter().filter_map(|s| s.rss_settled_growth_mib).collect())
+}
+
+fn median_of(mut v: Vec<f64>) -> Option<f64> {
     if v.is_empty() {
         return None;
     }
@@ -292,7 +300,11 @@ pub fn compare(args: &CompareArgs) -> Result<(), String> {
     for b in &base.benchmarks {
         let Some(o) = other.benchmarks.iter().find(|o| o.name == b.name) else { continue };
         if let (Some(gb), Some(go)) = (median_growth(b), median_growth(o)) {
-            growth_lines.push(format!("  {:w$}  base {gb:+7.0} MiB  other {go:+7.0} MiB", b.name));
+            let settled = match (median_settled(b), median_settled(o)) {
+                (Some(sb), Some(so)) => format!("   settled: base {sb:+7.0} MiB  other {so:+7.0} MiB"),
+                _ => String::new(),
+            };
+            growth_lines.push(format!("  {:w$}  base {gb:+7.0} MiB  other {go:+7.0} MiB{settled}", b.name));
         }
     }
     if !growth_lines.is_empty() {

@@ -338,6 +338,7 @@ impl LspClient {
             major_faults: ru.ru_majflt as u64,
             exit: Exit::Code(0),
             rss_growth_kb: None,
+            rss_settled_growth_kb: None,
         }
     }
 }
@@ -407,7 +408,7 @@ pub fn run_lsp_edit(
 
     let mut lsp = LspClient::start(tc, cwd, lean_path, lean_args, &b.args, log, toolchain_env_fn)?;
     let pid = lsp.pid;
-    let res = (|| -> Result<(f64, u64, i64), String> {
+    let res = (|| -> Result<(f64, u64, (i64, i64)), String> {
         lsp.initialize(&root_uri, deadline)?;
         let mut version: i64 = 1;
         lsp.notify(
@@ -466,13 +467,20 @@ pub fn run_lsp_edit(
             return Err("final document uses sorry".into());
         }
         let rss_end = workers_rss_kb(pid) as i64;
-        Ok((wall_s, peak_rss, rss_end - rss_start))
+        // After a pause, as an editor session has between edits: what is still held then is kept,
+        // not merely not yet given back (slean-rt returns the free pages of an idle heap after its
+        // purge delay, 1 s by default on Dec 13 and to become 5 s, `SLEAN_PURGE_DELAY_MS`).
+        let settle_ms = std::env::var("LEAN_BENCH_SETTLE_MS").ok().and_then(|v| v.parse().ok()).unwrap_or(6000);
+        std::thread::sleep(Duration::from_millis(settle_ms));
+        let rss_settled = workers_rss_kb(pid) as i64;
+        Ok((wall_s, peak_rss, (rss_end - rss_start, rss_settled - rss_start)))
     })();
 
     match res {
-        Ok((wall_s, peak_rss, growth)) => {
+        Ok((wall_s, peak_rss, (growth, settled))) => {
             let mut s = lsp.shutdown_and_reap(wall_s, peak_rss);
             s.rss_growth_kb = Some(growth);
+            s.rss_settled_growth_kb = Some(settled);
             Ok(s)
         }
         Err(e) => {
@@ -533,6 +541,7 @@ pub fn run_cli_edit(
         major_faults: 0,
         exit: Exit::Code(0),
         rss_growth_kb: None,
+        rss_settled_growth_kb: None,
     };
     for (idx, edit) in b.edits.iter().enumerate() {
         text = apply_edit(&text, &edit.find, &edit.replace, &format!("edit {}", idx + 1))?;
@@ -1237,7 +1246,7 @@ pub fn run_multi_client(
             .collect();
         (start, out)
     });
-    let mut total = Sample { wall_s: 0.0, user_s: 0.0, sys_s: 0.0, max_rss_kb: 0, major_faults: 0, exit: Exit::Code(0), rss_growth_kb: None };
+    let mut total = Sample { wall_s: 0.0, user_s: 0.0, sys_s: 0.0, max_rss_kb: 0, major_faults: 0, exit: Exit::Code(0), rss_growth_kb: None, rss_settled_growth_kb: None };
     for r in results {
         let (end, s) = r?;
         total.wall_s = total.wall_s.max(end.duration_since(start).as_secs_f64());
