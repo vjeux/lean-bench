@@ -94,8 +94,9 @@ file worker RSS growth over the edits (end minus start, median run):
   bound is fixed (slean `9b5160b2f`): the worker's live Lean objects stay flat across edits. What
   remains is memory slean-rt's thread heaps keep: it gives free pages back once a heap has been
   idle for a second, and these edits come back to back.
-- `prover/repl-multi-client` (1.013): four sessions making plain edits are as fast as stock's. The
-  `search/*` programs, one session using slean's snapshot requests, are 6x faster.
+- `prover/repl-multi-client` (1.013): at parity because both servers waited 200 ms per probe
+  before reporting diagnostics (`server.reportDelayMs`, an editor's anti-flicker delay). Without
+  it, as lean-bench now runs the harness programs, slean is 0.732 (see the addendum).
 - `core/native-runtime` (1.012): both toolchains run the same executable (byte-identical, SHA-256
   `5eff79de…`; slean's toolchain carries the release's runtime library for compiled programs). The
   difference is this setup's noise.
@@ -125,3 +126,23 @@ release-packaged), on the same machine outside a quiet window (load 19-32):
 The fast path re-checks the 136k declarations of the module's import closure 18x faster than
 stock, on all cores, with 3.4x the memory. Its output is byte-identical to stock's (kernel-perf).
 `addendum-nbe/` holds the three result files.
+
+## Addendum: the harness programs without the editor's report delay (13:15-13:16)
+
+Lean's file worker waits `server.reportDelayMs` (200 ms by default) after an edit before it reports
+diagnostics, so that an editor does not flicker. A program that only checks probes pays it on
+every probe: `prover/repl-multi-client` ran at about 210 ms per probe on both toolchains for
+about 75 ms of CPU, which is why it was at parity. AI provers do not need the delay, so lean-bench
+now passes `-Dserver.reportDelayMs=0` to `lean --server` for `search/dsp-portfolio`,
+`search/tactic-tree` and `prover/repl-multi-client`. The editor programs (`incremental/lsp-*`)
+keep it, as editors do. With the same two toolchains, 3 runs, alternating (load 9-13):
+
+| program | stock (s) | slean (s) | time x | before (with the delay) |
+|---|--:|--:|--:|--:|
+| search/dsp-portfolio | 1.32 | 0.32 | 0.242 | 0.160 |
+| search/tactic-tree | 9.16 | 1.15 | 0.126 | 0.156 |
+| prover/repl-multi-client | 1.38 | 1.01 | 0.732 | 1.013 |
+
+With these three rows replacing the scorecard's, the 29-program geometric mean is 0.506 for time
+and 0.827 for peak RSS. The everyday compilation geomean does not include these programs.
+`addendum-nodelay/` holds the result files.
