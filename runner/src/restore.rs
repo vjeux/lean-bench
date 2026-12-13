@@ -27,7 +27,15 @@ use std::time::{Duration, Instant};
 
 /// Whether `tc` is a slean toolchain (it then restores through `SLEAN_CDN`).
 pub fn is_slean(tc: &Toolchain) -> bool {
-    tc.dir.join("slean-build.json").is_file() || tc.dir.join("lib/lean/slean-core.slean").is_file()
+    tc.dir.join("slean-build.json").is_file()
+        || tc.dir.join("slean-release.json").is_file()
+        || core_store(tc).is_some()
+}
+
+/// A release toolchain's Lean core store, which CDN objects are deltas over:
+/// `lib/lean/.store.slean` (spec 038, from v4.36.0-slean.1.2.0) or `lib/lean/slean-core.slean`.
+pub fn core_store(tc: &Toolchain) -> Option<PathBuf> {
+    [".store.slean", "slean-core.slean"].iter().map(|f| tc.dir.join("lib/lean").join(f)).find(|p| p.is_file())
 }
 
 /// A token bucket shared by every connection: `rate` bytes per second.
@@ -200,20 +208,24 @@ pub fn run_cache_restore(
     toolchain_env_fn: impl Fn(&mut Command, &Toolchain),
 ) -> Result<Sample, String> {
     let slean = is_slean(tc);
+    // `LEAN_BENCH_RESTORE_LIVE=1`: fetch from the published servers instead, as a user does: slean's
+    // default CDN channel (`SLEAN_CDN=1`) and Mathlib's own cache, over the real network (not
+    // throttled, so not the same for both).
+    let live = std::env::var("LEAN_BENCH_RESTORE_LIVE").is_ok_and(|v| v == "1");
     let stock_dir = expand_home(&std::env::var("LEAN_BENCH_STOCK_CACHE").unwrap_or_else(|_| "~/.cache/mathlib".into()));
     let slean_dir = std::env::var("LEAN_BENCH_SLEAN_CDN").ok().map(|p| expand_home(&p));
-    if slean && slean_dir.as_ref().is_none_or(|d| !d.join("index.json").is_file()) {
+    if !live && slean && slean_dir.as_ref().is_none_or(|d| !d.join("index.json").is_file()) {
         return Err("a slean toolchain restores from LEAN_BENCH_SLEAN_CDN, a channel directory with index.json".into());
     }
-    if slean && !tc.dir.join("lib/lean/slean-core.slean").is_file() {
+    if slean && core_store(tc).is_none() {
         // CDN objects are deltas over a release's core store; without one, `lake build` would fall
         // back to building Mathlib from source.
         return Err(format!(
-            "{}: no lib/lean/slean-core.slean (a gate or development build): CDN objects install over a release's core store",
+            "{}: no core store (lib/lean/.store.slean or slean-core.slean: a gate or development build): CDN objects install over a release's core store",
             tc.dir.display()
         ));
     }
-    if !slean && !stock_dir.is_dir() {
+    if !live && !slean && !stock_dir.is_dir() {
         return Err(format!("{}: no Mathlib cache to serve (LEAN_BENCH_STOCK_CACHE)", stock_dir.display()));
     }
     // Untimed: the project, with the package sources and no build outputs.
@@ -290,7 +302,7 @@ pub fn run_cache_restore(
             let mut partial = String::new();
             while !stop.load(Ordering::Relaxed) {
                 let mut why = None;
-                if start.elapsed() > FETCH_DEADLINE && server.bytes.load(Ordering::Relaxed) < (1 << 20) {
+                if !live && start.elapsed() > FETCH_DEADLINE && server.bytes.load(Ordering::Relaxed) < (1 << 20) {
                     why = Some(format!(
                         "under 1 MiB was fetched from the loopback server in {} s: the toolchain would build Mathlib from source",
                         FETCH_DEADLINE.as_secs()
@@ -316,11 +328,13 @@ pub fn run_cache_restore(
     };
     let result = (|| -> Result<Sample, String> {
         if slean {
-            let channel = format!("{url}/slean");
+            let channel = if live { "1".to_string() } else { format!("{url}/slean") };
             run(&["build"], &[("SLEAN_CDN", channel)], log)
         } else {
             let get_log = log.with_extension("cache-get.log");
-            let mut total = run(&["exe", "cache", "get"], &[("MATHLIB_CACHE_GET_URL", format!("{url}/stock"))], &get_log)?;
+            let envs: Vec<(&str, String)> =
+                if live { vec![] } else { vec![("MATHLIB_CACHE_GET_URL", format!("{url}/stock"))] };
+            let mut total = run(&["exe", "cache", "get"], &envs, &get_log)?;
             let s = run(&["build"], &[], log)?;
             total.wall_s += s.wall_s;
             total.user_s += s.user_s;
@@ -336,7 +350,9 @@ pub fn run_cache_restore(
     if let Some(why) = gave_up.lock().unwrap().take() {
         return Err(format!("{why}; stopped"));
     }
-    let note = format!(
+    let note = if live {
+        "\nlean-bench cache-restore: fetched from the published servers (slean: SLEAN_CDN=1; stock: Mathlib's cache), not throttled\n".to_string()
+    } else { format!(
         "\nlean-bench cache-restore: {} requests, {} MiB served over {url} ({} Mbit/s, {} ms per request){}\n",
         server.requests.load(Ordering::Relaxed),
         server.bytes.load(Ordering::Relaxed) >> 20,
@@ -346,12 +362,12 @@ pub fn run_cache_restore(
             let m = server.misses.lock().unwrap();
             if m.is_empty() { String::new() } else { format!("; not found: {}", m.join(", ")) }
         }
-    );
+    ) };
     if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(log) {
         let _ = f.write_all(note.as_bytes());
     }
     let s = result?;
-    if server.bytes.load(Ordering::Relaxed) == 0 {
+    if !live && server.bytes.load(Ordering::Relaxed) == 0 {
         return Err(format!("nothing was downloaded from the loopback server{}", note.trim_end()));
     }
     Ok(s)
