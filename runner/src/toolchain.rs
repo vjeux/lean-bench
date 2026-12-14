@@ -175,17 +175,17 @@ mod tests {
     fn toolchain_env_suffixes() {
         assert_eq!(split_env("v4.36.0").unwrap(), ("v4.36.0", vec![]));
         assert_eq!(
-            split_env("/tc/slean@SLEAN_SAT_BITBLAST=0@X=a=b").unwrap(),
+            split_env("/tc/slean@SLEAN_OFF=sat-bitblast@X=a=b").unwrap(),
             (
                 "/tc/slean",
                 vec![
-                    ("SLEAN_SAT_BITBLAST".to_string(), "0".to_string()),
+                    ("SLEAN_OFF".to_string(), "sat-bitblast".to_string()),
                     ("X".to_string(), "a=b".to_string())
                 ]
             )
         );
         assert!(split_env("v4.36.0@novalue").is_err());
         assert!(split_env("v4.36.0@=1").is_err());
-        assert_eq!(label("leanprover/lean4:v4.36.0@SLEAN_SAT_BITBLAST=0"), "v4.36.0-SLEAN_SAT_BITBLAST_0");
+        assert_eq!(label("leanprover/lean4:v4.36.0@SLEAN_OFF=sat-bitblast"), "v4.36.0-SLEAN_OFF_sat-bitblast");
     }
 }
