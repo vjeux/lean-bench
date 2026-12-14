@@ -366,6 +366,8 @@ pub fn run_cache_restore(
     if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(log) {
         let _ = f.write_all(note.as_bytes());
     }
+    // The restored project holds all of Mathlib's build (gigabytes): only the logs are kept.
+    let _ = crate::fsutil::remove_tree(scratch);
     let s = result?;
     if !live && server.bytes.load(Ordering::Relaxed) == 0 {
         return Err(format!("nothing was downloaded from the loopback server{}", note.trim_end()));
