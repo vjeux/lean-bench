@@ -54,6 +54,19 @@ impl Kind {
     }
 }
 
+/// What ends the check of an edit in a `lean --server` session (`lsp-edit`, `proof-search`,
+/// `multi-client`).
+#[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum LspWait {
+    /// `textDocument/waitForDiagnostics`: every command of the version processed (Lean's meaning).
+    #[default]
+    Diagnostics,
+    /// `$/lean/fileProgress` with nothing left processing for the version, and its diagnostics: what
+    /// an editor shows as done.
+    Progress,
+}
+
 #[derive(Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct EditStep {
@@ -119,6 +132,10 @@ pub struct Bench {
     /// Substrings that must all appear in the program's output for a run to count.
     #[serde(default)]
     pub expect: Vec<String>,
+    /// For `lsp-edit`, `proof-search` and `multi-client`: what ends the check of an edit
+    /// (`LEAN_BENCH_LSP_WAIT=diagnostics|progress` overrides it for every benchmark).
+    #[serde(default)]
+    pub wait: LspWait,
     /// Concurrent sessions of a `multi-client` benchmark.
     #[serde(default = "default_clients")]
     pub clients: usize,

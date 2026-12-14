@@ -8,7 +8,7 @@
 //! * `proof-search`: Draft-Sketch-Prove portfolio probes and multi-step backtracking tactic trees
 //!   over `lean --server` (or `$/slean/snapshotBranch` when advertised by the server).
 
-use crate::manifest::{Bench, EditStep, SearchProbe};
+use crate::manifest::{Bench, EditStep, LspWait, SearchProbe};
 use crate::measure::{self, Exit, Sample};
 use crate::toolchain::Toolchain;
 use serde_json::{json, Value};
@@ -82,15 +82,31 @@ struct LspClient {
     next_id: i64,
     latest_diags: Vec<Value>,
     has_snapshot_rpc: bool,
+    wait: LspWait,
+    /// The newest document version with published diagnostics (`i64::MAX` once diagnostics came
+    /// without a version) and the newest one `$/lean/fileProgress` reported done.
+    diag_version: i64,
+    done_version: i64,
+}
+
+/// What ends the check of an edit for `b`: its `wait`, unless `LEAN_BENCH_LSP_WAIT` says otherwise.
+fn lsp_wait(b: &Bench) -> LspWait {
+    match std::env::var("LEAN_BENCH_LSP_WAIT").as_deref() {
+        Ok("progress") => LspWait::Progress,
+        Ok("diagnostics") => LspWait::Diagnostics,
+        _ => b.wait,
+    }
 }
 
 impl LspClient {
+    #[allow(clippy::too_many_arguments)]
     fn start(
         tc: &Toolchain,
         cwd: &Path,
         lean_path: Option<&str>,
         lean_args: &[String],
         bench_args: &[String],
+        wait: LspWait,
         log: &Path,
         toolchain_env_fn: impl Fn(&mut Command, &Toolchain),
     ) -> Result<Self, String> {
@@ -157,6 +173,9 @@ impl LspClient {
             next_id: 1,
             latest_diags: vec![],
             has_snapshot_rpc: false,
+            wait,
+            diag_version: -1,
+            done_version: -1,
         })
     }
 
@@ -206,14 +225,29 @@ impl LspClient {
     }
 
     fn observe_notification(&mut self, msg: &Value) {
-        if msg.get("method").and_then(|m| m.as_str()) == Some("textDocument/publishDiagnostics") {
-            if let Some(arr) = msg
-                .get("params")
-                .and_then(|p| p.get("diagnostics"))
-                .and_then(|d| d.as_array())
-            {
-                self.latest_diags = arr.clone();
+        let params = msg.get("params");
+        match msg.get("method").and_then(|m| m.as_str()) {
+            Some("textDocument/publishDiagnostics") => {
+                if let Some(arr) = params.and_then(|p| p.get("diagnostics")).and_then(|d| d.as_array()) {
+                    self.latest_diags = arr.clone();
+                    let v = params.and_then(|p| p.get("version")).and_then(|v| v.as_i64()).unwrap_or(i64::MAX);
+                    self.diag_version = self.diag_version.max(v);
+                }
             }
+            Some("$/lean/fileProgress") => {
+                let idle = params
+                    .and_then(|p| p.get("processing"))
+                    .and_then(|p| p.as_array())
+                    .is_some_and(|p| p.is_empty());
+                let v = params
+                    .and_then(|p| p.get("textDocument"))
+                    .and_then(|d| d.get("version"))
+                    .and_then(|v| v.as_i64());
+                if let (true, Some(v)) = (idle, v) {
+                    self.done_version = self.done_version.max(v);
+                }
+            }
+            _ => {}
         }
     }
 
@@ -236,18 +270,34 @@ impl LspClient {
         self.notify("initialized", json!({}))
     }
 
-    /// Wait until `$/lean/fileProgress` reports `processing: []` for `uri` at `version`.
+    /// Waits until the server is done with `version` of `uri`: `textDocument/waitForDiagnostics`
+    /// returns (every command processed), or, with `LspWait::Progress`, `$/lean/fileProgress`
+    /// reports nothing processing for it and diagnostics of it were published (an editor's done).
     fn wait_file_done(&mut self, uri: &str, version: i64, deadline: Instant) -> Result<(), String> {
-        // Also use `textDocument/waitForDiagnostics` if supported, or listen to fileProgress.
-        // Lean 4's server always supports `textDocument/waitForDiagnostics`!
-        let _ = self.request(
-            "textDocument/waitForDiagnostics",
-            json!({
-                "uri": uri,
-                "version": version,
-            }),
-            deadline,
-        )?;
+        match self.wait {
+            LspWait::Diagnostics => {
+                let _ = self.request(
+                    "textDocument/waitForDiagnostics",
+                    json!({
+                        "uri": uri,
+                        "version": version,
+                    }),
+                    deadline,
+                )?;
+            }
+            LspWait::Progress => {
+                while self.done_version < version || self.diag_version < version {
+                    let rem = deadline
+                        .checked_duration_since(Instant::now())
+                        .ok_or_else(|| format!("version {version} not reported done in time"))?;
+                    let msg = self
+                        .rx
+                        .recv_timeout(rem)
+                        .map_err(|_| format!("version {version} not reported done in time, or the server closed"))?;
+                    self.observe_notification(&msg);
+                }
+            }
+        }
         // Drain any immediately buffered diagnostics notifications.
         while let Ok(msg) = self.rx.try_recv() {
             self.observe_notification(&msg);
@@ -406,7 +456,7 @@ pub fn run_lsp_edit(
     let root_uri = format!("file://{}", abs_cwd.display());
     let doc_uri = format!("file://{}", abs_file.display());
 
-    let mut lsp = LspClient::start(tc, cwd, lean_path, lean_args, &b.args, log, toolchain_env_fn)?;
+    let mut lsp = LspClient::start(tc, cwd, lean_path, lean_args, &b.args, lsp_wait(b), log, toolchain_env_fn)?;
     let pid = lsp.pid;
     let res = (|| -> Result<(f64, u64, (i64, i64)), String> {
         lsp.initialize(&root_uri, deadline)?;
@@ -659,7 +709,7 @@ pub fn run_proof_search(
     let root_uri = format!("file://{}", abs_cwd.display());
     let doc_uri = format!("file://{}", abs_file.display());
 
-    let mut lsp = LspClient::start(tc, cwd, lean_path, lean_args, &b.args, log, toolchain_env_fn)?;
+    let mut lsp = LspClient::start(tc, cwd, lean_path, lean_args, &b.args, lsp_wait(b), log, toolchain_env_fn)?;
     let pid = lsp.pid;
     let res = (|| -> Result<(f64, u64), String> {
         lsp.initialize(&root_uri, deadline)?;
@@ -1165,7 +1215,7 @@ pub fn run_multi_client(
                         std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
                         std::fs::write(&path, &base_text).map_err(|e| format!("{}: {e}", path.display()))?;
                         let client_log = log.with_extension(format!("client{k}.log"));
-                        let mut lsp = LspClient::start(tc, &dir, lean_path, lean_args, &b.args, &client_log, env_fn)?;
+                        let mut lsp = LspClient::start(tc, &dir, lean_path, lean_args, &b.args, lsp_wait(b), &client_log, env_fn)?;
                         let abs = dir.canonicalize().map_err(|e| format!("{}: {e}", dir.display()))?;
                         lsp.initialize(&format!("file://{}", abs.display()), deadline)?;
                         let uri = format!("file://{}", abs.join(file_name).display());

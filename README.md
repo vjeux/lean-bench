@@ -81,6 +81,11 @@ request (100 Mbit/s and 30 ms), from `LEAN_BENCH_STOCK_CACHE` (default `~/.cache
 `LEAN_BENCH_SLEAN_CDN` (a CDN channel directory), so both download over the same network. With
 `LEAN_BENCH_RESTORE_LIVE=1` they download from the published servers instead.
 
+The server kinds (`lsp-edit`, `proof-search`, `multi-client`) wait for `textDocument/waitForDiagnostics`
+after each edit. A benchmark's `wait = "progress"` (or `LEAN_BENCH_LSP_WAIT=progress` for all of them)
+waits instead for `$/lean/fileProgress` to report nothing processing for the edit's version, and for that
+version's diagnostics: what an editor shows as done.
+
 The `search` and `prover` benchmarks pass `-Dserver.reportDelayMs=0` to the server: its 200 ms
 delay before reporting diagnostics avoids flicker in an editor, which a prover does not need.
 
