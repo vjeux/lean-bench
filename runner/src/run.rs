@@ -1,6 +1,6 @@
 //! `run` and `setup`.
 
-use crate::fsutil::{copy_tree, remove_tree, tree_digest};
+use crate::fsutil::{copy_tree, remove_tree};
 use crate::machine::{self, Machine};
 use crate::manifest::{self, Bench, Kind};
 use crate::measure::{self, Exit, Sample};
@@ -43,20 +43,14 @@ pub struct SetupArgs {
     /// release commit that cannot run Mathlib's cache tool.
     #[arg(long)]
     pub mathlib_from: Option<String>,
-    /// The Mathlib Lake project to use instead of `mathlib/`, for a toolchain that needs
-    /// another Mathlib: once for every toolchain, or once per `--toolchain`, in the same order.
-    /// The `mathlib/…` programs are then run from the same paths in this directory.
-    #[arg(long)]
-    pub mathlib_dir: Vec<String>,
-    /// Extra argument for `lean` in every timed run of a single-file program (the `core/…` files
-    /// run with `lean` and the `mathlib/…` programs), e.g. `--lean-arg=--tstack=1048576`;
-    /// repeat it for several. Applies to every toolchain of the run.
+    /// Extra argument for `lean` in every timed run of a single-file benchmark (kinds `lean` and
+    /// `mathlib`), e.g. `--lean-arg=--tstack=1048576`; repeat it for several. Applies to every
+    /// toolchain of the run.
     #[arg(long, allow_hyphen_values = true)]
     pub lean_arg: Vec<String>,
     /// Name of each toolchain in the output (the `--out-dir` file name and the progress
     /// lines): once per `--toolchain`, in the same order. Default: the toolchain's short name
-    /// (`v4.35.0`, `nightly-2026-12-07`, a directory's name). Needed to run one toolchain
-    /// twice, with two Mathlib projects.
+    /// (`v4.35.0`, `nightly-2026-12-07`, a directory's name).
     #[arg(long)]
     pub label: Vec<String>,
 }
@@ -94,8 +88,8 @@ pub struct RunArgs {
     #[arg(long)]
     pub timeout: Option<u64>,
     /// Do not read the files `lean` loads from the toolchain's `lib/lean` before each timed run of a
-    /// `core/…` file. By default they are read first (untimed), so that the run measures Lean
-    /// rather than the disk.
+    /// benchmark that needs only Lean core. By default they are read first (untimed), so that the
+    /// run measures Lean rather than the disk.
     #[arg(long)]
     pub no_warm: bool,
 }
@@ -165,14 +159,11 @@ pub struct Results {
     pub machine: Machine,
     pub started_utc: String,
     pub runs: u32,
-    /// The Mathlib Lake project the `mathlib/…` programs ran in, if not `mathlib/`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub mathlib_dir: Option<String>,
     /// Extra arguments given to `lean` in the timed runs (`run --lean-arg`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lean_args: Vec<String>,
-    /// Whether the toolchain's `.olean` files were read before each timed run of a `core/…` file
-    /// (`run --no-warm` turns it off; results without this field predate it).
+    /// Whether the toolchain's `.olean` files were read before each timed run of a benchmark that
+    /// needs only Lean core (`run --no-warm` turns it off).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub warm_oleans: bool,
     /// Wall time of the whole `run` command after setup (all runs of all benchmarks).
@@ -232,36 +223,39 @@ struct Prepared {
     label: String,
     work: PathBuf,
     logs: PathBuf,
-    /// The Mathlib Lake project of this toolchain, relative to the suite (`mathlib` by default).
-    mathlib_dir: String,
     /// `LEAN_PATH` of the Mathlib Lake project, if a selected benchmark needs it.
     mathlib_lean_path: Option<String>,
     /// Extra arguments for `lean` in timed runs (`--lean-arg`).
     lean_args: Vec<String>,
 }
 
+impl Prepared {
+    /// This toolchain's built copy of the suite's Mathlib project (`manifest::MATHLIB_PROJECT`).
+    fn mathlib_project(&self) -> PathBuf {
+        self.work.join("mathlib")
+    }
+}
+
 fn prepare(
     suite: &Path,
     tc: Toolchain,
     label: String,
-    mathlib_dir: String,
     cache: CacheMode,
     mathlib_from: Option<&Path>,
     benches: &[&Bench],
 ) -> Result<Prepared, String> {
     eprintln!("lean-bench: toolchain {} ({})", tc.dir.display(), tc.version);
     let work = suite.join("work").join(&tc.id);
-    // Logs of one toolchain run with two Mathlib projects must not overwrite each other.
-    let logs = if mathlib_dir == "mathlib" { work.join("logs") } else { work.join(format!("logs-{mathlib_dir}")) };
+    let logs = work.join("logs");
     std::fs::create_dir_all(&logs).map_err(|e| format!("{}: {e}", logs.display()))?;
     let mathlib_lean_path = if benches.iter().any(|b| b.kind == Kind::Mathlib || b.mathlib) {
-        let lp = prepare_mathlib(suite, &tc, &work, &logs, &mathlib_dir, cache, mathlib_from)?;
-        warm_mathlib(&tc, &work.join(&mathlib_dir), &lp, &logs)?;
+        let lp = prepare_mathlib(suite, &tc, &work, &logs, cache, mathlib_from)?;
+        warm_mathlib(&tc, &work.join("mathlib"), &lp, &logs)?;
         Some(lp)
     } else {
         None
     };
-    Ok(Prepared { tc, label, work, logs, mathlib_dir, mathlib_lean_path, lean_args: vec![] })
+    Ok(Prepared { tc, label, work, logs, mathlib_lean_path, lean_args: vec![] })
 }
 
 /// One untimed `import Mathlib` per toolchain before any Mathlib program is timed: a toolchain's
@@ -291,18 +285,9 @@ fn warm_mathlib(tc: &Toolchain, project: &Path, lean_path: &str, logs: &Path) ->
 
 /// Prepares every toolchain of `args`, the `--mathlib-from` one first.
 fn prepare_all(suite: &Path, args: &SetupArgs, benches: &[&Bench]) -> Result<Vec<Prepared>, String> {
-    let n = args.toolchain.len();
-    let dirs: Vec<String> = match args.mathlib_dir.len() {
-        0 => vec!["mathlib".to_string(); n],
-        1 => vec![args.mathlib_dir[0].trim_end_matches('/').to_string(); n],
-        k if k == n => args.mathlib_dir.iter().map(|d| d.trim_end_matches('/').to_string()).collect(),
-        k => return Err(format!("give --mathlib-dir once or once per --toolchain ({n} toolchains, {k} directories)")),
-    };
     let needs_mathlib = benches.iter().any(|b| b.kind == Kind::Mathlib || b.mathlib);
-    for d in &dirs {
-        if needs_mathlib && (d.contains('/') || !suite.join(d).join("lakefile.toml").is_file()) {
-            return Err(format!("--mathlib-dir {d}: not a Lake project directory at the top of the suite"));
-        }
+    if needs_mathlib && !suite.join(manifest::MATHLIB_PROJECT).join("lakefile.toml").is_file() {
+        return Err(format!("{}: no lakefile.toml", suite.join(manifest::MATHLIB_PROJECT).display()));
     }
     let tcs = args
         .toolchain
@@ -316,67 +301,52 @@ fn prepare_all(suite: &Path, args: &SetupArgs, benches: &[&Bench]) -> Result<Vec
             if !tcs.iter().any(|t| t.githash == ftc.githash && t.id != ftc.id) {
                 return Err(format!("--mathlib-from {spec}: no other toolchain has its githash {}", ftc.githash));
             }
-            // The source toolchain uses the Mathlib project of the first toolchain sharing its
-            // githash.
-            let dir = tcs
-                .iter()
-                .zip(&dirs)
-                .find(|(t, _)| t.githash == ftc.githash)
-                .map(|(_, d)| d.clone())
-                .unwrap_or_else(|| "mathlib".into());
             let githash = ftc.githash.clone();
             let label = toolchain::label(spec);
-            Some((githash, prepare(suite, ftc, label, dir, args.mathlib_cache, None, benches)?))
+            Some((githash, prepare(suite, ftc, label, args.mathlib_cache, None, benches)?))
         }
     };
     let mut preps: Vec<Prepared> = vec![];
-    for (((tc, spec), dir), label) in tcs.into_iter().zip(&args.toolchain).zip(dirs).zip(labels(args)?) {
-        if let Some(q) = preps.iter().find(|q| q.tc.id == tc.id && q.mathlib_dir == dir) {
-            return Err(format!("{spec} is given twice with the Mathlib project {dir} ({} and {label})", q.label));
+    for ((tc, spec), label) in tcs.into_iter().zip(&args.toolchain).zip(labels(args)?) {
+        if let Some(q) = preps.iter().find(|q| q.tc.id == tc.id) {
+            return Err(format!("{spec} is given twice ({} and {label})", q.label));
         }
         if preps.iter().any(|q| q.label == label) {
             return Err(format!("two toolchains have the label {label}; use --label"));
         }
         let p = match &from {
-            Some((githash, fp)) if *githash == tc.githash && fp.tc.id != tc.id && fp.mathlib_dir == dir => {
-                prepare(suite, tc, label, dir, args.mathlib_cache, Some(&fp.work), benches)?
+            Some((githash, fp)) if *githash == tc.githash && fp.tc.id != tc.id => {
+                prepare(suite, tc, label, args.mathlib_cache, Some(&fp.work), benches)?
             }
-            _ => prepare(suite, tc, label, dir, args.mathlib_cache, None, benches)?,
+            _ => prepare(suite, tc, label, args.mathlib_cache, None, benches)?,
         };
         preps.push(Prepared { lean_args: args.lean_arg.clone(), ..p });
     }
     Ok(preps)
 }
 
-/// Makes `work/<toolchain>/<mathlib_dir>` a built copy of the suite's Mathlib Lake project
-/// `<mathlib_dir>` (Mathlib and the vendored libraries) and returns its `LEAN_PATH`.
+/// Makes `work/<toolchain>/mathlib` a built copy of the suite's Mathlib Lake project
+/// (`manifest::MATHLIB_PROJECT`) and returns its `LEAN_PATH`.
 fn prepare_mathlib(
     suite: &Path,
     tc: &Toolchain,
     work: &Path,
     logs: &Path,
-    mathlib_dir: &str,
     cache: CacheMode,
     mathlib_from: Option<&Path>,
 ) -> Result<String, String> {
-    let src = suite.join(mathlib_dir);
-    let ws = work.join(mathlib_dir);
+    let src = suite.join(manifest::MATHLIB_PROJECT);
+    let ws = work.join("mathlib");
     let stamp_path = ws.join(".lean-bench-ready");
-    // Only the project files and the vendored libraries determine what setup builds; the
-    // benchmark files under bench/ are run from the suite directory.
+    // Only the project files determine what setup builds; the benchmark files are run from their
+    // folders.
     const FILES: [&str; 3] = ["lakefile.toml", "lake-manifest.json", "lean-toolchain"];
-    const DIRS: [&str; 1] = ["grh"];
     let mut digest = String::new();
     for f in FILES {
         let p = src.join(f);
         if p.is_file() {
             let bytes = std::fs::read(&p).map_err(|e| format!("{}: {e}", p.display()))?;
             digest.push_str(&format!("{:016x}", crate::fsutil::bytes_digest(&bytes)));
-        }
-    }
-    for d in DIRS {
-        if src.join(d).is_dir() {
-            digest.push_str(&format!("{:016x}", tree_digest(&src.join(d))?));
         }
     }
     let stamp_key = format!("{digest} {}", tc.githash);
@@ -393,14 +363,6 @@ fn prepare_mathlib(
             std::fs::copy(src.join(f), ws.join(f)).map_err(|e| format!("copy {f}: {e}"))?;
         }
     }
-    let mut has_grh = false;
-    for d in DIRS {
-        if src.join(d).is_dir() {
-            has_grh = true;
-            remove_tree(&ws.join(d))?;
-            copy_tree(&src.join(d), &ws.join(d))?;
-        }
-    }
     // Mathlib's cache is keyed by the Lean githash: a toolchain with the githash of a Lean
     // release (an elan release, or a fork built at a release commit) gets prebuilt oleans, any
     // other toolchain gets none and Lake builds Mathlib from source below.
@@ -409,7 +371,7 @@ fn prepare_mathlib(
         // (Lean and Lake only check the githash), so copy its packages instead of downloading.
         let pkgs = ws.join(".lake").join("packages");
         if !pkgs.exists() {
-            let src_pkgs = from.join(mathlib_dir).join(".lake").join("packages");
+            let src_pkgs = from.join("mathlib").join(".lake").join("packages");
             eprintln!("lean-bench: copying Mathlib's packages from {}", src_pkgs.display());
             std::fs::create_dir_all(ws.join(".lake")).map_err(|e| e.to_string())?;
             let mut cmd = Command::new("cp");
@@ -439,7 +401,7 @@ fn prepare_mathlib(
             ws.display()
         );
     }
-    let build_targets: &[&str] = if has_grh { &["build", "Mathlib", "GRH"] } else { &["build", "Mathlib"] };
+    let build_targets: &[&str] = &["build", "Mathlib"];
     eprintln!("lean-bench: lake {}", build_targets.join(" "));
     let mut cmd = Command::new(tc.bin("lake"));
     cmd.args(build_targets).current_dir(&ws);
@@ -524,13 +486,9 @@ fn lake_build_then_noop(suite: &Path, p: &Prepared, b: &Bench, secs: u64, log: &
     Ok(total)
 }
 
-/// The file or project of `b` for the toolchain of `p`: `mathlib/…` programs come from the
-/// toolchain's Mathlib project directory.
-fn bench_path(suite: &Path, p: &Prepared, b: &Bench) -> PathBuf {
-    match (b.kind == Kind::Mathlib || b.mathlib, b.path.strip_prefix("mathlib/")) {
-        (true, Some(rest)) => suite.join(&p.mathlib_dir).join(rest),
-        _ => suite.join(&b.path),
-    }
+/// The file or project of `b` in the suite.
+fn bench_path(suite: &Path, _p: &Prepared, b: &Bench) -> PathBuf {
+    suite.join(&b.path)
 }
 
 /// The command for one timed run (preparing a fresh project copy first for
@@ -549,7 +507,7 @@ fn timed_command(suite: &Path, p: &Prepared, b: &Bench) -> Result<Command, Strin
                 return Err(format!("{}: no such file", file.display()));
             }
             cmd = Command::new(p.tc.bin("lean"));
-            cmd.args(&p.lean_args).args(&b.args).arg(&file).current_dir(p.work.join(&p.mathlib_dir));
+            cmd.args(&p.lean_args).args(&b.args).arg(&file).current_dir(p.mathlib_project());
             toolchain_env(&mut cmd, &p.tc);
             cmd.env("LEAN_PATH", p.mathlib_lean_path.as_deref().unwrap_or_default());
         }
@@ -691,7 +649,7 @@ fn measure_once(
     match b.kind {
         Kind::LspEdit => {
             let file = bench_path(suite, p, b);
-            let cwd = if b.mathlib { p.work.join(&p.mathlib_dir) } else { file.parent().unwrap_or(suite).to_path_buf() };
+            let cwd = if b.mathlib { p.mathlib_project() } else { file.parent().unwrap_or(suite).to_path_buf() };
             let lp = if b.mathlib { p.mathlib_lean_path.as_deref() } else { None };
             return crate::interactive::run_lsp_edit(&p.tc, &file, &cwd, lp, &p.lean_args, b, secs, &log, toolchain_env)
                 .map_err(|e| (format!("run {}: {e}", round + 1), e));
@@ -699,7 +657,7 @@ fn measure_once(
         Kind::CliEdit => {
             let file = bench_path(suite, p, b);
             let scratch = p.work.join("edits").join(format!("{}-{}", log_name(&b.name), round + 1));
-            let cwd = if b.mathlib { p.work.join(&p.mathlib_dir) } else { scratch.clone() };
+            let cwd = if b.mathlib { p.mathlib_project() } else { scratch.clone() };
             let lp = if b.mathlib { p.mathlib_lean_path.as_deref() } else { None };
             return crate::interactive::run_cli_edit(&p.tc, &file, &scratch, &cwd, lp, &p.lean_args, b, secs, &log, toolchain_env)
                 .map_err(|e| (format!("run {}: {e}", round + 1), e));
@@ -711,7 +669,7 @@ fn measure_once(
         }
         Kind::ProofSearch => {
             let file = bench_path(suite, p, b);
-            let cwd = if b.mathlib { p.work.join(&p.mathlib_dir) } else { file.parent().unwrap_or(suite).to_path_buf() };
+            let cwd = if b.mathlib { p.mathlib_project() } else { file.parent().unwrap_or(suite).to_path_buf() };
             let lp = if b.mathlib { p.mathlib_lean_path.as_deref() } else { None };
             return crate::interactive::run_proof_search(&p.tc, &file, &cwd, lp, &p.lean_args, b, secs, &log, toolchain_env)
                 .map_err(|e| (format!("run {}: {e}", round + 1), e));
@@ -728,7 +686,7 @@ fn measure_once(
         }
         Kind::CacheRestore => {
             let scratch = p.work.join("restore").join(format!("{}-{}", log_name(&b.name), round + 1));
-            let mathlib_project = p.work.join(&p.mathlib_dir);
+            let mathlib_project = p.mathlib_project();
             return crate::restore::run_cache_restore(
                 &p.tc,
                 &suite.join(&b.path),
@@ -881,7 +839,6 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
     let mut results: Vec<Vec<BenchResult>> = preps.iter().map(|_| vec![]).collect();
     let width = benches.iter().map(|b| b.name.len()).max().unwrap_or(0);
     let label_width = preps.iter().map(|p| p.label.len()).max().unwrap_or(0);
-    let uses_mathlib = benches.iter().any(|b| b.kind == Kind::Mathlib || b.mathlib);
     for (i, b) in benches.iter().enumerate() {
         let rs = run_bench(suite, &preps, b, args.runs, args.timeout, !args.no_warm);
         if n == 1 {
@@ -921,7 +878,6 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
             machine: machine.clone(),
             started_utc: started_utc.clone(),
             runs: args.runs,
-            mathlib_dir: if uses_mathlib && p.mathlib_dir != "mathlib" { Some(p.mathlib_dir.clone()) } else { None },
             lean_args: p.lean_args.clone(),
             warm_oleans: !args.no_warm,
             elapsed_s,

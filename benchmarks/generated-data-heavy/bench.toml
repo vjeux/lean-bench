@@ -1,0 +1,5 @@
+category = "elaboration"
+kind = "lean"
+path = "GeneratedData.lean"
+source = "generated"
+description = "generated sources: a 10,000-entry data table compiled to code + 200 types deriving DecidableEq/Repr/BEq/Hashable/Ord"

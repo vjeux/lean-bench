@@ -62,7 +62,7 @@ pub fn merge(suite: Option<&std::path::Path>, args: &MergeArgs) -> Result<(), St
             merged.started_utc = r.started_utc.clone();
         }
     }
-    // Programs in the order of bench.toml when the suite is known.
+    // Benchmarks in the suite's order when the suite is known.
     if let Some(suite) = suite {
         if let Ok(m) = crate::manifest::load(suite) {
             let pos = |n: &str| m.bench.iter().position(|b| b.name == n).unwrap_or(usize::MAX);

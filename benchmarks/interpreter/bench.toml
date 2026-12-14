@@ -1,0 +1,6 @@
+category = "runtime"
+kind = "lean"
+path = "Interpreter.lean"
+source = "adapted from lean4 tests/compile_bench (binarytrees, rbmap, deriv, const_fold, qsort)"
+description = "#eval of CPU-heavy pure programs (binary trees, red-black maps, symbolic derivation, constant folding, quicksort)"
+expect = ["6444382", "60000", "5395066", "(1677794, 1677794)", "2358292638"]

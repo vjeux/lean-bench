@@ -1,0 +1,5 @@
+category = "tactics"
+kind = "lean"
+path = "Grind.lean"
+source = "lean4 tests/elab_bench (grind_list2, grind_ring_5, big_omega, omega_stress) plus new goals"
+description = "grind + omega: E-matching, congruence closure, ring, linear arithmetic, Fourier-Motzkin"

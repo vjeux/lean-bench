@@ -1,0 +1,13 @@
+category = "build"
+kind = "lake-inc"
+edit_file = "ModulePkg/Base.lean"
+source = "generated"
+description = "warm no-op lake build + private proof-only leaf edit in 40-module package (early cutoff)"
+
+[[edits]]
+find = "  -- PROOF_EDIT_MARKER\n  simp only [baseTransform]; omega"
+replace = "  -- PROOF_EDIT_MARKER\n  unfold baseTransform; omega"
+
+[[edits]]
+find = "  -- PROOF_EDIT_MARKER\n  unfold baseTransform; omega"
+replace = "  -- PROOF_EDIT_MARKER\n  simp only [baseTransform]; omega"

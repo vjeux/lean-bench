@@ -1,0 +1,5 @@
+category = "elaboration"
+kind = "lean"
+path = "RecursionMatch.lean"
+source = "merged structural match compiler + well-founded mutual recursion (after lean4 tests/elab_bench)"
+description = "match compiler, structural & well-founded mutual recursion, equation lemmas, fun_induction"

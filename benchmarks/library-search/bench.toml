@@ -1,0 +1,5 @@
+category = "mathlib"
+kind = "mathlib"
+path = "LibrarySearch.lean"
+source = "hand-written"
+description = "import Mathlib + 30 library searches (exact?/apply?/rw?) over the LazyDiscrTree of every lemma"

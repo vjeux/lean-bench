@@ -1,0 +1,5 @@
+category = "kernel"
+kind = "lean"
+path = "BigProof.lean"
+source = "generated"
+description = "high-memory multi-slab proof assembly (hundreds of bulky proof slabs + headline assembly)"

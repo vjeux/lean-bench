@@ -1,0 +1,6 @@
+category = "runtime"
+kind = "lake-exe"
+exe = "native-runtime"
+source = "binarytrees/rbmap + big-Nat Mersenne GCD + XXH64/byte-scanner loops"
+description = "compiled native executable: allocator/RC, big-Nat division/GCD, ByteArray scalar loops"
+expect = ["binarytrees", "rbmap", "bignatgcd", "bytekernels"]

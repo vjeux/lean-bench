@@ -1,0 +1,5 @@
+category = "elaboration"
+kind = "lean"
+path = "DoomedSearch.lean"
+source = "generated"
+description = "doomed searches with fallbacks: missing Decidable/class instances (first | decide | ...), Nat/Int binop% coercions, acLt-ordered AC simp"

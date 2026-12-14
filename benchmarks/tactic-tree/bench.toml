@@ -1,0 +1,134 @@
+category = "search"
+kind = "proof-search"
+args = ["-Dserver.reportDelayMs=0"]
+path = "TacticTree.lean"
+source = "generated"
+description = "16-step interactive backtracking tactic tree mid-file (plainGoal + wrong probes + step advances)"
+
+[[probes]]
+find = "  -- TREE_BODY\n  sorry"
+replace = "  -- TREE_BODY\n  rfl"
+expect_ok = false
+keep = false
+goal_line = 183
+goal_col = 2
+
+[[probes]]
+find = "  -- TREE_BODY\n  sorry"
+replace = "  -- TREE_BODY\n  omega"
+expect_ok = false
+keep = false
+goal_line = 183
+goal_col = 2
+
+[[probes]]
+find = "  -- TREE_BODY\n  sorry"
+replace = "  -- TREE_BODY\n  decide"
+expect_ok = false
+keep = false
+goal_line = 183
+goal_col = 2
+
+[[probes]]
+find = "  -- TREE_BODY\n  sorry"
+replace = "  -- TREE_BODY\n  refine ⟨?_, ?_, ?_⟩\n  · -- SUB_1\n    sorry\n  · -- SUB_2\n    sorry\n  · -- SUB_3\n    sorry"
+expect_ok = true
+keep = true
+goal_line = 184
+goal_col = 4
+
+[[probes]]
+find = "  · -- SUB_1\n    sorry"
+replace = "  · -- SUB_1\n    rfl"
+expect_ok = false
+keep = false
+goal_line = 185
+goal_col = 4
+
+[[probes]]
+find = "  · -- SUB_1\n    sorry"
+replace = "  · -- SUB_1\n    omega"
+expect_ok = false
+keep = false
+goal_line = 185
+goal_col = 4
+
+[[probes]]
+find = "  · -- SUB_1\n    sorry"
+replace = "  · -- SUB_1\n    simp only [weight]\n    -- SUB_1B\n    sorry"
+expect_ok = true
+keep = true
+goal_line = 186
+goal_col = 4
+
+[[probes]]
+find = "    -- SUB_1B\n    sorry"
+replace = "    -- SUB_1B\n    rfl"
+expect_ok = false
+keep = false
+goal_line = 186
+goal_col = 4
+
+[[probes]]
+find = "    -- SUB_1B\n    sorry"
+replace = "    -- SUB_1B\n    omega"
+expect_ok = true
+keep = true
+goal_line = 186
+goal_col = 4
+
+[[probes]]
+find = "  · -- SUB_2\n    sorry"
+replace = "  · -- SUB_2\n    rfl"
+expect_ok = false
+keep = false
+goal_line = 188
+goal_col = 4
+
+[[probes]]
+find = "  · -- SUB_2\n    sorry"
+replace = "  · -- SUB_2\n    omega"
+expect_ok = false
+keep = false
+goal_line = 188
+goal_col = 4
+
+[[probes]]
+find = "  · -- SUB_2\n    sorry"
+replace = "  · -- SUB_2\n    simp [List.length_map, List.length_reverse]"
+expect_ok = true
+keep = true
+goal_line = 188
+goal_col = 4
+
+[[probes]]
+find = "  · -- SUB_3\n    sorry"
+replace = "  · -- SUB_3\n    rfl"
+expect_ok = false
+keep = false
+goal_line = 190
+goal_col = 4
+
+[[probes]]
+find = "  · -- SUB_3\n    sorry"
+replace = "  · -- SUB_3\n    omega"
+expect_ok = false
+keep = false
+goal_line = 190
+goal_col = 4
+
+[[probes]]
+find = "  · -- SUB_3\n    sorry"
+replace = "  · -- SUB_3\n    simp"
+expect_ok = false
+keep = false
+goal_line = 190
+goal_col = 4
+
+[[probes]]
+find = "  · -- SUB_3\n    sorry"
+replace = "  · -- SUB_3\n    grind"
+expect_ok = true
+keep = true
+goal_line = 190
+goal_col = 4

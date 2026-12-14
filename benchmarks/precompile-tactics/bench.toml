@@ -1,0 +1,4 @@
+category = "build"
+kind = "lake-build"
+source = "generated"
+description = "cold lake build of a precompileModules tactic library (9 modules, native code) + 12 modules whose 240 proofs run its tactics"

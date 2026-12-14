@@ -48,7 +48,7 @@ struct Comparison {
     #[serde(skip_serializing_if = "Option::is_none")]
     rss_geomean: Option<f64>,
     /// The everyday compilation geometric means (time, peak RSS): every program but
-    /// `core/interpreter` and the search/prover harnesses (see [`everyday`]).
+    /// `interpreter` and the search/prover harnesses (see [`everyday`]).
     #[serde(skip_serializing_if = "Option::is_none")]
     everyday_geomean: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -97,14 +97,13 @@ fn geomean(xs: &[f64]) -> f64 {
     (xs.iter().map(|x| x.ln()).sum::<f64>() / xs.len() as f64).exp()
 }
 
-/// Whether a program counts toward the everyday compilation geometric mean: every program but
-/// `core/interpreter` (`#eval` of CPU-heavy programs, where a JIT against an interpreter gives
-/// 14-22x) and the proof-search and prover harnesses (`search/*`, `prover/*`, whose snapshot and
-/// session machinery gives similar factors). What a developer waits for when building, editing
-/// and checking real projects stays in, `core/native-runtime` included (its two executables may be
-/// byte-identical: the README of a result says so when they are).
+/// Whether a benchmark counts toward the everyday compilation geometric mean: every benchmark but
+/// `interpreter` (`#eval` of CPU-heavy programs, where a JIT against an interpreter can give an
+/// order of magnitude) and the categories `search` and `prover` (proof-search and prover harnesses,
+/// where a server's snapshot and session machinery can do the same). What a developer waits for
+/// when building, editing and checking real projects stays in, `native-runtime` included.
 pub fn everyday(name: &str, category: &str) -> bool {
-    name != "core/interpreter" && category != "search" && category != "prover"
+    name != "interpreter" && category != "search" && category != "prover"
 }
 
 /// The median of a program's per-run worker RSS growth (lsp-edit programs), MiB.
@@ -290,7 +289,7 @@ pub fn compare(args: &CompareArgs) -> Result<(), String> {
     let everyday_rss_gm = (everyday_gm.is_some() && !every_rss.is_empty()).then(|| geomean(&every_rss));
     if let Some(e) = everyday_gm {
         println!(
-            "everyday compilation geometric mean over {} programs (all but core/interpreter and the search/prover harnesses): time {:.3}{}",
+            "everyday compilation geometric mean over {} benchmarks (all but interpreter and the search/prover harnesses): time {:.3}{}",
             every_time.len(),
             e,
             everyday_rss_gm.map(|r| format!(", peak RSS {r:.3}")).unwrap_or_default()

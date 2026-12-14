@@ -1,0 +1,35 @@
+category = "incremental"
+kind = "lsp-edit"
+path = "ProofEdit.lean"
+source = "generated"
+description = "5 consecutive 1-line mid-proof edits at theorem 40/160 via LSP didChange + plainGoal"
+
+[[edits]]
+find = "  -- EDIT_SLOT\n  simp only [polyStep]; omega"
+replace = "  -- EDIT_SLOT\n  unfold polyStep; omega"
+goal_line = 236
+goal_col = 2
+
+[[edits]]
+find = "  -- EDIT_SLOT\n  unfold polyStep; omega"
+replace = "  -- EDIT_SLOT\n  simp only [polyStep]; grind"
+goal_line = 236
+goal_col = 2
+
+[[edits]]
+find = "  -- EDIT_SLOT\n  simp only [polyStep]; grind"
+replace = "  -- EDIT_SLOT\n  have h13 : x + 8 ≤ z := by omega\n  simp only [polyStep]; omega"
+goal_line = 236
+goal_col = 2
+
+[[edits]]
+find = "  -- EDIT_SLOT\n  have h13 : x + 8 ≤ z := by omega\n  simp only [polyStep]; omega"
+replace = "  -- EDIT_SLOT\n  unfold polyStep; grind"
+goal_line = 236
+goal_col = 2
+
+[[edits]]
+find = "  -- EDIT_SLOT\n  unfold polyStep; grind"
+replace = "  -- EDIT_SLOT\n  simp only [polyStep]; omega"
+goal_line = 236
+goal_col = 2

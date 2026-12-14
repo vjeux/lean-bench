@@ -1,0 +1,5 @@
+category = "mathlib"
+kind = "mathlib"
+path = "StartupSearchTactics.lean"
+source = "new; import Mathlib + exact? (LazyDiscrTree) + aesop/ring/linarith/norm_num/positivity"
+description = "import Mathlib + first exact? library search + interpreted Mathlib tactics (aesop, ring, linarith, norm_num)"

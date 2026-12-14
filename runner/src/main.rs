@@ -1,9 +1,8 @@
-//! `lean-bench`: times Lean 4 toolchains on the programs listed in `bench.toml`.
+//! `lean-bench`: times Lean 4 toolchains on the benchmarks under `benchmarks/`.
 
 mod compare;
 mod fsutil;
 mod interactive;
-mod kernels;
 mod machine;
 mod manifest;
 mod matrix;
@@ -22,10 +21,10 @@ use std::process::ExitCode;
 #[command(
     name = "lean-bench",
     version,
-    about = "Benchmark Lean 4 toolchains on a fixed set of Lean programs"
+    about = "Benchmark Lean 4 toolchains on a fixed set of Lean benchmarks"
 )]
 struct Cli {
-    /// Root of the lean-bench checkout (the directory holding bench.toml).
+    /// Root of the lean-bench checkout (the directory holding `benchmarks/`).
     /// Defaults to the nearest ancestor of the current directory holding one.
     #[arg(long, global = true)]
     suite: Option<PathBuf>,
@@ -37,7 +36,7 @@ struct Cli {
 enum Cmd {
     /// Time the benchmarks with a toolchain and write the results as JSON.
     Run(run::RunArgs),
-    /// Prepare a toolchain (Mathlib oleans, vendored libraries, compiled
+    /// Prepare a toolchain (Mathlib, compiled
     /// executables) without timing anything. `run` does this on its own.
     Setup(run::SetupArgs),
     /// Compare two result files: per-program ratios and geometric means.
@@ -50,9 +49,6 @@ enum Cmd {
     Matrix(matrix::MatrixArgs),
     /// Print the suite as a Markdown table with the times of a result file.
     Table(table::TableArgs),
-    /// Independent Lean kernels (proof checkers) on exports of the programs: export them,
-    /// write them as Lean Kernel Arena tests, collect, merge and tabulate the arena's results.
-    Kernels(kernels::KernelsArgs),
 }
 
 fn find_suite(explicit: Option<PathBuf>) -> Result<PathBuf, String> {
@@ -60,22 +56,22 @@ fn find_suite(explicit: Option<PathBuf>) -> Result<PathBuf, String> {
         let p = p
             .canonicalize()
             .map_err(|e| format!("--suite {}: {e}", p.display()))?;
-        if !p.join("bench.toml").is_file() {
-            return Err(format!("{} holds no bench.toml", p.display()));
+        if !p.join(manifest::BENCHMARKS).is_dir() {
+            return Err(format!("{} holds no {}/", p.display(), manifest::BENCHMARKS));
         }
         return Ok(p);
     }
     let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
     let mut dir: &Path = &cwd;
     loop {
-        if dir.join("bench.toml").is_file() {
+        if dir.join(manifest::BENCHMARKS).is_dir() && dir.join("runner").is_dir() {
             return Ok(dir.to_path_buf());
         }
         match dir.parent() {
             Some(p) => dir = p,
             None => {
                 return Err(
-                    "no bench.toml in the current directory or its ancestors; pass --suite"
+                    "no lean-bench checkout (benchmarks/ and runner/) in the current directory or its ancestors; pass --suite"
                         .to_string(),
                 )
             }
@@ -90,13 +86,12 @@ fn main() -> ExitCode {
         Cmd::Compare(args) => compare::compare(&args),
         Cmd::Matrix(args) => matrix::matrix(&args),
         Cmd::Merge(args) => merge::merge(find_suite(cli.suite).ok().as_deref(), &args),
-        Cmd::Kernels(args) => kernels::kernels(find_suite(cli.suite), &args),
         cmd => find_suite(cli.suite).and_then(|suite| match cmd {
             Cmd::Run(args) => run::run(&suite, &args),
             Cmd::Setup(args) => run::setup(&suite, &args),
             Cmd::List => manifest::list(&suite),
             Cmd::Table(args) => table::table(&suite, &args),
-            Cmd::Compare(_) | Cmd::Matrix(_) | Cmd::Merge(_) | Cmd::Kernels(_) => unreachable!(),
+            Cmd::Compare(_) | Cmd::Matrix(_) | Cmd::Merge(_) => unreachable!(),
         }),
     };
     match result {

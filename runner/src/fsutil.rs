@@ -42,36 +42,6 @@ pub fn remove_tree(p: &Path) -> Result<(), String> {
     }
 }
 
-/// A stable digest of every file under `dir` (paths and contents), used to
-/// notice when a prepared copy is out of date.
-pub fn tree_digest(dir: &Path) -> Result<u64, String> {
-    fn walk(dir: &Path, root: &Path, h: &mut u64) -> Result<(), String> {
-        let mut entries: Vec<_> = std::fs::read_dir(dir)
-            .map_err(|e| format!("{}: {e}", dir.display()))?
-            .collect::<Result<_, _>>()
-            .map_err(|e| e.to_string())?;
-        entries.sort_by_key(|e| e.file_name());
-        for e in entries {
-            if e.file_name() == ".lake" {
-                continue;
-            }
-            let p = e.path();
-            let ty = e.file_type().map_err(|e| e.to_string())?;
-            if ty.is_dir() {
-                walk(&p, root, h)?;
-            } else if ty.is_file() {
-                let rel = p.strip_prefix(root).unwrap_or(&p).to_string_lossy().to_string();
-                mix(h, rel.as_bytes());
-                mix(h, &std::fs::read(&p).map_err(|e| format!("{}: {e}", p.display()))?);
-            }
-        }
-        Ok(())
-    }
-    let mut h = 0xcbf29ce484222325u64;
-    walk(dir, dir, &mut h)?;
-    Ok(h)
-}
-
 /// A digest of a byte string (FNV-1a).
 pub fn bytes_digest(bytes: &[u8]) -> u64 {
     let mut h = 0xcbf29ce484222325u64;

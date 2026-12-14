@@ -1,0 +1,125 @@
+category = "incremental"
+kind = "lsp-edit"
+path = "Soak.lean"
+source = "generated"
+description = "25-edit LSP session (5 rounds: rename a binder near the top, insert/remove a mid-file lemma, toggle the last proof); time + file worker RSS growth"
+
+[[edits]]
+find = "def scale (k : Nat) : Shape → Shape\n  | .circle r => .circle (k * r)\n  | .rect w h => .rect (k * w) (k * h)\n  | .tri a b c => .tri (k * a) (k * b) (k * c)"
+replace = "def scale (factor : Nat) : Shape → Shape\n  | .circle r => .circle (factor * r)\n  | .rect w h => .rect (factor * w) (factor * h)\n  | .tri a b c => .tri (factor * a) (factor * b) (factor * c)"
+goal_line = 302
+goal_col = 2
+
+[[edits]]
+find = "-- SOAK_INSERT\n"
+replace = "-- SOAK_INSERT\ntheorem soak_helper (n : Nat) : n + 0 = n := by simp\n"
+
+[[edits]]
+find = "-- SOAK_INSERT\ntheorem soak_helper (n : Nat) : n + 0 = n := by simp\n"
+replace = "-- SOAK_INSERT\n"
+
+[[edits]]
+find = "theorem soak_last (x y : Nat) (h : x ≤ y) : x + 1 ≤ y + 1 := by\n  omega"
+replace = "theorem soak_last (x y : Nat) (h : x ≤ y) : x + 1 ≤ y + 1 := by\n  exact Nat.succ_le_succ h"
+goal_line = 522
+goal_col = 2
+
+[[edits]]
+find = "def scale (factor : Nat) : Shape → Shape\n  | .circle r => .circle (factor * r)\n  | .rect w h => .rect (factor * w) (factor * h)\n  | .tri a b c => .tri (factor * a) (factor * b) (factor * c)"
+replace = "def scale (k : Nat) : Shape → Shape\n  | .circle r => .circle (k * r)\n  | .rect w h => .rect (k * w) (k * h)\n  | .tri a b c => .tri (k * a) (k * b) (k * c)"
+
+[[edits]]
+find = "def scale (k : Nat) : Shape → Shape\n  | .circle r => .circle (k * r)\n  | .rect w h => .rect (k * w) (k * h)\n  | .tri a b c => .tri (k * a) (k * b) (k * c)"
+replace = "def scale (factor : Nat) : Shape → Shape\n  | .circle r => .circle (factor * r)\n  | .rect w h => .rect (factor * w) (factor * h)\n  | .tri a b c => .tri (factor * a) (factor * b) (factor * c)"
+goal_line = 302
+goal_col = 2
+
+[[edits]]
+find = "-- SOAK_INSERT\n"
+replace = "-- SOAK_INSERT\ntheorem soak_helper (n : Nat) : n + 0 = n := by simp\n"
+
+[[edits]]
+find = "-- SOAK_INSERT\ntheorem soak_helper (n : Nat) : n + 0 = n := by simp\n"
+replace = "-- SOAK_INSERT\n"
+
+[[edits]]
+find = "theorem soak_last (x y : Nat) (h : x ≤ y) : x + 1 ≤ y + 1 := by\n  exact Nat.succ_le_succ h"
+replace = "theorem soak_last (x y : Nat) (h : x ≤ y) : x + 1 ≤ y + 1 := by\n  omega"
+goal_line = 522
+goal_col = 2
+
+[[edits]]
+find = "def scale (factor : Nat) : Shape → Shape\n  | .circle r => .circle (factor * r)\n  | .rect w h => .rect (factor * w) (factor * h)\n  | .tri a b c => .tri (factor * a) (factor * b) (factor * c)"
+replace = "def scale (k : Nat) : Shape → Shape\n  | .circle r => .circle (k * r)\n  | .rect w h => .rect (k * w) (k * h)\n  | .tri a b c => .tri (k * a) (k * b) (k * c)"
+
+[[edits]]
+find = "def scale (k : Nat) : Shape → Shape\n  | .circle r => .circle (k * r)\n  | .rect w h => .rect (k * w) (k * h)\n  | .tri a b c => .tri (k * a) (k * b) (k * c)"
+replace = "def scale (factor : Nat) : Shape → Shape\n  | .circle r => .circle (factor * r)\n  | .rect w h => .rect (factor * w) (factor * h)\n  | .tri a b c => .tri (factor * a) (factor * b) (factor * c)"
+goal_line = 302
+goal_col = 2
+
+[[edits]]
+find = "-- SOAK_INSERT\n"
+replace = "-- SOAK_INSERT\ntheorem soak_helper (n : Nat) : n + 0 = n := by simp\n"
+
+[[edits]]
+find = "-- SOAK_INSERT\ntheorem soak_helper (n : Nat) : n + 0 = n := by simp\n"
+replace = "-- SOAK_INSERT\n"
+
+[[edits]]
+find = "theorem soak_last (x y : Nat) (h : x ≤ y) : x + 1 ≤ y + 1 := by\n  omega"
+replace = "theorem soak_last (x y : Nat) (h : x ≤ y) : x + 1 ≤ y + 1 := by\n  exact Nat.succ_le_succ h"
+goal_line = 522
+goal_col = 2
+
+[[edits]]
+find = "def scale (factor : Nat) : Shape → Shape\n  | .circle r => .circle (factor * r)\n  | .rect w h => .rect (factor * w) (factor * h)\n  | .tri a b c => .tri (factor * a) (factor * b) (factor * c)"
+replace = "def scale (k : Nat) : Shape → Shape\n  | .circle r => .circle (k * r)\n  | .rect w h => .rect (k * w) (k * h)\n  | .tri a b c => .tri (k * a) (k * b) (k * c)"
+
+[[edits]]
+find = "def scale (k : Nat) : Shape → Shape\n  | .circle r => .circle (k * r)\n  | .rect w h => .rect (k * w) (k * h)\n  | .tri a b c => .tri (k * a) (k * b) (k * c)"
+replace = "def scale (factor : Nat) : Shape → Shape\n  | .circle r => .circle (factor * r)\n  | .rect w h => .rect (factor * w) (factor * h)\n  | .tri a b c => .tri (factor * a) (factor * b) (factor * c)"
+goal_line = 302
+goal_col = 2
+
+[[edits]]
+find = "-- SOAK_INSERT\n"
+replace = "-- SOAK_INSERT\ntheorem soak_helper (n : Nat) : n + 0 = n := by simp\n"
+
+[[edits]]
+find = "-- SOAK_INSERT\ntheorem soak_helper (n : Nat) : n + 0 = n := by simp\n"
+replace = "-- SOAK_INSERT\n"
+
+[[edits]]
+find = "theorem soak_last (x y : Nat) (h : x ≤ y) : x + 1 ≤ y + 1 := by\n  exact Nat.succ_le_succ h"
+replace = "theorem soak_last (x y : Nat) (h : x ≤ y) : x + 1 ≤ y + 1 := by\n  omega"
+goal_line = 522
+goal_col = 2
+
+[[edits]]
+find = "def scale (factor : Nat) : Shape → Shape\n  | .circle r => .circle (factor * r)\n  | .rect w h => .rect (factor * w) (factor * h)\n  | .tri a b c => .tri (factor * a) (factor * b) (factor * c)"
+replace = "def scale (k : Nat) : Shape → Shape\n  | .circle r => .circle (k * r)\n  | .rect w h => .rect (k * w) (k * h)\n  | .tri a b c => .tri (k * a) (k * b) (k * c)"
+
+[[edits]]
+find = "def scale (k : Nat) : Shape → Shape\n  | .circle r => .circle (k * r)\n  | .rect w h => .rect (k * w) (k * h)\n  | .tri a b c => .tri (k * a) (k * b) (k * c)"
+replace = "def scale (factor : Nat) : Shape → Shape\n  | .circle r => .circle (factor * r)\n  | .rect w h => .rect (factor * w) (factor * h)\n  | .tri a b c => .tri (factor * a) (factor * b) (factor * c)"
+goal_line = 302
+goal_col = 2
+
+[[edits]]
+find = "-- SOAK_INSERT\n"
+replace = "-- SOAK_INSERT\ntheorem soak_helper (n : Nat) : n + 0 = n := by simp\n"
+
+[[edits]]
+find = "-- SOAK_INSERT\ntheorem soak_helper (n : Nat) : n + 0 = n := by simp\n"
+replace = "-- SOAK_INSERT\n"
+
+[[edits]]
+find = "theorem soak_last (x y : Nat) (h : x ≤ y) : x + 1 ≤ y + 1 := by\n  omega"
+replace = "theorem soak_last (x y : Nat) (h : x ≤ y) : x + 1 ≤ y + 1 := by\n  exact Nat.succ_le_succ h"
+goal_line = 522
+goal_col = 2
+
+[[edits]]
+find = "def scale (factor : Nat) : Shape → Shape\n  | .circle r => .circle (factor * r)\n  | .rect w h => .rect (factor * w) (factor * h)\n  | .tri a b c => .tri (factor * a) (factor * b) (factor * c)"
+replace = "def scale (k : Nat) : Shape → Shape\n  | .circle r => .circle (k * r)\n  | .rect w h => .rect (k * w) (k * h)\n  | .tri a b c => .tri (k * a) (k * b) (k * c)"

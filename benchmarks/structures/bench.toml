@@ -1,0 +1,5 @@
+category = "elaboration"
+kind = "lean"
+path = "Structures.lean"
+source = "new; algebraic extends diamonds + postponed metavariable-stuck TC chains"
+description = "algebraic structure diamonds, instance unification, and postponed metavariable-stuck TC search"

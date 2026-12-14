@@ -1,4 +1,4 @@
-//! The suite description, `bench.toml`.
+//! The suite: one folder per benchmark under `benchmarks/`, each described by its `bench.toml`.
 
 use serde::Deserialize;
 use std::path::Path;
@@ -87,12 +87,16 @@ fn default_true() -> bool {
 #[derive(Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Bench {
-    /// Unique name, `<tier>/<program>`.
+    /// The name of the benchmark's folder under `benchmarks/`.
+    #[serde(skip_deserializing)]
     pub name: String,
     /// What the program mostly stresses; results are also aggregated per category.
     pub category: String,
     pub kind: Kind,
-    /// File (for `lean`, `mathlib`, `lsp-edit`, `cli-edit`, `proof-search`) or Lake project directory.
+    /// File (for `lean`, `mathlib`, `lsp-edit`, `cli-edit`, `proof-search`, `multi-client`) or Lake
+    /// project directory, relative to the benchmark's folder in its `bench.toml` (default: the folder
+    /// itself) and relative to the suite once loaded.
+    #[serde(default = "default_path")]
     pub path: String,
     /// Extra arguments: to `lean` for `lean`/`mathlib`/interactive, to the executable for `lake-exe`.
     #[serde(default)]
@@ -139,6 +143,10 @@ pub struct Bench {
     pub description: String,
 }
 
+fn default_path() -> String {
+    ".".into()
+}
+
 fn default_timeout() -> u64 {
     900
 }
@@ -155,22 +163,57 @@ fn default_rtt_ms() -> u64 {
     30
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
+/// The directory of the benchmarks, one folder each, in the suite.
+pub const BENCHMARKS: &str = "benchmarks";
+
+/// The Lake project requiring Mathlib that the Mathlib benchmarks share (a folder name starting
+/// with `_` holds no benchmark).
+pub const MATHLIB_PROJECT: &str = "benchmarks/_mathlib";
+
+/// The order of the categories in listings and results; any other category comes after them.
+const CATEGORIES: [&str; 11] = [
+    "tactics",
+    "elaboration",
+    "kernel",
+    "compiler",
+    "runtime",
+    "build",
+    "incremental",
+    "search",
+    "prover",
+    "mathlib",
+    "setup",
+];
+
 pub struct Manifest {
     pub bench: Vec<Bench>,
 }
 
+/// Loads every `benchmarks/<name>/bench.toml` of the suite, by category, then by name.
 pub fn load(suite: &Path) -> Result<Manifest, String> {
-    let path = suite.join("bench.toml");
-    let text =
-        std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let m: Manifest = toml::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
-    let mut seen = std::collections::HashSet::new();
-    for b in &m.bench {
-        if !seen.insert(b.name.clone()) {
-            return Err(format!("bench.toml: duplicate benchmark name {}", b.name));
+    let root = suite.join(BENCHMARKS);
+    let rd = std::fs::read_dir(&root).map_err(|e| format!("{}: {e}", root.display()))?;
+    let mut bench = vec![];
+    for e in rd {
+        let e = e.map_err(|e| format!("{}: {e}", root.display()))?;
+        let name = e.file_name().to_string_lossy().to_string();
+        if name.starts_with('_') || name.starts_with('.') || !e.path().is_dir() {
+            continue;
         }
+        let file = e.path().join("bench.toml");
+        let text = std::fs::read_to_string(&file).map_err(|err| format!("{}: {err}", file.display()))?;
+        let mut b: Bench = toml::from_str(&text).map_err(|err| format!("{}: {err}", file.display()))?;
+        b.path = if b.path == "." { format!("{BENCHMARKS}/{name}") } else { format!("{BENCHMARKS}/{name}/{}", b.path) };
+        b.name = name;
+        bench.push(b);
+    }
+    let rank = |c: &str| CATEGORIES.iter().position(|k| *k == c).unwrap_or(CATEGORIES.len());
+    bench.sort_by(|a, b| (rank(&a.category), &a.category, &a.name).cmp(&(rank(&b.category), &b.category, &b.name)));
+    if bench.is_empty() {
+        return Err(format!("{}: no benchmark folder with a bench.toml", root.display()));
+    }
+    let m = Manifest { bench };
+    for b in &m.bench {
         let p = suite.join(&b.path);
         match b.kind {
             Kind::Lean | Kind::Mathlib | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient
@@ -225,4 +268,26 @@ pub fn list(suite: &Path) -> Result<(), String> {
         );
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_benchmark_folder_of_the_suite_loads() {
+        let suite = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+        let m = load(suite).unwrap();
+        let folders = std::fs::read_dir(suite.join(BENCHMARKS))
+            .unwrap()
+            .flatten()
+            .filter(|e| e.path().is_dir() && !e.file_name().to_string_lossy().starts_with('_'))
+            .count();
+        assert_eq!(m.bench.len(), folders);
+        assert!(suite.join(MATHLIB_PROJECT).join("lakefile.toml").is_file());
+        for b in &m.bench {
+            assert!(b.path.starts_with(&format!("{BENCHMARKS}/{}", b.name)), "{}: {}", b.name, b.path);
+            assert!(CATEGORIES.contains(&b.category.as_str()), "{}: category {}", b.name, b.category);
+        }
+    }
 }

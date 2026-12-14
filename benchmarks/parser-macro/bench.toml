@@ -1,0 +1,5 @@
+category = "elaboration"
+kind = "lean"
+path = "ParserMacro.lean"
+source = "generated"
+description = "parser & macros: syntax categories, macro_rules, notations, large macro-expanded file"

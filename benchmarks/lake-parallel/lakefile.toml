@@ -1,0 +1,5 @@
+name = "module-pkg"
+defaultTargets = ["ModulePkg"]
+
+[[lean_lib]]
+name = "ModulePkg"

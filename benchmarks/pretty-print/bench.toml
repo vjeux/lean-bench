@@ -1,0 +1,6 @@
+category = "elaboration"
+kind = "lean"
+path = "PrettyPrint.lean"
+source = "generated"
+description = "delaborator (ppExpr) and syntax formatter on rich polymorphic/dependent declarations"
+expect = ["pp_chars"]

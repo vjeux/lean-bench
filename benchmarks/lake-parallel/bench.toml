@@ -1,0 +1,4 @@
+category = "build"
+kind = "lake-build"
+source = "generated"
+description = "cold lake build of a 40-module Lean module-system package (heavy private proofs + @[simp])"

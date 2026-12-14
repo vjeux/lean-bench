@@ -1,0 +1,7 @@
+category = "kernel"
+kind = "tool"
+tool = "leanchecker"
+args = ["--fresh", "Mathlib.Logic.Relation"]
+mathlib = true
+source = "the toolchain's leanchecker"
+description = "leanchecker --fresh: replay every declaration of a Mathlib module's import closure (Init, Batteries, Mathlib below it) through the kernel"

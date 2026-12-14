@@ -1,0 +1,5 @@
+category = "tactics"
+kind = "lean"
+path = "BvSat.lean"
+source = "LNSym wraparound inequalities, bit-vector multiplication, and pigeonhole UNSAT"
+description = "bv_decide: hard UNSAT problems (wraparound inequalities, bit-vector multiplication, pigeonhole)"

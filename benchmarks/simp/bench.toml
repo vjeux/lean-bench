@@ -1,0 +1,5 @@
+category = "tactics"
+kind = "lean"
+path = "Simp.lean"
+source = "new; bubble sort and local-hypothesis parts after tests/elab_bench in lean4"
+description = "simp: first-order rewriting, DiscrTree matching, AC normalization, simp_all"

@@ -1,0 +1,5 @@
+category = "tactics"
+kind = "lean"
+path = "BvLrat.lean"
+source = "generated, plus LNSym popcount/parity from lean4 tests/elab_bench"
+description = "bv_decide: 80 small goals (subprocess/FFI overhead) + large LRAT certificate checks (LRAT.check)"

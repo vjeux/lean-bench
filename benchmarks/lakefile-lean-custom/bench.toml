@@ -1,0 +1,5 @@
+category = "build"
+kind = "lake-build"
+noop = true
+source = "generated"
+description = "cold + no-op lake build of a lakefile.lean workspace: a local `require`d package, a custom target, 16 modules"

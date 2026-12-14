@@ -1,0 +1,5 @@
+category = "kernel"
+kind = "lean"
+path = "KernelReduce.lean"
+source = "new; primes, Fin quantifiers, interval-arithmetic certificate, deep let-DAG, nested struct eta"
+description = "decide +kernel, numerical interval certificates, deep let-DAGs, and nested try_eta_struct"

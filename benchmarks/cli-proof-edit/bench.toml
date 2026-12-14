@@ -1,0 +1,25 @@
+category = "incremental"
+kind = "cli-edit"
+path = "ProofEdit.lean"
+source = "generated"
+description = "the same 5 mid-proof 1-line edits, each checked by a fresh lean process"
+
+[[edits]]
+find = "  -- EDIT_SLOT\n  simp only [polyStep]; omega"
+replace = "  -- EDIT_SLOT\n  unfold polyStep; omega"
+
+[[edits]]
+find = "  -- EDIT_SLOT\n  unfold polyStep; omega"
+replace = "  -- EDIT_SLOT\n  simp only [polyStep]; grind"
+
+[[edits]]
+find = "  -- EDIT_SLOT\n  simp only [polyStep]; grind"
+replace = "  -- EDIT_SLOT\n  have h13 : x + 8 ≤ z := by omega\n  simp only [polyStep]; omega"
+
+[[edits]]
+find = "  -- EDIT_SLOT\n  have h13 : x + 8 ≤ z := by omega\n  simp only [polyStep]; omega"
+replace = "  -- EDIT_SLOT\n  unfold polyStep; grind"
+
+[[edits]]
+find = "  -- EDIT_SLOT\n  unfold polyStep; grind"
+replace = "  -- EDIT_SLOT\n  simp only [polyStep]; omega"

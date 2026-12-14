@@ -1,0 +1,8 @@
+category = "setup"
+kind = "cache-restore"
+mathlib = true
+throttle_mbps = 100
+rtt_ms = 30
+timeout_s = 1800
+source = "hand-written"
+description = "cold start of a Mathlib project from a remote build cache over a 100 Mbit/s, 30 ms network, then its first lake build"

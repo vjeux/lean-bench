@@ -1,0 +1,178 @@
+category = "search"
+kind = "proof-search"
+args = ["-Dserver.reportDelayMs=0"]
+path = "DspPortfolio.lean"
+source = "generated"
+description = "Draft-Sketch-Prove portfolio: 4 sorry holes x 7 candidate tactics = 28 probes over lean --server"
+
+# Hole 1: score 3 5 x + 30 <= score 3 5 z (winner: simp only [score]; omega)
+[[probes]]
+find = "  · -- HOLE_1\n    sorry"
+replace = "  · -- HOLE_1\n    rfl"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_1\n    sorry"
+replace = "  · -- HOLE_1\n    trivial"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_1\n    sorry"
+replace = "  · -- HOLE_1\n    assumption"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_1\n    sorry"
+replace = "  · -- HOLE_1\n    decide"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_1\n    sorry"
+replace = "  · -- HOLE_1\n    simp"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_1\n    sorry"
+replace = "  · -- HOLE_1\n    omega"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_1\n    sorry"
+replace = "  · -- HOLE_1\n    simp only [score]; omega"
+expect_ok = true
+keep = true
+
+# Hole 2: (xs ++ ys).reverse.length = ys.length + xs.length (winner: simp + omega)
+[[probes]]
+find = "  · -- HOLE_2\n    sorry"
+replace = "  · -- HOLE_2\n    rfl"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_2\n    sorry"
+replace = "  · -- HOLE_2\n    trivial"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_2\n    sorry"
+replace = "  · -- HOLE_2\n    assumption"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_2\n    sorry"
+replace = "  · -- HOLE_2\n    decide"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_2\n    sorry"
+replace = "  · -- HOLE_2\n    omega"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_2\n    sorry"
+replace = "  · -- HOLE_2\n    simp"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_2\n    sorry"
+replace = "  · -- HOLE_2\n    simp [List.length_reverse, List.length_append]; omega"
+expect_ok = true
+keep = true
+
+# Hole 3: (List.range 25).sum = 300 (winner: decide)
+[[probes]]
+find = "  · -- HOLE_3\n    sorry"
+replace = "  · -- HOLE_3\n    exact Nat.zero_le _"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_3\n    sorry"
+replace = "  · -- HOLE_3\n    assumption"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_3\n    sorry"
+replace = "  · -- HOLE_3\n    omega"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_3\n    sorry"
+replace = "  · -- HOLE_3\n    simp"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_3\n    sorry"
+replace = "  · -- HOLE_3\n    grind"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_3\n    sorry"
+replace = "  · -- HOLE_3\n    intro h; exact h"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_3\n    sorry"
+replace = "  · -- HOLE_3\n    decide"
+expect_ok = true
+keep = true
+
+# Hole 4: forall u v, u * (v + 2) + 3 = u * v + 2 * u + 3 (winner: grind)
+[[probes]]
+find = "  · -- HOLE_4\n    sorry"
+replace = "  · -- HOLE_4\n    rfl"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_4\n    sorry"
+replace = "  · -- HOLE_4\n    trivial"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_4\n    sorry"
+replace = "  · -- HOLE_4\n    assumption"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_4\n    sorry"
+replace = "  · -- HOLE_4\n    decide"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_4\n    sorry"
+replace = "  · -- HOLE_4\n    omega"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_4\n    sorry"
+replace = "  · -- HOLE_4\n    simp"
+expect_ok = false
+keep = false
+
+[[probes]]
+find = "  · -- HOLE_4\n    sorry"
+replace = "  · -- HOLE_4\n    intro u v; grind"
+expect_ok = true
+keep = true
