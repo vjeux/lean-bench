@@ -206,7 +206,11 @@ impl LspClient {
                 .rx
                 .recv_timeout(rem)
                 .map_err(|_| format!("LSP request {method} timed out or closed"))?;
-            self.observe_notification(&msg);
+            // Only a message without a method is a response: the server's own requests to the
+            // client number their ids independently and can carry this id too.
+            if self.incoming(&msg) {
+                continue;
+            }
             if msg.get("id").and_then(|v| v.as_i64()) == Some(id) {
                 if let Some(err) = msg.get("error") {
                     return Err(format!("LSP {method} error: {err}"));
@@ -214,6 +218,25 @@ impl LspClient {
                 return Ok(msg.get("result").cloned().unwrap_or(Value::Null));
             }
         }
+    }
+
+    /// Handles a message from the server that is not a response: observes a notification, and
+    /// answers a request (the server waits for its answer; this client supports none of them).
+    /// Returns whether `msg` was such a message.
+    fn incoming(&mut self, msg: &Value) -> bool {
+        if msg.get("method").is_none() {
+            return false;
+        }
+        match msg.get("id") {
+            Some(id) => {
+                if std::env::var_os("LEAN_BENCH_LSP_DEBUG").is_some() {
+                    eprintln!("lean-bench: server request {} (id {id}) answered with null", msg["method"]);
+                }
+                let _ = self.send(&json!({ "jsonrpc": "2.0", "id": id, "result": null }));
+            }
+            None => self.observe_notification(msg),
+        }
+        true
     }
 
     fn notify(&mut self, method: &str, params: Value) -> Result<(), String> {
@@ -244,6 +267,9 @@ impl LspClient {
                     .and_then(|d| d.get("version"))
                     .and_then(|v| v.as_i64());
                 if let (true, Some(v)) = (idle, v) {
+                    if std::env::var_os("LEAN_BENCH_LSP_DEBUG").is_some() && v > self.done_version {
+                        eprintln!("lean-bench: {:.3} fileProgress done v{v}", debug_clock());
+                    }
                     self.done_version = self.done_version.max(v);
                 }
             }
@@ -284,6 +310,9 @@ impl LspClient {
                     }),
                     deadline,
                 )?;
+                if std::env::var_os("LEAN_BENCH_LSP_DEBUG").is_some() {
+                    eprintln!("lean-bench: {:.3} waitForDiagnostics v{version} returned", debug_clock());
+                }
             }
             LspWait::Progress => {
                 while self.done_version < version || self.diag_version < version {
@@ -294,13 +323,13 @@ impl LspClient {
                         .rx
                         .recv_timeout(rem)
                         .map_err(|_| format!("version {version} not reported done in time, or the server closed"))?;
-                    self.observe_notification(&msg);
+                    self.incoming(&msg);
                 }
             }
         }
         // Drain any immediately buffered diagnostics notifications.
         while let Ok(msg) = self.rx.try_recv() {
-            self.observe_notification(&msg);
+            self.incoming(&msg);
         }
         Ok(())
     }
@@ -1306,4 +1335,9 @@ pub fn run_multi_client(
         total.major_faults += s.major_faults;
     }
     Ok(total)
+}
+
+/// Seconds since the Unix epoch, for `LEAN_BENCH_LSP_DEBUG` traces.
+fn debug_clock() -> f64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0)
 }
