@@ -96,11 +96,12 @@ file worker RSS growth over the edits (end minus start, median run):
 Every benchmark is faster on slean but two: `cold-cache-restore` (1.148x) and
 `native-runtime` (0.997x: both toolchains build the same executable, byte for byte).
 
-Peak memory is above stock on 11 benchmarks, most of all:
+Peak memory is above stock on 12 benchmarks:
 
 - `cli-proof-edit` (4.8x) and `kernel-check` (3.6x);
 - `lake-parallel` (3.2x), `lake-incremental` (1.6x) and `lakefile-lean-custom` (1.06x);
-- `cold-cache-restore` (2.5x), `generated-data-heavy` (1.5x) and `doomed-tc-search` (1.2x);
+- `cold-cache-restore` (2.5x), `generated-data-heavy` (1.5x), `doomed-tc-search` (1.2x) and
+  `big-proof` (1.03x);
 - `lsp-proof-edit` (1.06x), whose file worker also keeps about 135 MiB more than stock's after
   the edits, and the Mathlib benchmarks (1.01x and 1.04x).
 
