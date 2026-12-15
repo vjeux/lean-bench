@@ -100,10 +100,34 @@ Every benchmark is faster on slean except `cold-cache-restore` (1.042x). Every s
 
 Peak memory is above stock on 4 benchmarks:
 
-- `kernel-check` (4.1x: 4,289 MiB against 1,050). It checks in parallel, with 41.5 s of CPU in 2.74 s of wall time.
+- `kernel-check` (4.1x: 4,289 MiB against 1,050). It checks in parallel, with 41.5 s of CPU in 2.74 s of wall time (see below).
 - `lake-parallel` (2.2x: 687 MiB against 308) and `lake-incremental` (1.3x: 398 against 305; 2.2x in 1.4.0).
 - `lakefile-lean-custom` (1.07x).
 
 The Mathlib benchmarks and `lsp-soak` are now below stock's peak (0.95x, 0.95x and 0.97x). After the edits, `lsp-proof-edit`'s and `lsp-soak`'s file workers keep 78 and 64 MiB more than stock's (settled growth).
 
 `v4.36.0.json` and `slean-1.5.0.json` hold every run; `compare.txt` and `compare.json` are `lean-bench compare`'s output.
+
+## kernel-check's memory
+
+`kernel-check` runs `leanchecker --fresh Mathlib.Logic.Relation`.
+
+How the two checkers work:
+
+- **slean** (`SLEAN_LOG=leanchecker`): its fast kernel first reads and decodes every constant of the import closure, 141,691 constants from 1,434 modules. It then checks the 136,172 declarations in parallel.
+- **Stock Lean**: checks the declarations on one thread, from the `.olean` files mapped into memory.
+
+To see what the memory is for, the same machine re-ran slean's `kernel-check` after the suite, varying only the number of threads that read and decode the modules (`RAYON_NUM_THREADS`), best of 2 runs:
+
+| decode threads | wall | peak RSS | decode | check |
+|---|--:|--:|--:|--:|
+| 174 (default) | 2.77 s | 4,453 MiB | 0.68 s | 0.46 s |
+| 40 | 2.76 s | 3,973 MiB | 0.69 s | 0.45 s |
+| 8 | 3.05 s | 3,735 MiB | 1.01 s | 0.47 s |
+| 1 | 6.45 s | 3,678 MiB | 4.02 s | 0.83 s |
+
+The decoded environment plus the checking takes about 3.7 GB even with a single decode thread. Decoding on all 174 threads adds about 0.8 GB.
+
+The check phase ran on 174 threads in every run, because its thread count follows the CPUs the process may use, which this container does not let a process lower. These runs therefore do not separate the decoded environment's share from the check workers'.
+
+`kernel-check-threads/` holds the four runs (`lean-bench run --toolchain '<slean>@RAYON_NUM_THREADS=<n>@SLEAN_LOG=leanchecker=<file>' --filter kernel-check --runs 2`).

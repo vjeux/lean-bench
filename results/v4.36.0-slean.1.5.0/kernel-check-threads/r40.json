@@ -1,0 +1,59 @@
+{
+  "suite": "lean-bench",
+  "format": 1,
+  "toolchain": {
+    "spec": "/var/twsvcscm/tc/slean-4.36.0-slean.1.5.0-linux@RAYON_NUM_THREADS=40@SLEAN_LOG=leanchecker=/tmp/lb150/kcr-40.log",
+    "dir": "/var/twsvcscm/tc/slean-4.36.0-slean.1.5.0-linux",
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "githash": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9"
+  },
+  "machine": {
+    "cpu": "AMD EPYC 9D64 88-Core Processor",
+    "logical_cpus": 174,
+    "physical_cores": 88,
+    "memory_gib": 251.1,
+    "os": "CentOS Stream 10 (Coughlan)",
+    "kernel": "6.16.1"
+  },
+  "started_utc": "2026-12-15T11:46:58Z",
+  "runs": 2,
+  "warm_oleans": true,
+  "elapsed_s": 30.242571273,
+  "total_wall_s": 2.756096521,
+  "benchmarks": [
+    {
+      "name": "kernel-check",
+      "category": "kernel",
+      "kind": "tool",
+      "ok": true,
+      "wall_s": 2.756096521,
+      "user_s": 37.002521,
+      "sys_s": 3.157358,
+      "max_rss_mib": 3972.7,
+      "samples": [
+        {
+          "wall_s": 2.786402046,
+          "user_s": 37.063279,
+          "sys_s": 2.982078,
+          "max_rss_mib": 3973.3,
+          "major_faults": 1
+        },
+        {
+          "wall_s": 2.756096521,
+          "user_s": 37.002521,
+          "sys_s": 3.157358,
+          "max_rss_mib": 3972.7,
+          "major_faults": 0
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D64 88-Core Processor",
+        "logical_cpus": 174,
+        "physical_cores": 88,
+        "memory_gib": 251.1,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    }
+  ]
+}
