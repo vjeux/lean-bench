@@ -327,6 +327,18 @@ fn prepare_all(suite: &Path, args: &SetupArgs, benches: &[&Bench]) -> Result<Vec
 
 /// Makes `work/<toolchain>/mathlib` a built copy of the suite's Mathlib Lake project
 /// (`manifest::MATHLIB_PROJECT`) and returns its `LEAN_PATH`.
+/// Copies `from`'s `lake-manifest.json` into `ws` when `ws` has none (`--mathlib-from`): the
+/// manifest pins the packages copied from `from`, so Lake needs no Reservoir lookup to resolve
+/// them. A manifest the suite's project brings is kept.
+fn copy_missing_manifest(from: &Path, ws: &Path) -> Result<(), String> {
+    let dst = ws.join("lake-manifest.json");
+    let src = from.join("lake-manifest.json");
+    if !dst.is_file() && src.is_file() {
+        std::fs::copy(&src, &dst).map_err(|e| format!("copy {} to {}: {e}", src.display(), dst.display()))?;
+    }
+    Ok(())
+}
+
 fn prepare_mathlib(
     suite: &Path,
     tc: &Toolchain,
@@ -378,6 +390,9 @@ fn prepare_mathlib(
             cmd.args(["-a", "--reflink=auto"]).arg(&src_pkgs).arg(&pkgs);
             measure::run_checked(&mut cmd, SETUP_TIMEOUT, &logs.join("setup-mathlib-copy.log"), "copying Mathlib's packages")?;
         }
+        // The manifest that pins those packages, when the suite's project has none: without it Lake
+        // resolves the requirements from scratch, a Reservoir lookup over the network.
+        copy_missing_manifest(&from.join("mathlib"), &ws)?;
     } else if cache == CacheMode::Auto {
         eprintln!("lean-bench: downloading Mathlib oleans (lake exe cache get) in {}", ws.display());
         let log = logs.join("setup-mathlib-cache.log");
@@ -903,7 +918,24 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::round_order;
+    use super::{copy_missing_manifest, round_order};
+
+    /// `--mathlib-from` gives the new project the prepared project's manifest, which pins the
+    /// packages it copies, unless the project has its own.
+    #[test]
+    fn mathlib_from_copies_a_missing_manifest() {
+        let root = std::env::temp_dir().join(format!("lean-bench-manifest-{}", std::process::id()));
+        let (from, ws) = (root.join("from"), root.join("ws"));
+        std::fs::create_dir_all(&from).unwrap();
+        std::fs::create_dir_all(&ws).unwrap();
+        std::fs::write(from.join("lake-manifest.json"), "pins").unwrap();
+        copy_missing_manifest(&from, &ws).unwrap();
+        assert_eq!(std::fs::read_to_string(ws.join("lake-manifest.json")).unwrap(), "pins");
+        std::fs::write(ws.join("lake-manifest.json"), "own").unwrap();
+        copy_missing_manifest(&from, &ws).unwrap();
+        assert_eq!(std::fs::read_to_string(ws.join("lake-manifest.json")).unwrap(), "own");
+        let _ = std::fs::remove_dir_all(&root);
+    }
 
     /// Each toolchain takes each position as often as the others over two rounds, and a
     /// single toolchain always runs alone.
