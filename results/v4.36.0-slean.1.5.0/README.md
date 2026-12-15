@@ -130,4 +130,20 @@ The decoded environment plus the checking takes about 3.7 GB even with a single 
 
 The check phase ran on 174 threads in every run, because its thread count follows the CPUs the process may use, which this container does not let a process lower. These runs therefore do not separate the decoded environment's share from the check workers'.
 
+The release's core store is not the cause, and neither is the container. On another machine (192 threads, same Mathlib project, `/usr/bin/time -v`), with and without `--fresh`:
+
+| toolchain | `--fresh` | wall | peak RSS |
+|---|---|--:|--:|
+| 1.5.0 release (core store) | yes | 2.66 s | 3,651 MiB |
+| 1.5.0 release | no | 2.10 s | 1,237 MiB |
+| development build, no core store | yes | 2.97 s | 3,722 MiB |
+| development build, no core store | no | 2.37 s | 1,395 MiB |
+| stock v4.36.0 | yes | 74.8 s | 1,064 MiB |
+| stock v4.36.0 | no | 2.50 s | 911 MiB |
+
+What the table shows:
+
+- **`--fresh` is what costs memory.** It replays every declaration of the closure, and slean decodes the whole closure for that: about 2.4 GB more than without it.
+- **Without `--fresh`,** slean decodes only the target module's constants.
+
 `kernel-check-threads/` holds the four runs (`lean-bench run --toolchain '<slean>@RAYON_NUM_THREADS=<n>@SLEAN_LOG=leanchecker=<file>' --filter kernel-check --runs 2`).
