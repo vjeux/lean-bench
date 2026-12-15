@@ -1,0 +1,54 @@
+base:  leanprover/lean4:v4.36.0 (Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release))
+other: /var/twsvcscm/tc/slean-4.36.0-slean.1.4.0-linux (Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release))
+ratio = other / base (wall time + peak RSS; below 1 means other is better)
+
+benchmark             category        base s    other s   time x   base MiB  other MiB    rss x
+bv-lrat               tactics          13.50       7.95    0.589        919        468    0.509
+bv-sat                tactics          19.90      14.32    0.720        876        473    0.540
+grind                 tactics          31.95      10.39    0.325       1571        622    0.396
+simp                  tactics          20.97       8.38    0.400        793        490    0.618
+doomed-tc-search      elaboration       6.68       2.82    0.423        884        523    0.592
+generated-data-heavy  elaboration      30.68      18.35    0.598       1367       1280    0.936
+parser-macro          elaboration      29.42      13.02    0.442       1187        834    0.702
+pretty-print          elaboration       6.71       3.84    0.573       1620        753    0.465
+recursion-match       elaboration      32.16      15.11    0.470       1915       1242    0.649
+structures            elaboration      17.74       7.75    0.437        524        338    0.645
+big-proof             kernel           53.89       3.37    0.062       2552       1700    0.666
+kernel-check          kernel           91.06       3.25    0.036       1058       4453    4.209
+kernel-reduce         kernel           26.19       2.43    0.093        961        408    0.425
+codegen               compiler         21.60      12.06    0.558        768        546    0.712
+interpreter           runtime          23.29       1.53    0.066       1747        491    0.281
+native-runtime        runtime           9.34       9.81    1.050        123        122    0.994
+lake-incremental      build             0.84       0.44    0.527        308        663    2.151
+lake-parallel         build             1.95       1.35    0.694        336        718    2.137
+lakefile-lean-custom  build             2.80       2.03    0.727        859        905    1.054
+precompile-tactics    build             5.96       1.87    0.313       1606       1103    0.687
+cli-proof-edit        incremental      14.10       4.73    0.335        566        384    0.678
+lsp-proof-edit        incremental      11.88       4.80    0.404        612        558    0.913
+lsp-soak              incremental      16.12       8.86    0.550        548        566    1.033
+dsp-portfolio         search            1.22       0.31    0.251        524        477    0.910
+tactic-tree           search           11.12       1.35    0.121        532        444    0.834
+repl-multi-client     prover            1.52       1.29    0.849       1924       1566    0.814
+library-search        mathlib          15.80       8.62    0.545       9754       9801    1.005
+startup-tactics       mathlib          10.67       6.63    0.621       8806       9037    1.026
+cold-cache-restore    setup            60.30      63.75    1.057       2779       2646    0.952
+
+geometric mean per category:
+  build        time   0.537  rss   1.350  (4 programs)
+  compiler     time   0.558  rss   0.712  (1 program)
+  elaboration  time   0.486  rss   0.650  (6 programs)
+  incremental  time   0.421  rss   0.861  (3 programs)
+  kernel       time   0.059  rss   1.060  (3 programs)
+  mathlib      time   0.582  rss   1.015  (2 programs)
+  prover       time   0.849  rss   0.814  (1 program)
+  runtime      time   0.262  rss   0.528  (2 programs)
+  search       time   0.175  rss   0.871  (2 programs)
+  setup        time   1.057  rss   0.952  (1 program)
+  tactics      time   0.484  rss   0.509  (4 programs)
+
+geometric mean ratio over 29 programs: time 0.371, peak RSS 0.800
+everyday compilation geometric mean over 25 benchmarks (all but interpreter and the search/prover harnesses): time 0.409, peak RSS 0.828
+
+file worker RSS growth over the edits (end minus start, median run):
+  lsp-proof-edit        base     +12 MiB  other     +96 MiB   settled: base      -1 MiB  other     +86 MiB
+  lsp-soak              base     +17 MiB  other     +95 MiB   settled: base     +10 MiB  other     +74 MiB
