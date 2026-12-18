@@ -53,6 +53,18 @@ pub struct SetupArgs {
     /// (`v4.35.0`, `nightly-2026-12-07`, a directory's name).
     #[arg(long)]
     pub label: Vec<String>,
+    /// `LABEL=DIR`: the cache directory the `cache-restore` benchmarks serve to the toolchain
+    /// labelled LABEL (default `LEAN_BENCH_STOCK_CACHE`, `~/.cache/mathlib`: Mathlib's cache).
+    #[arg(long)]
+    pub restore_dir: Vec<String>,
+    /// `LABEL=COMMAND`: how that toolchain fetches the cache before `lake build` (default
+    /// `lake exe cache get`; empty when its `lake build` fetches by itself).
+    #[arg(long)]
+    pub restore_command: Vec<String>,
+    /// `LABEL=KEY=VALUE`: the environment of that toolchain's restore, `{url}` standing for the
+    /// loopback server's address (default with the default command: `MATHLIB_CACHE_GET_URL={url}`).
+    #[arg(long)]
+    pub restore_env: Vec<String>,
 }
 
 /// The output name of each toolchain of `args` (see `SetupArgs::label`).
@@ -250,6 +262,8 @@ struct Prepared {
     mathlib_lean_path: Option<String>,
     /// Extra arguments for `lean` in timed runs (`--lean-arg`).
     lean_args: Vec<String>,
+    /// How it restores a Mathlib project from a remote cache (`cache-restore`).
+    restore: crate::restore::RestoreSpec,
 }
 
 impl Prepared {
@@ -278,11 +292,12 @@ fn prepare(
     } else {
         None
     };
-    Ok(Prepared { tc, label, work, logs, mathlib_lean_path, lean_args: vec![] })
+    let restore = crate::restore::RestoreSpec::for_label(&label, &[], &[], &[])?;
+    Ok(Prepared { tc, label, work, logs, mathlib_lean_path, lean_args: vec![], restore })
 }
 
 /// One untimed `import Mathlib` per toolchain before any Mathlib program is timed: a toolchain's
-/// first import of a module set can do one-time work (slean writes its import image in a child
+/// first import of a module set can do one-time work (writing a cache of it, maybe in a child
 /// process then, and the next run maps it cold), which is not what a user's runs pay after the
 /// first. Stock Lean only reads its `.olean` files into the page cache here.
 fn warm_mathlib(tc: &Toolchain, project: &Path, lean_path: &str, logs: &Path) -> Result<(), String> {
@@ -295,7 +310,7 @@ fn warm_mathlib(tc: &Toolchain, project: &Path, lean_path: &str, logs: &Path) ->
     let log = logs.join("warm-mathlib.log");
     let s = measure::run_checked(&mut cmd, SETUP_TIMEOUT, &log, "untimed `import Mathlib` warm-up")?;
     eprintln!("lean-bench: untimed `import Mathlib` warm-up: {:.1} s", s.wall_s);
-    // A child process may still be writing what the first run left to it (slean's image).
+    // A child process may still be writing what the first run left to it (such a cache).
     let deadline = std::time::Instant::now() + Duration::from_secs(120);
     let mut cmd2 = Command::new(tc.bin("lean"));
     cmd2.arg(&file).current_dir(project);
@@ -343,7 +358,8 @@ fn prepare_all(suite: &Path, args: &SetupArgs, benches: &[&Bench]) -> Result<Vec
             }
             _ => prepare(suite, tc, label, args.mathlib_cache, None, benches)?,
         };
-        preps.push(Prepared { lean_args: args.lean_arg.clone(), ..p });
+        let restore = crate::restore::RestoreSpec::for_label(&p.label, &args.restore_dir, &args.restore_command, &args.restore_env)?;
+        preps.push(Prepared { lean_args: args.lean_arg.clone(), restore, ..p });
     }
     Ok(preps)
 }
@@ -767,6 +783,7 @@ fn measure_once(
             let mathlib_project = p.mathlib_project();
             return crate::restore::run_cache_restore(
                 &p.tc,
+                &p.restore,
                 &suite.join(&b.path),
                 &mathlib_project,
                 &scratch,

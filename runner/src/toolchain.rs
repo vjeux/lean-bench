@@ -175,17 +175,17 @@ mod tests {
     fn toolchain_env_suffixes() {
         assert_eq!(split_env("v4.36.0").unwrap(), ("v4.36.0", vec![]));
         assert_eq!(
-            split_env("/tc/slean@SLEAN_OFF=sat-bitblast@X=a=b").unwrap(),
+            split_env("/tc/fork@FORK_FLAG=off@X=a=b").unwrap(),
             (
-                "/tc/slean",
+                "/tc/fork",
                 vec![
-                    ("SLEAN_OFF".to_string(), "sat-bitblast".to_string()),
+                    ("FORK_FLAG".to_string(), "off".to_string()),
                     ("X".to_string(), "a=b".to_string())
                 ]
             )
         );
         assert!(split_env("v4.36.0@novalue").is_err());
         assert!(split_env("v4.36.0@=1").is_err());
-        assert_eq!(label("leanprover/lean4:v4.36.0@SLEAN_OFF=sat-bitblast"), "v4.36.0-SLEAN_OFF_sat-bitblast");
+        assert_eq!(label("leanprover/lean4:v4.36.0@FORK_FLAG=off"), "v4.36.0-FORK_FLAG_off");
     }
 }

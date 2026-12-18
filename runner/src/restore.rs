@@ -1,18 +1,19 @@
 //! `cache-restore`: a cold start of a Mathlib project from a remote build cache. The runner serves
 //! the cache from local disk through a loopback HTTP server that it throttles to a fixed bandwidth
 //! and a fixed delay per request (by default 100 Mbit/s and 30 ms), so every toolchain downloads
-//! over the same network. Then it times what a user runs after cloning such a project:
-//!
-//! * stock Lean: `lake exe cache get` (Mathlib's cache tool: it builds itself, downloads the
-//!   `.ltar` archives and unpacks them), then `lake build`;
-//! * slean: `lake build` with `SLEAN_CDN` naming the channel (it fetches the store object and the
-//!   Lake files, installs them and builds).
+//! over the same network. Then it times what a user runs after cloning such a project: the
+//! toolchain's fetch command, then `lake build`. By default the fetch is `lake exe cache get`
+//! (Mathlib's cache tool: it builds itself, downloads the `.ltar` archives and unpacks them) with
+//! `MATHLIB_CACHE_GET_URL` naming the loopback server, which serves `LEAN_BENCH_STOCK_CACHE`
+//! (default `~/.cache/mathlib`, the `.ltar` files). A toolchain with a cache of its own says how
+//! it restores, per toolchain label (see [`RestoreSpec`]): the directory served
+//! (`--restore-dir`), the fetch command (`--restore-command`, empty when `lake build` fetches by
+//! itself) and the environment of both steps (`--restore-env`), where `{url}` stands for the
+//! loopback server's address.
 //!
 //! The project is a copy of `path` (a project requiring Mathlib) with the package sources of the
 //! toolchain's prepared Mathlib project (their `.lake` build directories left out), and fresh cache
-//! directories, so nothing is found locally. The served files come from `LEAN_BENCH_STOCK_CACHE`
-//! (default `~/.cache/mathlib`, the `.ltar` files) and `LEAN_BENCH_SLEAN_CDN` (a channel directory:
-//! `index.json`, `<sha256>.slean`, `<sha256>.lake.tar.zst`).
+//! directories, so nothing is found locally.
 
 use crate::manifest::Bench;
 use crate::measure::{self, Exit, Sample};
@@ -25,17 +26,54 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-/// Whether `tc` is a slean toolchain (it then restores through `SLEAN_CDN`).
-pub fn is_slean(tc: &Toolchain) -> bool {
-    tc.dir.join("slean-build.json").is_file()
-        || tc.dir.join("slean-release.json").is_file()
-        || core_store(tc).is_some()
+/// How a toolchain restores a Mathlib project from a remote cache.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RestoreSpec {
+    /// The directory the loopback server serves.
+    pub dir: PathBuf,
+    /// The fetch command run before `lake build` (none: `lake build` fetches by itself).
+    pub command: Vec<String>,
+    /// The environment of the fetch and of the build; `{url}` in a value is the server's address.
+    pub env: Vec<(String, String)>,
 }
 
-/// A release toolchain's Lean core store, which CDN objects are deltas over:
-/// `lib/lean/.store.slean` (spec 038, from v4.36.0-slean.1.2.0) or `lib/lean/slean-core.slean`.
-pub fn core_store(tc: &Toolchain) -> Option<PathBuf> {
-    [".store.slean", "slean-core.slean"].iter().map(|f| tc.dir.join("lib/lean").join(f)).find(|p| p.is_file())
+impl RestoreSpec {
+    /// The toolchain labelled `label`'s spec from `run`'s `--restore-dir`, `--restore-command` and
+    /// `--restore-env LABEL=...` (each `LABEL=VALUE`), Mathlib's cache tool where they say nothing.
+    pub fn for_label(label: &str, dirs: &[String], commands: &[String], envs: &[String]) -> Result<RestoreSpec, String> {
+        let mine = |list: &[String], flag: &str| -> Result<Vec<String>, String> {
+            let mut out = vec![];
+            for item in list {
+                let (l, v) = item.split_once('=').ok_or_else(|| format!("{flag} `{item}` is not LABEL=VALUE"))?;
+                if l == label {
+                    out.push(v.to_string());
+                }
+            }
+            Ok(out)
+        };
+        let dir = match mine(dirs, "--restore-dir")?.pop() {
+            Some(d) => expand_home(&d),
+            None => expand_home(&std::env::var("LEAN_BENCH_STOCK_CACHE").unwrap_or_else(|_| "~/.cache/mathlib".into())),
+        };
+        let command = match mine(commands, "--restore-command")?.pop() {
+            Some(c) => c.split_whitespace().map(str::to_string).collect(),
+            None => ["lake", "exe", "cache", "get"].map(str::to_string).to_vec(),
+        };
+        let given = mine(envs, "--restore-env")?;
+        let env = if given.is_empty() && command == ["lake", "exe", "cache", "get"] {
+            vec![("MATHLIB_CACHE_GET_URL".to_string(), "{url}".to_string())]
+        } else {
+            given
+                .iter()
+                .map(|kv| {
+                    kv.split_once('=')
+                        .map(|(k, v)| (k.to_string(), v.to_string()))
+                        .ok_or_else(|| format!("--restore-env {label}={kv}: not K=V"))
+                })
+                .collect::<Result<_, _>>()?
+        };
+        Ok(RestoreSpec { dir, command, env })
+    }
 }
 
 /// A token bucket shared by every connection: `rate` bytes per second.
@@ -62,11 +100,10 @@ impl Bucket {
     }
 }
 
-/// The loopback server: `/stock/...` serves the `.ltar` named by the path's last component from
-/// the stock directory; `/slean/<rest>` serves `<rest>` under the slean channel directory.
+/// The loopback server: a path names a file of the served directory, by its path under it or, as
+/// Mathlib's cache tool asks (`<url>/<hash>.ltar`), by its last component alone.
 struct Server {
-    stock: Option<PathBuf>,
-    slean: Option<PathBuf>,
+    dir: PathBuf,
     bucket: Bucket,
     rtt: Duration,
     requests: AtomicU64,
@@ -76,23 +113,16 @@ struct Server {
 
 impl Server {
     fn resolve(&self, path: &str) -> Option<PathBuf> {
-        let path = path.split('?').next().unwrap_or("");
-        if let Some(rest) = path.strip_prefix("/stock/") {
-            let name = rest.rsplit('/').next()?;
-            if name.is_empty() || name.contains("..") {
-                return None;
-            }
-            let f = self.stock.as_ref()?.join(name);
-            return f.is_file().then_some(f);
+        let rest = path.split('?').next().unwrap_or("").trim_start_matches('/');
+        if rest.is_empty() || rest.split('/').any(|c| c == ".." || c.is_empty()) {
+            return None;
         }
-        if let Some(rest) = path.strip_prefix("/slean/") {
-            if rest.split('/').any(|c| c == ".." || c.is_empty()) {
-                return None;
-            }
-            let f = self.slean.as_ref()?.join(rest);
-            return f.is_file().then_some(f);
+        let f = self.dir.join(rest);
+        if f.is_file() {
+            return Some(f);
         }
-        None
+        let f = self.dir.join(rest.rsplit('/').next()?);
+        f.is_file().then_some(f)
     }
 
     fn handle(&self, stream: TcpStream) {
@@ -199,6 +229,7 @@ fn expand_home(p: &str) -> PathBuf {
 #[allow(clippy::too_many_arguments)]
 pub fn run_cache_restore(
     tc: &Toolchain,
+    spec: &RestoreSpec,
     template: &Path,
     mathlib_project: &Path,
     scratch: &Path,
@@ -207,26 +238,12 @@ pub fn run_cache_restore(
     log: &Path,
     toolchain_env_fn: impl Fn(&mut Command, &Toolchain),
 ) -> Result<Sample, String> {
-    let slean = is_slean(tc);
-    // `LEAN_BENCH_RESTORE_LIVE=1`: fetch from the published servers instead, as a user does: slean's
-    // default CDN channel (`SLEAN_CDN=1`) and Mathlib's own cache, over the real network (not
-    // throttled, so not the same for both).
+    // `LEAN_BENCH_RESTORE_LIVE=1`: fetch from the published servers instead, as a user does (no
+    // `--restore-env` and no loopback server: over the real network, not throttled, so not the
+    // same for every toolchain).
     let live = std::env::var("LEAN_BENCH_RESTORE_LIVE").is_ok_and(|v| v == "1");
-    let stock_dir = expand_home(&std::env::var("LEAN_BENCH_STOCK_CACHE").unwrap_or_else(|_| "~/.cache/mathlib".into()));
-    let slean_dir = std::env::var("LEAN_BENCH_SLEAN_CDN").ok().map(|p| expand_home(&p));
-    if !live && slean && slean_dir.as_ref().is_none_or(|d| !d.join("index.json").is_file()) {
-        return Err("a slean toolchain restores from LEAN_BENCH_SLEAN_CDN, a channel directory with index.json".into());
-    }
-    if slean && core_store(tc).is_none() {
-        // CDN objects are deltas over a release's core store; without one, `lake build` would fall
-        // back to building Mathlib from source.
-        return Err(format!(
-            "{}: no core store (lib/lean/.store.slean or slean-core.slean: a gate or development build): CDN objects install over a release's core store",
-            tc.dir.display()
-        ));
-    }
-    if !live && !slean && !stock_dir.is_dir() {
-        return Err(format!("{}: no Mathlib cache to serve (LEAN_BENCH_STOCK_CACHE)", stock_dir.display()));
+    if !live && !spec.dir.is_dir() {
+        return Err(format!("{}: no cache to serve (LEAN_BENCH_STOCK_CACHE or --restore-dir)", spec.dir.display()));
     }
     // Untimed: the project, with the package sources and no build outputs.
     let _ = crate::fsutil::remove_tree(scratch);
@@ -250,8 +267,7 @@ pub fn run_cache_restore(
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
     listener.set_nonblocking(true).map_err(|e| e.to_string())?;
     let server = Arc::new(Server {
-        stock: Some(stock_dir),
-        slean: slean_dir,
+        dir: spec.dir.clone(),
         bucket: Bucket { rate: b.throttle_mbps as f64 * 1e6 / 8.0, state: Mutex::new((Instant::now(), 0.0)) },
         rtt: Duration::from_millis(b.rtt_ms),
         requests: AtomicU64::new(0),
@@ -275,18 +291,22 @@ pub fn run_cache_restore(
         })
     };
     let url = format!("http://127.0.0.1:{port}");
-    let run = |args: &[&str], envs: &[(&str, String)], step_log: &Path| -> Result<Sample, String> {
-        let mut cmd = Command::new(tc.bin("lake"));
-        cmd.args(args).current_dir(&project);
+    let envs: Vec<(String, String)> =
+        if live { vec![] } else { spec.env.iter().map(|(k, v)| (k.clone(), v.replace("{url}", &url))).collect() };
+    // A word naming a tool of the toolchain (`lake`) runs that tool.
+    let run = |words: &[String], step_log: &Path| -> Result<Sample, String> {
+        let tool = tc.bin(&words[0]);
+        let mut cmd = Command::new(if tool.is_file() { tool } else { PathBuf::from(&words[0]) });
+        cmd.args(&words[1..]).current_dir(&project);
         toolchain_env_fn(&mut cmd, tc);
         cmd.env("XDG_CACHE_HOME", &cache_home).env("MATHLIB_CACHE_DIR", cache_home.join("mathlib"));
-        for (k, v) in envs {
+        for (k, v) in &envs {
             cmd.env(k, v);
         }
         let s = measure::run(&mut cmd, Duration::from_secs(timeout_s), step_log)?;
         match s.exit {
             Exit::Code(0) => Ok(s),
-            e => Err(format!("lake {}: {e}; log {}:\n{}", args.join(" "), step_log.display(), measure::tail(step_log, 30))),
+            e => Err(format!("{}: {e}; log {}:\n{}", words.join(" "), step_log.display(), measure::tail(step_log, 30))),
         }
     };
     // A toolchain that does not use the cache would build Mathlib from source (hours) on a shared
@@ -327,22 +347,20 @@ pub fn run_cache_restore(
         })
     };
     let result = (|| -> Result<Sample, String> {
-        if slean {
-            let channel = if live { "1".to_string() } else { format!("{url}/slean") };
-            run(&["build"], &[("SLEAN_CDN", channel)], log)
-        } else {
-            let get_log = log.with_extension("cache-get.log");
-            let envs: Vec<(&str, String)> =
-                if live { vec![] } else { vec![("MATHLIB_CACHE_GET_URL", format!("{url}/stock"))] };
-            let mut total = run(&["exe", "cache", "get"], &envs, &get_log)?;
-            let s = run(&["build"], &[], log)?;
-            total.wall_s += s.wall_s;
-            total.user_s += s.user_s;
-            total.sys_s += s.sys_s;
-            total.max_rss_kb = total.max_rss_kb.max(s.max_rss_kb);
-            total.major_faults += s.major_faults;
-            Ok(total)
+        let build = ["lake".to_string(), "build".to_string()];
+        if spec.command.is_empty() {
+            return run(&build, log);
         }
+        let mut total = run(&spec.command, &log.with_extension("cache-get.log"))?;
+        let s = run(&build, log)?;
+        total.wall_s += s.wall_s;
+        total.user_s += s.user_s;
+        total.sys_s += s.sys_s;
+        total.max_rss_kb = total.max_rss_kb.max(s.max_rss_kb);
+        total.major_faults += s.major_faults;
+        total.max_peaks(&s);
+        total.steps_s = vec![total.wall_s - s.wall_s, s.wall_s];
+        Ok(total)
     })();
     stop.store(true, Ordering::Relaxed);
     let _ = acceptor.join();
@@ -351,7 +369,7 @@ pub fn run_cache_restore(
         return Err(format!("{why}; stopped"));
     }
     let note = if live {
-        "\nlean-bench cache-restore: fetched from the published servers (slean: SLEAN_CDN=1; stock: Mathlib's cache), not throttled\n".to_string()
+        "\nlean-bench cache-restore: fetched from the published servers, not throttled\n".to_string()
     } else { format!(
         "\nlean-bench cache-restore: {} requests, {} MiB served over {url} ({} Mbit/s, {} ms per request){}\n",
         server.requests.load(Ordering::Relaxed),
@@ -429,5 +447,32 @@ mod tests {
         f.write_all(b"\xe2\x9c\x94 [5/173] Built Batteries.Classes.SatisfiesM (269ms)\n").unwrap();
         assert_eq!(new_dependency_build(&log, &mut off, &mut partial), Some("Batteries.Classes.SatisfiesM".into()));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Mathlib's cache tool by default; a toolchain's own fetch, served directory and environment
+    /// by its label.
+    #[test]
+    fn restore_specs_follow_the_labels() {
+        let d = RestoreSpec::for_label("a", &[], &[], &[]).unwrap();
+        assert_eq!(d.command, ["lake", "exe", "cache", "get"]);
+        assert_eq!(d.env, vec![("MATHLIB_CACHE_GET_URL".to_string(), "{url}".to_string())]);
+        let dirs = vec!["b=/srv/cache".to_string()];
+        let commands = vec!["b=".to_string()];
+        let envs = vec!["b=CACHE_URL={url}/channel".to_string(), "a=IGNORED=1".to_string()];
+        let b = RestoreSpec::for_label("b", &dirs, &commands, &envs).unwrap();
+        assert_eq!(b.dir, PathBuf::from("/srv/cache"));
+        assert!(b.command.is_empty());
+        assert_eq!(b.env, vec![("CACHE_URL".to_string(), "{url}/channel".to_string())]);
+        assert!(RestoreSpec::for_label("b", &[], &[], &["b=novalue".to_string()]).is_err());
+        let server = Server {
+            dir: std::env::temp_dir(),
+            bucket: Bucket { rate: 1.0, state: Mutex::new((Instant::now(), 0.0)) },
+            rtt: Duration::ZERO,
+            requests: AtomicU64::new(0),
+            bytes: AtomicU64::new(0),
+            misses: Mutex::new(vec![]),
+        };
+        assert_eq!(server.resolve("/../etc/passwd"), None);
+        assert_eq!(server.resolve("/"), None);
     }
 }

@@ -85,10 +85,10 @@ requiring Mathlib that the Mathlib benchmarks share.
 | `lake-exe` | the executable of the project, built untimed |
 | `lsp-edit` | `lean --server`: after an untimed open, each edit (`didChange`, `waitForDiagnostics`, `$/lean/plainGoal`); also the file worker's memory growth, right after the edits and once it idled (`LEAN_BENCH_SETTLE_MS`, default 6 s) |
 | `cli-edit` | after an untimed `lean <file>`, each edit followed by `lean <file>` |
-| `proof-search` | `lean --server`: each probe as a `didChange` and `waitForDiagnostics`; a server advertising `experimental.sleanSnapshotRpc` checks them on proof-state snapshots instead (`LEAN_BENCH_SNAPSHOT_MODE`: `holes`, `tree` or `off`) |
+| `proof-search` | `lean --server`: each probe as a `didChange` and `waitForDiagnostics` |
 | `multi-client` | `clients` concurrent `lean --server` sessions, each on its own copy of the file, from all ready to the last probe checked; peak memory is the sum of the sessions' |
 | `tool` | `<toolchain>/bin/<tool> <args>`, with the Mathlib project's `LEAN_PATH` when `mathlib = true` |
-| `cache-restore` | in a copy of the project with fresh caches: stock Lean runs `lake exe cache get` then `lake build`; a slean release runs `lake build` with `SLEAN_CDN` |
+| `cache-restore` | in a copy of the project with fresh caches: the toolchain's fetch command (default `lake exe cache get`), then `lake build` |
 | `lsp-open` | `lean --server`: `copies` copies of the file opened at once, until every copy's diagnostics are in; memory is the peak of the server's whole process tree |
 
 `fresh_home = true` (kinds `lean`, `mathlib`, `tool`) starts every timed run from an empty home
@@ -101,9 +101,14 @@ so that nothing is fetched or rebuilt. The edit kinds record each step's time (`
 `lake-inc` the no-op build first).
 
 `cache-restore` serves the caches itself over loopback HTTP at `throttle_mbps` with `rtt_ms` per
-request (100 Mbit/s and 30 ms), from `LEAN_BENCH_STOCK_CACHE` (default `~/.cache/mathlib`) and
-`LEAN_BENCH_SLEAN_CDN` (a CDN channel directory), so both download over the same network. With
-`LEAN_BENCH_RESTORE_LIVE=1` they download from the published servers instead.
+request (100 Mbit/s and 30 ms), so every toolchain downloads over the same network: by default
+Mathlib's cache from `LEAN_BENCH_STOCK_CACHE` (default `~/.cache/mathlib`), fetched by
+`lake exe cache get` with `MATHLIB_CACHE_GET_URL` naming the server. A toolchain with a cache of
+its own says how it restores, by its label: `--restore-dir LABEL=DIR` (what the server serves),
+`--restore-command LABEL='COMMAND'` (the fetch before `lake build`; empty when `lake build`
+fetches by itself) and `--restore-env LABEL=KEY=VALUE` (the environment of both steps, `{url}`
+standing for the server's address). With `LEAN_BENCH_RESTORE_LIVE=1` they download from the
+published servers instead.
 
 The server kinds (`lsp-edit`, `proof-search`, `multi-client`) wait for `textDocument/waitForDiagnostics`
 after each edit. A benchmark's `wait = "progress"` (or `LEAN_BENCH_LSP_WAIT=progress` for all of them)
@@ -202,6 +207,7 @@ Published results are in [`results/`](results/README.md).
 lean-bench run --toolchain <name or path>[@KEY=VALUE]... [--runs N] [--out-dir DIR | --out FILE...]
                [--filter S]... [--exclude S]... [--label NAME]... [--machine-id ID] [--timeout SECONDS]
                [--mathlib-cache auto|never] [--mathlib-from <toolchain>] [--lean-arg ARG]... [--no-warm]
+               [--restore-dir LABEL=DIR]... [--restore-command LABEL=COMMAND]... [--restore-env LABEL=KEY=VALUE]...
 lean-bench setup --toolchain <name or path>...      # prepare toolchains without timing anything
 lean-bench compare <base.json> <other.json> [--metric wall|user|rss] [--json OUT]
 lean-bench matrix <base.json> <other.json>... [--steps]   # many result files against one
@@ -218,8 +224,8 @@ lean-bench corpus run (--tier <version>/<tier> | --manifest FILE) --toolchain <n
 
 ## Adding a toolchain
 
-`--toolchain` takes an elan toolchain name (`leanprover/lean4:v4.36.0`, `v4.36.0`, or
-`vjeux/slean:v4.36.0-slean.1.2.0`; elan installs it if needed) or a directory holding `bin/lean` and
+`--toolchain` takes an elan toolchain name (`leanprover/lean4:v4.36.0`, `v4.36.0`, a fork's
+`owner/repo:tag`, or a name made with `elan toolchain link`; elan installs it if needed) or a directory holding `bin/lean` and
 `bin/lake`, such as a Lean build's `build/release/stage1`. The runner puts that `bin/` first on
 `PATH` and clears `LEAN_PATH` and the related variables, so `lean-toolchain` files are not
 consulted. `@KEY=VALUE` sets an environment variable for everything the toolchain runs, so one
