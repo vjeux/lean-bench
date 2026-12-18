@@ -1,0 +1,41 @@
+{
+  "description": "Mathlib at its v4.37.0 tag, the three ways a user builds it: as the workspace, built from source with its dependencies; as a project's dependency, built from source; and as the dependency of a new project from an empty home, each toolchain fetching a prebuilt cache with its own cache command (`corpus run --cache-command`, default `lake exe cache get`) then building, both timed.",
+  "toolchain": "leanprover/lean4:v4.37.0",
+  "mathlib": "b19a33db3379b26e9dd8e640ee93c4f0548fca0a",
+  "packages": [
+    {
+      "name": "leanprover-community/mathlib4",
+      "url": "https://github.com/leanprover-community/mathlib4",
+      "rev": "b19a33db3379b26e9dd8e640ee93c4f0548fca0a",
+      "category": "math",
+      "targets": [
+        "Mathlib"
+      ],
+      "pinned_toolchain": "leanprover/lean4:v4.37.0",
+      "mathlib": "b19a33db3379b26e9dd8e640ee93c4f0548fca0a",
+      "cache": "none",
+      "timeout_s": 43200,
+      "notes": "Mathlib from source, as the workspace."
+    },
+    {
+      "name": "mathlib-dependency",
+      "path": "projects/mathlib-v4.37.0",
+      "category": "math",
+      "pinned_toolchain": "leanprover/lean4:v4.37.0",
+      "mathlib": "b19a33db3379b26e9dd8e640ee93c4f0548fca0a",
+      "cache": "none",
+      "timeout_s": 43200,
+      "notes": "Mathlib from source, as a project's dependency: a project whose one module imports Mathlib."
+    },
+    {
+      "name": "mathlib-new-project",
+      "path": "projects/mathlib-v4.37.0",
+      "category": "math",
+      "pinned_toolchain": "leanprover/lean4:v4.37.0",
+      "mathlib": "b19a33db3379b26e9dd8e640ee93c4f0548fca0a",
+      "cache": "timed",
+      "timeout_s": 7200,
+      "notes": "A new project importing Mathlib from an empty home: cache download + build."
+    }
+  ]
+}

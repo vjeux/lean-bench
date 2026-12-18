@@ -1,0 +1,31 @@
+{
+  "description": "The projects of zksecurity/leap's project matrix (bench/projects) on Lean v4.35.0, each at the commit and Mathlib revision that matrix lists (no Mathlib retargeting).",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "packages": [
+    {
+      "name": "leanprover-community/sphere-eversion",
+      "url": "https://github.com/leanprover-community/sphere-eversion",
+      "rev": "33ab3d626854a0f0f04ed5772e3102d652e96475",
+      "category": "math",
+      "pinned_toolchain": "leanprover/lean4:v4.35.0",
+      "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    },
+    {
+      "name": "fpvandoorn/carleson",
+      "url": "https://github.com/fpvandoorn/carleson",
+      "rev": "c62e784114cbe90a3cef7c94106d5f8c28640c1a",
+      "category": "math",
+      "pinned_toolchain": "leanprover/lean4:v4.35.0",
+      "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    },
+    {
+      "name": "lsernau/grh-lean",
+      "url": "https://github.com/lsernau/grh-lean",
+      "rev": "72fead102f663d5c7a407964a13dc0cf9d977207",
+      "category": "math",
+      "subdir": "grh-compact",
+      "pinned_toolchain": "leanprover/lean4:v4.35.0",
+      "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    }
+  ]
+}

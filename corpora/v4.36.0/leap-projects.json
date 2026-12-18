@@ -1,0 +1,88 @@
+{
+  "description": "The projects of zksecurity/leap's project matrix (bench/projects) on Lean v4.36.0, each at the commit and Mathlib revision that matrix lists (no Mathlib retargeting).",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "packages": [
+    {
+      "name": "leanprover/con-leche",
+      "url": "https://github.com/leanprover/con-leche",
+      "rev": "442df7edad19516790536bd8b7d495c2ad08b884",
+      "category": "kernel",
+      "pinned_toolchain": "leanprover/lean4:v4.36.0"
+    },
+    {
+      "name": "leanprover-community/plausible",
+      "url": "https://github.com/leanprover-community/plausible",
+      "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72",
+      "category": "tactics",
+      "pinned_toolchain": "leanprover/lean4:v4.36.0"
+    },
+    {
+      "name": "leanprover-community/quote4",
+      "url": "https://github.com/leanprover-community/quote4",
+      "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+      "category": "metaprogramming",
+      "pinned_toolchain": "leanprover/lean4:v4.36.0"
+    },
+    {
+      "name": "leanprover-community/batteries",
+      "url": "https://github.com/leanprover-community/batteries",
+      "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+      "category": "library",
+      "pinned_toolchain": "leanprover/lean4:v4.36.0"
+    },
+    {
+      "name": "leanprover-community/aesop",
+      "url": "https://github.com/leanprover-community/aesop",
+      "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+      "category": "tactics",
+      "pinned_toolchain": "leanprover/lean4:v4.36.0"
+    },
+    {
+      "name": "leanprover-community/ProofWidgets4",
+      "url": "https://github.com/leanprover-community/ProofWidgets4",
+      "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203",
+      "category": "tooling",
+      "pinned_toolchain": "leanprover/lean4:v4.36.0"
+    },
+    {
+      "name": "leanprover/cslib",
+      "url": "https://github.com/leanprover/cslib",
+      "rev": "cf7f896be139c3dc3c3289e716a2c61a9a98d38c",
+      "category": "library",
+      "pinned_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "35f494609c32653bae53eb33f0cf2d899808909a"
+    },
+    {
+      "name": "leanprover-community/con-nf",
+      "url": "https://github.com/leanprover-community/con-nf",
+      "rev": "4f2d84a7e6716c91c6619776afcfc2cb9f4e86e6",
+      "category": "math",
+      "pinned_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "name": "teorth/pfr",
+      "url": "https://github.com/teorth/pfr",
+      "rev": "54dc86a9c2eb28daf5b9f7593205cdc12345f27c",
+      "category": "math",
+      "pinned_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "name": "ImperialCollegeLondon/FLT",
+      "url": "https://github.com/ImperialCollegeLondon/FLT",
+      "rev": "c507a322670425d83dfe50d92647a4a3a6e35812",
+      "category": "math",
+      "pinned_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "name": "AlexKontorovich/PrimeNumberTheoremAnd",
+      "url": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+      "rev": "471f10c8164d59ed782680c5cd5d884e632e43c9",
+      "category": "math",
+      "pinned_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    }
+  ]
+}

@@ -9,6 +9,11 @@ CPU time and peak memory.
 Any toolchain can be measured: a Lean release, a nightly, a fork or a local build. The benchmarks
 target Lean v4.36.0 and Mathlib v4.36.0.
 
+`lean-bench corpus` builds real-world Lean packages end to end instead: public repositories pinned
+at commits, grouped by Lean version under [`corpora/`](corpora) (Lean v4.34.1 to v4.37.0, from
+Mathlib itself to verification projects, law formalizations and every package Reservoir verified),
+with each toolchain's time, memory and per-module diagnostics side by side.
+
 ## Quick start
 
 ```sh
@@ -89,11 +94,74 @@ version's diagnostics: what an editor shows as done.
 The `search` and `prover` benchmarks pass `-Dserver.reportDelayMs=0` to the server: its 200 ms
 delay before reporting diagnostics avoids flicker in an editor, which a prover does not need.
 
+## Corpora
+
+A corpus is a manifest, `corpora/<Lean version>/<tier>.json`: packages on public code hosts, each
+at a full commit, with the `lake build` targets to build (default: the workspace's), the modules to
+rebuild for a slice of a cached library, extra environment, and a time limit. `lean-bench corpus
+list` lists them:
+
+| corpus | packages |
+|---|---|
+| `v4.34.1/alpoge-dec14` | the 15 proof projects of Deicyde/alpoge-dec14, each on its own Mathlib |
+| `v4.35.0/tier1` | flagship verification and compiler packages |
+| `v4.35.0/leap-projects`, `v4.36.0/leap-projects` | the projects of zksecurity/leap's project matrix, at the commits it lists |
+| `v4.36.0/tier1` | a smoke tier: compilers, kernel checkers, tactics, SMT, crypto, math, documentation |
+| `v4.36.0/pl-verif` | PL and systems verification projects |
+| `v4.36.0/reservoir` | the 175 packages Reservoir's CI verified on Lean v4.36.0 |
+| `v4.36.0/law` | the 247 formalizations of law the Lean law map links |
+| `v4.36.0/mega` | module slices of very large code bases (Mathlib, TauCeti, formal-papers, ...) |
+| `v4.36.0/mathlib`, `v4.37.0/mathlib` | Mathlib from source as the workspace and as a dependency, and a new project's first build from an empty home |
+| `v4.37.0/tier1` | cslib at its v4.37.0 toolchain bump |
+
+```sh
+runner/target/release/lean-bench corpus run --tier v4.36.0/leap-projects \
+    --toolchain leanprover/lean4:v4.36.0 --toolchain <other> --runs 2 --jobs 16 --out-dir out
+```
+
+`corpus run` fetches each package once (its commit alone, submodules included) and prepares it
+once with the first toolchain, untimed: `lake env true` fetches its dependencies, and for a
+package that depends on Mathlib, Mathlib's prebuilt files come from `lake exe cache get`. In a
+corpus that names a `mathlib` revision, a package on another Mathlib revision is moved to it
+first, so that no toolchain rebuilds Mathlib. Lake's compiled configurations are removed, so that
+each toolchain elaborates the lakefiles itself. Then each toolchain builds a copy of the prepared
+tree with `lake build` from an empty home (`HOME` and `XDG_CACHE_HOME`), followed by a no-op
+`lake build`. A package's `cache` says where Mathlib's built files come from: `prepared` (the
+default, as above), `none` (everything from source), or `timed`: each toolchain fetches them in
+its timed build from the empty home with its own cache command (`--cache-command
+LABEL='COMMAND'`, default `lake exe cache get`), as a new project's first build does.
+
+Every toolchain builds at the same path (`<work-dir>/build/<package>`) and runs from a copy of
+itself at the same path (`<work-dir>/toolchain`), so what a build embeds of either path is the same
+for all of them. For each build the report gives:
+
+- wall, user and system time; with `--runs N`, the mean of N runs, the toolchains taking turns in
+  ABBA order (in the given order on odd rounds, reversed on even ones);
+- peak memory of the whole process tree, sampled every 150 ms (`LEAN_BENCH_SAMPLE_MS`): the
+  anonymous memory (the sum of the processes' proportional `Pss_Anon` and `Pss_Shmem`, so that pages
+  forked processes share count once: what the build needs in RAM, without the files it maps, such
+  as `.olean`s, which the system can drop and read again) and the proportional set size (`Pss`),
+  the highest over the runs. Background processes a build leaves running, such as servers, are
+  adopted by the runner and count too; after the build they get `LEAN_BENCH_LEFTOVER_S` (10 s) to
+  finish and are then stopped, so that every run starts alike;
+- the modules built and the messages each printed: a toolchain is `exact (N modules)` against the
+  first toolchain when it built the same N modules and each printed the same messages, warnings
+  included, Lake's progress and timings aside;
+- with `--instructions`, the user-space instructions of the build (`perf stat -e instructions:u`),
+  which depend less on the machine's load than time does;
+- with `--compare`, the files each build wrote (traces aside), compared byte for byte with the first
+  toolchain's; this is meaningful between toolchains that write the same artifact formats.
+
+The report is `<out-dir>/corpus-<version>-<tier>.json` and a Markdown table (`.md`), rewritten
+after each package. The memory figures, the ABBA order and the per-module exactness follow the
+method of zksecurity/leap's project matrix.
+
 ## Results
 
 Each run of `lean-bench run` writes one JSON file per toolchain: the toolchain (`lean --version`,
 githash), the machine, and for each benchmark every run and the best one (wall, user and system
-time, peak RSS, major page faults). With several toolchains, `run` alternates between them for
+time, peak RSS, major page faults, and on Linux the peak anonymous memory and PSS of the run's
+process tree, as for corpora). With several toolchains, `run` alternates between them for
 every benchmark and run, in the given order on odd-numbered runs and in reverse on even-numbered
 ones, so that no toolchain always runs first.
 
@@ -116,6 +184,11 @@ lean-bench matrix <base.json> <other.json>... [--steps]   # many result files ag
 lean-bench merge --out OUT <part.json>... [--replace]     # one toolchain measured on several machines
 lean-bench table <results.json>                      # the benchmarks as a Markdown table with times
 lean-bench list                                      # the benchmarks
+lean-bench corpus list [--tier <version>/<tier> | --manifest FILE]
+lean-bench corpus run (--tier <version>/<tier> | --manifest FILE) --toolchain <name or path>[@KEY=VALUE]...
+               [--label NAME]... [--runs N] [--jobs N] [--filter S]... [--exclude S]...
+               [--cache-command LABEL=COMMAND]... [--instructions] [--compare] [--keep] [--no-noop]
+               [--timeout-s SECONDS] [--work-dir DIR] [--out-dir DIR]
 ```
 
 ## Adding a toolchain

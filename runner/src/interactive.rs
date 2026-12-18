@@ -416,8 +416,7 @@ impl LspClient {
             max_rss_kb: peak_rss_kb.max(ru.ru_maxrss as u64),
             major_faults: ru.ru_majflt as u64,
             exit: Exit::Code(0),
-            rss_growth_kb: None,
-            rss_settled_growth_kb: None,
+            ..Sample::zero()
         }
     }
 }
@@ -612,16 +611,7 @@ pub fn run_cli_edit(
         ));
     }
 
-    let mut total = Sample {
-        wall_s: 0.0,
-        user_s: 0.0,
-        sys_s: 0.0,
-        max_rss_kb: 0,
-        major_faults: 0,
-        exit: Exit::Code(0),
-        rss_growth_kb: None,
-        rss_settled_growth_kb: None,
-    };
+    let mut total = Sample::zero();
     for (idx, edit) in b.edits.iter().enumerate() {
         text = apply_edit(&text, &edit.find, &edit.replace, &format!("edit {}", idx + 1))?;
         std::fs::write(&work_file, &text).map_err(|e| format!("{}: {e}", work_file.display()))?;
@@ -638,6 +628,7 @@ pub fn run_cli_edit(
         total.user_s += s.user_s;
         total.sys_s += s.sys_s;
         total.max_rss_kb = total.max_rss_kb.max(s.max_rss_kb);
+        total.max_peaks(&s);
         total.major_faults += s.major_faults;
     }
     let out = std::fs::read_to_string(log).unwrap_or_default();
@@ -710,6 +701,7 @@ pub fn run_lake_inc(
             total.user_s += s.user_s;
             total.sys_s += s.sys_s;
             total.max_rss_kb = total.max_rss_kb.max(s.max_rss_kb);
+            total.max_peaks(&s);
             total.major_faults += s.major_faults;
         }
     }
@@ -1325,7 +1317,7 @@ pub fn run_multi_client(
             .collect();
         (start, out)
     });
-    let mut total = Sample { wall_s: 0.0, user_s: 0.0, sys_s: 0.0, max_rss_kb: 0, major_faults: 0, exit: Exit::Code(0), rss_growth_kb: None, rss_settled_growth_kb: None };
+    let mut total = Sample::zero();
     for r in results {
         let (end, s) = r?;
         total.wall_s = total.wall_s.max(end.duration_since(start).as_secs_f64());

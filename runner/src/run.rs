@@ -118,6 +118,16 @@ pub struct SampleOut {
     /// The same after the worker sat idle `LEAN_BENCH_SETTLE_MS` (default 6 s) after the last edit (MiB).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rss_settled_growth_mib: Option<f64>,
+    /// Linux: the peak anonymous memory of the run's whole process tree (MiB, see
+    /// `measure::Sample::peak_anon_kb`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub peak_anon_mib: Option<f64>,
+    /// Linux: the peak of its processes' summed proportional set size (MiB).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub peak_pss_mib: Option<f64>,
+    /// How long the run waited for background processes the program left running.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub leftover_s: Option<f64>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -136,6 +146,12 @@ pub struct BenchResult {
     pub user_s: f64,
     pub sys_s: f64,
     pub max_rss_mib: f64,
+    /// Linux: the highest peak anonymous memory of the runs' process trees (MiB).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub peak_anon_mib: Option<f64>,
+    /// Linux: the highest peak of the runs' summed proportional set size (MiB).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub peak_pss_mib: Option<f64>,
     /// Every run, in order.
     pub samples: Vec<SampleOut>,
     /// The machine this program ran on (programs of one result file can come from different
@@ -177,7 +193,7 @@ const SETUP_TIMEOUT: Duration = Duration::from_secs(8 * 3600);
 
 /// Environment for every child: the toolchain's `bin` first on `PATH`, and no
 /// inherited Lean/Lake/elan variables that could redirect it elsewhere.
-fn toolchain_env(cmd: &mut Command, tc: &Toolchain) {
+pub(crate) fn toolchain_env(cmd: &mut Command, tc: &Toolchain) {
     for v in [
         "LEAN_PATH",
         "LEAN_SRC_PATH",
@@ -617,6 +633,8 @@ fn new_result(b: &Bench) -> BenchResult {
         user_s: 0.0,
         sys_s: 0.0,
         max_rss_mib: 0.0,
+        peak_anon_mib: None,
+        peak_pss_mib: None,
         samples: vec![],
         machine: None,
         setup_s: None,
@@ -632,7 +650,7 @@ fn new_result(b: &Bench) -> BenchResult {
 /// files of every module and `libleanshared.so`, the code `lean` runs. The timed run that follows
 /// then finds them in the page cache and measures Lean rather than the disk: with many toolchains
 /// alternating, their pages are evicted between two runs of the same toolchain.
-fn warm_oleans(dir: &Path) {
+pub(crate) fn warm_oleans(dir: &Path) {
     let Ok(entries) = std::fs::read_dir(dir) else { return };
     for e in entries.flatten() {
         let path = e.path();
@@ -771,6 +789,9 @@ fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, timeout: Op
                         major_faults: Some(s.major_faults),
                         rss_growth_mib: s.rss_growth_kb.map(|k| (k as f64 / 1024.0 * 10.0).round() / 10.0),
                         rss_settled_growth_mib: s.rss_settled_growth_kb.map(|k| (k as f64 / 1024.0 * 10.0).round() / 10.0),
+                        peak_anon_mib: s.peak_anon_kb.map(mib),
+                        peak_pss_mib: s.peak_pss_kb.map(mib),
+                        leftover_s: s.leftover_s,
                     });
                     if best[k].map_or(true, |bs| s.wall_s < bs.wall_s) {
                         best[k] = Some(s);
@@ -790,6 +811,10 @@ fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, timeout: Op
             r.user_s = s.user_s;
             r.sys_s = s.sys_s;
             r.max_rss_mib = mib(s.max_rss_kb);
+            // Memory is the highest peak of the runs, as wall time is the lowest time.
+            let high = |f: fn(&SampleOut) -> Option<f64>| r.samples.iter().filter_map(f).reduce(f64::max);
+            r.peak_anon_mib = high(|x| x.peak_anon_mib);
+            r.peak_pss_mib = high(|x| x.peak_pss_mib);
         }
     }
     results

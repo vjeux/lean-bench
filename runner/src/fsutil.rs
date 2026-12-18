@@ -33,9 +33,14 @@ pub fn copy_tree(src: &Path, dst: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// Removes a directory tree if it exists.
+/// Removes a directory tree, a file or a symbolic link, if it exists.
 pub fn remove_tree(p: &Path) -> Result<(), String> {
-    match std::fs::remove_dir_all(p) {
+    let r = match std::fs::symlink_metadata(p) {
+        Ok(m) if m.is_dir() => std::fs::remove_dir_all(p),
+        Ok(_) => std::fs::remove_file(p),
+        Err(e) => Err(e),
+    };
+    match r {
         Ok(()) => Ok(()),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(e) => Err(format!("remove {}: {e}", p.display())),

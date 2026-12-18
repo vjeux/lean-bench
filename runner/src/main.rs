@@ -1,6 +1,7 @@
 //! `lean-bench`: times Lean 4 toolchains on the benchmarks under `benchmarks/`.
 
 mod compare;
+mod corpus;
 mod fsutil;
 mod interactive;
 mod machine;
@@ -49,6 +50,8 @@ enum Cmd {
     Matrix(matrix::MatrixArgs),
     /// Print the suite as a Markdown table with the times of a result file.
     Table(table::TableArgs),
+    /// Real-world Lean packages built end to end by each toolchain (`corpora/`).
+    Corpus(corpus::CorpusArgs),
 }
 
 fn find_suite(explicit: Option<PathBuf>) -> Result<PathBuf, String> {
@@ -91,6 +94,7 @@ fn main() -> ExitCode {
             Cmd::Setup(args) => run::setup(&suite, &args),
             Cmd::List => manifest::list(&suite),
             Cmd::Table(args) => table::table(&suite, &args),
+            Cmd::Corpus(args) => corpus::corpus(&suite, &args),
             Cmd::Compare(_) | Cmd::Matrix(_) | Cmd::Merge(_) => unreachable!(),
         }),
     };
