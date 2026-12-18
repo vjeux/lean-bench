@@ -3,9 +3,10 @@
 Benchmarks for Lean 4 toolchains. Each of the 44 benchmarks in `benchmarks/` stresses one part of
 what Lean users wait for: tactics, elaboration, the kernel, the compiler and runtime, Lake builds,
 editing in the language server, proof search, Mathlib, the everyday workflow of a Mathlib user, and
-restoring a build cache. A Rust runner
-times any number of toolchains on them, alternating between the toolchains, and records wall time,
-CPU time and peak memory.
+restoring a build cache. A Rust runner times any number of toolchains on them, alternating between
+the toolchains, and records wall time, CPU time and peak memory. It runs each toolchain only
+through its `lean` and `lake` and the options the user gives, never through anything specific to
+one implementation.
 
 Any toolchain can be measured: a Lean release, a nightly, a fork or a local build. The benchmarks
 target Lean v4.36.0 and Mathlib v4.36.0.
@@ -24,9 +25,10 @@ runner/target/release/lean-bench compare out/v4.36.0.json out/<other>.json
 ```
 
 The first run with a toolchain prepares it, untimed, under `work/<toolchain>/`: a copy of Mathlib
-for the benchmarks that need it (`library-search`, `startup-tactics`, `kernel-check`,
-`cold-cache-restore`) and the builds of Lake projects. Every other benchmark needs nothing but
-Lean core (`--exclude` the four above to skip Mathlib).
+for the benchmarks that need it (kind `mathlib`, or `mathlib = true`: the `mathlib`, `workflow` and
+`setup` categories, `kernel-check`, the `mathlib-edit-*` benchmarks and `repl-mathlib`) and the
+builds of Lake projects. Every other benchmark needs nothing but Lean core: `--filter` and
+`--exclude` (substrings of names) choose what runs, and `lean-bench list` shows every benchmark.
 
 ## The benchmarks
 
@@ -229,8 +231,8 @@ lean-bench corpus run (--tier <version>/<tier> | --manifest FILE) --toolchain <n
 ## Adding a toolchain
 
 `--toolchain` takes an elan toolchain name (`leanprover/lean4:v4.36.0`, `v4.36.0`, a fork's
-`owner/repo:tag`, or a name made with `elan toolchain link`; elan installs it if needed) or a directory holding `bin/lean` and
-`bin/lake`, such as a Lean build's `build/release/stage1`. The runner puts that `bin/` first on
+`owner/repo:tag`, or a name made with `elan toolchain link`; elan installs it if needed) or a
+directory holding `bin/lean` and `bin/lake`, such as a Lean build's `build/release/stage1`. The runner puts that `bin/` first on
 `PATH` and clears `LEAN_PATH` and the related variables, so `lean-toolchain` files are not
 consulted. `@KEY=VALUE` sets an environment variable for everything the toolchain runs, so one
 build can be measured with and without a switch, as two toolchains.
