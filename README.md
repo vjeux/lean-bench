@@ -10,7 +10,7 @@ Any toolchain can be measured: a Lean release, a nightly, a fork or a local buil
 target Lean v4.36.0 and Mathlib v4.36.0.
 
 `lean-bench corpus` builds real-world Lean packages end to end instead: public repositories pinned
-at commits, grouped by Lean version under [`corpora/`](corpora) (Lean v4.34.1 to v4.37.0, from
+at commits, grouped by Lean version under [`corpora/`](corpora) (Lean v4.33.1 to v4.37.0, from
 Mathlib itself to verification projects, law formalizations and every package Reservoir verified),
 with each toolchain's time, memory and per-module diagnostics side by side.
 
@@ -103,8 +103,9 @@ list` lists them:
 
 | corpus | packages |
 |---|---|
+| `v4.33.1/x86-model` | anthropics/rattle's model of x86-64 and Linux with its proofs |
 | `v4.34.1/alpoge-dec14` | the 15 proof projects of Deicyde/alpoge-dec14, each on its own Mathlib |
-| `v4.35.0/tier1` | flagship verification and compiler packages |
+| `v4.35.0/tier1` | flagship verification, compiler and crypto packages (anneal, lean-openssl) |
 | `v4.35.0/leap-projects`, `v4.36.0/leap-projects` | the projects of zksecurity/leap's project matrix, at the commits it lists |
 | `v4.36.0/tier1` | a smoke tier: compilers, kernel checkers, tactics, SMT, crypto, math, documentation |
 | `v4.36.0/pl-verif` | PL and systems verification projects |

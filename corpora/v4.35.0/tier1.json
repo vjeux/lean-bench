@@ -1,5 +1,5 @@
 {
-  "description": "Flagship verification and compiler packages on Lean v4.35.0.",
+  "description": "Flagship verification, compiler and crypto packages on Lean v4.35.0.",
   "toolchain": "leanprover/lean4:v4.35.0",
   "packages": [
     {
@@ -9,6 +9,14 @@
       "category": "verification",
       "pinned_toolchain": "leanprover/lean4:v4.35.0",
       "notes": "Trusted Lean 4 MIR verification foundation at trusted/lean/ (36 prelude modules)"
+    },
+    {
+      "name": "AxiomMath/lean-openssl",
+      "url": "https://github.com/AxiomMath/lean-openssl",
+      "rev": "a539d749c64cc7b23d894fa443c4c766e073c321",
+      "category": "crypto",
+      "pinned_toolchain": "leanprover/lean4:v4.35.0",
+      "notes": "An OpenSSL specification with its theories (prime fields, elliptic curves, NTT, GF(2) polynomials, ECPP) and a TLS demo, in one workspace of local packages."
     }
   ]
 }
