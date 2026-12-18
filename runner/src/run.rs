@@ -512,6 +512,46 @@ fn fresh_project(suite: &Path, p: &Prepared, b: &Bench) -> Result<PathBuf, Strin
     Ok(dir)
 }
 
+/// The program `exe` of the Lake package at `repo`@`rev` (a `repl` benchmark), fetched (its commit
+/// alone) and built by the toolchain's Lake once, under `work/<toolchain>/programs/`.
+fn built_program(p: &Prepared, b: &Bench) -> Result<PathBuf, String> {
+    let (repo, rev, exe) = (b.repo.as_deref().unwrap_or(""), b.rev.as_deref().unwrap_or(""), b.exe.as_deref().unwrap_or(""));
+    let name = repo.trim_end_matches('/').rsplit('/').next().unwrap_or("program");
+    let dir = p.work.join("programs").join(format!("{name}@{}", &rev[..12.min(rev.len())]));
+    let bin = dir.join(".lake").join("build").join("bin").join(exe);
+    let stamp = dir.join(".lean-bench-built");
+    if bin.is_file() && std::fs::read_to_string(&stamp).is_ok_and(|s| s.trim() == rev) {
+        return Ok(bin);
+    }
+    let logs = &p.logs;
+    if !dir.join(".git").is_dir() || std::fs::read_to_string(dir.join(".lean-bench-rev")).map_or(true, |s| s.trim() != rev) {
+        remove_tree(&dir)?;
+        std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        let log = logs.join(format!("fetch-{name}.log"));
+        for args in [
+            vec!["init", "--quiet"],
+            vec!["remote", "add", "origin", repo],
+            vec!["fetch", "--quiet", "--depth", "1", "origin", rev],
+            vec!["checkout", "--quiet", "--detach", "FETCH_HEAD"],
+        ] {
+            let mut cmd = Command::new("git");
+            cmd.args(&args).current_dir(&dir);
+            measure::run_checked(&mut cmd, SETUP_TIMEOUT, &log, &format!("git {}", args.join(" ")))?;
+        }
+        std::fs::write(dir.join(".lean-bench-rev"), rev).map_err(|e| e.to_string())?;
+    }
+    let mut cmd = Command::new(p.tc.bin("lake"));
+    cmd.args(["build", exe]).current_dir(&dir);
+    toolchain_env(&mut cmd, &p.tc);
+    let s = measure::run_checked(&mut cmd, SETUP_TIMEOUT, &logs.join(format!("build-{name}.log")), &format!("lake build {exe}"))?;
+    eprintln!("lean-bench: built {name}'s {exe} ({:.0} s)", s.wall_s);
+    if !bin.is_file() {
+        return Err(format!("lake build {exe} made no {}", bin.display()));
+    }
+    std::fs::write(&stamp, rev).map_err(|e| e.to_string())?;
+    Ok(bin)
+}
+
 /// In a Lake benchmark with `mathlib = true`: the directory its lakefile and lake-manifest.json
 /// find Mathlib's packages in (a link to the toolchain's built Mathlib project's packages).
 const MATHLIB_PACKAGES: &str = "mathlib-packages";
@@ -608,7 +648,7 @@ fn timed_command(suite: &Path, p: &Prepared, b: &Bench) -> Result<Command, Strin
             cmd.args(&b.args).current_dir(&dir);
             toolchain_env(&mut cmd, &p.tc);
         }
-        Kind::LakeInc | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient | Kind::CacheRestore | Kind::LspOpen => {
+        Kind::LakeInc | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient | Kind::CacheRestore | Kind::LspOpen | Kind::Repl => {
             return Err(format!("{}: handled by interactive runner", b.name));
         }
         Kind::Tool => {
@@ -765,6 +805,14 @@ fn measure_once(
             let scratch = p.work.join("clients").join(format!("{}-{}", log_name(&b.name), round + 1));
             let lp = if b.mathlib { p.mathlib_lean_path.as_deref() } else { None };
             return crate::interactive::run_multi_client(&p.tc, &file, &scratch, lp, &p.lean_args, b, secs, &log, toolchain_env)
+                .map_err(|e| (format!("run {}: {e}", round + 1), e));
+        }
+        Kind::Repl => {
+            let exe = built_program(p, b).map_err(|e| (e.clone(), e))?;
+            let file = bench_path(suite, p, b);
+            let cwd = if b.mathlib { p.mathlib_project() } else { file.parent().unwrap_or(suite).to_path_buf() };
+            let lp = if b.mathlib { p.mathlib_lean_path.as_deref() } else { None };
+            return crate::interactive::run_repl(&p.tc, &exe, &file, &cwd, lp, b, secs, &log, toolchain_env)
                 .map_err(|e| (format!("run {}: {e}", round + 1), e));
         }
         Kind::LspOpen => {

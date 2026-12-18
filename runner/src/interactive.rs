@@ -571,6 +571,128 @@ pub fn run_lsp_edit(
     }
 }
 
+/// Run a `repl` benchmark: `exe` speaks leanprover-community/repl's protocol (a JSON command,
+/// then a blank line; a JSON answer, then a blank line). The first command of `file` (commands
+/// are separated by blank lines) makes the environment, typically its imports; each other command
+/// runs in that environment and must answer without an error message or a `sorry`. Timed: every
+/// command, from the first written to the last answer. Memory: the peaks of the process tree.
+#[allow(clippy::too_many_arguments)]
+pub fn run_repl(
+    tc: &Toolchain,
+    exe: &Path,
+    file: &Path,
+    cwd: &Path,
+    lean_path: Option<&str>,
+    b: &Bench,
+    timeout_s: u64,
+    log: &Path,
+    toolchain_env_fn: impl Fn(&mut Command, &Toolchain),
+) -> Result<Sample, String> {
+    let deadline = Instant::now() + Duration::from_secs(timeout_s);
+    let text = std::fs::read_to_string(file).map_err(|e| format!("{}: {e}", file.display()))?;
+    let commands: Vec<String> = text.split("\n\n").map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect();
+    let (header, checks) = commands.split_first().ok_or_else(|| format!("{}: no command", file.display()))?;
+    let err_file = File::create(log).map_err(|e| format!("{}: {e}", log.display()))?;
+    let mut cmd = Command::new(exe);
+    cmd.args(&b.args).current_dir(cwd).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(err_file).process_group(0);
+    toolchain_env_fn(&mut cmd, tc);
+    if let Some(lp) = lean_path {
+        cmd.env("LEAN_PATH", lp);
+    }
+    let known = crate::measure::own_children();
+    let start = Instant::now();
+    let mut child = cmd.spawn().map_err(|e| format!("cannot start {}: {e}", exe.display()))?;
+    let pid = child.id() as libc::pid_t;
+    let sampler = crate::measure::TreeSampler::start(pid, known);
+    let mut stdin = child.stdin.take().ok_or("no stdin")?;
+    let stdout = child.stdout.take().ok_or("no stdout")?;
+    let (tx, rx) = mpsc::channel::<String>();
+    std::thread::spawn(move || {
+        // One answer per blank-line-separated JSON value.
+        let mut reader = BufReader::new(stdout);
+        let mut buf = String::new();
+        loop {
+            let mut line = String::new();
+            match reader.read_line(&mut line) {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {}
+            }
+            if line.trim().is_empty() {
+                if !buf.trim().is_empty() && tx.send(std::mem::take(&mut buf)).is_err() {
+                    break;
+                }
+            } else {
+                buf.push_str(&line);
+            }
+        }
+        if !buf.trim().is_empty() {
+            let _ = tx.send(buf);
+        }
+    });
+    let mut ask = |command: Value| -> Result<Value, String> {
+        writeln!(stdin, "{command}\n").map_err(|e| format!("write: {e}"))?;
+        stdin.flush().map_err(|e| format!("write: {e}"))?;
+        let left = deadline.checked_duration_since(Instant::now()).ok_or("timed out")?;
+        let answer = rx.recv_timeout(left).map_err(|_| "no answer (timed out, or the program exited)".to_string())?;
+        serde_json::from_str(&answer).map_err(|e| format!("answer is not JSON ({e}): {}", answer.chars().take(200).collect::<String>()))
+    };
+    let mut header_s = 0.0;
+    let res = (|| -> Result<(), String> {
+        let first = ask(json!({ "cmd": header }))?;
+        header_s = start.elapsed().as_secs_f64();
+        let env = first.get("env").and_then(|e| e.as_i64()).ok_or_else(|| format!("the first command made no environment: {first}"))?;
+        for (k, c) in checks.iter().enumerate() {
+            let answer = ask(json!({ "cmd": c, "env": env }))?;
+            let messages = answer.get("messages").and_then(|m| m.as_array()).cloned().unwrap_or_default();
+            if let Some(m) = messages.iter().find(|m| m.get("severity").and_then(|s| s.as_str()) == Some("error")) {
+                return Err(format!("command {}: {}", k + 2, m.get("data").and_then(|d| d.as_str()).unwrap_or("error")));
+            }
+            if answer.get("sorries").is_some_and(|s| s.as_array().is_some_and(|a| !a.is_empty())) {
+                return Err(format!("command {} uses sorry", k + 2));
+            }
+        }
+        Ok(())
+    })();
+    let wall_s = start.elapsed().as_secs_f64();
+    drop(stdin);
+    let peaks = sampler.and_then(crate::measure::TreeSampler::finish);
+    let mut status: libc::c_int = 0;
+    // SAFETY: rusage is plain old data.
+    let mut ru: libc::rusage = unsafe { std::mem::zeroed() };
+    let wait_start = Instant::now();
+    loop {
+        // SAFETY: non-blocking wait4 on our child.
+        let r = unsafe { libc::wait4(pid, &mut status, libc::WNOHANG, &mut ru) };
+        if r == pid {
+            break;
+        }
+        if wait_start.elapsed() > Duration::from_secs(5) {
+            // SAFETY: the child's own process group.
+            unsafe {
+                libc::kill(-pid, libc::SIGKILL);
+                libc::wait4(pid, &mut status, 0, &mut ru);
+            }
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    drop(child);
+    res?;
+    Ok(Sample {
+        wall_s,
+        user_s: tv(ru.ru_utime),
+        sys_s: tv(ru.ru_stime),
+        max_rss_kb: ru.ru_maxrss as u64,
+        major_faults: ru.ru_majflt as u64,
+        peak_anon_kb: peaks.as_ref().map(|p| p.anon_kb),
+        peak_pss_kb: peaks.as_ref().map(|p| p.pss_kb),
+        peak_processes: peaks.map(|p| p.processes).unwrap_or_default(),
+        // The environment (the first command), then the checks.
+        steps_s: vec![header_s, wall_s - header_s],
+        ..Sample::zero()
+    })
+}
+
 /// Run an `lsp-open` benchmark: one `lean --server` opening `copies` copies of `file` (each a
 /// document of its own in `scratch`) at once, timed from the first `didOpen` until every copy's
 /// diagnostics are in, as an editor restoring several tabs. Memory: the peaks of the server's whole

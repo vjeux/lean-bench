@@ -37,6 +37,11 @@ pub enum Kind {
     /// One `lean --server` opening `copies` copies of a file at once, timed until every copy's
     /// diagnostics are in: an editor opening several files.
     LspOpen,
+    /// The program `exe` of the Lake package at `repo`@`rev` (fetched and built once per
+    /// toolchain, with its Lake), driven over the JSON protocol of leanprover-community/repl:
+    /// the first command of the file `path` (its imports), then each of the others in that
+    /// environment, as a prover harness checks proofs.
+    Repl,
 }
 
 impl Kind {
@@ -54,6 +59,7 @@ impl Kind {
             Kind::Tool => "tool",
             Kind::CacheRestore => "cache-restore",
             Kind::LspOpen => "lsp-open",
+            Kind::Repl => "repl",
         }
     }
 }
@@ -169,6 +175,11 @@ pub struct Bench {
     /// For `lsp-open`: how many copies of the file the session opens.
     #[serde(default = "default_copies")]
     pub copies: usize,
+    /// For `repl`: the public repository of the Lake package that builds `exe`, and its commit.
+    #[serde(default)]
+    pub repo: Option<String>,
+    #[serde(default)]
+    pub rev: Option<String>,
     /// Per-run timeout in seconds.
     #[serde(default = "default_timeout")]
     pub timeout_s: u64,
@@ -278,7 +289,7 @@ pub fn load(suite: &Path) -> Result<Manifest, String> {
                     return Err(format!("{}: a `mathlib:` path needs `mathlib = true`", b.name));
                 }
             }
-            Kind::Lean | Kind::Mathlib | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient | Kind::LspOpen
+            Kind::Lean | Kind::Mathlib | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient | Kind::LspOpen | Kind::Repl
                 if !p.is_file() =>
             {
                 return Err(format!("{}: {} is not a file", b.name, p.display()))
@@ -317,6 +328,14 @@ pub fn load(suite: &Path) -> Result<Manifest, String> {
         }
         if b.fresh_home && !matches!(b.kind, Kind::Lean | Kind::Mathlib | Kind::Tool) {
             return Err(format!("{}: `fresh_home` is for kinds lean, mathlib and tool", b.name));
+        }
+        if b.kind == Kind::Repl {
+            let repo = b.repo.as_deref().unwrap_or("");
+            let host_ok = ["https://github.com/", "https://gitlab.com/", "https://codeberg.org/"].iter().any(|h| repo.starts_with(h));
+            let rev_ok = b.rev.as_deref().is_some_and(|r| r.len() == 40 && r.chars().all(|c| c.is_ascii_hexdigit()));
+            if !host_ok || !rev_ok || b.exe.is_none() {
+                return Err(format!("{}: kind repl needs `repo` (a public https repository), `rev` (a full commit) and `exe`", b.name));
+            }
         }
         if b.kind == Kind::LspOpen && b.copies == 0 {
             return Err(format!("{}: kind lsp-open needs `copies` > 0", b.name));

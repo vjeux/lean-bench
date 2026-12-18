@@ -315,6 +315,11 @@ pub struct CorpusRunArgs {
     /// Skip the no-op rebuild after a successful build.
     #[arg(long)]
     pub no_noop: bool,
+    /// After a successful build, also time what an editor and Lake's other commands wait for in
+    /// the built workspace: loading it alone (`lake env true`) and `lake setup-file` of the last
+    /// module built (what opening that file costs).
+    #[arg(long)]
+    pub lake_probes: bool,
     /// Builds per toolchain and package, alternating the toolchains' order (ABBA): the report
     /// gives the mean time and the highest memory peak.
     #[arg(long, default_value_t = 1)]
@@ -521,6 +526,25 @@ fn diagnostics(log: &Path) -> BTreeMap<String, Vec<String>> {
         }
     }
     out
+}
+
+/// The modules a build's log reports, in the order of their progress lines.
+fn diagnostics_order(log: &Path) -> Vec<String> {
+    let text = String::from_utf8_lossy(&std::fs::read(log).unwrap_or_default()).to_string();
+    text.lines()
+        .filter_map(|l| progress_line(strip_ansi(l).trim()).map(|(_, t)| t.to_string()))
+        .filter(|t| is_module(t))
+        .collect()
+}
+
+/// The source file of `module` in the workspace `ws` or one of its packages, if there is one.
+fn module_source(ws: &Path, module: &str) -> Option<PathBuf> {
+    let rel = format!("{}.lean", module.replace('.', "/"));
+    let mut roots = vec![ws.to_path_buf()];
+    if let Ok(rd) = std::fs::read_dir(ws.join(".lake").join("packages")) {
+        roots.extend(rd.flatten().map(|e| e.path()));
+    }
+    roots.into_iter().map(|r| r.join(&rel)).find(|p| p.is_file())
 }
 
 /// Whether a target is a module's (not `package:facet` or a file path).
@@ -881,6 +905,12 @@ pub struct RunOut {
     /// The no-op rebuild after a successful build.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub noop_wall_s: Option<f64>,
+    /// With `--lake-probes`: `lake env true` in the built workspace.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub env_wall_s: Option<f64>,
+    /// With `--lake-probes`: `lake setup-file` of the last module built.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub setup_file_wall_s: Option<f64>,
     /// For a package whose cache is `timed`: the part of `wall_s` the cache command took.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cache_s: Option<f64>,
@@ -913,6 +943,11 @@ pub struct SideResult {
     pub peak_pss_mib: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub noop_wall_s: Option<f64>,
+    /// With `--lake-probes`, the means of the runs' `lake env true` and `lake setup-file`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub env_wall_s: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub setup_file_wall_s: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_error: Option<String>,
     /// The modules the first run built, and how many printed messages.
@@ -1049,6 +1084,23 @@ fn build(
         None
     };
     let diagnostics = diagnostics(&log);
+    let (env_wall_s, setup_file_wall_s) = if ok && a.lake_probes {
+        let probe = |args: Vec<String>, step: &str| -> Result<Option<f64>, String> {
+            let mut cmd = command(installed, tc, "lake", &args, &ws, &env, None);
+            let n = measure::run(&mut cmd, timeout, &logs.join(format!("{tag}.{step}.log")))?;
+            Ok((n.exit == Exit::Code(0)).then_some(n.wall_s))
+        };
+        let env_s = probe(vec!["env".into(), "true".into()], "env")?;
+        // The last module the build reported, by its source file in the workspace or a package.
+        let last = diagnostics_order(&log).into_iter().rev().find_map(|m| module_source(&ws, &m));
+        let setup_s = match last {
+            Some(file) => probe(vec!["setup-file".into(), file.to_string_lossy().to_string()], "setup-file")?,
+            None => None,
+        };
+        (env_s, setup_s)
+    } else {
+        (None, None)
+    };
     let output_files = if compare { outputs(&before, &tree) } else { BTreeMap::new() };
     if a.keep {
         let kept = work.join("kept").join(&key).join(&tag);
@@ -1070,6 +1122,8 @@ fn build(
             peak_pss_mib: s.peak_pss_kb.map(mib),
             leftover_s: s.leftover_s,
             noop_wall_s,
+            env_wall_s,
+            setup_file_wall_s,
             cache_s,
             instructions,
             peak_processes: s.peak_processes.clone(),
@@ -1090,6 +1144,10 @@ fn side(label: &str, builds: Vec<Built>, compare: bool) -> SideResult {
     let diagnostics = first.map(|b| b.diagnostics.clone()).unwrap_or_default();
     let modules: Vec<&Vec<String>> = diagnostics.iter().filter(|(k, _)| is_module(k)).map(|(_, v)| v).collect();
     let noops: Vec<f64> = builds.iter().filter_map(|b| b.run.noop_wall_s).collect();
+    let mean_of = |f: fn(&RunOut) -> Option<f64>| {
+        let v: Vec<f64> = builds.iter().filter_map(|b| f(&b.run)).collect();
+        (!v.is_empty()).then(|| v.iter().sum::<f64>() / v.len() as f64)
+    };
     SideResult {
         label: label.to_string(),
         ok: failed.is_none() && !builds.is_empty(),
@@ -1101,6 +1159,8 @@ fn side(label: &str, builds: Vec<Built>, compare: bool) -> SideResult {
         peak_anon_mib: high(|r| r.peak_anon_mib),
         peak_pss_mib: high(|r| r.peak_pss_mib),
         noop_wall_s: (!noops.is_empty()).then(|| noops.iter().sum::<f64>() / noops.len() as f64),
+        env_wall_s: mean_of(|r| r.env_wall_s),
+        setup_file_wall_s: mean_of(|r| r.setup_file_wall_s),
         first_error: failed.and_then(|b| b.first_error.clone()),
         modules: modules.len(),
         modules_with_messages: modules.iter().filter(|m| !m.is_empty()).count(),

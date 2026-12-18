@@ -1,6 +1,6 @@
 # lean-bench
 
-Benchmarks for Lean 4 toolchains. Each of the 43 benchmarks in `benchmarks/` stresses one part of
+Benchmarks for Lean 4 toolchains. Each of the 44 benchmarks in `benchmarks/` stresses one part of
 what Lean users wait for: tactics, elaboration, the kernel, the compiler and runtime, Lake builds,
 editing in the language server, proof search, Mathlib, the everyday workflow of a Mathlib user, and
 restoring a build cache. A Rust runner
@@ -60,6 +60,7 @@ Lean core (`--exclude` the four above to skip Mathlib).
 | `dsp-portfolio` | search | proof-search | Draft-Sketch-Prove: 4 holes, 7 candidate tactics each |
 | `tactic-tree` | search | proof-search | a 16-step backtracking tactic tree with wrong probes |
 | `repl-multi-client` | prover | multi-client | 4 concurrent server sessions sharing 24 holes of 5 candidates each |
+| `repl-mathlib` | prover | repl | leanprover-community/repl, built by each toolchain: `import Mathlib`, then 100 short theorems checked in that environment |
 | `library-search` | mathlib | mathlib | `import Mathlib`, then 30 `exact?`, `apply?` and `rw?` searches |
 | `startup-tactics` | mathlib | mathlib | `import Mathlib`, a first `exact?`, then `aesop`, `ring`, `linarith`, `norm_num` |
 | `import-lean`, `import-mathlib` | workflow | lean, mathlib | `import Lean` and `import Mathlib`, with the toolchain's caches as earlier runs left them |
@@ -90,6 +91,7 @@ requiring Mathlib that the Mathlib benchmarks share.
 | `tool` | `<toolchain>/bin/<tool> <args>`, with the Mathlib project's `LEAN_PATH` when `mathlib = true` |
 | `cache-restore` | in a copy of the project with fresh caches: the toolchain's fetch command (default `lake exe cache get`), then `lake build` |
 | `lsp-open` | `lean --server`: `copies` copies of the file opened at once, until every copy's diagnostics are in; memory is the peak of the server's whole process tree |
+| `repl` | the program `exe` of the Lake package at `repo`@`rev` (fetched and built once per toolchain), over leanprover-community/repl's JSON protocol: the first command of the file (blank-line separated) makes the environment, each other one runs in it and must answer without error or `sorry`; `steps_s` gives the environment's time and the checks' |
 
 `fresh_home = true` (kinds `lean`, `mathlib`, `tool`) starts every timed run from an empty home
 (`HOME` and `XDG_CACHE_HOME`), so what a toolchain does on a user's first run is timed. `files`
@@ -175,7 +177,9 @@ for all of them. For each build the report gives:
 - with `--instructions`, the user-space instructions of the build (`perf stat -e instructions:u`),
   which depend less on the machine's load than time does;
 - with `--compare`, the files each build wrote (traces aside), compared byte for byte with the first
-  toolchain's; this is meaningful between toolchains that write the same artifact formats.
+  toolchain's; this is meaningful between toolchains that write the same artifact formats;
+- with `--lake-probes`, what Lake's other commands cost in the built workspace: `lake env true`
+  (loading it) and `lake setup-file` of the last module built (what opening that file costs).
 
 The report is `<out-dir>/corpus-<version>-<tier>.json` and a Markdown table (`.md`), rewritten
 after each package. The memory figures, the ABBA order and the per-module exactness follow the
@@ -218,7 +222,7 @@ lean-bench footprint --toolchain <name or path>... [--label NAME]... [--no-compr
 lean-bench corpus list [--tier <version>/<tier> | --manifest FILE]
 lean-bench corpus run (--tier <version>/<tier> | --manifest FILE) --toolchain <name or path>[@KEY=VALUE]...
                [--label NAME]... [--runs N] [--jobs N] [--filter S]... [--exclude S]...
-               [--cache-command LABEL=COMMAND]... [--instructions] [--compare] [--keep] [--no-noop]
+               [--cache-command LABEL=COMMAND]... [--instructions] [--compare] [--lake-probes] [--keep] [--no-noop]
                [--timeout-s SECONDS] [--work-dir DIR] [--out-dir DIR]
 ```
 
