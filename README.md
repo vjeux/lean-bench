@@ -155,7 +155,8 @@ corpus that names a `mathlib` revision, a package on another Mathlib revision is
 first, so that no toolchain rebuilds Mathlib. Lake's compiled configurations are removed, so that
 each toolchain elaborates the lakefiles itself. Then each toolchain builds a copy of the prepared
 tree with `lake build` from an empty home (`HOME` and `XDG_CACHE_HOME`), followed by a no-op
-`lake build`. A package's `cache` says where Mathlib's built files come from: `prepared` (the
+`lake build`; with `--warm-home`, each toolchain keeps one home across its builds instead, filled
+by an untimed build of each package first (a user whose caches are already filled). A package's `cache` says where Mathlib's built files come from: `prepared` (the
 default, as above), `none` (everything from source), or `timed`: each toolchain fetches them in
 its timed build from the empty home with its own cache command (`--cache-command
 LABEL='COMMAND'`, default `lake exe cache get`), as a new project's first build does.
@@ -224,7 +225,8 @@ lean-bench footprint --toolchain <name or path>... [--label NAME]... [--no-compr
 lean-bench corpus list [--tier <version>/<tier> | --manifest FILE]
 lean-bench corpus run (--tier <version>/<tier> | --manifest FILE) --toolchain <name or path>[@KEY=VALUE]...
                [--label NAME]... [--runs N] [--jobs N] [--filter S]... [--exclude S]...
-               [--cache-command LABEL=COMMAND]... [--instructions] [--compare] [--lake-probes] [--keep] [--no-noop]
+               [--cache-command LABEL=COMMAND]... [--instructions] [--compare] [--lake-probes] [--warm-home]
+               [--keep] [--no-noop]
                [--timeout-s SECONDS] [--work-dir DIR] [--out-dir DIR]
 ```
 

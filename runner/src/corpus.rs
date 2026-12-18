@@ -31,6 +31,9 @@ const PUBLIC_HOSTS: &[&str] = &["github.com", "gitlab.com", "codeberg.org", "git
 /// Bumped when what a prepared tree holds changes.
 const PREPARE_VERSION: u32 = 1;
 
+/// The round number of `--warm-home`'s untimed build (its logs are `<label>.0.*`).
+const WARMUP_ROUND: u32 = u32::MAX;
+
 /// The default time limit of one build, when the package sets none.
 const DEFAULT_TIMEOUT_S: u64 = 3600;
 
@@ -334,6 +337,11 @@ pub struct CorpusRunArgs {
     /// work that does not depend on the machine's load.
     #[arg(long)]
     pub instructions: bool,
+    /// Each toolchain keeps one home (`HOME`, `XDG_CACHE_HOME`) across its builds, warmed by an
+    /// untimed build of each package first: the builds of a user whose caches are filled (the
+    /// default: every build from an empty home, as a first build on a new machine).
+    #[arg(long)]
+    pub warm_home: bool,
 }
 
 fn select_manifest(suite: &Path, s: &Select) -> Result<(String, Manifest), String> {
@@ -1035,7 +1043,9 @@ fn build(
     let before = if compare { stamps(&tree) } else { BTreeMap::new() };
     // A fresh, empty home for every build: no cache of an earlier build or toolchain is found.
     let home = work.join("home").join(sanitize(label));
-    remove(&home)?;
+    if !a.warm_home {
+        remove(&home)?;
+    }
     std::fs::create_dir_all(&home).map_err(|e| e.to_string())?;
     let mut env = pkg.env_pairs()?;
     env.push(("HOME".into(), home.to_string_lossy().to_string()));
@@ -1045,7 +1055,7 @@ fn build(
     }
     let timeout = Duration::from_secs(a.timeout_s.or(pkg.timeout_s).unwrap_or(DEFAULT_TIMEOUT_S));
     warm_oleans(&installed.join("lib").join("lean"));
-    let tag = format!("{}.{}", sanitize(label), round + 1);
+    let tag = format!("{}.{}", sanitize(label), round.wrapping_add(1));
     let perf = |step: &str| a.instructions.then(|| logs.join(format!("{tag}.{step}.perf")));
     // A `timed` cache: the toolchain's cache command first, in the same timed build.
     let cache = if pkg.cache == CacheMode::Timed {
@@ -1110,7 +1120,9 @@ fn build(
     } else {
         remove(&tree)?;
     }
-    remove(&home)?;
+    if !a.warm_home {
+        remove(&home)?;
+    }
     Ok(Built {
         run: RunOut {
             exit: s.exit.to_string(),
@@ -1427,6 +1439,14 @@ fn run(suite: &Path, a: &CorpusRunArgs) -> Result<(), String> {
                 // ABBA: the toolchains in order on even rounds, in reverse on odd ones, so that
                 // drifts of the machine and the position in a round weigh on them alike.
                 let mut builds: Vec<Vec<Built>> = (0..n).map(|_| vec![]).collect();
+                // `--warm-home`: one untimed build per toolchain fills its home first.
+                if a.warm_home {
+                    for j in 0..n {
+                        with_installed(&work, &installed[j], |at| {
+                            build(pkg, &prepared, &work, at, &tcs[j], &labels[j], WARMUP_ROUND, a, &logs)
+                        })??;
+                    }
+                }
                 'rounds: for round in 0..a.runs {
                     let order: Vec<usize> = if round % 2 == 0 { (0..n).collect() } else { (0..n).rev().collect() };
                     for j in order {

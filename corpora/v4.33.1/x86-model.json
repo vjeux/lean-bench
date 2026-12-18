@@ -1,5 +1,5 @@
 {
-  "description": "anthropics/rattle's x86-model: a hand-written model of x86-64 and Linux with its proofs, in four Lake packages (x86, x86-user, x86-run, x86-demo), on Lean v4.33.1.",
+  "description": "anthropics/rattle's x86-model: a hand-written model of x86-64 and Linux with its proofs, on Lean v4.33.1: the whole workspace (x86, x86-user, x86-run, x86-demo), and its x86 and x86-user packages alone.",
   "toolchain": "leanprover/lean4:v4.33.1",
   "packages": [
     {
@@ -10,6 +10,24 @@
       "subdir": "x86-model",
       "pinned_toolchain": "leanprover/lean4:v4.33.1",
       "notes": "The workspace's default target builds the four packages (x86-run only on x86-64 Linux); X86User/Proofs/Load.lean is its longest module."
+    },
+    {
+      "name": "anthropics/rattle",
+      "url": "https://github.com/anthropics/rattle",
+      "rev": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+      "category": "systems",
+      "subdir": "x86-model/x86/lean",
+      "pinned_toolchain": "leanprover/lean4:v4.33.1",
+      "notes": "the x86 library alone (its default targets X86 and X86Example)"
+    },
+    {
+      "name": "anthropics/rattle",
+      "url": "https://github.com/anthropics/rattle",
+      "rev": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+      "category": "systems",
+      "subdir": "x86-model/x86-user/lean",
+      "pinned_toolchain": "leanprover/lean4:v4.33.1",
+      "notes": "the user-level model and its proofs, which requires x86 by path (X86User/Proofs/Load.lean is its longest module)"
     }
   ]
 }
