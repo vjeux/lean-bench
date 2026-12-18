@@ -1,0 +1,5 @@
+category = "workflow"
+kind = "mathlib"
+path = "Proofs100.lean"
+source = "new: 60 short competition-style theorems, cycled to 100"
+description = "`import Mathlib` once, then 100 short proofs (omega, ring, linarith, nlinarith, norm_num, positivity, simp): a prover's batch"

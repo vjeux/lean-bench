@@ -888,6 +888,9 @@ pub struct RunOut {
     /// its cache command).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub instructions: Option<u64>,
+    /// With `LEAN_BENCH_PEAK_PROCESSES=1`: the processes at the build's peak anonymous memory.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub peak_processes: Vec<crate::measure::ProcMem>,
 }
 
 /// One toolchain's builds of one package.
@@ -1069,6 +1072,7 @@ fn build(
             noop_wall_s,
             cache_s,
             instructions,
+            peak_processes: s.peak_processes.clone(),
         },
         ok,
         first_error: if ok { None } else { first_error(&log) },

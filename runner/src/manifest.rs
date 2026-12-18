@@ -34,6 +34,9 @@ pub enum Kind {
     /// A cold start of the Mathlib project `path` from a remote build cache served by the runner
     /// over throttled loopback HTTP (see `restore.rs`).
     CacheRestore,
+    /// One `lean --server` opening `copies` copies of a file at once, timed until every copy's
+    /// diagnostics are in: an editor opening several files.
+    LspOpen,
 }
 
 impl Kind {
@@ -50,6 +53,7 @@ impl Kind {
             Kind::MultiClient => "multi-client",
             Kind::Tool => "tool",
             Kind::CacheRestore => "cache-restore",
+            Kind::LspOpen => "lsp-open",
         }
     }
 }
@@ -151,6 +155,20 @@ pub struct Bench {
     pub throttle_mbps: u64,
     #[serde(default = "default_rtt_ms")]
     pub rtt_ms: u64,
+    /// For `lean`, `mathlib` and `tool`: every timed run starts from an empty home (`HOME` and
+    /// `XDG_CACHE_HOME`), so that what a toolchain does on a user's first run (filling its caches)
+    /// is timed.
+    #[serde(default)]
+    pub fresh_home: bool,
+    /// For `lean` and `mathlib`: several files, each checked by a `lean` of its own, in order; a
+    /// run's time is their sum. A path starting with `mathlib:` is relative to the sources of the
+    /// toolchain's Mathlib (`mathlib:Mathlib/Order/Basic.lean`), as `path` can be for `lsp-edit` and
+    /// `cli-edit`.
+    #[serde(default)]
+    pub files: Vec<String>,
+    /// For `lsp-open`: how many copies of the file the session opens.
+    #[serde(default = "default_copies")]
+    pub copies: usize,
     /// Per-run timeout in seconds.
     #[serde(default = "default_timeout")]
     pub timeout_s: u64,
@@ -172,6 +190,10 @@ fn default_clients() -> usize {
     4
 }
 
+fn default_copies() -> usize {
+    1
+}
+
 fn default_throttle_mbps() -> u64 {
     100
 }
@@ -187,8 +209,12 @@ pub const BENCHMARKS: &str = "benchmarks";
 /// with `_` holds no benchmark).
 pub const MATHLIB_PROJECT: &str = "benchmarks/_mathlib";
 
+/// The prefix of a path in the sources of the toolchain's Mathlib (`mathlib:Mathlib/Order/Basic.lean`),
+/// for the `path` of `lsp-edit` and `cli-edit` and the `files` of `lean` and `mathlib`.
+pub const MATHLIB_SOURCES: &str = "mathlib:";
+
 /// The order of the categories in listings and results; any other category comes after them.
-const CATEGORIES: [&str; 11] = [
+const CATEGORIES: [&str; 12] = [
     "tactics",
     "elaboration",
     "kernel",
@@ -199,6 +225,7 @@ const CATEGORIES: [&str; 11] = [
     "search",
     "prover",
     "mathlib",
+    "workflow",
     "setup",
 ];
 
@@ -220,7 +247,13 @@ pub fn load(suite: &Path) -> Result<Manifest, String> {
         let file = e.path().join("bench.toml");
         let text = std::fs::read_to_string(&file).map_err(|err| format!("{}: {err}", file.display()))?;
         let mut b: Bench = toml::from_str(&text).map_err(|err| format!("{}: {err}", file.display()))?;
-        b.path = if b.path == "." { format!("{BENCHMARKS}/{name}") } else { format!("{BENCHMARKS}/{name}/{}", b.path) };
+        b.path = if b.path == "." {
+            format!("{BENCHMARKS}/{name}")
+        } else if b.path.starts_with(MATHLIB_SOURCES) {
+            b.path.clone()
+        } else {
+            format!("{BENCHMARKS}/{name}/{}", b.path)
+        };
         b.name = name;
         bench.push(b);
     }
@@ -233,7 +266,19 @@ pub fn load(suite: &Path) -> Result<Manifest, String> {
     for b in &m.bench {
         let p = suite.join(&b.path);
         match b.kind {
-            Kind::Lean | Kind::Mathlib | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient
+            Kind::Lean | Kind::Mathlib if !b.files.is_empty() => {
+                for f in b.files.iter().filter(|f| !f.starts_with(MATHLIB_SOURCES)) {
+                    if !p.join(f).is_file() {
+                        return Err(format!("{}: {} is not a file", b.name, p.join(f).display()));
+                    }
+                }
+            }
+            Kind::LspEdit | Kind::CliEdit if b.path.starts_with(MATHLIB_SOURCES) => {
+                if !b.mathlib {
+                    return Err(format!("{}: a `mathlib:` path needs `mathlib = true`", b.name));
+                }
+            }
+            Kind::Lean | Kind::Mathlib | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient | Kind::LspOpen
                 if !p.is_file() =>
             {
                 return Err(format!("{}: {} is not a file", b.name, p.display()))
@@ -263,6 +308,18 @@ pub fn load(suite: &Path) -> Result<Manifest, String> {
         }
         if b.noop && b.kind != Kind::LakeBuild {
             return Err(format!("{}: `noop` is for kind lake-build", b.name));
+        }
+        if !b.files.is_empty() && !matches!(b.kind, Kind::Lean | Kind::Mathlib) {
+            return Err(format!("{}: `files` is for kinds lean and mathlib", b.name));
+        }
+        if b.files.iter().any(|f| f.starts_with(MATHLIB_SOURCES)) && b.kind != Kind::Mathlib {
+            return Err(format!("{}: `mathlib:` files are for kind mathlib", b.name));
+        }
+        if b.fresh_home && !matches!(b.kind, Kind::Lean | Kind::Mathlib | Kind::Tool) {
+            return Err(format!("{}: `fresh_home` is for kinds lean, mathlib and tool", b.name));
+        }
+        if b.kind == Kind::LspOpen && b.copies == 0 {
+            return Err(format!("{}: kind lsp-open needs `copies` > 0", b.name));
         }
         if b.kind == Kind::CacheRestore && (!b.mathlib || b.throttle_mbps == 0) {
             return Err(format!("{}: kind cache-restore needs `mathlib = true` and `throttle_mbps` > 0", b.name));
@@ -303,7 +360,12 @@ mod tests {
         assert_eq!(m.bench.len(), folders);
         assert!(suite.join(MATHLIB_PROJECT).join("lakefile.toml").is_file());
         for b in &m.bench {
-            assert!(b.path.starts_with(&format!("{BENCHMARKS}/{}", b.name)), "{}: {}", b.name, b.path);
+            assert!(
+                b.path.starts_with(&format!("{BENCHMARKS}/{}", b.name)) || b.path.starts_with(MATHLIB_SOURCES),
+                "{}: {}",
+                b.name,
+                b.path
+            );
             assert!(CATEGORIES.contains(&b.category.as_str()), "{}: category {}", b.name, b.category);
         }
     }

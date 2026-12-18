@@ -128,6 +128,13 @@ pub struct SampleOut {
     /// How long the run waited for background processes the program left running.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub leftover_s: Option<f64>,
+    /// For a run of several timed steps (`lake-inc`: the no-op build, then each edit's; `lsp-edit`
+    /// and `cli-edit`: each edit's), each step's wall time.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub steps_s: Vec<f64>,
+    /// With `LEAN_BENCH_PEAK_PROCESSES=1`: the processes at the run's peak anonymous memory.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub peak_processes: Vec<measure::ProcMem>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -478,8 +485,20 @@ fn fresh_project(suite: &Path, p: &Prepared, b: &Bench) -> Result<PathBuf, Strin
     let dir = p.work.join("projects").join(log_name(&b.name));
     remove_tree(&dir)?;
     copy_tree(&suite.join(&b.path), &dir)?;
+    if b.mathlib {
+        // A project requiring Mathlib requires it, and every package of its closure, by path
+        // under `mathlib-packages` (its lakefile and lake-manifest.json say so): the packages of the
+        // toolchain's built Mathlib project, so that nothing is fetched or rebuilt.
+        let packages = p.mathlib_project().join(".lake").join("packages");
+        std::os::unix::fs::symlink(&packages, dir.join(MATHLIB_PACKAGES))
+            .map_err(|e| format!("{}: {e}", dir.join(MATHLIB_PACKAGES).display()))?;
+    }
     Ok(dir)
 }
+
+/// In a Lake benchmark with `mathlib = true`: the directory its lakefile and lake-manifest.json
+/// find Mathlib's packages in (a link to the toolchain's built Mathlib project's packages).
+const MATHLIB_PACKAGES: &str = "mathlib-packages";
 
 fn build_lake_exe(suite: &Path, p: &Prepared, b: &Bench) -> Result<f64, String> {
     let dir = fresh_project(suite, p, b)?;
@@ -518,8 +537,26 @@ fn lake_build_then_noop(suite: &Path, p: &Prepared, b: &Bench, secs: u64, log: &
 }
 
 /// The file or project of `b` in the suite.
-fn bench_path(suite: &Path, _p: &Prepared, b: &Bench) -> PathBuf {
-    suite.join(&b.path)
+fn bench_path(suite: &Path, p: &Prepared, b: &Bench) -> PathBuf {
+    match b.path.strip_prefix(manifest::MATHLIB_SOURCES) {
+        Some(rel) => mathlib_sources(p).join(rel),
+        None => suite.join(&b.path),
+    }
+}
+
+/// The sources of the toolchain's Mathlib, in its prepared Mathlib project.
+fn mathlib_sources(p: &Prepared) -> PathBuf {
+    p.mathlib_project().join(".lake").join("packages").join("mathlib")
+}
+
+/// A file of a benchmark's `files`: relative to its folder, or with `mathlib:`, to the sources of
+/// the toolchain's Mathlib.
+fn files_path(suite: &Path, p: &Prepared, b: &Bench, f: &str) -> Result<PathBuf, String> {
+    let path = match f.strip_prefix(manifest::MATHLIB_SOURCES) {
+        Some(rel) => mathlib_sources(p).join(rel),
+        None => suite.join(&b.path).join(f),
+    };
+    if path.is_file() { Ok(path) } else { Err(format!("{}: no such file", path.display())) }
 }
 
 /// The command for one timed run (preparing a fresh project copy first for
@@ -555,7 +592,7 @@ fn timed_command(suite: &Path, p: &Prepared, b: &Bench) -> Result<Command, Strin
             cmd.args(&b.args).current_dir(&dir);
             toolchain_env(&mut cmd, &p.tc);
         }
-        Kind::LakeInc | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient | Kind::CacheRestore => {
+        Kind::LakeInc | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient | Kind::CacheRestore | Kind::LspOpen => {
             return Err(format!("{}: handled by interactive runner", b.name));
         }
         Kind::Tool => {
@@ -714,6 +751,14 @@ fn measure_once(
             return crate::interactive::run_multi_client(&p.tc, &file, &scratch, lp, &p.lean_args, b, secs, &log, toolchain_env)
                 .map_err(|e| (format!("run {}: {e}", round + 1), e));
         }
+        Kind::LspOpen => {
+            let file = bench_path(suite, p, b);
+            let scratch = p.work.join("open").join(format!("{}-{}", log_name(&b.name), round + 1));
+            let cwd = if b.mathlib { p.mathlib_project() } else { scratch.clone() };
+            let lp = if b.mathlib { p.mathlib_lean_path.as_deref() } else { None };
+            return crate::interactive::run_lsp_open(&p.tc, &file, &scratch, &cwd, lp, &p.lean_args, b, secs, &log, toolchain_env)
+                .map_err(|e| (format!("run {}: {e}", round + 1), e));
+        }
         Kind::LakeBuild if b.noop => {
             return lake_build_then_noop(suite, p, b, secs, &log).map_err(|e| (format!("run {}: {e}", round + 1), e));
         }
@@ -734,8 +779,58 @@ fn measure_once(
         }
         _ => {}
     }
-    let mut cmd = timed_command(suite, p, b).map_err(|e| (e.clone(), e))?;
-    let s = measure::run(&mut cmd, Duration::from_secs(secs), &log).map_err(|e| (e.clone(), e))?;
+    // `fresh_home`: an empty home for this run, removed after it.
+    let home = b.fresh_home.then(|| p.work.join("homes").join(format!("{}-{}", log_name(&b.name), round + 1)));
+    if let Some(h) = &home {
+        remove_tree(h).map_err(|e| (e.clone(), e))?;
+        std::fs::create_dir_all(h).map_err(|e| (format!("{}: {e}", h.display()), e.to_string()))?;
+    }
+    let with_home = |cmd: &mut Command| {
+        if let Some(h) = &home {
+            cmd.env("HOME", h).env("XDG_CACHE_HOME", h.join(".cache"));
+        }
+    };
+    let s = if b.files.is_empty() {
+        let mut cmd = timed_command(suite, p, b).map_err(|e| (e.clone(), e))?;
+        with_home(&mut cmd);
+        measure::run(&mut cmd, Duration::from_secs(secs), &log).map_err(|e| (e.clone(), e))?
+    } else {
+        // Each file by a `lean` of its own, in order: their times add up, their memory peaks do not.
+        let mut total = Sample::zero();
+        let deadline = Instant::now() + Duration::from_secs(secs);
+        // The run's log holds every file's output, in order, for the checks below.
+        let mut all = std::fs::File::create(&log).map_err(|e| (format!("{}: {e}", log.display()), e.to_string()))?;
+        for (k, f) in b.files.iter().enumerate() {
+            let file = files_path(suite, p, b, f).map_err(|e| (e.clone(), e))?;
+            let mut cmd = Command::new(p.tc.bin("lean"));
+            cmd.args(&p.lean_args).args(&b.args).arg(&file);
+            toolchain_env(&mut cmd, &p.tc);
+            if b.kind == Kind::Mathlib {
+                cmd.current_dir(p.mathlib_project()).env("LEAN_PATH", p.mathlib_lean_path.as_deref().unwrap_or_default());
+            } else {
+                cmd.current_dir(file.parent().unwrap_or(suite));
+            }
+            with_home(&mut cmd);
+            let flog = p.logs.join(format!("{}.{}.{}.log", log_name(&b.name), round + 1, k + 1));
+            let left = deadline.saturating_duration_since(Instant::now());
+            let one = measure::run(&mut cmd, left, &flog).map_err(|e| (e.clone(), e))?;
+            let _ = std::io::copy(&mut std::fs::File::open(&flog).map_err(|e| (e.to_string(), e.to_string()))?, &mut all);
+            total.wall_s += one.wall_s;
+            total.user_s += one.user_s;
+            total.sys_s += one.sys_s;
+            total.max_rss_kb = total.max_rss_kb.max(one.max_rss_kb);
+            total.major_faults += one.major_faults;
+            total.max_peaks(&one);
+            if one.exit != Exit::Code(0) {
+                total.exit = one.exit;
+                break;
+            }
+        }
+        total
+    };
+    if let Some(h) = &home {
+        let _ = remove_tree(h);
+    }
     if s.exit == Exit::Timeout {
         return Err((
             format!("run {}: timed out after {secs} s; log {}", round + 1, log.display()),
@@ -792,8 +887,10 @@ fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, timeout: Op
                         peak_anon_mib: s.peak_anon_kb.map(mib),
                         peak_pss_mib: s.peak_pss_kb.map(mib),
                         leftover_s: s.leftover_s,
+                        steps_s: s.steps_s.clone(),
+                        peak_processes: s.peak_processes.clone(),
                     });
-                    if best[k].map_or(true, |bs| s.wall_s < bs.wall_s) {
+                    if best[k].as_ref().map_or(true, |bs| s.wall_s < bs.wall_s) {
                         best[k] = Some(s);
                     }
                 }
@@ -833,11 +930,15 @@ fn report_line(r: &BenchResult) -> String {
             }))
             .collect();
         format!(
-            "{:8.2} s  user {:8.2} s  sys {:5.2} s  rss {:7.0} MiB{}{}{}",
+            "{:8.2} s  user {:8.2} s  sys {:5.2} s  rss {:7.0} MiB{}{}{}{}",
             r.wall_s,
             r.user_s,
             r.sys_s,
             r.max_rss_mib,
+            match (r.peak_anon_mib, r.peak_pss_mib) {
+                (Some(a), Some(p)) => format!("  anon {a:7.0} MiB  PSS {p:7.0} MiB"),
+                _ => String::new(),
+            },
             if r.samples.len() > 1 { format!("  runs [{}]", all.join(", ")) } else { String::new() },
             if faults.is_empty() { String::new() } else { format!("  major faults [{}]", faults.join(", ")) },
             if growth.is_empty() { String::new() } else { format!("  worker RSS growth [{}] MiB (end/settled)", growth.join(", ")) }

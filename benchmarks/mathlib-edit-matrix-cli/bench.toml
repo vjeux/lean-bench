@@ -1,0 +1,18 @@
+category = "incremental"
+kind = "cli-edit"
+path = "mathlib:Mathlib/Data/Matrix/Basic.lean"
+mathlib = true
+source = "Mathlib's own Mathlib/Data/Matrix/Basic.lean at v4.36.0 (1156 lines)"
+description = "one-proof edits near the top, middle and bottom of Mathlib.Data.Matrix.Basic (lines 219, 616, 1047), each checked by a fresh `lean`"
+
+[[edits]]
+find = "  simp_rw [scalar_apply, ← smul_eq_diagonal_mul, ← op_smul_eq_mul_diagonal]"
+replace = "  (simp_rw [scalar_apply, ← smul_eq_diagonal_mul, ← op_smul_eq_mul_diagonal])"
+
+[[edits]]
+find = "    map_one' := by simp"
+replace = "    map_one' := by (simp)"
+
+[[edits]]
+find = "  commutes' r := by simp [algebraMap_eq_diagonal]"
+replace = "  commutes' r := by (simp [algebraMap_eq_diagonal])"

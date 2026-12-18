@@ -1,0 +1,6 @@
+category = "workflow"
+kind = "mathlib"
+path = "ImportMathlib.lean"
+fresh_home = true
+source = "new"
+description = "`import Mathlib` from an empty home: a user's first run, whatever caches the toolchain fills"

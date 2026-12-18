@@ -1,0 +1,6 @@
+category = "workflow"
+kind = "lean"
+path = "ImportLean.lean"
+fresh_home = true
+source = "new"
+description = "`import Lean` from an empty home: a user's first run, whatever caches the toolchain fills"

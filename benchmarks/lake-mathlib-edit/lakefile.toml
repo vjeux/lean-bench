@@ -1,0 +1,11 @@
+name = "EditBench"
+defaultTargets = ["EditBench"]
+
+# Mathlib and its packages come from the toolchain's built Mathlib project, by path (the runner
+# links `mathlib-packages` to its `.lake/packages`).
+[[require]]
+name = "mathlib"
+path = "mathlib-packages/mathlib"
+
+[[lean_lib]]
+name = "EditBench"

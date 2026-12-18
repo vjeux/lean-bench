@@ -1,0 +1,12 @@
+category = "workflow"
+kind = "mathlib"
+files = [
+  "mathlib:Mathlib/Order/Basic.lean",
+  "mathlib:Mathlib/Algebra/Group/Basic.lean",
+  "mathlib:Mathlib/Logic/Equiv/Defs.lean",
+  "mathlib:Mathlib/Data/Nat/Prime/Basic.lean",
+  "mathlib:Mathlib/Topology/Basic.lean",
+]
+fresh_home = true
+source = "Mathlib's own sources at v4.36.0"
+description = "five Mathlib files with different imports elaborated again, each by a new `lean` from an empty home"

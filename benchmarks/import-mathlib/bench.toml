@@ -1,0 +1,5 @@
+category = "workflow"
+kind = "mathlib"
+path = "ImportMathlib.lean"
+source = "new"
+description = "`import Mathlib`, with the toolchain's caches as earlier runs left them"

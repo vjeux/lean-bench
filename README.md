@@ -1,8 +1,9 @@
 # lean-bench
 
-Benchmarks for Lean 4 toolchains. Each of the 29 benchmarks in `benchmarks/` stresses one part of
+Benchmarks for Lean 4 toolchains. Each of the 43 benchmarks in `benchmarks/` stresses one part of
 what Lean users wait for: tactics, elaboration, the kernel, the compiler and runtime, Lake builds,
-editing in the language server, proof search, Mathlib, and restoring a build cache. A Rust runner
+editing in the language server, proof search, Mathlib, the everyday workflow of a Mathlib user, and
+restoring a build cache. A Rust runner
 times any number of toolchains on them, alternating between the toolchains, and records wall time,
 CPU time and peak memory.
 
@@ -54,11 +55,19 @@ Lean core (`--exclude` the four above to skip Mathlib).
 | `cli-proof-edit` | incremental | cli-edit | 5 one-line mid-proof edits, each checked by a fresh `lean` |
 | `lsp-proof-edit` | incremental | lsp-edit | the same 5 edits in one `lean --server` session |
 | `lsp-soak` | incremental | lsp-edit | a 25-edit editing session: time and the file worker's memory growth |
+| `mathlib-edit-order-lsp`, `-field-lsp`, `-matrix-lsp` | incremental | lsp-edit | one-proof edits near the top, middle and bottom of Mathlib's `Order/Basic`, `Algebra/Field/Basic` and `Data/Matrix/Basic`, in one `lean --server` session |
+| `mathlib-edit-order-cli`, `-field-cli`, `-matrix-cli` | incremental | cli-edit | the same edits, each checked by a fresh `lean` |
 | `dsp-portfolio` | search | proof-search | Draft-Sketch-Prove: 4 holes, 7 candidate tactics each |
 | `tactic-tree` | search | proof-search | a 16-step backtracking tactic tree with wrong probes |
 | `repl-multi-client` | prover | multi-client | 4 concurrent server sessions sharing 24 holes of 5 candidates each |
 | `library-search` | mathlib | mathlib | `import Mathlib`, then 30 `exact?`, `apply?` and `rw?` searches |
 | `startup-tactics` | mathlib | mathlib | `import Mathlib`, a first `exact?`, then `aesop`, `ring`, `linarith`, `norm_num` |
+| `import-lean`, `import-mathlib` | workflow | lean, mathlib | `import Lean` and `import Mathlib`, with the toolchain's caches as earlier runs left them |
+| `import-lean-first`, `import-mathlib-first` | workflow | lean, mathlib | the same from an empty home: a user's first run |
+| `mathlib-headers` | workflow | mathlib | five Mathlib files with different imports, each by a new `lean` from an empty home |
+| `proofs-100` | workflow | mathlib | `import Mathlib` once, then 100 short proofs: a prover's batch |
+| `lsp-open-mathlib` | workflow | lsp-open | the language server opening five files that import Mathlib at once |
+| `lake-mathlib-edit` | workflow | lake-inc | a project requiring Mathlib: a no-op `lake build`, then a proof edit of a leaf and its rebuild |
 | `cold-cache-restore` | setup | cache-restore | a Mathlib project's cold start from a remote cache, then its first `lake build` |
 
 Each benchmark is a folder: its `bench.toml` (kind, category, description, source, and the edits
@@ -80,6 +89,16 @@ requiring Mathlib that the Mathlib benchmarks share.
 | `multi-client` | `clients` concurrent `lean --server` sessions, each on its own copy of the file, from all ready to the last probe checked; peak memory is the sum of the sessions' |
 | `tool` | `<toolchain>/bin/<tool> <args>`, with the Mathlib project's `LEAN_PATH` when `mathlib = true` |
 | `cache-restore` | in a copy of the project with fresh caches: stock Lean runs `lake exe cache get` then `lake build`; a slean release runs `lake build` with `SLEAN_CDN` |
+| `lsp-open` | `lean --server`: `copies` copies of the file opened at once, until every copy's diagnostics are in; memory is the peak of the server's whole process tree |
+
+`fresh_home = true` (kinds `lean`, `mathlib`, `tool`) starts every timed run from an empty home
+(`HOME` and `XDG_CACHE_HOME`), so what a toolchain does on a user's first run is timed. `files`
+(kinds `lean`, `mathlib`) runs several files, each by a `lean` of its own, their times added up. A
+path starting with `mathlib:` (in `files`, or the `path` of `lsp-edit` and `cli-edit`) is in the
+sources of the toolchain's Mathlib. A `lake-inc` benchmark with `mathlib = true` requires Mathlib
+by path from `mathlib-packages/`, which the runner links to the toolchain's built Mathlib project,
+so that nothing is fetched or rebuilt. The edit kinds record each step's time (`steps_s`: for
+`lake-inc` the no-op build first).
 
 `cache-restore` serves the caches itself over loopback HTTP at `throttle_mbps` with `rtt_ms` per
 request (100 Mbit/s and 30 ms), from `LEAN_BENCH_STOCK_CACHE` (default `~/.cache/mathlib`) and
@@ -166,6 +185,10 @@ process tree, as for corpora). With several toolchains, `run` alternates between
 every benchmark and run, in the given order on odd-numbered runs and in reverse on even-numbered
 ones, so that no toolchain always runs first.
 
+`lean-bench footprint` gives what each toolchain weighs: its directory's files and bytes, on disk
+and as a tar through `zstd -19` (what a download would be), and the build outputs of the Mathlib
+project it prepared.
+
 `compare` prints the ratio of each benchmark (other / base, for time and peak memory), the
 geometric mean of each category and of all benchmarks, and the everyday compilation geometric
 mean: every benchmark but `interpreter` and the `search` and `prover` categories, whose ratios
@@ -185,6 +208,7 @@ lean-bench matrix <base.json> <other.json>... [--steps]   # many result files ag
 lean-bench merge --out OUT <part.json>... [--replace]     # one toolchain measured on several machines
 lean-bench table <results.json>                      # the benchmarks as a Markdown table with times
 lean-bench list                                      # the benchmarks
+lean-bench footprint --toolchain <name or path>... [--label NAME]... [--no-compress] [--json OUT]
 lean-bench corpus list [--tier <version>/<tier> | --manifest FILE]
 lean-bench corpus run (--tier <version>/<tier> | --manifest FILE) --toolchain <name or path>[@KEY=VALUE]...
                [--label NAME]... [--runs N] [--jobs N] [--filter S]... [--exclude S]...

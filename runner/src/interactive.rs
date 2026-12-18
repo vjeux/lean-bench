@@ -484,8 +484,12 @@ pub fn run_lsp_edit(
     let root_uri = format!("file://{}", abs_cwd.display());
     let doc_uri = format!("file://{}", abs_file.display());
 
+    let known = crate::measure::own_children();
     let mut lsp = LspClient::start(tc, cwd, lean_path, lean_args, &b.args, lsp_wait(b), log, toolchain_env_fn)?;
     let pid = lsp.pid;
+    // The memory of the server's whole process tree (its file workers too), over the session.
+    let sampler = crate::measure::TreeSampler::start(pid, known);
+    let mut steps = vec![];
     let res = (|| -> Result<(f64, u64, (i64, i64)), String> {
         lsp.initialize(&root_uri, deadline)?;
         let mut version: i64 = 1;
@@ -516,6 +520,7 @@ pub fn run_lsp_edit(
         let rss_start = workers_rss_kb(pid) as i64;
         let start = Instant::now();
         for (idx, edit) in b.edits.iter().enumerate() {
+            let step = Instant::now();
             text = apply_edit(&text, &edit.find, &edit.replace, &format!("edit {}", idx + 1))?;
             version += 1;
             lsp.latest_diags.clear();
@@ -530,6 +535,7 @@ pub fn run_lsp_edit(
             if let (Some(line), Some(col)) = (edit.goal_line, edit.goal_col) {
                 let _ = lsp.plain_goal(&doc_uri, line, col, deadline)?;
             }
+            steps.push(step.elapsed().as_secs_f64());
             peak_rss = peak_rss.max(pgroup_rss_kb(pid));
             if lsp.error_count() > 0 {
                 return Err(format!(
@@ -554,11 +560,86 @@ pub fn run_lsp_edit(
         Ok((wall_s, peak_rss, (rss_end - rss_start, rss_settled - rss_start)))
     })();
 
+    let peaks = sampler.and_then(crate::measure::TreeSampler::finish);
     match res {
         Ok((wall_s, peak_rss, (growth, settled))) => {
             let mut s = lsp.shutdown_and_reap(wall_s, peak_rss);
             s.rss_growth_kb = Some(growth);
             s.rss_settled_growth_kb = Some(settled);
+            s.steps_s = steps;
+            s.peak_anon_kb = peaks.as_ref().map(|p| p.anon_kb);
+            s.peak_pss_kb = peaks.as_ref().map(|p| p.pss_kb);
+            s.peak_processes = peaks.map(|p| p.processes).unwrap_or_default();
+            Ok(s)
+        }
+        Err(e) => {
+            let _ = lsp.shutdown_and_reap(0.0, 0);
+            Err(e)
+        }
+    }
+}
+
+/// Run an `lsp-open` benchmark: one `lean --server` opening `copies` copies of `file` (each a
+/// document of its own in `scratch`) at once, timed from the first `didOpen` until every copy's
+/// diagnostics are in, as an editor restoring several tabs. Memory: the peaks of the server's whole
+/// process tree (its file workers included), sampled.
+#[allow(clippy::too_many_arguments)]
+pub fn run_lsp_open(
+    tc: &Toolchain,
+    file: &Path,
+    scratch: &Path,
+    cwd: &Path,
+    lean_path: Option<&str>,
+    lean_args: &[String],
+    b: &Bench,
+    timeout_s: u64,
+    log: &Path,
+    toolchain_env_fn: impl Fn(&mut Command, &Toolchain),
+) -> Result<Sample, String> {
+    let deadline = Instant::now() + Duration::from_secs(timeout_s);
+    let text = std::fs::read_to_string(file).map_err(|e| format!("{}: {e}", file.display()))?;
+    let _ = std::fs::remove_dir_all(scratch);
+    std::fs::create_dir_all(scratch).map_err(|e| format!("{}: {e}", scratch.display()))?;
+    let stem = file.file_stem().unwrap_or_default().to_string_lossy().to_string();
+    let mut uris = vec![];
+    for k in 1..=b.copies {
+        let copy = scratch.join(format!("{stem}{k}.lean"));
+        std::fs::write(&copy, &text).map_err(|e| format!("{}: {e}", copy.display()))?;
+        let abs = copy.canonicalize().map_err(|e| format!("{}: {e}", copy.display()))?;
+        uris.push(format!("file://{}", abs.display()));
+    }
+    let abs_cwd = cwd.canonicalize().map_err(|e| format!("{}: {e}", cwd.display()))?;
+    let root_uri = format!("file://{}", abs_cwd.display());
+    let known = crate::measure::own_children();
+    let mut lsp = LspClient::start(tc, cwd, lean_path, lean_args, &b.args, lsp_wait(b), log, toolchain_env_fn)?;
+    let sampler = crate::measure::TreeSampler::start(lsp.pid, known);
+    let res = (|| -> Result<f64, String> {
+        lsp.initialize(&root_uri, deadline)?;
+        let start = Instant::now();
+        for uri in &uris {
+            lsp.notify(
+                "textDocument/didOpen",
+                json!({ "textDocument": { "uri": uri, "languageId": "lean4", "version": 1, "text": text } }),
+            )?;
+        }
+        for uri in &uris {
+            lsp.latest_diags.clear();
+            lsp.wait_file_done(uri, 1, deadline)?;
+            if lsp.error_count() > 0 {
+                return Err(format!("{uri}: {} error(s): {}", lsp.error_count(), lsp.first_error_msg().unwrap_or_default()));
+            }
+        }
+        Ok(start.elapsed().as_secs_f64())
+    })();
+    let peaks = sampler.and_then(crate::measure::TreeSampler::finish);
+    let _ = std::fs::remove_dir_all(scratch);
+    match res {
+        Ok(wall_s) => {
+            let peak_rss = pgroup_rss_kb(lsp.pid);
+            let mut s = lsp.shutdown_and_reap(wall_s, peak_rss);
+            s.peak_anon_kb = peaks.as_ref().map(|p| p.anon_kb);
+            s.peak_pss_kb = peaks.as_ref().map(|p| p.pss_kb);
+            s.peak_processes = peaks.map(|p| p.processes).unwrap_or_default();
             Ok(s)
         }
         Err(e) => {
@@ -630,6 +711,7 @@ pub fn run_cli_edit(
         total.max_rss_kb = total.max_rss_kb.max(s.max_rss_kb);
         total.max_peaks(&s);
         total.major_faults += s.major_faults;
+        total.steps_s.push(s.wall_s);
     }
     let out = std::fs::read_to_string(log).unwrap_or_default();
     if out.contains("declaration uses 'sorry'") || out.contains("declaration uses `sorry`") {
@@ -675,6 +757,7 @@ pub fn run_lake_inc(
             measure::tail(log, 20)
         ));
     }
+    total.steps_s = vec![total.wall_s];
 
     // Step 2+: apply incremental edits to `edit_file` and time rebuilds.
     if !b.edits.is_empty() {
@@ -703,6 +786,7 @@ pub fn run_lake_inc(
             total.max_rss_kb = total.max_rss_kb.max(s.max_rss_kb);
             total.max_peaks(&s);
             total.major_faults += s.major_faults;
+            total.steps_s.push(s.wall_s);
         }
     }
     Ok(total)

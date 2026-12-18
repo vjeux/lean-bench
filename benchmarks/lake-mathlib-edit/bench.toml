@@ -1,0 +1,14 @@
+category = "workflow"
+kind = "lake-inc"
+mathlib = true
+edit_file = "EditBench/A.lean"
+source = "new"
+description = "a project requiring Mathlib: a no-op `lake build`, then a proof edit of a leaf and the rebuild of the modules above it"
+
+[[edits]]
+find = "  -- PROOF_EDIT_MARKER\n  omega"
+replace = "  -- PROOF_EDIT_MARKER\n  exact Nat.le_succ_of_le h"
+
+[[edits]]
+find = "  -- PROOF_EDIT_MARKER\n  exact Nat.le_succ_of_le h"
+replace = "  -- PROOF_EDIT_MARKER\n  omega"

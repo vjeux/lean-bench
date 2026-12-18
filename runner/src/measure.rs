@@ -62,7 +62,7 @@ impl std::fmt::Display for Exit {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct Sample {
     pub wall_s: f64,
     pub user_s: f64,
@@ -87,6 +87,11 @@ pub struct Sample {
     /// Background processes the program left running when it exited (adopted by the runner):
     /// how long the run waited for them to finish (they count in the memory peaks).
     pub leftover_s: Option<f64>,
+    /// For a run of several timed steps (a no-op build, edits): each step's wall time, in order.
+    pub steps_s: Vec<f64>,
+    /// With `LEAN_BENCH_PEAK_PROCESSES=1`: the processes of the tree at the peak of its anonymous
+    /// memory.
+    pub peak_processes: Vec<ProcMem>,
 }
 
 impl Sample {
@@ -104,6 +109,8 @@ impl Sample {
             peak_anon_kb: None,
             peak_pss_kb: None,
             leftover_s: None,
+            steps_s: vec![],
+            peak_processes: vec![],
         }
     }
 }
@@ -168,10 +175,12 @@ fn adopted(known: &BTreeSet<libc::pid_t>, by_parent: &HashMap<libc::pid_t, Vec<l
 }
 
 /// The sums of `Pss_Anon` + `Pss_Shmem` and of `Pss` over `pids` (kB).
-fn tree_memory(pids: &[libc::pid_t]) -> (u64, u64) {
-    let (mut anon, mut pss) = (0u64, 0u64);
+/// Each process's `Pss_Anon` + `Pss_Shmem` and `Pss` (kB).
+fn process_memory(pids: &[libc::pid_t]) -> Vec<(libc::pid_t, u64, u64)> {
+    let mut out = vec![];
     for pid in pids {
         let Ok(text) = std::fs::read_to_string(format!("/proc/{pid}/smaps_rollup")) else { continue };
+        let (mut anon, mut pss) = (0u64, 0u64);
         for line in text.lines() {
             let mut it = line.split_whitespace();
             let (Some(k), Some(v)) = (it.next(), it.next()) else { continue };
@@ -182,8 +191,71 @@ fn tree_memory(pids: &[libc::pid_t]) -> (u64, u64) {
                 _ => {}
             }
         }
+        out.push((*pid, anon, pss));
     }
-    (anon, pss)
+    out
+}
+
+/// One process of a run's tree at its peak anonymous memory (`LEAN_BENCH_PEAK_PROCESSES=1`): who
+/// holds the memory.
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct ProcMem {
+    pub pid: i32,
+    pub ppid: i32,
+    /// Its command line's first words (the program's file name, then its arguments).
+    pub cmd: String,
+    pub anon_kb: u64,
+    pub pss_kb: u64,
+}
+
+fn command_line(pid: libc::pid_t) -> String {
+    let raw = std::fs::read(format!("/proc/{pid}/cmdline")).unwrap_or_default();
+    let mut words: Vec<String> = raw.split(|b| *b == 0).filter(|w| !w.is_empty()).map(|w| String::from_utf8_lossy(w).to_string()).collect();
+    if let Some(first) = words.first_mut() {
+        *first = Path::new(first.as_str()).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    }
+    let line = words.join(" ");
+    line.chars().take(160).collect()
+}
+
+/// The runner's children now (none in a plain run): not part of a run started after.
+pub fn own_children() -> BTreeSet<libc::pid_t> {
+    if !cfg!(target_os = "linux") {
+        return BTreeSet::new();
+    }
+    // SAFETY: plain syscall.
+    let me = unsafe { libc::getpid() };
+    children_by_parent().remove(&me).unwrap_or_default().into_iter().collect()
+}
+
+/// Samples the memory of a process tree while it runs (Linux; see [`Sample::peak_anon_kb`]).
+pub struct TreeSampler {
+    stop: mpsc::Sender<()>,
+    handle: std::thread::JoinHandle<Peaks>,
+}
+
+/// What a sampler saw: the peaks (kB), and with `LEAN_BENCH_PEAK_PROCESSES=1` the processes at the
+/// peak of the anonymous memory.
+#[derive(Default)]
+pub struct Peaks {
+    pub anon_kb: u64,
+    pub pss_kb: u64,
+    pub processes: Vec<ProcMem>,
+}
+
+impl TreeSampler {
+    /// Samples the tree of `root`, and of the orphans the runner adopts other than its children
+    /// in `known`, every [`sample_period`]; `None` where /proc has no `smaps_rollup`.
+    pub fn start(root: libc::pid_t, known: BTreeSet<libc::pid_t>) -> Option<TreeSampler> {
+        let (stop, rx) = mpsc::channel::<()>();
+        spawn_sampler(root, known, rx).map(|handle| TreeSampler { stop, handle })
+    }
+
+    /// Stops sampling: what it saw.
+    pub fn finish(self) -> Option<Peaks> {
+        let _ = self.stop.send(());
+        self.handle.join().ok()
+    }
 }
 
 /// Samples the memory of the process tree of `root` (and of the orphans the runner adopts, other
@@ -192,26 +264,43 @@ fn spawn_sampler(
     root: libc::pid_t,
     known: BTreeSet<libc::pid_t>,
     stop: mpsc::Receiver<()>,
-) -> Option<std::thread::JoinHandle<(u64, u64)>> {
+) -> Option<std::thread::JoinHandle<Peaks>> {
     if !cfg!(target_os = "linux") || !Path::new("/proc/self/smaps_rollup").exists() {
         return None;
     }
     let period = sample_period();
+    let breakdown = std::env::var_os("LEAN_BENCH_PEAK_PROCESSES").is_some_and(|v| v == "1");
     Some(std::thread::spawn(move || {
-        let (mut peak_anon, mut peak_pss) = (0u64, 0u64);
+        let mut peaks = Peaks::default();
         loop {
             let by_parent = children_by_parent();
             let mut roots = vec![root];
             roots.extend(adopted(&known, &by_parent));
-            let (anon, pss) = tree_memory(&tree(&roots, &by_parent));
-            peak_anon = peak_anon.max(anon);
-            peak_pss = peak_pss.max(pss);
+            let each = process_memory(&tree(&roots, &by_parent));
+            let anon: u64 = each.iter().map(|p| p.1).sum();
+            let pss: u64 = each.iter().map(|p| p.2).sum();
+            if breakdown && anon > peaks.anon_kb {
+                let parent: HashMap<libc::pid_t, libc::pid_t> =
+                    by_parent.iter().flat_map(|(pp, kids)| kids.iter().map(move |k| (*k, *pp))).collect();
+                peaks.processes = each
+                    .iter()
+                    .map(|&(pid, anon_kb, pss_kb)| ProcMem {
+                        pid,
+                        ppid: parent.get(&pid).copied().unwrap_or(0),
+                        cmd: command_line(pid),
+                        anon_kb,
+                        pss_kb,
+                    })
+                    .collect();
+            }
+            peaks.anon_kb = peaks.anon_kb.max(anon);
+            peaks.pss_kb = peaks.pss_kb.max(pss);
             match stop.recv_timeout(period) {
                 Err(mpsc::RecvTimeoutError::Timeout) => continue,
                 _ => break,
             }
         }
-        (peak_anon, peak_pss)
+        peaks
     }))
 }
 
@@ -225,20 +314,12 @@ pub fn run(cmd: &mut Command, timeout: Duration, log: &Path) -> Result<Sample, S
     let out = File::create(log).map_err(|e| format!("{}: {e}", log.display()))?;
     let err = out.try_clone().map_err(|e| e.to_string())?;
     cmd.stdin(Stdio::null()).stdout(out).stderr(err).process_group(0);
-    // The runner's children before this run (none in a plain run): not the run's.
-    let known: BTreeSet<libc::pid_t> = if cfg!(target_os = "linux") {
-        // SAFETY: plain syscall.
-        let me = unsafe { libc::getpid() };
-        children_by_parent().remove(&me).unwrap_or_default().into_iter().collect()
-    } else {
-        BTreeSet::new()
-    };
+    let known = own_children();
     let start = Instant::now();
     let child = cmd.spawn().map_err(|e| format!("cannot start {cmd:?}: {e}"))?;
     let pid = child.id() as libc::pid_t;
     CHILD_PGID.store(pid, Ordering::SeqCst);
-    let (sampler_stop, sampler_rx) = mpsc::channel::<()>();
-    let sampler = spawn_sampler(pid, known.clone(), sampler_rx);
+    let sampler = TreeSampler::start(pid, known.clone());
     let (done_tx, done_rx) = mpsc::channel::<()>();
     let (fired_tx, fired_rx) = mpsc::channel::<()>();
     let watchdog = std::thread::spawn(move || {
@@ -281,12 +362,8 @@ pub fn run(cmd: &mut Command, timeout: Duration, log: &Path) -> Result<Sample, S
     // remains of the timeout) to finish, and is then killed, so that every run starts alike and
     // none slows the next.
     let grace = leftover_grace().min(timeout.saturating_sub(wall));
-    let leftover_s = wait_for_adopted(&known, grace);
-    let _ = sampler_stop.send(());
-    let (peak_anon_kb, peak_pss_kb) = match sampler.map(|h| h.join()) {
-        Some(Ok((a, p))) => (Some(a), Some(p)),
-        _ => (None, None),
-    };
+    let left = wait_for_adopted(&known, grace);
+    let peaks = sampler.and_then(TreeSampler::finish);
     let exit = if fired_rx.try_recv().is_ok() {
         Exit::Timeout
     } else if libc::WIFEXITED(status) {
@@ -298,17 +375,32 @@ pub fn run(cmd: &mut Command, timeout: Duration, log: &Path) -> Result<Sample, S
     };
     Ok(Sample {
         wall_s: wall.as_secs_f64(),
-        user_s: tv(ru.ru_utime),
-        sys_s: tv(ru.ru_stime),
-        max_rss_kb: ru.ru_maxrss as u64,
-        major_faults: ru.ru_majflt as u64,
+        // The background processes' CPU time counts too (wait4 of each, its own waited-for
+        // children included).
+        user_s: tv(ru.ru_utime) + left.user_s,
+        sys_s: tv(ru.ru_stime) + left.sys_s,
+        max_rss_kb: (ru.ru_maxrss as u64).max(left.max_rss_kb),
+        major_faults: ru.ru_majflt as u64 + left.major_faults,
         exit,
         rss_growth_kb: None,
         rss_settled_growth_kb: None,
-        peak_anon_kb,
-        peak_pss_kb,
-        leftover_s,
+        peak_anon_kb: peaks.as_ref().map(|p| p.anon_kb),
+        peak_pss_kb: peaks.as_ref().map(|p| p.pss_kb),
+        leftover_s: left.waited_s,
+        steps_s: vec![],
+        peak_processes: peaks.map(|p| p.processes).unwrap_or_default(),
     })
+}
+
+/// What the background processes of a run cost once reaped (see [`wait_for_adopted`]).
+#[derive(Default)]
+struct Leftovers {
+    /// How long the run waited for them, `None` when there were none.
+    waited_s: Option<f64>,
+    user_s: f64,
+    sys_s: f64,
+    max_rss_kb: u64,
+    major_faults: u64,
 }
 
 /// How long background processes a run left get to finish: `LEAN_BENCH_LEFTOVER_S`, default 10 s.
@@ -318,11 +410,12 @@ fn leftover_grace() -> Duration {
 }
 
 /// Waits for the orphans the runner adopted during a run (its children other than `known`) to
-/// exit, reaping them, for at most `limit`, then kills the rest. Returns how long it waited, or
-/// `None` when there were none.
-fn wait_for_adopted(known: &BTreeSet<libc::pid_t>, limit: Duration) -> Option<f64> {
+/// exit, reaping them, for at most `limit`, then kills the rest: how long it waited and what
+/// they cost (their CPU time, with their own waited-for children's).
+fn wait_for_adopted(known: &BTreeSet<libc::pid_t>, limit: Duration) -> Leftovers {
+    let mut out = Leftovers::default();
     if !cfg!(target_os = "linux") {
-        return None;
+        return out;
     }
     let start = Instant::now();
     let mut any = false;
@@ -335,19 +428,28 @@ fn wait_for_adopted(known: &BTreeSet<libc::pid_t>, limit: Duration) -> Option<f6
         let over = start.elapsed() >= limit;
         for k in &kids {
             let mut status = 0;
+            // SAFETY: rusage is plain old data.
+            let mut ru: libc::rusage = unsafe { std::mem::zeroed() };
             // SAFETY: plain syscalls on processes the runner adopted.
-            unsafe {
+            let r = unsafe {
                 if over {
                     libc::kill(*k, libc::SIGKILL);
                 }
-                libc::waitpid(*k, &mut status, if over { 0 } else { libc::WNOHANG });
+                libc::wait4(*k, &mut status, if over { 0 } else { libc::WNOHANG }, &mut ru)
+            };
+            if r == *k {
+                out.user_s += tv(ru.ru_utime);
+                out.sys_s += tv(ru.ru_stime);
+                out.max_rss_kb = out.max_rss_kb.max(ru.ru_maxrss as u64);
+                out.major_faults += ru.ru_majflt as u64;
             }
         }
         if !over {
             std::thread::sleep(Duration::from_millis(50));
         }
     }
-    any.then(|| start.elapsed().as_secs_f64())
+    out.waited_s = any.then(|| start.elapsed().as_secs_f64());
+    out
 }
 
 /// Runs a setup step (untimed) and fails with the tail of its log if it fails.
@@ -397,6 +499,8 @@ mod tests {
         assert!(left >= 0.3, "waited {left} s");
         assert!(s.peak_anon_kb.unwrap() > 30_000, "peak anon {:?} kB", s.peak_anon_kb);
         assert!(s.peak_pss_kb.unwrap() >= s.peak_anon_kb.unwrap());
+        // `head` and `tr` moved 40 MB in the background process: its CPU time is the run's.
+        assert!(s.user_s + s.sys_s > 0.0);
         let _ = std::fs::remove_file(&log);
     }
 }

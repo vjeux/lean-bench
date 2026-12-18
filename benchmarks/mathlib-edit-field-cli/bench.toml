@@ -1,0 +1,18 @@
+category = "incremental"
+kind = "cli-edit"
+path = "mathlib:Mathlib/Algebra/Field/Basic.lean"
+mathlib = true
+source = "Mathlib's own Mathlib/Algebra/Field/Basic.lean at v4.36.0 (324 lines)"
+description = "one-proof edits near the top, middle and bottom of Mathlib.Algebra.Field.Basic (lines 34, 172, 258), each checked by a fresh `lean`"
+
+[[edits]]
+find = "(b + a) / b = 1 + a / b := by rw [← div_self h, add_div]"
+replace = "(b + a) / b = 1 + a / b := by (rw [← div_self h, add_div])"
+
+[[edits]]
+find = "    zpow_zero a := by simp"
+replace = "    zpow_zero a := by (simp)"
+
+[[edits]]
+find = "hf <| by rw [ratCast, div, intCast, natCast, Rat.cast_def]"
+replace = "hf <| by (rw [ratCast, div, intCast, natCast, Rat.cast_def])"

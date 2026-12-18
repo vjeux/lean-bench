@@ -2,6 +2,7 @@
 
 mod compare;
 mod corpus;
+mod footprint;
 mod fsutil;
 mod interactive;
 mod machine;
@@ -52,6 +53,8 @@ enum Cmd {
     Table(table::TableArgs),
     /// Real-world Lean packages built end to end by each toolchain (`corpora/`).
     Corpus(corpus::CorpusArgs),
+    /// What each toolchain weighs: on disk, as a download, and its Mathlib's build outputs.
+    Footprint(footprint::FootprintArgs),
 }
 
 fn find_suite(explicit: Option<PathBuf>) -> Result<PathBuf, String> {
@@ -95,6 +98,7 @@ fn main() -> ExitCode {
             Cmd::List => manifest::list(&suite),
             Cmd::Table(args) => table::table(&suite, &args),
             Cmd::Corpus(args) => corpus::corpus(&suite, &args),
+            Cmd::Footprint(args) => footprint::footprint(&suite, &args),
             Cmd::Compare(_) | Cmd::Matrix(_) | Cmd::Merge(_) => unreachable!(),
         }),
     };

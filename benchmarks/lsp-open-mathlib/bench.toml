@@ -1,0 +1,7 @@
+category = "workflow"
+kind = "lsp-open"
+path = "OpenMathlib.lean"
+mathlib = true
+copies = 5
+source = "new"
+description = "the language server opening five files that import Mathlib at once, until all five are checked"

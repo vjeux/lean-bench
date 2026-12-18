@@ -1,0 +1,18 @@
+category = "incremental"
+kind = "lsp-edit"
+path = "mathlib:Mathlib/Order/Basic.lean"
+mathlib = true
+source = "Mathlib's own Mathlib/Order/Basic.lean at v4.36.0 (1091 lines)"
+description = "one-proof edits near the top, middle and bottom of Mathlib.Order.Basic (lines 113, 534, 985), in one `lean --server` session"
+
+[[edits]]
+find = "  rw [lt_iff_le_not_ge, Classical.not_and_iff_not_or_not, Classical.not_not]"
+replace = "  (rw [lt_iff_le_not_ge, Classical.not_and_iff_not_or_not, Classical.not_not])"
+
+[[edits]]
+find = "(· ≥ · : α → α → _)ᶜ = (· < ·) := by simp [compl]"
+replace = "(· ≥ · : α → α → _)ᶜ = (· < ·) := by (simp [compl])"
+
+[[edits]]
+find = "    simp_rw [Prod.lt_iff]"
+replace = "    (simp_rw [Prod.lt_iff])"
