@@ -1337,9 +1337,14 @@ fn markdown(r: &CorpusReport) -> String {
     }
     s.push_str("---|\n");
     for p in &r.packages {
-        let name = match &p.subdir {
-            Some(d) => format!("[{} @ {}]({}/tree/{}/{d})", p.name, &p.rev[..10], p.url, p.rev),
-            None => format!("[{} @ {}]({}/tree/{})", p.name, &p.rev[..10], p.url, p.rev),
+        let name = if p.rev.is_empty() {
+            p.name.clone()
+        } else {
+            let short = &p.rev[..10.min(p.rev.len())];
+            match &p.subdir {
+                Some(d) => format!("[{} @ {short}]({}/tree/{}/{d})", p.name, p.url, p.rev),
+                None => format!("[{} @ {short}]({}/tree/{})", p.name, p.url, p.rev),
+            }
         };
         let b0 = p.builds.first().filter(|b| b.ok);
         s.push_str(&format!("| {name} | {} |", b0.map_or("".into(), |b| b.modules.to_string())));
