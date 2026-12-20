@@ -559,6 +559,13 @@ const MATHLIB_PACKAGES: &str = "mathlib-packages";
 fn build_lake_exe(suite: &Path, p: &Prepared, b: &Bench) -> Result<f64, String> {
     let dir = fresh_project(suite, p, b)?;
     let exe = b.exe.as_deref().unwrap_or_default();
+    // The project's dependencies (the packages its lake-manifest.json pins) are fetched first, so
+    // that the build's time is the build's alone.
+    let mut fetch = Command::new(p.tc.bin("lake"));
+    fetch.args(["env", "true"]).current_dir(&dir);
+    toolchain_env(&mut fetch, &p.tc);
+    let fetch_log = p.logs.join(format!("{}.fetch.log", log_name(&b.name)));
+    measure::run_checked(&mut fetch, SETUP_TIMEOUT, &fetch_log, &format!("lake env true for {}", b.name))?;
     let mut cmd = Command::new(p.tc.bin("lake"));
     cmd.args(["build", exe]).current_dir(&dir);
     toolchain_env(&mut cmd, &p.tc);

@@ -1,8 +1,8 @@
 # lean-bench
 
-Benchmarks for Lean 4 toolchains. Each of the 66 benchmarks in `benchmarks/` stresses one part of
+Benchmarks for Lean 4 toolchains. Each of the 68 benchmarks in `benchmarks/` stresses one part of
 what Lean users wait for: tactics, elaboration, the kernel, the compiler and runtime, compiled
-programs, Lake builds,
+programs, real-world programs, Lake builds,
 editing in the language server, proof search, Mathlib, the everyday workflow of a Mathlib user, and
 restoring a build cache. A Rust runner times any number of toolchains on them, alternating between
 the toolchains, and records wall time, CPU time and peak memory. It runs each toolchain only
@@ -51,6 +51,8 @@ builds of Lake projects. Every other benchmark needs nothing but Lean core: `--f
 | `codegen` | compiler | lean | the compiler on long `do` blocks, `let` chains and specializations |
 | `interpreter` | runtime | lean | `#eval` of CPU-heavy pure programs |
 | `native-runtime` | runtime | lake-exe | a compiled executable: allocation, big-number GCD, `ByteArray` loops |
+| `layout-structs` | runtime | lake-exe | arrays of float structures: an `Array Vec3` built, updated in place and summed; nested `Particle` structures summed |
+| `prog-cedar-authorize` | programs | lake-exe | Cedar's Lean specification (cedar-policy/cedar-spec, pinned) authorizing 300 requests against 2,500 entities and 163 policies |
 | `cb-binarytrees`, `cb-binarytrees-st` | compiled | lake-exe | binary trees of depth 21, built and checked across tasks, and on one thread |
 | `cb-channel`, `cb-select` | compiled | lake-exe | `Std` channels: 4 threads passing 100,000 messages; `select` over channels, 400,000 rounds |
 | `cb-const-fold`, `cb-deriv` | compiled | lake-exe | constant folding of a deep expression tree; symbolic differentiation |
@@ -94,7 +96,7 @@ requiring Mathlib that the Mathlib benchmarks share.
 | `mathlib` | `lean <file>` with the `LEAN_PATH` of the toolchain's Mathlib project (each toolchain first runs two untimed `import Mathlib`) |
 | `lake-build` | `lake build` in a fresh copy of the project; with `noop = true`, a second, no-op `lake build` too |
 | `lake-inc` | after an untimed build: a no-op `lake build`, then edits of `edit_file`, each followed by `lake build` |
-| `lake-exe` | the executable of the project, built untimed in a fresh copy (the build's wall time is recorded as `setup_s`) |
+| `lake-exe` | the executable of the project, built untimed in a fresh copy after its dependencies are fetched (`lake env true`; the build's wall time is recorded as `setup_s`) |
 | `lsp-edit` | `lean --server`: after an untimed open, each edit (`didChange`, `waitForDiagnostics`, `$/lean/plainGoal`); also the file worker's memory growth, right after the edits and once it idled (`LEAN_BENCH_SETTLE_MS`, default 6 s) |
 | `cli-edit` | after an untimed `lean <file>`, each edit followed by `lean <file>` |
 | `proof-search` | `lean --server`: each probe as a `didChange` and `waitForDiagnostics` |
@@ -103,6 +105,10 @@ requiring Mathlib that the Mathlib benchmarks share.
 | `cache-restore` | in a copy of the project with fresh caches: the toolchain's fetch command (default `lake exe cache get`), then `lake build` |
 | `lsp-open` | `lean --server`: `copies` copies of the file opened at once, until every copy's diagnostics are in; memory is the peak of the server's whole process tree |
 | `repl` | the program `exe` of the Lake package at `repo`@`rev` (fetched and built once per toolchain), over leanprover-community/repl's JSON protocol: the first command of the file (blank-line separated) makes the environment, each other one runs in it and must answer without error or `sorry`; `steps_s` gives the environment's time and the checks' |
+
+The `programs` benchmarks run real-world Lean code: a public package required at a pinned commit
+(its `lake-manifest.json` pins every dependency), driven by a small program of the benchmark's
+own, with its output checked byte for byte like the `compiled` ones.
 
 The `compiled` benchmarks are the programs of Lean v4.36.0's own `tests/compile_bench`, each a Lake
 project of one executable run with the arguments Lean's benchmark harness gives it (each file names

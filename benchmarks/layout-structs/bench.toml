@@ -1,0 +1,6 @@
+category = "runtime"
+kind = "lake-exe"
+exe = "layout-structs"
+source = "written for lean-bench: arrays of float structures, nested ones, and a control holding strings"
+description = "an Array Vec3 built, updated in place and summed 20 times; an Array of nested Particle structures summed 20 times"
+expect_output = "expected.out"

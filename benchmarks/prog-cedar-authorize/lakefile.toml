@@ -1,0 +1,12 @@
+name = "prog-cedar-authorize"
+defaultTargets = ["cedar-authorize"]
+
+[[require]]
+name = "Cedar"
+git = "https://github.com/cedar-policy/cedar-spec"
+rev = "b182068fb59ab06789b565e177156b7abceeafce"
+subDir = "cedar-lean"
+
+[[lean_exe]]
+name = "cedar-authorize"
+root = "Main"

@@ -1,0 +1,7 @@
+category = "programs"
+kind = "lake-exe"
+exe = "cedar-authorize"
+args = ["300"]
+source = "cedar-policy/cedar-spec's cedar-lean (Amazon's Cedar authorization language, its Lean specification) at b182068fb59a, with batteries, and a driver of this benchmark's"
+description = "Cedar's specification authorizer deciding 300 requests against 2,500 entities and 163 policies (scopes, hierarchy membership, attribute and context conditions)"
+expect_output = "expected.out"

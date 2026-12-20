@@ -1,0 +1,6 @@
+name = "layout-structs"
+defaultTargets = ["layout-structs"]
+
+[[lean_exe]]
+name = "layout-structs"
+root = "Main"
