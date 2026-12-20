@@ -1,0 +1,6 @@
+name = "cb-channel"
+defaultTargets = ["cb-channel"]
+
+[[lean_exe]]
+name = "cb-channel"
+root = "Main"

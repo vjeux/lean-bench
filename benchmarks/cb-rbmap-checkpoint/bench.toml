@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-rbmap-checkpoint"
+args = ["2000000", "1"]
+source = "lean4 v4.36.0 tests/compile_bench/rbmap_checkpoint.lean (its benchmark arguments)"
+description = "a red-black tree with shared checkpoints: copies of shared nodes"
+expect_output = "expected.out"

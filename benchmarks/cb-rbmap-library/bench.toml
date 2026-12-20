@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-rbmap-library"
+args = ["2000000"]
+source = "lean4 v4.36.0 tests/compile_bench/rbmap_library.lean (its benchmark arguments)"
+description = "Lean.RBMap from the library: 2,000,000 inserts"
+expect_output = "expected.out"

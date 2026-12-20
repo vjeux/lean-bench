@@ -1,0 +1,6 @@
+name = "cb-rbmap-checkpoint"
+defaultTargets = ["cb-rbmap-checkpoint"]
+
+[[lean_exe]]
+name = "cb-rbmap-checkpoint"
+root = "Main"

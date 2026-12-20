@@ -707,7 +707,50 @@ fn check_run(suite: &Path, b: &Bench, s: &Sample, log: &Path) -> Option<(String,
             ));
         }
     }
+    if let Some(f) = &b.expect_output {
+        let file = suite.join(crate::manifest::BENCHMARKS).join(&b.name).join(f);
+        let want = String::from_utf8_lossy(&std::fs::read(&file).unwrap_or_default()).to_string();
+        let (got, want) = (cut_measurements(&out), cut_measurements(&want));
+        if got != want {
+            let line = got
+                .lines()
+                .zip(want.lines().chain(std::iter::repeat("")))
+                .position(|(g, w)| g != w)
+                .unwrap_or_else(|| got.lines().count().min(want.lines().count()));
+            return Some((
+                format!(
+                    "the output differs from {} at line {}; log {}:\n{}",
+                    file.display(),
+                    line + 1,
+                    log.display(),
+                    measure::tail(log, 30)
+                ),
+                format!("the output differs from {f} at line {}", line + 1),
+            ));
+        }
+    }
     None
+}
+
+/// `text` with each `measurement: NAME ...` line cut to `measurement: NAME ...`: the timings Lean's
+/// `tests/compile_bench` programs print, which differ from run to run (its harness cuts them so).
+fn cut_measurements(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for line in text.split_inclusive('\n') {
+        match line.strip_prefix("measurement: ") {
+            Some(rest) => {
+                let name = rest.split_whitespace().next().unwrap_or("");
+                out.push_str("measurement: ");
+                out.push_str(name);
+                out.push_str(" ...");
+                if line.ends_with('\n') {
+                    out.push('\n');
+                }
+            }
+            None => out.push_str(line),
+        }
+    }
+    out
 }
 
 fn mib(kb: u64) -> f64 {
@@ -857,6 +900,7 @@ fn measure_once(
     };
     let s = if b.files.is_empty() {
         let mut cmd = timed_command(suite, p, b).map_err(|e| (e.clone(), e))?;
+        cmd.envs(&b.env);
         with_home(&mut cmd);
         measure::run(&mut cmd, Duration::from_secs(secs), &log).map_err(|e| (e.clone(), e))?
     } else {

@@ -1,0 +1,6 @@
+name = "cb-binarytrees-st"
+defaultTargets = ["cb-binarytrees-st"]
+
+[[lean_exe]]
+name = "cb-binarytrees-st"
+root = "Main"

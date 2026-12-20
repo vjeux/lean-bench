@@ -1,0 +1,6 @@
+name = "cb-iterators"
+defaultTargets = ["cb-iterators"]
+
+[[lean_exe]]
+name = "cb-iterators"
+root = "Main"

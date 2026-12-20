@@ -1,0 +1,6 @@
+name = "cb-hashmap"
+defaultTargets = ["cb-hashmap"]
+
+[[lean_exe]]
+name = "cb-hashmap"
+root = "Main"

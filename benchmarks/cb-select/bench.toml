@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-select"
+args = ["400000"]
+source = "lean4 v4.36.0 tests/compile_bench/select.lean (its benchmark arguments)"
+description = "Std.Async select over channels: 400,000 rounds"
+expect_output = "expected.out"

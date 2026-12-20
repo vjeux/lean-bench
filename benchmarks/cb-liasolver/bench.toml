@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-liasolver"
+args = ["input.leq"]
+source = "lean4 v4.36.0 tests/compile_bench/liasolver.lean (its benchmark arguments)"
+description = "a linear integer arithmetic solver on 50 constraints over 50 variables"
+expect_output = "expected.out"

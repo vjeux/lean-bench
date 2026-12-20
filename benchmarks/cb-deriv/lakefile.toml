@@ -1,0 +1,6 @@
+name = "cb-deriv"
+defaultTargets = ["cb-deriv"]
+
+[[lean_exe]]
+name = "cb-deriv"
+root = "Main"

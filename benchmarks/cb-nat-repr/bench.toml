@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-nat-repr"
+args = ["15000"]
+source = "lean4 v4.36.0 tests/compile_bench/nat_repr.lean (its benchmark arguments)"
+description = "Nat.repr of big numbers: big-number division"
+expect_output = "expected.out"

@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-io-compute"
+args = []
+source = "lean4 v4.36.0 tests/compile_bench/io_compute.lean (its benchmark arguments)"
+description = "file IO and sorting: generate, write, read and shuffle"
+expect_output = "expected.out"

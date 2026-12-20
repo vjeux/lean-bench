@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-deriv"
+args = ["10"]
+source = "lean4 v4.36.0 tests/compile_bench/deriv.lean (its benchmark arguments)"
+description = "symbolic differentiation: expression trees rebuilt and simplified"
+expect_output = "expected.out"

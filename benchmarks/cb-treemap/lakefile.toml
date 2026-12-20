@@ -1,0 +1,6 @@
+name = "cb-treemap"
+defaultTargets = ["cb-treemap"]
+
+[[lean_exe]]
+name = "cb-treemap"
+root = "Main"

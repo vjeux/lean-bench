@@ -1,0 +1,6 @@
+name = "cb-select"
+defaultTargets = ["cb-select"]
+
+[[lean_exe]]
+name = "cb-select"
+root = "Main"

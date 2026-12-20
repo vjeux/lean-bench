@@ -1,0 +1,6 @@
+name = "cb-rbmap"
+defaultTargets = ["cb-rbmap"]
+
+[[lean_exe]]
+name = "cb-rbmap"
+root = "Main"

@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-channel"
+args = ["4", "100000"]
+source = "lean4 v4.36.0 tests/compile_bench/channel.lean (its benchmark arguments)"
+description = "Std.Channel bounded and unbounded channels: 4 threads passing 100,000 messages"
+expect_output = "expected.out"

@@ -23,5 +23,10 @@ Moura and Sebastian Ullrich; tests/elab_bench/omega_stress.lean: by Bhavik Mehta
   binarytrees.st.lean, rbmap.lean, deriv.lean, const_fold.lean and qsort.lean (made pure and
   deterministic).
 
+- benchmarks/cb-*/Main.lean: the programs of tests/compile_bench at tag v4.36.0, unchanged
+  (benchmarks/cb-liasolver/input.leq: its liasolver.lean.ex-50-50-1.leq), and
+  benchmarks/cb-parser/input/Prelude.lean: src/Init/Prelude.lean at tag v4.36.0, unchanged; each
+  benchmark's expected.out is stock Lean v4.36.0's output.
+
 Mathlib and its dependencies are not included; Lake fetches them at the revision pinned in
 benchmarks/_mathlib/lakefile.toml.

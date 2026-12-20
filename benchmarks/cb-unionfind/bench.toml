@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-unionfind"
+args = ["3000000"]
+source = "lean4 v4.36.0 tests/compile_bench/unionfind.lean (its benchmark arguments)"
+description = "union-find in a state monad: 3,000,000 operations"
+expect_output = "expected.out"

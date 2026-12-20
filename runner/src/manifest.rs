@@ -142,6 +142,16 @@ pub struct Bench {
     /// Substrings that must all appear in the program's output for a run to count.
     #[serde(default)]
     pub expect: Vec<String>,
+    /// A file in the benchmark's folder that the program's whole output (standard output and
+    /// error) must equal byte for byte for a run to count, once each `measurement: NAME ...` line
+    /// is cut to its name on both sides (the timings Lean's `tests/compile_bench` programs print,
+    /// which its own harness cuts the same way).
+    #[serde(default)]
+    pub expect_output: Option<String>,
+    /// Environment variables of every timed run (for example `LEAN_STACK_SIZE_KB`, which Lean's
+    /// runtime reads for the main thread's stack).
+    #[serde(default)]
+    pub env: std::collections::BTreeMap<String, String>,
     /// For `lsp-edit`, `proof-search` and `multi-client`: what ends the check of an edit
     /// (`LEAN_BENCH_LSP_WAIT=diagnostics|progress` overrides it for every benchmark).
     #[serde(default)]
@@ -225,12 +235,14 @@ pub const MATHLIB_PROJECT: &str = "benchmarks/_mathlib";
 pub const MATHLIB_SOURCES: &str = "mathlib:";
 
 /// The order of the categories in listings and results; any other category comes after them.
-const CATEGORIES: [&str; 12] = [
+const CATEGORIES: [&str; 14] = [
     "tactics",
     "elaboration",
     "kernel",
     "compiler",
     "runtime",
+    "compiled",
+    "programs",
     "build",
     "incremental",
     "search",
@@ -304,6 +316,12 @@ pub fn load(suite: &Path) -> Result<Manifest, String> {
         }
         if b.kind == Kind::LakeExe && b.exe.is_none() {
             return Err(format!("{}: kind lake-exe needs `exe`", b.name));
+        }
+        if let Some(f) = &b.expect_output {
+            let file = suite.join(BENCHMARKS).join(&b.name).join(f);
+            if !file.is_file() {
+                return Err(format!("{}: expect_output {} is not a file", b.name, file.display()));
+            }
         }
         if matches!(b.kind, Kind::LspEdit | Kind::CliEdit) && b.edits.is_empty() {
             return Err(format!("{}: kind {} needs `edits`", b.name, b.kind.as_str()));

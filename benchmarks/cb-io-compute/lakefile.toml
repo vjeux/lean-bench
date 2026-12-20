@@ -1,0 +1,6 @@
+name = "cb-io-compute"
+defaultTargets = ["cb-io-compute"]
+
+[[lean_exe]]
+name = "cb-io-compute"
+root = "Main"

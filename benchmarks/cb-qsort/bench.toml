@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-qsort"
+args = ["400"]
+source = "lean4 v4.36.0 tests/compile_bench/qsort.lean (its benchmark arguments)"
+description = "quicksort of arrays: in-place updates of unshared arrays"
+expect_output = "expected.out"

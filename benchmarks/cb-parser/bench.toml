@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-parser"
+args = ["input/Prelude.lean", "50"]
+source = "lean4 v4.36.0 tests/compile_bench/parser.lean (its benchmark arguments)"
+description = "Lean's own parser on Init/Prelude.lean, 50 times"
+expect_output = "expected.out"

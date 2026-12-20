@@ -1,0 +1,6 @@
+name = "cb-nat-repr"
+defaultTargets = ["cb-nat-repr"]
+
+[[lean_exe]]
+name = "cb-nat-repr"
+root = "Main"

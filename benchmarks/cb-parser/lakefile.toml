@@ -1,0 +1,6 @@
+name = "cb-parser"
+defaultTargets = ["cb-parser"]
+
+[[lean_exe]]
+name = "cb-parser"
+root = "Main"

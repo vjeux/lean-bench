@@ -1,0 +1,6 @@
+name = "cb-qsort"
+defaultTargets = ["cb-qsort"]
+
+[[lean_exe]]
+name = "cb-qsort"
+root = "Main"

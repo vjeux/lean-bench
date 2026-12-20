@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-treemap"
+args = ["11", "10000"]
+source = "lean4 v4.36.0 tests/compile_bench/treemap.lean (its benchmark arguments)"
+description = "Std.TreeMap: inserts, lookups, erasures and iteration"
+expect_output = "expected.out"

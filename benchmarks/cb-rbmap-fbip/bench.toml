@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-rbmap-fbip"
+args = ["2000000"]
+source = "lean4 v4.36.0 tests/compile_bench/rbmap_fbip.lean (its benchmark arguments)"
+description = "a functional-but-in-place red-black tree: reuse of unshared nodes"
+expect_output = "expected.out"

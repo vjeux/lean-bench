@@ -1,0 +1,6 @@
+name = "cb-const-fold"
+defaultTargets = ["cb-const-fold"]
+
+[[lean_exe]]
+name = "cb-const-fold"
+root = "Main"

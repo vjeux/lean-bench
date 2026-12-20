@@ -1,0 +1,6 @@
+name = "cb-liasolver"
+defaultTargets = ["cb-liasolver"]
+
+[[lean_exe]]
+name = "cb-liasolver"
+root = "Main"

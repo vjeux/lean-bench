@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-binarytrees"
+args = ["21"]
+source = "lean4 v4.36.0 tests/compile_bench/binarytrees.lean (its benchmark arguments)"
+description = "binary trees of depth 21 built and checked across tasks: allocation and reference counting"
+expect_output = "expected.out"

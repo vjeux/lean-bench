@@ -1,0 +1,6 @@
+name = "cb-ilean-roundtrip"
+defaultTargets = ["cb-ilean-roundtrip"]
+
+[[lean_exe]]
+name = "cb-ilean-roundtrip"
+root = "Main"

@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-iterators"
+args = []
+source = "lean4 v4.36.0 tests/compile_bench/iterators.lean (its benchmark arguments)"
+description = "Std.Data.Iterators: iterator combinators compiled to loops"
+expect_output = "expected.out"

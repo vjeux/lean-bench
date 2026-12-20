@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-hashmap"
+args = ["11", "10000"]
+source = "lean4 v4.36.0 tests/compile_bench/hashmap.lean (its benchmark arguments)"
+description = "Std.HashMap: inserts, lookups, erasures and iteration"
+expect_output = "expected.out"

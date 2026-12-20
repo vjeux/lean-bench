@@ -1,0 +1,6 @@
+name = "cb-phashmap"
+defaultTargets = ["cb-phashmap"]
+
+[[lean_exe]]
+name = "cb-phashmap"
+root = "Main"

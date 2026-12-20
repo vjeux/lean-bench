@@ -1,0 +1,6 @@
+name = "cb-unionfind"
+defaultTargets = ["cb-unionfind"]
+
+[[lean_exe]]
+name = "cb-unionfind"
+root = "Main"

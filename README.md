@@ -1,7 +1,8 @@
 # lean-bench
 
-Benchmarks for Lean 4 toolchains. Each of the 44 benchmarks in `benchmarks/` stresses one part of
-what Lean users wait for: tactics, elaboration, the kernel, the compiler and runtime, Lake builds,
+Benchmarks for Lean 4 toolchains. Each of the 66 benchmarks in `benchmarks/` stresses one part of
+what Lean users wait for: tactics, elaboration, the kernel, the compiler and runtime, compiled
+programs, Lake builds,
 editing in the language server, proof search, Mathlib, the everyday workflow of a Mathlib user, and
 restoring a build cache. A Rust runner times any number of toolchains on them, alternating between
 the toolchains, and records wall time, CPU time and peak memory. It runs each toolchain only
@@ -50,6 +51,14 @@ builds of Lake projects. Every other benchmark needs nothing but Lean core: `--f
 | `codegen` | compiler | lean | the compiler on long `do` blocks, `let` chains and specializations |
 | `interpreter` | runtime | lean | `#eval` of CPU-heavy pure programs |
 | `native-runtime` | runtime | lake-exe | a compiled executable: allocation, big-number GCD, `ByteArray` loops |
+| `cb-binarytrees`, `cb-binarytrees-st` | compiled | lake-exe | binary trees of depth 21, built and checked across tasks, and on one thread |
+| `cb-channel`, `cb-select` | compiled | lake-exe | `Std` channels: 4 threads passing 100,000 messages; `select` over channels, 400,000 rounds |
+| `cb-const-fold`, `cb-deriv` | compiled | lake-exe | constant folding of a deep expression tree; symbolic differentiation |
+| `cb-hashmap`, `cb-phashmap`, `cb-treemap` | compiled | lake-exe | `Std.HashMap`, `Lean.PersistentHashMap`, `Std.TreeMap`: inserts, lookups, erasures, iteration |
+| `cb-rbmap`, `cb-rbmap-checkpoint`, `cb-rbmap-fbip`, `cb-rbmap-library` | compiled | lake-exe | red-black trees of 2,000,000 keys: plain, with shared checkpoints, functional but in place, `Lean.RBMap` |
+| `cb-ilean-roundtrip`, `cb-parser` | compiled | lake-exe | an `.ilean`'s JSON built, compressed and parsed back; Lean's parser on `Init/Prelude.lean`, 50 times |
+| `cb-io-compute`, `cb-iterators`, `cb-sigma-iterator` | compiled | lake-exe | file IO and sorting; iterator combinators; iterators over dependent pairs, 30,000,000 steps |
+| `cb-liasolver`, `cb-nat-repr`, `cb-qsort`, `cb-unionfind` | compiled | lake-exe | a linear integer arithmetic solver; `Nat.repr` of big numbers; quicksort; union-find in a state monad |
 | `lake-incremental` | build | lake-inc | a no-op rebuild, then a proof-only edit of a leaf of a 40-module package |
 | `lake-parallel` | build | lake-build | a cold build of a 40-module package using the module system |
 | `lakefile-lean-custom` | build | lake-build | a cold and a no-op build of a `lakefile.lean` workspace with a custom target |
@@ -85,7 +94,7 @@ requiring Mathlib that the Mathlib benchmarks share.
 | `mathlib` | `lean <file>` with the `LEAN_PATH` of the toolchain's Mathlib project (each toolchain first runs two untimed `import Mathlib`) |
 | `lake-build` | `lake build` in a fresh copy of the project; with `noop = true`, a second, no-op `lake build` too |
 | `lake-inc` | after an untimed build: a no-op `lake build`, then edits of `edit_file`, each followed by `lake build` |
-| `lake-exe` | the executable of the project, built untimed |
+| `lake-exe` | the executable of the project, built untimed in a fresh copy (the build's wall time is recorded as `setup_s`) |
 | `lsp-edit` | `lean --server`: after an untimed open, each edit (`didChange`, `waitForDiagnostics`, `$/lean/plainGoal`); also the file worker's memory growth, right after the edits and once it idled (`LEAN_BENCH_SETTLE_MS`, default 6 s) |
 | `cli-edit` | after an untimed `lean <file>`, each edit followed by `lean <file>` |
 | `proof-search` | `lean --server`: each probe as a `didChange` and `waitForDiagnostics` |
@@ -94,6 +103,14 @@ requiring Mathlib that the Mathlib benchmarks share.
 | `cache-restore` | in a copy of the project with fresh caches: the toolchain's fetch command (default `lake exe cache get`), then `lake build` |
 | `lsp-open` | `lean --server`: `copies` copies of the file opened at once, until every copy's diagnostics are in; memory is the peak of the server's whole process tree |
 | `repl` | the program `exe` of the Lake package at `repo`@`rev` (fetched and built once per toolchain), over leanprover-community/repl's JSON protocol: the first command of the file (blank-line separated) makes the environment, each other one runs in it and must answer without error or `sorry`; `steps_s` gives the environment's time and the checks' |
+
+The `compiled` benchmarks are the programs of Lean v4.36.0's own `tests/compile_bench`, each a Lake
+project of one executable run with the arguments Lean's benchmark harness gives it (each file names
+its source). A run counts only when the program's whole output equals the benchmark's
+`expect_output` file byte for byte (`expected.out`, stock Lean's output), each `measurement: NAME
+...` line cut to its name on both sides as Lean's harness does, since those lines carry the
+program's own timings. A benchmark's `[env]` table sets environment variables of its timed runs
+(`cb-const-fold` needs `LEAN_STACK_SIZE_KB`, as upstream).
 
 `fresh_home = true` (kinds `lean`, `mathlib`, `tool`) starts every timed run from an empty home
 (`HOME` and `XDG_CACHE_HOME`), so what a toolchain does on a user's first run is timed. `files`

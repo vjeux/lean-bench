@@ -1,0 +1,7 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-ilean-roundtrip"
+args = ["200000"]
+source = "lean4 v4.36.0 tests/compile_bench/ilean_roundtrip.lean (its benchmark arguments)"
+description = "an .ilean's JSON built, compressed and parsed back"
+expect_output = "expected.out"

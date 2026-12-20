@@ -1,0 +1,10 @@
+category = "compiled"
+kind = "lake-exe"
+exe = "cb-const-fold"
+args = ["23"]
+source = "lean4 v4.36.0 tests/compile_bench/const_fold.lean (its benchmark arguments)"
+description = "constant folding of a deep expression tree: deep recursion and allocation"
+expect_output = "expected.out"
+
+[env]
+LEAN_STACK_SIZE_KB = "4194304"

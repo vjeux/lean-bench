@@ -1,0 +1,6 @@
+name = "cb-sigma-iterator"
+defaultTargets = ["cb-sigma-iterator"]
+
+[[lean_exe]]
+name = "cb-sigma-iterator"
+root = "Main"
