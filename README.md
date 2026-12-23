@@ -109,6 +109,8 @@ requiring Mathlib that the Mathlib benchmarks share.
 The `programs` benchmarks run real-world Lean code: a public package required at a pinned commit
 (its `lake-manifest.json` pins every dependency), driven by a small program of the benchmark's
 own, with its output checked byte for byte like the `compiled` ones.
+On a machine without a network, `LEAN_BENCH_SEEDS` names a folder with a subfolder for each of them
+that holds its packages as `.lake/packages` has them, checked out before.
 
 The `compiled` benchmarks are the programs of Lean v4.36.0's own `tests/compile_bench`, each a Lake
 project of one executable run with the arguments Lean's benchmark harness gives it (each file names
@@ -119,8 +121,9 @@ program's own timings. A benchmark's `[env]` table sets environment variables of
 (`cb-const-fold` needs `LEAN_STACK_SIZE_KB`, as upstream).
 
 `fresh_home = true` (kinds `lean`, `mathlib`, `tool`) starts every timed run from an empty home
-(`HOME` and `XDG_CACHE_HOME`), so what a toolchain does on a user's first run is timed. `files`
-(kinds `lean`, `mathlib`) runs several files, each by a `lean` of its own, their times added up. A
+(`HOME` and `XDG_CACHE_HOME`), so what a toolchain does on a user's first run is timed.
+`run --fresh-home` does the same for every benchmark: no run finds what an earlier one kept there.
+`files` (kinds `lean`, `mathlib`) runs several files, each by a `lean` of its own, their times added up. A
 path starting with `mathlib:` (in `files`, or the `path` of `lsp-edit` and `cli-edit`) is in the
 sources of the toolchain's Mathlib. A `lake-inc` benchmark with `mathlib = true` requires Mathlib
 by path from `mathlib-packages/`, which the runner links to the toolchain's built Mathlib project,
@@ -237,6 +240,7 @@ Published results are in [`results/`](results/README.md).
 lean-bench run --toolchain <name or path>[@KEY=VALUE]... [--runs N] [--out-dir DIR | --out FILE...]
                [--filter S]... [--exclude S]... [--label NAME]... [--machine-id ID] [--timeout SECONDS]
                [--mathlib-cache auto|never] [--mathlib-from <toolchain>] [--lean-arg ARG]... [--no-warm]
+               [--fresh-home]
                [--restore-dir LABEL=DIR]... [--restore-command LABEL=COMMAND]... [--restore-env LABEL=KEY=VALUE]...
 lean-bench setup --toolchain <name or path>...      # prepare toolchains without timing anything
 lean-bench compare <base.json> <other.json> [--metric wall|user|rss] [--json OUT]

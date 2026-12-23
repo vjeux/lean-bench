@@ -104,6 +104,11 @@ pub struct RunArgs {
     /// run measures Lean rather than the disk.
     #[arg(long)]
     pub no_warm: bool,
+    /// Start every timed run of every benchmark from an empty home (`HOME` and `XDG_CACHE_HOME`), as
+    /// `fresh_home` does for the benchmarks that set it: no run then finds what an earlier one kept
+    /// there (a toolchain's caches). Without it, a toolchain's runs share the caller's home.
+    #[arg(long)]
+    pub fresh_home: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -201,6 +206,10 @@ pub struct Results {
     /// needs only Lean core (`run --no-warm` turns it off).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub warm_oleans: bool,
+    /// Whether every timed run started from an empty home (`run --fresh-home`); a benchmark's own
+    /// `fresh_home` is not recorded here.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub fresh_home: bool,
     /// Wall time of the whole `run` command after setup (all runs of all benchmarks).
     pub elapsed_s: f64,
     /// Sum of the best wall times of the benchmarks that succeeded.
@@ -252,6 +261,7 @@ fn log_name(name: &str) -> String {
     name.replace('/', "__")
 }
 
+#[derive(Clone)]
 struct Prepared {
     tc: Toolchain,
     /// Short name of the toolchain (see `toolchain::label`).
@@ -559,6 +569,18 @@ const MATHLIB_PACKAGES: &str = "mathlib-packages";
 fn build_lake_exe(suite: &Path, p: &Prepared, b: &Bench) -> Result<f64, String> {
     let dir = fresh_project(suite, p, b)?;
     let exe = b.exe.as_deref().unwrap_or_default();
+    // For a machine without a network: the packages that the project's manifest pins, checked out before, where
+    // `lake env true` would clone them.
+    if let Some(seeds) = std::env::var_os("LEAN_BENCH_SEEDS") {
+        let from = PathBuf::from(seeds).join(&b.name);
+        if from.is_dir() {
+            let to = dir.join(".lake").join("packages");
+            std::fs::create_dir_all(&to).map_err(|e| format!("{}: {e}", to.display()))?;
+            let mut cp = Command::new("cp");
+            cp.arg("-a").arg(from.join(".")).arg(&to);
+            measure::run_checked(&mut cp, SETUP_TIMEOUT, &p.logs.join("seeds.log"), "copying the seeds")?;
+        }
+    }
     // The project's dependencies (the packages its lake-manifest.json pins) are fetched first, so
     // that the build's time is the build's alone.
     let mut fetch = Command::new(p.tc.bin("lake"));
@@ -809,14 +831,42 @@ pub(crate) fn warm_oleans(dir: &Path) {
     }
 }
 
-fn measure_once(
-    suite: &Path,
-    p: &Prepared,
-    b: &Bench,
-    round: u32,
+/// How `run` times: the options every timed run of it shares.
+#[derive(Clone, Copy)]
+struct Timing {
     timeout: Option<u64>,
+    /// Read the toolchain's `.olean` files first (off with `--no-warm`).
     warm: bool,
-) -> Result<Sample, (String, String)> {
+    /// `--fresh-home`: every timed run from an empty home, not only those of a benchmark with
+    /// `fresh_home`.
+    fresh_home: bool,
+}
+
+/// `f` with a copy of `p` whose every command gets an empty home (`HOME` and `XDG_CACHE_HOME`) of
+/// its own, removed when `f` is done, whether or not it succeeded.
+fn in_empty_home<T>(p: &Prepared, name: &str, round: u32, f: impl FnOnce(&Prepared) -> T) -> Result<T, String> {
+    let home = p.work.join("homes").join(format!("{}-{}", log_name(name), round + 1));
+    remove_tree(&home)?;
+    std::fs::create_dir_all(&home).map_err(|e| format!("{}: {e}", home.display()))?;
+    let mut q = p.clone();
+    // Last, so that they win over a home given as `--toolchain <spec>@HOME=...`.
+    q.tc.env.push(("HOME".into(), home.to_string_lossy().into_owned()));
+    q.tc.env.push(("XDG_CACHE_HOME".into(), home.join(".cache").to_string_lossy().into_owned()));
+    let out = f(&q);
+    let _ = remove_tree(&home);
+    Ok(out)
+}
+
+fn measure_once(suite: &Path, p: &Prepared, b: &Bench, round: u32, how: Timing) -> Result<Sample, (String, String)> {
+    if how.fresh_home || b.fresh_home {
+        in_empty_home(p, &b.name, round, |q| measure_with(suite, q, b, round, how)).map_err(|e| (e.clone(), e))?
+    } else {
+        measure_with(suite, p, b, round, how)
+    }
+}
+
+fn measure_with(suite: &Path, p: &Prepared, b: &Bench, round: u32, how: Timing) -> Result<Sample, (String, String)> {
+    let Timing { timeout, warm, .. } = how;
     let log = p.logs.join(format!("{}.{}.log", log_name(&b.name), round + 1));
     let secs = timeout.unwrap_or(b.timeout_s);
     if warm && matches!(b.kind, Kind::Lean | Kind::LspEdit | Kind::CliEdit | Kind::ProofSearch | Kind::MultiClient | Kind::Tool) && !b.mathlib {
@@ -894,21 +944,9 @@ fn measure_once(
         }
         _ => {}
     }
-    // `fresh_home`: an empty home for this run, removed after it.
-    let home = b.fresh_home.then(|| p.work.join("homes").join(format!("{}-{}", log_name(&b.name), round + 1)));
-    if let Some(h) = &home {
-        remove_tree(h).map_err(|e| (e.clone(), e))?;
-        std::fs::create_dir_all(h).map_err(|e| (format!("{}: {e}", h.display()), e.to_string()))?;
-    }
-    let with_home = |cmd: &mut Command| {
-        if let Some(h) = &home {
-            cmd.env("HOME", h).env("XDG_CACHE_HOME", h.join(".cache"));
-        }
-    };
     let s = if b.files.is_empty() {
         let mut cmd = timed_command(suite, p, b).map_err(|e| (e.clone(), e))?;
         cmd.envs(&b.env);
-        with_home(&mut cmd);
         measure::run(&mut cmd, Duration::from_secs(secs), &log).map_err(|e| (e.clone(), e))?
     } else {
         // Each file by a `lean` of its own, in order: their times add up, their memory peaks do not.
@@ -926,7 +964,6 @@ fn measure_once(
             } else {
                 cmd.current_dir(file.parent().unwrap_or(suite));
             }
-            with_home(&mut cmd);
             let flog = p.logs.join(format!("{}.{}.{}.log", log_name(&b.name), round + 1, k + 1));
             let left = deadline.saturating_duration_since(Instant::now());
             let one = measure::run(&mut cmd, left, &flog).map_err(|e| (e.clone(), e))?;
@@ -944,9 +981,6 @@ fn measure_once(
         }
         total
     };
-    if let Some(h) = &home {
-        let _ = remove_tree(h);
-    }
     if s.exit == Exit::Timeout {
         return Err((
             format!("run {}: timed out after {secs} s; log {}", round + 1, log.display()),
@@ -970,7 +1004,7 @@ fn round_order(n: usize, round: u32) -> Vec<usize> {
 /// Runs `b` `runs` times with every toolchain, alternating between the toolchains (in reverse
 /// order on odd rounds, see [`round_order`]), so that slow drifts of the machine and the position
 /// within a round affect them alike.
-fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, timeout: Option<u64>, warm: bool) -> Vec<BenchResult> {
+fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, how: Timing) -> Vec<BenchResult> {
     let mut results: Vec<BenchResult> = preps.iter().map(|_| new_result(b)).collect();
     let mut best: Vec<Option<Sample>> = vec![None; preps.len()];
     if b.kind == Kind::LakeExe {
@@ -990,7 +1024,7 @@ fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, timeout: Op
             if results[k].error.is_some() {
                 continue;
             }
-            match measure_once(suite, p, b, round, timeout, warm) {
+            match measure_once(suite, p, b, round, how) {
                 Ok(s) => {
                     results[k].samples.push(SampleOut {
                         wall_s: s.wall_s,
@@ -1096,8 +1130,9 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
     let mut results: Vec<Vec<BenchResult>> = preps.iter().map(|_| vec![]).collect();
     let width = benches.iter().map(|b| b.name.len()).max().unwrap_or(0);
     let label_width = preps.iter().map(|p| p.label.len()).max().unwrap_or(0);
+    let how = Timing { timeout: args.timeout, warm: !args.no_warm, fresh_home: args.fresh_home };
     for (i, b) in benches.iter().enumerate() {
-        let rs = run_bench(suite, &preps, b, args.runs, args.timeout, !args.no_warm);
+        let rs = run_bench(suite, &preps, b, args.runs, how);
         if n == 1 {
             eprintln!("[{:2}/{}] {:width$} {}", i + 1, benches.len(), b.name, report_line(&rs[0]));
         } else {
@@ -1137,6 +1172,7 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
             runs: args.runs,
             lean_args: p.lean_args.clone(),
             warm_oleans: !args.no_warm,
+            fresh_home: args.fresh_home,
             elapsed_s,
             total_wall_s,
             benchmarks: rs,
@@ -1160,7 +1196,7 @@ pub fn run(suite: &Path, args: &RunArgs) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{copy_missing_manifest, round_order};
+    use super::*;
 
     /// `--mathlib-from` gives the new project the prepared project's manifest, which pins the
     /// packages it copies, unless the project has its own.
@@ -1176,6 +1212,74 @@ mod tests {
         std::fs::write(ws.join("lake-manifest.json"), "own").unwrap();
         copy_missing_manifest(&from, &ws).unwrap();
         assert_eq!(std::fs::read_to_string(ws.join("lake-manifest.json")).unwrap(), "own");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// `measure_once` runs a benchmark in the caller's home, and with `--fresh-home` in an empty one
+    /// that no later run sees. Here `lean` is `env` and the benchmark's file is `env` too, so that a
+    /// run logs its own environment.
+    #[cfg(unix)]
+    #[test]
+    fn fresh_home_hides_what_an_earlier_run_kept() {
+        let root = std::env::temp_dir().join(format!("lean-bench-home-{}", std::process::id()));
+        let (shared, work, bin) = (root.join("shared"), root.join("work"), root.join("tc").join("bin"));
+        for d in [&shared, &work.join("logs"), &bin] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        std::os::unix::fs::symlink("/usr/bin/env", bin.join("lean")).unwrap();
+        std::os::unix::fs::symlink("/usr/bin/env", root.join("print-env")).unwrap();
+        let mut b: Bench = toml::from_str("category = \"kernel\"\nkind = \"lean\"\nsource = \"test\"\ndescription = \"test\"").unwrap();
+        b.name = "print-env".into();
+        b.path = "print-env".into();
+        let p = Prepared {
+            tc: Toolchain {
+                spec: "test".into(),
+                dir: root.join("tc"),
+                version: String::new(),
+                githash: String::new(),
+                env: vec![
+                    ("HOME".into(), shared.to_string_lossy().into_owned()),
+                    ("XDG_CACHE_HOME".into(), shared.join(".cache").to_string_lossy().into_owned()),
+                ],
+                id: "test".into(),
+            },
+            label: "test".into(),
+            logs: work.join("logs"),
+            work: work.clone(),
+            mathlib_lean_path: None,
+            lean_args: vec![],
+            restore: crate::restore::RestoreSpec::for_label("test", &[], &[], &[]).unwrap(),
+        };
+        // Every benchmark goes through `measure_once`: which home a run of it had.
+        let home_of = |b: &Bench, fresh_home: bool| {
+            let how = Timing { timeout: None, warm: false, fresh_home };
+            measure_once(&root, &p, b, 0, how).unwrap();
+            let log = std::fs::read_to_string(p.logs.join("print-env.1.log")).unwrap();
+            let var = |k: &str| PathBuf::from(log.lines().find_map(|l| l.strip_prefix(k)).unwrap());
+            assert_eq!(var("XDG_CACHE_HOME="), var("HOME=").join(".cache"));
+            var("HOME=")
+        };
+        assert_eq!(home_of(&b, false), shared);
+        let own = work.join("homes").join("print-env-1");
+        assert_eq!(home_of(&b, true), own);
+        b.fresh_home = true;
+        assert_eq!(home_of(&b, false), own, "a benchmark's own `fresh_home` needs no option");
+
+        // Two runs that each keep a file in their home: only in a shared one is it found again.
+        let visit = |q: &Prepared| {
+            let home = PathBuf::from(q.tc.env.iter().rev().find(|(k, _)| k == "HOME").unwrap().1.clone());
+            let found = home.join("proof").exists();
+            std::fs::write(home.join("proof"), "kept").unwrap();
+            (home, found)
+        };
+        assert!(!visit(&p).1);
+        assert!(visit(&p).1);
+        // The same round twice, as when an interrupted `run` is started again.
+        for round in [0, 0, 1] {
+            let (home, found) = in_empty_home(&p, "a/b", round, visit).unwrap();
+            assert!(!found, "run {round} found what an earlier one kept");
+            assert!(!home.exists(), "{} is left behind", home.display());
+        }
         let _ = std::fs::remove_dir_all(&root);
     }
 
