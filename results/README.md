@@ -7,5 +7,5 @@ One directory per published comparison, named after what it measures (for exampl
 - `compare.txt` and `compare.json`, from `lean-bench compare <base.json> <other.json> --json compare.json`;
 - `README.md`: the machine, the toolchains (exact releases), the exact commands, and the table.
 
-Results come from toolchains anyone can install (published releases), on a machine nothing else
-runs on during the measurement, with `--runs 3`.
+Results come from toolchains anyone can install (published releases). Each README says how often
+every benchmark ran (`--runs`), and what else used the machine during the measurement.
