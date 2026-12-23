@@ -48,7 +48,7 @@ The result of 1.5.0 beside this one has 28 of the same benchmarks. On those, 1.5
   - Memory: the host has 251 GiB; the container has a soft limit of 100 GiB.
   - OS: CentOS Stream 10, Linux 6.16.1.
   - Load: 6.5 to 14.2 by the minute (median 9.7, 19 samples, the benchmarks' own threads included), 8.2 before the start.
-- **Network.** None, so Mathlib v4.36.0 was built from its sources once, by stock Lean. Both sides read the same `.olean` files (`--mathlib-from`).
+- **Network.** None. Both sides read the same files of Mathlib v4.36.0 and its dependencies: those of Mathlib's own cache, as stock Lean's `lake exe cache get` unpacks them, fetched before and copied to the machine. Stock Lean v4.36.0 compiled them, not slean. All 27,409 `.olean`, `.olean.server` and `.olean.private` files are identical on the two sides (SHA-256).
 - **Method.** At every benchmark stock Lean runs first and slean right after it. The second of two runs measures about 1.3% fewer cycles (`runner/src/run.rs`, `round_order`), and with one run nothing evens that out. Each side has a home directory of its own (`--fresh-home`), and what the benchmarks need is prepared before, untimed.
 - **How much one run says.** Three rounds on the same machine earlier the same day, with the release candidate of the evening before, gave 1.52 times by geometric mean and 15 of 66 slower. `import-mathlib` was 30%, 34% and 68% slower there.
 
