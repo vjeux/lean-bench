@@ -1,0 +1,761 @@
+{
+  "base_file": "v4.36.0.json",
+  "other_file": "slean-1.12.0.json",
+  "base": {
+    "spec": "stock",
+    "dir": "stock",
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "githash": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9"
+  },
+  "other": {
+    "spec": "slean-4.36.0-slean.1.12.0-linux@SLEAN_CDN=0",
+    "dir": "slean-4.36.0-slean.1.12.0-linux",
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "githash": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9"
+  },
+  "metric": "wall",
+  "programs": [
+    {
+      "name": "bv-lrat",
+      "category": "tactics",
+      "base": 10.901485,
+      "other": 6.603405822,
+      "ratio": 0.6057345235075772,
+      "base_rss_mib": 905.9,
+      "other_rss_mib": 1252.1,
+      "rss_ratio": 1.3821613864664974
+    },
+    {
+      "name": "bv-sat",
+      "category": "tactics",
+      "base": 15.953250421,
+      "other": 11.612152355,
+      "ratio": 0.7278862958055486,
+      "base_rss_mib": 869.2,
+      "other_rss_mib": 1254.4,
+      "rss_ratio": 1.4431661297745053
+    },
+    {
+      "name": "grind",
+      "category": "tactics",
+      "base": 27.531216185,
+      "other": 9.334530453,
+      "ratio": 0.3390526008831309,
+      "base_rss_mib": 1571.2,
+      "other_rss_mib": 1037.3,
+      "rss_ratio": 0.6601960285132382
+    },
+    {
+      "name": "simp",
+      "category": "tactics",
+      "base": 17.719161912,
+      "other": 5.088708348,
+      "ratio": 0.287186740167082,
+      "base_rss_mib": 789.2,
+      "other_rss_mib": 1076.6,
+      "rss_ratio": 1.3641662442980231
+    },
+    {
+      "name": "doomed-tc-search",
+      "category": "elaboration",
+      "base": 5.828258976,
+      "other": 2.512664527,
+      "ratio": 0.43111751508414786,
+      "base_rss_mib": 862.6,
+      "other_rss_mib": 877.9,
+      "rss_ratio": 1.0177370739624392
+    },
+    {
+      "name": "generated-data-heavy",
+      "category": "elaboration",
+      "base": 24.287324594,
+      "other": 17.381275799,
+      "ratio": 0.7156521391118523,
+      "base_rss_mib": 1368.8,
+      "other_rss_mib": 1674.9,
+      "rss_ratio": 1.223626534190532
+    },
+    {
+      "name": "parser-macro",
+      "category": "elaboration",
+      "base": 23.649689922,
+      "other": 10.86912736,
+      "ratio": 0.45958857794110236,
+      "base_rss_mib": 1183.0,
+      "other_rss_mib": 1182.8,
+      "rss_ratio": 0.9998309382924767
+    },
+    {
+      "name": "pretty-print",
+      "category": "elaboration",
+      "base": 5.471688804,
+      "other": 3.598974959,
+      "ratio": 0.6577448184496568,
+      "base_rss_mib": 1618.2,
+      "other_rss_mib": 2000.3,
+      "rss_ratio": 1.236126560375726
+    },
+    {
+      "name": "recursion-match",
+      "category": "elaboration",
+      "base": 26.128318594,
+      "other": 16.019828827,
+      "ratio": 0.6131213062703059,
+      "base_rss_mib": 1927.9,
+      "other_rss_mib": 2299.6,
+      "rss_ratio": 1.1928004564552102
+    },
+    {
+      "name": "structures",
+      "category": "elaboration",
+      "base": 14.183053723,
+      "other": 3.790298363,
+      "ratio": 0.2672413456950705,
+      "base_rss_mib": 522.9,
+      "other_rss_mib": 719.1,
+      "rss_ratio": 1.3752151462994837
+    },
+    {
+      "name": "big-proof",
+      "category": "kernel",
+      "base": 43.004900164,
+      "other": 10.825331825,
+      "ratio": 0.25172321720821095,
+      "base_rss_mib": 2557.3,
+      "other_rss_mib": 2697.2,
+      "rss_ratio": 1.0547061353771554
+    },
+    {
+      "name": "kernel-check",
+      "category": "kernel",
+      "base": 73.194349451,
+      "other": 4.143727145,
+      "ratio": 0.056612664448558565,
+      "base_rss_mib": 1051.4,
+      "other_rss_mib": 2826.9,
+      "rss_ratio": 2.6887007799124976
+    },
+    {
+      "name": "kernel-reduce",
+      "category": "kernel",
+      "base": 22.159999955,
+      "other": 3.849347892,
+      "ratio": 0.17370703519028954,
+      "base_rss_mib": 957.3,
+      "other_rss_mib": 1072.6,
+      "rss_ratio": 1.1204429123576727
+    },
+    {
+      "name": "codegen",
+      "category": "compiler",
+      "base": 17.065101441,
+      "other": 9.086721939,
+      "ratio": 0.5324739480990467,
+      "base_rss_mib": 765.9,
+      "other_rss_mib": 1900.1,
+      "rss_ratio": 2.4808721765243504
+    },
+    {
+      "name": "interpreter",
+      "category": "runtime",
+      "base": 18.848994019,
+      "other": 1.118427141,
+      "ratio": 0.05933617146212752,
+      "base_rss_mib": 1745.5,
+      "other_rss_mib": 774.6,
+      "rss_ratio": 0.4437696934975652
+    },
+    {
+      "name": "layout-structs",
+      "category": "runtime",
+      "base": 1.0144477,
+      "other": 0.496685418,
+      "ratio": 0.4896116556822002,
+      "base_rss_mib": 67.2,
+      "other_rss_mib": 61.9,
+      "rss_ratio": 0.9211309523809523
+    },
+    {
+      "name": "native-runtime",
+      "category": "runtime",
+      "base": 7.579255867,
+      "other": 6.88973775,
+      "ratio": 0.9090256182005737,
+      "base_rss_mib": 124.6,
+      "other_rss_mib": 130.5,
+      "rss_ratio": 1.0473515248796148
+    },
+    {
+      "name": "cb-binarytrees",
+      "category": "compiled",
+      "base": 0.902886144,
+      "other": 1.017183734,
+      "ratio": 1.12659136565507,
+      "base_rss_mib": 131.1,
+      "other_rss_mib": 143.4,
+      "rss_ratio": 1.0938215102974829
+    },
+    {
+      "name": "cb-binarytrees-st",
+      "category": "compiled",
+      "base": 4.820146198,
+      "other": 4.405560717,
+      "ratio": 0.9139890235752556,
+      "base_rss_mib": 130.8,
+      "other_rss_mib": 110.5,
+      "rss_ratio": 0.8448012232415901
+    },
+    {
+      "name": "cb-channel",
+      "category": "compiled",
+      "base": 9.37714306,
+      "other": 3.818153853,
+      "ratio": 0.4071766665571166,
+      "base_rss_mib": 20.7,
+      "other_rss_mib": 20.3,
+      "rss_ratio": 0.9806763285024155
+    },
+    {
+      "name": "cb-const-fold",
+      "category": "compiled",
+      "base": 1.41452102,
+      "other": 1.41548433,
+      "ratio": 1.0006810149770697,
+      "base_rss_mib": 1137.9,
+      "other_rss_mib": 1275.2,
+      "rss_ratio": 1.1206608665084805
+    },
+    {
+      "name": "cb-deriv",
+      "category": "compiled",
+      "base": 0.838398205,
+      "other": 0.76555195,
+      "ratio": 0.9131125823438517,
+      "base_rss_mib": 423.3,
+      "other_rss_mib": 430.4,
+      "rss_ratio": 1.016772974249941
+    },
+    {
+      "name": "cb-hashmap",
+      "category": "compiled",
+      "base": 0.343431881,
+      "other": 0.335570763,
+      "ratio": 0.9771101099376386,
+      "base_rss_mib": 12.6,
+      "other_rss_mib": 16.6,
+      "rss_ratio": 1.3174603174603177
+    },
+    {
+      "name": "cb-ilean-roundtrip",
+      "category": "compiled",
+      "base": 2.079003705,
+      "other": 1.802990592,
+      "ratio": 0.8672377964809832,
+      "base_rss_mib": 471.8,
+      "other_rss_mib": 514.1,
+      "rss_ratio": 1.08965663416702
+    },
+    {
+      "name": "cb-io-compute",
+      "category": "compiled",
+      "base": 3.70352983,
+      "other": 3.433538163,
+      "ratio": 0.927098827498846,
+      "base_rss_mib": 279.3,
+      "other_rss_mib": 204.1,
+      "rss_ratio": 0.7307554600787683
+    },
+    {
+      "name": "cb-iterators",
+      "category": "compiled",
+      "base": 0.038350332,
+      "other": 0.043064016,
+      "ratio": 1.1229111654105106,
+      "base_rss_mib": 20.0,
+      "other_rss_mib": 19.3,
+      "rss_ratio": 0.9650000000000001
+    },
+    {
+      "name": "cb-liasolver",
+      "category": "compiled",
+      "base": 0.336917798,
+      "other": 0.363277946,
+      "ratio": 1.0782391080449838,
+      "base_rss_mib": 69.7,
+      "other_rss_mib": 98.7,
+      "rss_ratio": 1.4160688665710186
+    },
+    {
+      "name": "cb-nat-repr",
+      "category": "compiled",
+      "base": 2.771965151,
+      "other": 2.485123952,
+      "ratio": 0.8965206330618837,
+      "base_rss_mib": 7.1,
+      "other_rss_mib": 12.5,
+      "rss_ratio": 1.7605633802816902
+    },
+    {
+      "name": "cb-parser",
+      "category": "compiled",
+      "base": 4.477905261,
+      "other": 5.6474288040000005,
+      "ratio": 1.261176482045273,
+      "base_rss_mib": 75.1,
+      "other_rss_mib": 97.4,
+      "rss_ratio": 1.29693741677763
+    },
+    {
+      "name": "cb-phashmap",
+      "category": "compiled",
+      "base": 0.896970655,
+      "other": 0.997676425,
+      "ratio": 1.1122732047460349,
+      "base_rss_mib": 73.5,
+      "other_rss_mib": 97.0,
+      "rss_ratio": 1.3197278911564625
+    },
+    {
+      "name": "cb-qsort",
+      "category": "compiled",
+      "base": 2.058475701,
+      "other": 1.840499124,
+      "ratio": 0.8941077726134402,
+      "base_rss_mib": 7.1,
+      "other_rss_mib": 12.4,
+      "rss_ratio": 1.7464788732394367
+    },
+    {
+      "name": "cb-rbmap",
+      "category": "compiled",
+      "base": 0.838562589,
+      "other": 0.871997283,
+      "ratio": 1.0398714352853153,
+      "base_rss_mib": 83.2,
+      "other_rss_mib": 89.5,
+      "rss_ratio": 1.0757211538461537
+    },
+    {
+      "name": "cb-rbmap-checkpoint",
+      "category": "compiled",
+      "base": 2.405593769,
+      "other": 2.646039358,
+      "ratio": 1.0999526986220756,
+      "base_rss_mib": 2292.5,
+      "other_rss_mib": 2299.5,
+      "rss_ratio": 1.0030534351145037
+    },
+    {
+      "name": "cb-rbmap-fbip",
+      "category": "compiled",
+      "base": 0.688245541,
+      "other": 0.576134579,
+      "ratio": 0.8371061556939313,
+      "base_rss_mib": 84.6,
+      "other_rss_mib": 89.5,
+      "rss_ratio": 1.0579196217494091
+    },
+    {
+      "name": "cb-rbmap-library",
+      "category": "compiled",
+      "base": 0.821845652,
+      "other": 1.151798599,
+      "ratio": 1.4014779979635397,
+      "base_rss_mib": 153.8,
+      "other_rss_mib": 152.6,
+      "rss_ratio": 0.9921976592977892
+    },
+    {
+      "name": "cb-select",
+      "category": "compiled",
+      "base": 0.266369402,
+      "other": 0.285368543,
+      "ratio": 1.071326289195934,
+      "base_rss_mib": 11.2,
+      "other_rss_mib": 23.4,
+      "rss_ratio": 2.0892857142857144
+    },
+    {
+      "name": "cb-sigma-iterator",
+      "category": "compiled",
+      "base": 0.143980562,
+      "other": 0.168050073,
+      "ratio": 1.1671719478355695,
+      "base_rss_mib": 7.1,
+      "other_rss_mib": 19.4,
+      "rss_ratio": 2.732394366197183
+    },
+    {
+      "name": "cb-treemap",
+      "category": "compiled",
+      "base": 1.880717568,
+      "other": 2.004654421,
+      "ratio": 1.0658987054243332,
+      "base_rss_mib": 16.5,
+      "other_rss_mib": 20.7,
+      "rss_ratio": 1.2545454545454544
+    },
+    {
+      "name": "cb-unionfind",
+      "category": "compiled",
+      "base": 1.913115741,
+      "other": 1.774421191,
+      "ratio": 0.9275033146047383,
+      "base_rss_mib": 99.1,
+      "other_rss_mib": 106.6,
+      "rss_ratio": 1.0756811301715439
+    },
+    {
+      "name": "prog-cedar-authorize",
+      "category": "programs",
+      "base": 5.269353475,
+      "other": 4.951364705,
+      "ratio": 0.9396531715876205,
+      "base_rss_mib": 65.3,
+      "other_rss_mib": 93.3,
+      "rss_ratio": 1.4287901990811638
+    },
+    {
+      "name": "lake-incremental",
+      "category": "build",
+      "base": 0.612931343,
+      "other": 0.419773465,
+      "ratio": 0.6848621298193264,
+      "base_rss_mib": 303.3,
+      "other_rss_mib": 402.1,
+      "rss_ratio": 1.3257500824266404
+    },
+    {
+      "name": "lake-parallel",
+      "category": "build",
+      "base": 1.640267002,
+      "other": 1.389715577,
+      "ratio": 0.8472496095486288,
+      "base_rss_mib": 338.2,
+      "other_rss_mib": 1151.7,
+      "rss_ratio": 3.405381431105855
+    },
+    {
+      "name": "lakefile-lean-custom",
+      "category": "build",
+      "base": 2.460351835,
+      "other": 1.6892824119999998,
+      "ratio": 0.6866019680473869,
+      "base_rss_mib": 864.4,
+      "other_rss_mib": 1587.1,
+      "rss_ratio": 1.836071263304026
+    },
+    {
+      "name": "precompile-tactics",
+      "category": "build",
+      "base": 5.380878692,
+      "other": 3.166213502,
+      "ratio": 0.5884194168337888,
+      "base_rss_mib": 1596.6,
+      "other_rss_mib": 3284.2,
+      "rss_ratio": 2.0569961167480897
+    },
+    {
+      "name": "cli-proof-edit",
+      "category": "incremental",
+      "base": 11.429264014,
+      "other": 5.42652974,
+      "ratio": 0.47479257923807733,
+      "base_rss_mib": 568.4,
+      "other_rss_mib": 723.2,
+      "rss_ratio": 1.2723434201266715
+    },
+    {
+      "name": "lsp-proof-edit",
+      "category": "incremental",
+      "base": 9.626592402,
+      "other": 4.408835949,
+      "ratio": 0.4579851067636384,
+      "base_rss_mib": 616.2,
+      "other_rss_mib": 776.1,
+      "rss_ratio": 1.259493670886076
+    },
+    {
+      "name": "lsp-soak",
+      "category": "incremental",
+      "base": 13.315896699,
+      "other": 7.673346952,
+      "ratio": 0.5762546169779355,
+      "base_rss_mib": 559.2,
+      "other_rss_mib": 716.4,
+      "rss_ratio": 1.281115879828326
+    },
+    {
+      "name": "mathlib-edit-field-cli",
+      "category": "incremental",
+      "base": 4.614499567,
+      "other": 3.092477863,
+      "ratio": 0.6701653815541467,
+      "base_rss_mib": 732.3,
+      "other_rss_mib": 1240.3,
+      "rss_ratio": 1.6937047658063635
+    },
+    {
+      "name": "mathlib-edit-field-lsp",
+      "category": "incremental",
+      "base": 2.912349513,
+      "other": 0.858858575,
+      "ratio": 0.29490230178976456,
+      "base_rss_mib": 845.4,
+      "other_rss_mib": 1174.5,
+      "rss_ratio": 1.3892831795599716
+    },
+    {
+      "name": "mathlib-edit-matrix-cli",
+      "category": "incremental",
+      "base": 17.777543661,
+      "other": 8.9271971,
+      "ratio": 0.5021614498736571,
+      "base_rss_mib": 1102.3,
+      "other_rss_mib": 1540.9,
+      "rss_ratio": 1.397895309806768
+    },
+    {
+      "name": "mathlib-edit-matrix-lsp",
+      "category": "incremental",
+      "base": 10.510752307,
+      "other": 5.163345081,
+      "ratio": 0.49124410224768505,
+      "base_rss_mib": 1142.9,
+      "other_rss_mib": 1669.9,
+      "rss_ratio": 1.4611077084609327
+    },
+    {
+      "name": "mathlib-edit-order-cli",
+      "category": "incremental",
+      "base": 5.809435449,
+      "other": 4.741677241,
+      "ratio": 0.8162027588784384,
+      "base_rss_mib": 668.6,
+      "other_rss_mib": 1099.4,
+      "rss_ratio": 1.6443314388274006
+    },
+    {
+      "name": "mathlib-edit-order-lsp",
+      "category": "incremental",
+      "base": 3.175093192,
+      "other": 2.587450892,
+      "ratio": 0.8149212434203097,
+      "base_rss_mib": 846.9,
+      "other_rss_mib": 1176.0,
+      "rss_ratio": 1.3885936946510804
+    },
+    {
+      "name": "dsp-portfolio",
+      "category": "search",
+      "base": 0.915677237,
+      "other": 1.113722697,
+      "ratio": 1.2162830438472503,
+      "base_rss_mib": 518.6,
+      "other_rss_mib": 601.2,
+      "rss_ratio": 1.1592749710759738
+    },
+    {
+      "name": "tactic-tree",
+      "category": "search",
+      "base": 9.262440268,
+      "other": 3.106984767,
+      "ratio": 0.33543911508223717,
+      "base_rss_mib": 538.9,
+      "other_rss_mib": 673.9,
+      "rss_ratio": 1.2505102987567267
+    },
+    {
+      "name": "repl-mathlib",
+      "category": "prover",
+      "base": 13.419363542,
+      "other": 10.842132808,
+      "ratio": 0.8079468727459564,
+      "base_rss_mib": 6750.6,
+      "other_rss_mib": 8413.1,
+      "rss_ratio": 1.246274405238053
+    },
+    {
+      "name": "repl-multi-client",
+      "category": "prover",
+      "base": 1.255111503,
+      "other": 0.672303208,
+      "ratio": 0.5356521762353731,
+      "base_rss_mib": 1902.9,
+      "other_rss_mib": 2256.0,
+      "rss_ratio": 1.1855588838089233
+    },
+    {
+      "name": "library-search",
+      "category": "mathlib",
+      "base": 13.23994172,
+      "other": 11.209172566,
+      "ratio": 0.8466179687987327,
+      "base_rss_mib": 9707.4,
+      "other_rss_mib": 11528.7,
+      "rss_ratio": 1.1876197540021016
+    },
+    {
+      "name": "startup-tactics",
+      "category": "mathlib",
+      "base": 8.839944633,
+      "other": 8.279366728,
+      "ratio": 0.9365858126636526,
+      "base_rss_mib": 8771.6,
+      "other_rss_mib": 9887.3,
+      "rss_ratio": 1.1271945825163026
+    },
+    {
+      "name": "import-lean",
+      "category": "workflow",
+      "base": 0.656998197,
+      "other": 0.353446485,
+      "ratio": 0.537971773155414,
+      "base_rss_mib": 1557.4,
+      "other_rss_mib": 2028.1,
+      "rss_ratio": 1.3022344933864132
+    },
+    {
+      "name": "import-lean-first",
+      "category": "workflow",
+      "base": 0.652615342,
+      "other": 0.352139608,
+      "ratio": 0.5395821785630041,
+      "base_rss_mib": 1556.1,
+      "other_rss_mib": 2003.7,
+      "rss_ratio": 1.2876421823790245
+    },
+    {
+      "name": "import-mathlib",
+      "category": "workflow",
+      "base": 2.605847393,
+      "other": 4.166079064,
+      "ratio": 1.598742533884063,
+      "base_rss_mib": 6695.3,
+      "other_rss_mib": 7578.9,
+      "rss_ratio": 1.1319731752124624
+    },
+    {
+      "name": "import-mathlib-first",
+      "category": "workflow",
+      "base": 2.584495366,
+      "other": 3.874473059,
+      "ratio": 1.4991216892744856,
+      "base_rss_mib": 6696.7,
+      "other_rss_mib": 7567.0,
+      "rss_ratio": 1.1299595323069571
+    },
+    {
+      "name": "lake-mathlib-edit",
+      "category": "workflow",
+      "base": 6.190367453,
+      "other": 3.998524479,
+      "ratio": 0.6459268386503,
+      "base_rss_mib": 1601.2,
+      "other_rss_mib": 2507.2,
+      "rss_ratio": 1.5658256307769172
+    },
+    {
+      "name": "lsp-open-mathlib",
+      "category": "workflow",
+      "base": 8.013215228,
+      "other": 6.025736686,
+      "ratio": 0.7519748957877361,
+      "base_rss_mib": 6700.0,
+      "other_rss_mib": 7219.8,
+      "rss_ratio": 1.0775820895522388
+    },
+    {
+      "name": "mathlib-headers",
+      "category": "workflow",
+      "base": 7.856410287999999,
+      "other": 6.554361716000001,
+      "ratio": 0.8342692751180819,
+      "base_rss_mib": 888.4,
+      "other_rss_mib": 1379.6,
+      "rss_ratio": 1.5529040972534893
+    },
+    {
+      "name": "proofs-100",
+      "category": "workflow",
+      "base": 3.307718612,
+      "other": 4.527285536,
+      "ratio": 1.3687033472483299,
+      "base_rss_mib": 6769.4,
+      "other_rss_mib": 7605.4,
+      "rss_ratio": 1.1234969125771856
+    }
+  ],
+  "categories": {
+    "build": {
+      "geomean": 0.6958275857786845,
+      "rss_geomean": 2.0320650571881487,
+      "programs": 4
+    },
+    "compiled": {
+      "geomean": 0.9826036769184077,
+      "rss_geomean": 1.2114017193989386,
+      "programs": 22
+    },
+    "compiler": {
+      "geomean": 0.5324739480990467,
+      "rss_geomean": 2.4808721765243504,
+      "programs": 1
+    },
+    "elaboration": {
+      "geomean": 0.4981525911017589,
+      "rss_geomean": 1.1669047446489271,
+      "programs": 6
+    },
+    "incremental": {
+      "geomean": 0.5424009903959285,
+      "rss_geomean": 1.413527612040657,
+      "programs": 9
+    },
+    "kernel": {
+      "geomean": 0.13527517121158888,
+      "rss_geomean": 1.470126004578828,
+      "programs": 3
+    },
+    "mathlib": {
+      "geomean": 0.8904663824777508,
+      "rss_geomean": 1.157012771234835,
+      "programs": 2
+    },
+    "programs": {
+      "geomean": 0.9396531715876205,
+      "rss_geomean": 1.4287901990811638,
+      "programs": 1
+    },
+    "prover": {
+      "geomean": 0.6578590279603492,
+      "rss_geomean": 1.2155376147177248,
+      "programs": 2
+    },
+    "runtime": {
+      "geomean": 0.2977938998712991,
+      "rss_geomean": 0.7536860811749143,
+      "programs": 3
+    },
+    "search": {
+      "geomean": 0.6387400941835822,
+      "rss_geomean": 1.2040287747481002,
+      "programs": 2
+    },
+    "tactics": {
+      "geomean": 0.4551916989002497,
+      "rss_geomean": 1.157720763857347,
+      "programs": 4
+    },
+    "workflow": {
+      "geomean": 0.8877779299577231,
+      "rss_geomean": 1.2590318367306292,
+      "programs": 8
+    }
+  },
+  "geomean": 0.6592286847960229,
+  "rss_geomean": 1.2726038005587015,
+  "everyday_geomean": 0.6860787215539454,
+  "everyday_rss_geomean": 1.2986483532929498,
+  "not_compared": []
+}
