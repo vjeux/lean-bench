@@ -1,0 +1,2235 @@
+{
+  "suite": "lean-bench",
+  "format": 1,
+  "toolchain": {
+    "spec": "slean-4.36.0-slean.1.21.0-linux",
+    "dir": "slean-4.36.0-slean.1.21.0-linux",
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "githash": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9"
+  },
+  "machine": {
+    "cpu": "AMD EPYC 9D25 126-Core Processor",
+    "logical_cpus": 160,
+    "physical_cores": 126,
+    "memory_gib": 313.7,
+    "os": "CentOS Stream 10 (Coughlan)",
+    "kernel": "6.16.1"
+  },
+  "started_utc": "2026-12-26T06:32:30Z",
+  "runs": 1,
+  "warm_oleans": true,
+  "fresh_home": true,
+  "elapsed_s": 1307.277172735,
+  "total_wall_s": 241.34148712699997,
+  "benchmarks": [
+    {
+      "name": "bv-lrat",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 6.665089331,
+      "user_s": 6.8796,
+      "sys_s": 0.215932,
+      "max_rss_mib": 1339.7,
+      "peak_anon_mib": 438.1,
+      "peak_pss_mib": 1360.1,
+      "samples": [
+        {
+          "wall_s": 6.665089331,
+          "user_s": 6.8796,
+          "sys_s": 0.215932,
+          "max_rss_mib": 1339.7,
+          "major_faults": 0,
+          "peak_anon_mib": 438.1,
+          "peak_pss_mib": 1360.1
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "bv-sat",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 11.677708264,
+      "user_s": 11.864081,
+      "sys_s": 0.233946,
+      "max_rss_mib": 1336.8,
+      "peak_anon_mib": 439.3,
+      "peak_pss_mib": 1367.2,
+      "samples": [
+        {
+          "wall_s": 11.677708264,
+          "user_s": 11.864081,
+          "sys_s": 0.233946,
+          "max_rss_mib": 1336.8,
+          "major_faults": 0,
+          "peak_anon_mib": 439.3,
+          "peak_pss_mib": 1367.2
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "grind",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 8.613902189000001,
+      "user_s": 8.783106,
+      "sys_s": 0.224542,
+      "max_rss_mib": 1520.2,
+      "peak_anon_mib": 579.0,
+      "peak_pss_mib": 1515.7,
+      "samples": [
+        {
+          "wall_s": 8.613902189000001,
+          "user_s": 8.783106,
+          "sys_s": 0.224542,
+          "max_rss_mib": 1520.2,
+          "major_faults": 0,
+          "peak_anon_mib": 579.0,
+          "peak_pss_mib": 1515.7
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "simp",
+      "category": "tactics",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 4.233298298,
+      "user_s": 4.4482990000000004,
+      "sys_s": 0.153995,
+      "max_rss_mib": 1540.6,
+      "peak_anon_mib": 608.7,
+      "peak_pss_mib": 1537.9,
+      "samples": [
+        {
+          "wall_s": 4.233298298,
+          "user_s": 4.4482990000000004,
+          "sys_s": 0.153995,
+          "max_rss_mib": 1540.6,
+          "major_faults": 0,
+          "peak_anon_mib": 608.7,
+          "peak_pss_mib": 1537.9
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "doomed-tc-search",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 2.19169585,
+      "user_s": 7.659713,
+      "sys_s": 0.247143,
+      "max_rss_mib": 1359.5,
+      "peak_anon_mib": 454.9,
+      "peak_pss_mib": 1386.4,
+      "samples": [
+        {
+          "wall_s": 2.19169585,
+          "user_s": 7.659713,
+          "sys_s": 0.247143,
+          "max_rss_mib": 1359.5,
+          "major_faults": 0,
+          "peak_anon_mib": 454.9,
+          "peak_pss_mib": 1386.4
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "generated-data-heavy",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 15.28824263,
+      "user_s": 21.836844,
+      "sys_s": 0.371234,
+      "max_rss_mib": 2144.1,
+      "peak_anon_mib": 1226.2,
+      "peak_pss_mib": 2159.8,
+      "samples": [
+        {
+          "wall_s": 15.28824263,
+          "user_s": 21.836844,
+          "sys_s": 0.371234,
+          "max_rss_mib": 2144.1,
+          "major_faults": 0,
+          "peak_anon_mib": 1226.2,
+          "peak_pss_mib": 2159.8
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "parser-macro",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 9.975001968,
+      "user_s": 10.193614,
+      "sys_s": 0.168127,
+      "max_rss_mib": 1640.5,
+      "peak_anon_mib": 727.8,
+      "peak_pss_mib": 1660.1,
+      "samples": [
+        {
+          "wall_s": 9.975001968,
+          "user_s": 10.193614,
+          "sys_s": 0.168127,
+          "max_rss_mib": 1640.5,
+          "major_faults": 0,
+          "peak_anon_mib": 727.8,
+          "peak_pss_mib": 1660.1
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "pretty-print",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 3.150373017,
+      "user_s": 3.998063,
+      "sys_s": 0.258252,
+      "max_rss_mib": 1664.9,
+      "peak_anon_mib": 758.9,
+      "peak_pss_mib": 1676.8,
+      "samples": [
+        {
+          "wall_s": 3.150373017,
+          "user_s": 3.998063,
+          "sys_s": 0.258252,
+          "max_rss_mib": 1664.9,
+          "major_faults": 0,
+          "peak_anon_mib": 758.9,
+          "peak_pss_mib": 1676.8
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "recursion-match",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 15.433190872,
+      "user_s": 17.223946,
+      "sys_s": 0.443884,
+      "max_rss_mib": 2058.6,
+      "peak_anon_mib": 1164.3,
+      "peak_pss_mib": 2100.3,
+      "samples": [
+        {
+          "wall_s": 15.433190872,
+          "user_s": 17.223946,
+          "sys_s": 0.443884,
+          "max_rss_mib": 2058.6,
+          "major_faults": 0,
+          "peak_anon_mib": 1164.3,
+          "peak_pss_mib": 2100.3
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "structures",
+      "category": "elaboration",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 4.4713532,
+      "user_s": 4.084266,
+      "sys_s": 0.643517,
+      "max_rss_mib": 1164.3,
+      "peak_anon_mib": 262.8,
+      "peak_pss_mib": 1194.6,
+      "samples": [
+        {
+          "wall_s": 4.4713532,
+          "user_s": 4.084266,
+          "sys_s": 0.643517,
+          "max_rss_mib": 1164.3,
+          "major_faults": 0,
+          "peak_anon_mib": 262.8,
+          "peak_pss_mib": 1194.6
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "big-proof",
+      "category": "kernel",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 2.119310902,
+      "user_s": 20.033939,
+      "sys_s": 1.054207,
+      "max_rss_mib": 2721.7,
+      "peak_anon_mib": 1881.7,
+      "peak_pss_mib": 2815.8,
+      "samples": [
+        {
+          "wall_s": 2.119310902,
+          "user_s": 20.033939,
+          "sys_s": 1.054207,
+          "max_rss_mib": 2721.7,
+          "major_faults": 0,
+          "peak_anon_mib": 1881.7,
+          "peak_pss_mib": 2815.8
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "kernel-check",
+      "category": "kernel",
+      "kind": "tool",
+      "ok": true,
+      "wall_s": 3.919758672,
+      "user_s": 56.984188,
+      "sys_s": 3.4823209999999998,
+      "max_rss_mib": 2714.5,
+      "peak_anon_mib": 1716.6,
+      "peak_pss_mib": 2711.0,
+      "samples": [
+        {
+          "wall_s": 3.919758672,
+          "user_s": 56.984188,
+          "sys_s": 3.4823209999999998,
+          "max_rss_mib": 2714.5,
+          "major_faults": 0,
+          "peak_anon_mib": 1716.6,
+          "peak_pss_mib": 2711.0
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "kernel-reduce",
+      "category": "kernel",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 3.662238971,
+      "user_s": 3.773681,
+      "sys_s": 0.245251,
+      "max_rss_mib": 1508.4,
+      "peak_anon_mib": 598.0,
+      "peak_pss_mib": 1527.9,
+      "samples": [
+        {
+          "wall_s": 3.662238971,
+          "user_s": 3.773681,
+          "sys_s": 0.245251,
+          "max_rss_mib": 1508.4,
+          "major_faults": 0,
+          "peak_anon_mib": 598.0,
+          "peak_pss_mib": 1527.9
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "codegen",
+      "category": "compiler",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 9.763568046,
+      "user_s": 9.965067,
+      "sys_s": 0.143346,
+      "max_rss_mib": 1443.4,
+      "peak_anon_mib": 544.0,
+      "peak_pss_mib": 1472.7,
+      "samples": [
+        {
+          "wall_s": 9.763568046,
+          "user_s": 9.965067,
+          "sys_s": 0.143346,
+          "max_rss_mib": 1443.4,
+          "major_faults": 0,
+          "peak_anon_mib": 544.0,
+          "peak_pss_mib": 1472.7
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "interpreter",
+      "category": "runtime",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 1.09460525,
+      "user_s": 1.561956,
+      "sys_s": 0.133561,
+      "max_rss_mib": 1226.7,
+      "peak_anon_mib": 323.5,
+      "peak_pss_mib": 1258.1,
+      "samples": [
+        {
+          "wall_s": 1.09460525,
+          "user_s": 1.561956,
+          "sys_s": 0.133561,
+          "max_rss_mib": 1226.7,
+          "major_faults": 0,
+          "peak_anon_mib": 323.5,
+          "peak_pss_mib": 1258.1
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "layout-structs",
+      "category": "runtime",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 0.382755834,
+      "user_s": 0.370018,
+      "sys_s": 0.010956,
+      "max_rss_mib": 55.7,
+      "peak_anon_mib": 51.0,
+      "peak_pss_mib": 56.7,
+      "samples": [
+        {
+          "wall_s": 0.382755834,
+          "user_s": 0.370018,
+          "sys_s": 0.010956,
+          "max_rss_mib": 55.7,
+          "major_faults": 0,
+          "peak_anon_mib": 51.0,
+          "peak_pss_mib": 56.7
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.612400698
+    },
+    {
+      "name": "native-runtime",
+      "category": "runtime",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 5.174732815,
+      "user_s": 5.147521,
+      "sys_s": 0.010964,
+      "max_rss_mib": 125.6,
+      "peak_anon_mib": 119.6,
+      "peak_pss_mib": 125.4,
+      "samples": [
+        {
+          "wall_s": 5.174732815,
+          "user_s": 5.147521,
+          "sys_s": 0.010964,
+          "max_rss_mib": 125.6,
+          "major_faults": 0,
+          "peak_anon_mib": 119.6,
+          "peak_pss_mib": 125.4
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.747820853
+    },
+    {
+      "name": "cb-binarytrees",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 0.688553059,
+      "user_s": 4.132938,
+      "sys_s": 0.027304,
+      "max_rss_mib": 135.9,
+      "peak_anon_mib": 133.6,
+      "peak_pss_mib": 139.3,
+      "samples": [
+        {
+          "wall_s": 0.688553059,
+          "user_s": 4.132938,
+          "sys_s": 0.027304,
+          "max_rss_mib": 135.9,
+          "major_faults": 0,
+          "peak_anon_mib": 133.6,
+          "peak_pss_mib": 139.3
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.509397152
+    },
+    {
+      "name": "cb-binarytrees-st",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 3.155605802,
+      "user_s": 3.12876,
+      "sys_s": 0.013877,
+      "max_rss_mib": 106.6,
+      "peak_anon_mib": 101.1,
+      "peak_pss_mib": 106.9,
+      "samples": [
+        {
+          "wall_s": 3.155605802,
+          "user_s": 3.12876,
+          "sys_s": 0.013877,
+          "max_rss_mib": 106.6,
+          "major_faults": 0,
+          "peak_anon_mib": 101.1,
+          "peak_pss_mib": 106.9
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.522382731
+    },
+    {
+      "name": "cb-channel",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 3.412290417,
+      "user_s": 5.055827,
+      "sys_s": 3.365346,
+      "max_rss_mib": 15.7,
+      "peak_anon_mib": 9.1,
+      "peak_pss_mib": 15.0,
+      "samples": [
+        {
+          "wall_s": 3.412290417,
+          "user_s": 5.055827,
+          "sys_s": 3.365346,
+          "max_rss_mib": 15.7,
+          "major_faults": 0,
+          "peak_anon_mib": 9.1,
+          "peak_pss_mib": 15.0
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.622595253
+    },
+    {
+      "name": "cb-const-fold",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 1.337740879,
+      "user_s": 1.13715,
+      "sys_s": 0.195156,
+      "max_rss_mib": 1392.8,
+      "peak_anon_mib": 1391.1,
+      "peak_pss_mib": 1396.9,
+      "samples": [
+        {
+          "wall_s": 1.337740879,
+          "user_s": 1.13715,
+          "sys_s": 0.195156,
+          "max_rss_mib": 1392.8,
+          "major_faults": 0,
+          "peak_anon_mib": 1391.1,
+          "peak_pss_mib": 1396.9
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.492081853
+    },
+    {
+      "name": "cb-deriv",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 0.644249854,
+      "user_s": 0.610425,
+      "sys_s": 0.02983,
+      "max_rss_mib": 424.0,
+      "peak_anon_mib": 419.1,
+      "peak_pss_mib": 424.8,
+      "samples": [
+        {
+          "wall_s": 0.644249854,
+          "user_s": 0.610425,
+          "sys_s": 0.02983,
+          "max_rss_mib": 424.0,
+          "major_faults": 0,
+          "peak_anon_mib": 419.1,
+          "peak_pss_mib": 424.8
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.535031423
+    },
+    {
+      "name": "cb-hashmap",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 0.297138174,
+      "user_s": 0.292904,
+      "sys_s": 0.001977,
+      "max_rss_mib": 10.0,
+      "peak_anon_mib": 2.9,
+      "peak_pss_mib": 9.4,
+      "samples": [
+        {
+          "wall_s": 0.297138174,
+          "user_s": 0.292904,
+          "sys_s": 0.001977,
+          "max_rss_mib": 10.0,
+          "major_faults": 0,
+          "peak_anon_mib": 2.9,
+          "peak_pss_mib": 9.4
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.800164062
+    },
+    {
+      "name": "cb-ilean-roundtrip",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 1.262919375,
+      "user_s": 1.2025000000000001,
+      "sys_s": 0.047475,
+      "max_rss_mib": 498.5,
+      "peak_anon_mib": 384.9,
+      "peak_pss_mib": 433.3,
+      "samples": [
+        {
+          "wall_s": 1.262919375,
+          "user_s": 1.2025000000000001,
+          "sys_s": 0.047475,
+          "max_rss_mib": 498.5,
+          "major_faults": 0,
+          "peak_anon_mib": 384.9,
+          "peak_pss_mib": 433.3
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.62327933
+    },
+    {
+      "name": "cb-io-compute",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 3.343620221,
+      "user_s": 3.248525,
+      "sys_s": 0.060133,
+      "max_rss_mib": 199.6,
+      "peak_anon_mib": 182.1,
+      "peak_pss_mib": 187.8,
+      "samples": [
+        {
+          "wall_s": 3.343620221,
+          "user_s": 3.248525,
+          "sys_s": 0.060133,
+          "max_rss_mib": 199.6,
+          "major_faults": 0,
+          "peak_anon_mib": 182.1,
+          "peak_pss_mib": 187.8
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.533043973
+    },
+    {
+      "name": "cb-iterators",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 0.0235508,
+      "user_s": 0.020937,
+      "sys_s": 0.001989,
+      "max_rss_mib": 9.9,
+      "peak_anon_mib": 0.7,
+      "peak_pss_mib": 2.8,
+      "samples": [
+        {
+          "wall_s": 0.0235508,
+          "user_s": 0.020937,
+          "sys_s": 0.001989,
+          "max_rss_mib": 9.9,
+          "major_faults": 0,
+          "peak_anon_mib": 0.7,
+          "peak_pss_mib": 2.8
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.785381231
+    },
+    {
+      "name": "cb-liasolver",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 0.267186149,
+      "user_s": 0.250397,
+      "sys_s": 0.013836,
+      "max_rss_mib": 80.5,
+      "peak_anon_mib": 25.1,
+      "peak_pss_mib": 73.1,
+      "samples": [
+        {
+          "wall_s": 0.267186149,
+          "user_s": 0.250397,
+          "sys_s": 0.013836,
+          "max_rss_mib": 80.5,
+          "major_faults": 0,
+          "peak_anon_mib": 25.1,
+          "peak_pss_mib": 73.1
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 1.257703719
+    },
+    {
+      "name": "cb-nat-repr",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 1.8773975859999998,
+      "user_s": 1.865303,
+      "sys_s": 0.001974,
+      "max_rss_mib": 8.5,
+      "peak_anon_mib": 3.1,
+      "peak_pss_mib": 8.8,
+      "samples": [
+        {
+          "wall_s": 1.8773975859999998,
+          "user_s": 1.865303,
+          "sys_s": 0.001974,
+          "max_rss_mib": 8.5,
+          "major_faults": 0,
+          "peak_anon_mib": 3.1,
+          "peak_pss_mib": 8.8
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.460171482
+    },
+    {
+      "name": "cb-parser",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 3.626744788,
+      "user_s": 3.59453,
+      "sys_s": 0.015907,
+      "max_rss_mib": 77.8,
+      "peak_anon_mib": 34.1,
+      "peak_pss_mib": 82.2,
+      "samples": [
+        {
+          "wall_s": 3.626744788,
+          "user_s": 3.59453,
+          "sys_s": 0.015907,
+          "max_rss_mib": 77.8,
+          "major_faults": 0,
+          "peak_anon_mib": 34.1,
+          "peak_pss_mib": 82.2
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.439819451
+    },
+    {
+      "name": "cb-phashmap",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 0.831705089,
+      "user_s": 0.819298,
+      "sys_s": 0.008907,
+      "max_rss_mib": 80.9,
+      "peak_anon_mib": 33.2,
+      "peak_pss_mib": 81.2,
+      "samples": [
+        {
+          "wall_s": 0.831705089,
+          "user_s": 0.819298,
+          "sys_s": 0.008907,
+          "max_rss_mib": 80.9,
+          "major_faults": 0,
+          "peak_anon_mib": 33.2,
+          "peak_pss_mib": 81.2
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.943706393
+    },
+    {
+      "name": "cb-qsort",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 1.951357335,
+      "user_s": 1.934082,
+      "sys_s": 0.005751,
+      "max_rss_mib": 8.5,
+      "peak_anon_mib": 3.2,
+      "peak_pss_mib": 8.8,
+      "samples": [
+        {
+          "wall_s": 1.951357335,
+          "user_s": 1.934082,
+          "sys_s": 0.005751,
+          "max_rss_mib": 8.5,
+          "major_faults": 0,
+          "peak_anon_mib": 3.2,
+          "peak_pss_mib": 8.8
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.528034233
+    },
+    {
+      "name": "cb-rbmap",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 0.382366862,
+      "user_s": 0.368506,
+      "sys_s": 0.011934,
+      "max_rss_mib": 85.5,
+      "peak_anon_mib": 69.1,
+      "peak_pss_mib": 74.8,
+      "samples": [
+        {
+          "wall_s": 0.382366862,
+          "user_s": 0.368506,
+          "sys_s": 0.011934,
+          "max_rss_mib": 85.5,
+          "major_faults": 0,
+          "peak_anon_mib": 69.1,
+          "peak_pss_mib": 74.8
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.524291002
+    },
+    {
+      "name": "cb-rbmap-checkpoint",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 2.1853894289999998,
+      "user_s": 2.028826,
+      "sys_s": 0.146284,
+      "max_rss_mib": 2296.6,
+      "peak_anon_mib": 2291.1,
+      "peak_pss_mib": 2296.8,
+      "samples": [
+        {
+          "wall_s": 2.1853894289999998,
+          "user_s": 2.028826,
+          "sys_s": 0.146284,
+          "max_rss_mib": 2296.6,
+          "major_faults": 0,
+          "peak_anon_mib": 2291.1,
+          "peak_pss_mib": 2296.8
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.527719608
+    },
+    {
+      "name": "cb-rbmap-fbip",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 0.256744466,
+      "user_s": 0.24777,
+      "sys_s": 0.00799,
+      "max_rss_mib": 84.0,
+      "peak_anon_mib": 55.1,
+      "peak_pss_mib": 60.8,
+      "samples": [
+        {
+          "wall_s": 0.256744466,
+          "user_s": 0.24777,
+          "sys_s": 0.00799,
+          "max_rss_mib": 84.0,
+          "major_faults": 0,
+          "peak_anon_mib": 55.1,
+          "peak_pss_mib": 60.8
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.464526137
+    },
+    {
+      "name": "cb-rbmap-library",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 0.509084632,
+      "user_s": 0.489626,
+      "sys_s": 0.016889,
+      "max_rss_mib": 163.0,
+      "peak_anon_mib": 111.1,
+      "peak_pss_mib": 158.1,
+      "samples": [
+        {
+          "wall_s": 0.509084632,
+          "user_s": 0.489626,
+          "sys_s": 0.016889,
+          "max_rss_mib": 163.0,
+          "major_faults": 0,
+          "peak_anon_mib": 111.1,
+          "peak_pss_mib": 158.1
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.400107928
+    },
+    {
+      "name": "cb-select",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 0.223324127,
+      "user_s": 0.215941,
+      "sys_s": 0.00592,
+      "max_rss_mib": 17.8,
+      "peak_anon_mib": 9.7,
+      "peak_pss_mib": 15.5,
+      "samples": [
+        {
+          "wall_s": 0.223324127,
+          "user_s": 0.215941,
+          "sys_s": 0.00592,
+          "max_rss_mib": 17.8,
+          "major_faults": 0,
+          "peak_anon_mib": 9.7,
+          "peak_pss_mib": 15.5
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.453920735
+    },
+    {
+      "name": "cb-sigma-iterator",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 0.028298315,
+      "user_s": 0.024991,
+      "sys_s": 0.002889,
+      "max_rss_mib": 8.4,
+      "peak_anon_mib": 2.5,
+      "peak_pss_mib": 4.5,
+      "samples": [
+        {
+          "wall_s": 0.028298315,
+          "user_s": 0.024991,
+          "sys_s": 0.002889,
+          "max_rss_mib": 8.4,
+          "major_faults": 0,
+          "peak_anon_mib": 2.5,
+          "peak_pss_mib": 4.5
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.623558216
+    },
+    {
+      "name": "cb-treemap",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 1.740812401,
+      "user_s": 1.727426,
+      "sys_s": 0.004955,
+      "max_rss_mib": 14.5,
+      "peak_anon_mib": 9.8,
+      "peak_pss_mib": 16.4,
+      "samples": [
+        {
+          "wall_s": 1.740812401,
+          "user_s": 1.727426,
+          "sys_s": 0.004955,
+          "max_rss_mib": 14.5,
+          "major_faults": 0,
+          "peak_anon_mib": 9.8,
+          "peak_pss_mib": 16.4
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.863171728
+    },
+    {
+      "name": "cb-unionfind",
+      "category": "compiled",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 1.274891258,
+      "user_s": 1.255095,
+      "sys_s": 0.01488,
+      "max_rss_mib": 102.7,
+      "peak_anon_mib": 97.0,
+      "peak_pss_mib": 102.7,
+      "samples": [
+        {
+          "wall_s": 1.274891258,
+          "user_s": 1.255095,
+          "sys_s": 0.01488,
+          "max_rss_mib": 102.7,
+          "major_faults": 0,
+          "peak_anon_mib": 97.0,
+          "peak_pss_mib": 102.7
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 0.562624117
+    },
+    {
+      "name": "prog-cedar-authorize",
+      "category": "programs",
+      "kind": "lake-exe",
+      "ok": true,
+      "wall_s": 3.3228485660000002,
+      "user_s": 3.287847,
+      "sys_s": 0.014817,
+      "max_rss_mib": 75.1,
+      "peak_anon_mib": 25.5,
+      "peak_pss_mib": 75.2,
+      "samples": [
+        {
+          "wall_s": 3.3228485660000002,
+          "user_s": 3.287847,
+          "sys_s": 0.014817,
+          "max_rss_mib": 75.1,
+          "major_faults": 0,
+          "peak_anon_mib": 25.5,
+          "peak_pss_mib": 75.2
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "setup_s": 9.079317342
+    },
+    {
+      "name": "lake-incremental",
+      "category": "build",
+      "kind": "lake-inc",
+      "ok": true,
+      "wall_s": 0.40569519600000004,
+      "user_s": 0.49722299999999997,
+      "sys_s": 0.180133,
+      "max_rss_mib": 359.0,
+      "peak_anon_mib": 149.1,
+      "peak_pss_mib": 376.6,
+      "samples": [
+        {
+          "wall_s": 0.40569519600000004,
+          "user_s": 0.49722299999999997,
+          "sys_s": 0.180133,
+          "max_rss_mib": 359.0,
+          "major_faults": 0,
+          "peak_anon_mib": 149.1,
+          "peak_pss_mib": 376.6,
+          "steps_s": [
+            0.05182939,
+            0.179275996,
+            0.17458981
+          ]
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "lake-parallel",
+      "category": "build",
+      "kind": "lake-build",
+      "ok": true,
+      "wall_s": 1.1150989629999999,
+      "user_s": 17.646772,
+      "sys_s": 2.450381,
+      "max_rss_mib": 2187.5,
+      "peak_anon_mib": 1350.9,
+      "peak_pss_mib": 2299.1,
+      "samples": [
+        {
+          "wall_s": 1.1150989629999999,
+          "user_s": 17.646772,
+          "sys_s": 2.450381,
+          "max_rss_mib": 2187.5,
+          "major_faults": 0,
+          "peak_anon_mib": 1350.9,
+          "peak_pss_mib": 2299.1
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "lakefile-lean-custom",
+      "category": "build",
+      "kind": "lake-build",
+      "ok": true,
+      "wall_s": 1.4086908379999998,
+      "user_s": 3.9972469999999998,
+      "sys_s": 0.5781240000000001,
+      "max_rss_mib": 1606.7,
+      "peak_anon_mib": 721.5,
+      "peak_pss_mib": 1670.2,
+      "samples": [
+        {
+          "wall_s": 1.4086908379999998,
+          "user_s": 3.9972469999999998,
+          "sys_s": 0.5781240000000001,
+          "max_rss_mib": 1606.7,
+          "major_faults": 0,
+          "peak_anon_mib": 721.5,
+          "peak_pss_mib": 1670.2
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "precompile-tactics",
+      "category": "build",
+      "kind": "lake-build",
+      "ok": true,
+      "wall_s": 2.167816934,
+      "user_s": 15.388353,
+      "sys_s": 1.954571,
+      "max_rss_mib": 3288.0,
+      "peak_anon_mib": 2389.6,
+      "peak_pss_mib": 3340.8,
+      "samples": [
+        {
+          "wall_s": 2.167816934,
+          "user_s": 15.388353,
+          "sys_s": 1.954571,
+          "max_rss_mib": 3288.0,
+          "major_faults": 0,
+          "peak_anon_mib": 2389.6,
+          "peak_pss_mib": 3340.8
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "cli-proof-edit",
+      "category": "incremental",
+      "kind": "cli-edit",
+      "ok": true,
+      "wall_s": 3.955475008,
+      "user_s": 14.243929999999999,
+      "sys_s": 0.6481460000000001,
+      "max_rss_mib": 503.0,
+      "peak_anon_mib": 303.8,
+      "peak_pss_mib": 550.5,
+      "samples": [
+        {
+          "wall_s": 3.955475008,
+          "user_s": 14.243929999999999,
+          "sys_s": 0.6481460000000001,
+          "max_rss_mib": 503.0,
+          "major_faults": 0,
+          "peak_anon_mib": 303.8,
+          "peak_pss_mib": 550.5,
+          "steps_s": [
+            0.796252669,
+            0.789627656,
+            0.80765926,
+            0.781986499,
+            0.779948924
+          ]
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "lsp-proof-edit",
+      "category": "incremental",
+      "kind": "lsp-edit",
+      "ok": true,
+      "wall_s": 4.078342098,
+      "user_s": 15.679641,
+      "sys_s": 0.87483,
+      "max_rss_mib": 1334.0,
+      "peak_anon_mib": 654.9,
+      "peak_pss_mib": 1595.0,
+      "samples": [
+        {
+          "wall_s": 4.078342098,
+          "user_s": 15.679641,
+          "sys_s": 0.87483,
+          "max_rss_mib": 1334.0,
+          "major_faults": 0,
+          "rss_growth_mib": 159.3,
+          "rss_settled_growth_mib": 159.3,
+          "peak_anon_mib": 654.9,
+          "peak_pss_mib": 1595.0,
+          "steps_s": [
+            0.771150479,
+            0.83392801,
+            0.83124546,
+            0.824281215,
+            0.808020325
+          ]
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "lsp-soak",
+      "category": "incremental",
+      "kind": "lsp-edit",
+      "ok": true,
+      "wall_s": 7.062979542,
+      "user_s": 17.408828,
+      "sys_s": 0.764981,
+      "max_rss_mib": 1251.0,
+      "peak_anon_mib": 574.1,
+      "peak_pss_mib": 1514.3,
+      "samples": [
+        {
+          "wall_s": 7.062979542,
+          "user_s": 17.408828,
+          "sys_s": 0.764981,
+          "max_rss_mib": 1251.0,
+          "major_faults": 0,
+          "rss_growth_mib": 134.7,
+          "rss_settled_growth_mib": 134.7,
+          "peak_anon_mib": 574.1,
+          "peak_pss_mib": 1514.3,
+          "steps_s": [
+            0.322039624,
+            0.263031497,
+            0.251452944,
+            0.246799057,
+            0.308843729,
+            0.33004396,
+            0.262225569,
+            0.246084698,
+            0.248319042,
+            0.293472991,
+            0.337174306,
+            0.262530039,
+            0.250197267,
+            0.248495057,
+            0.306094137,
+            0.341491445,
+            0.26721956,
+            0.248101393,
+            0.249938908,
+            0.305530617,
+            0.362494177,
+            0.265446262,
+            0.246685765,
+            0.25162938,
+            0.300649457
+          ]
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "mathlib-edit-field-cli",
+      "category": "incremental",
+      "kind": "cli-edit",
+      "ok": true,
+      "wall_s": 3.1837876630000004,
+      "user_s": 5.147193,
+      "sys_s": 0.8145,
+      "max_rss_mib": 1087.5,
+      "peak_anon_mib": 497.4,
+      "peak_pss_mib": 1105.3,
+      "samples": [
+        {
+          "wall_s": 3.1837876630000004,
+          "user_s": 5.147193,
+          "sys_s": 0.8145,
+          "max_rss_mib": 1087.5,
+          "major_faults": 0,
+          "peak_anon_mib": 497.4,
+          "peak_pss_mib": 1105.3,
+          "steps_s": [
+            1.116309427,
+            1.017443257,
+            1.050034979
+          ]
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "mathlib-edit-field-lsp",
+      "category": "incremental",
+      "kind": "lsp-edit",
+      "ok": true,
+      "wall_s": 0.761291339,
+      "user_s": 7.883238,
+      "sys_s": 1.435427,
+      "max_rss_mib": 1134.1,
+      "peak_anon_mib": 630.5,
+      "peak_pss_mib": 1294.5,
+      "samples": [
+        {
+          "wall_s": 0.761291339,
+          "user_s": 7.883238,
+          "sys_s": 1.435427,
+          "max_rss_mib": 1134.1,
+          "major_faults": 640,
+          "rss_growth_mib": 46.0,
+          "rss_settled_growth_mib": 46.0,
+          "peak_anon_mib": 630.5,
+          "peak_pss_mib": 1294.5,
+          "steps_s": [
+            0.246505824,
+            0.259677732,
+            0.248666997
+          ]
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "mathlib-edit-matrix-cli",
+      "category": "incremental",
+      "kind": "cli-edit",
+      "ok": true,
+      "wall_s": 8.010139851,
+      "user_s": 12.437524,
+      "sys_s": 1.099992,
+      "max_rss_mib": 1437.8,
+      "peak_anon_mib": 590.2,
+      "peak_pss_mib": 1480.3,
+      "samples": [
+        {
+          "wall_s": 8.010139851,
+          "user_s": 12.437524,
+          "sys_s": 1.099992,
+          "max_rss_mib": 1437.8,
+          "major_faults": 0,
+          "peak_anon_mib": 590.2,
+          "peak_pss_mib": 1480.3,
+          "steps_s": [
+            2.612779517,
+            2.68169176,
+            2.715668574
+          ]
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "mathlib-edit-matrix-lsp",
+      "category": "incremental",
+      "kind": "lsp-edit",
+      "ok": true,
+      "wall_s": 5.3581063780000004,
+      "user_s": 19.521069,
+      "sys_s": 2.355266,
+      "max_rss_mib": 1542.1,
+      "peak_anon_mib": 931.2,
+      "peak_pss_mib": 1855.4,
+      "samples": [
+        {
+          "wall_s": 5.3581063780000004,
+          "user_s": 19.521069,
+          "sys_s": 2.355266,
+          "max_rss_mib": 1542.1,
+          "major_faults": 591,
+          "rss_growth_mib": 151.7,
+          "rss_settled_growth_mib": 151.7,
+          "peak_anon_mib": 931.2,
+          "peak_pss_mib": 1855.4,
+          "steps_s": [
+            2.7025657069999998,
+            2.071059931,
+            0.575172914
+          ]
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "mathlib-edit-order-cli",
+      "category": "incremental",
+      "kind": "cli-edit",
+      "ok": true,
+      "wall_s": 5.305041311,
+      "user_s": 7.735206,
+      "sys_s": 0.7069349999999999,
+      "max_rss_mib": 967.2,
+      "peak_anon_mib": 418.8,
+      "peak_pss_mib": 970.7,
+      "samples": [
+        {
+          "wall_s": 5.305041311,
+          "user_s": 7.735206,
+          "sys_s": 0.7069349999999999,
+          "max_rss_mib": 967.2,
+          "major_faults": 0,
+          "peak_anon_mib": 418.8,
+          "peak_pss_mib": 970.7,
+          "steps_s": [
+            1.885717404,
+            1.685492043,
+            1.733831864
+          ]
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "mathlib-edit-order-lsp",
+      "category": "incremental",
+      "kind": "lsp-edit",
+      "ok": true,
+      "wall_s": 2.448791354,
+      "user_s": 13.04098,
+      "sys_s": 1.633457,
+      "max_rss_mib": 1191.8,
+      "peak_anon_mib": 855.3,
+      "peak_pss_mib": 1518.1,
+      "samples": [
+        {
+          "wall_s": 2.448791354,
+          "user_s": 13.04098,
+          "sys_s": 1.633457,
+          "max_rss_mib": 1191.8,
+          "major_faults": 735,
+          "rss_growth_mib": 101.8,
+          "rss_settled_growth_mib": 101.8,
+          "peak_anon_mib": 855.3,
+          "peak_pss_mib": 1518.1,
+          "steps_s": [
+            1.3310561029999999,
+            0.712984574,
+            0.393835294
+          ]
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "dsp-portfolio",
+      "category": "search",
+      "kind": "proof-search",
+      "ok": true,
+      "wall_s": 0.946768004,
+      "user_s": 2.899435,
+      "sys_s": 0.467854,
+      "max_rss_mib": 1137.8,
+      "peak_anon_mib": 474.7,
+      "peak_pss_mib": 1414.4,
+      "samples": [
+        {
+          "wall_s": 0.946768004,
+          "user_s": 2.899435,
+          "sys_s": 0.467854,
+          "max_rss_mib": 1137.8,
+          "major_faults": 0,
+          "peak_anon_mib": 474.7,
+          "peak_pss_mib": 1414.4
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "tactic-tree",
+      "category": "search",
+      "kind": "proof-search",
+      "ok": true,
+      "wall_s": 2.593637249,
+      "user_s": 10.906868,
+      "sys_s": 0.625645,
+      "max_rss_mib": 1231.1,
+      "peak_anon_mib": 573.3,
+      "peak_pss_mib": 1513.3,
+      "samples": [
+        {
+          "wall_s": 2.593637249,
+          "user_s": 10.906868,
+          "sys_s": 0.625645,
+          "max_rss_mib": 1231.1,
+          "major_faults": 0,
+          "peak_anon_mib": 573.3,
+          "peak_pss_mib": 1513.3
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "repl-mathlib",
+      "category": "prover",
+      "kind": "repl",
+      "ok": true,
+      "wall_s": 8.924215155,
+      "user_s": 13.985753,
+      "sys_s": 4.061687,
+      "max_rss_mib": 7927.8,
+      "peak_anon_mib": 1890.9,
+      "peak_pss_mib": 8047.2,
+      "samples": [
+        {
+          "wall_s": 8.924215155,
+          "user_s": 13.985753,
+          "sys_s": 4.061687,
+          "max_rss_mib": 7927.8,
+          "major_faults": 0,
+          "peak_anon_mib": 1890.9,
+          "peak_pss_mib": 8047.2,
+          "steps_s": [
+            3.394530014,
+            5.529685141000001
+          ]
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "repl-multi-client",
+      "category": "prover",
+      "kind": "multi-client",
+      "ok": true,
+      "wall_s": 0.615887852,
+      "user_s": 8.100786,
+      "sys_s": 1.3956190000000002,
+      "max_rss_mib": 4181.8,
+      "samples": [
+        {
+          "wall_s": 0.615887852,
+          "user_s": 8.100786,
+          "sys_s": 1.3956190000000002,
+          "max_rss_mib": 4181.8,
+          "major_faults": 7
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "library-search",
+      "category": "mathlib",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 10.079301583,
+      "user_s": 147.770478,
+      "sys_s": 7.286532,
+      "max_rss_mib": 11843.4,
+      "peak_anon_mib": 5909.7,
+      "peak_pss_mib": 12049.4,
+      "samples": [
+        {
+          "wall_s": 10.079301583,
+          "user_s": 147.770478,
+          "sys_s": 7.286532,
+          "max_rss_mib": 11843.4,
+          "major_faults": 0,
+          "peak_anon_mib": 5909.7,
+          "peak_pss_mib": 12049.4
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "startup-tactics",
+      "category": "mathlib",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 7.364090744,
+      "user_s": 62.844699,
+      "sys_s": 5.903676,
+      "max_rss_mib": 9949.0,
+      "peak_anon_mib": 3972.6,
+      "peak_pss_mib": 10108.8,
+      "samples": [
+        {
+          "wall_s": 7.364090744,
+          "user_s": 62.844699,
+          "sys_s": 5.903676,
+          "max_rss_mib": 9949.0,
+          "major_faults": 0,
+          "peak_anon_mib": 3972.6,
+          "peak_pss_mib": 10108.8
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "import-lean",
+      "category": "workflow",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 0.295675247,
+      "user_s": 1.14618,
+      "sys_s": 0.25832,
+      "max_rss_mib": 1656.9,
+      "peak_anon_mib": 758.8,
+      "peak_pss_mib": 1676.5,
+      "samples": [
+        {
+          "wall_s": 0.295675247,
+          "user_s": 1.14618,
+          "sys_s": 0.25832,
+          "max_rss_mib": 1656.9,
+          "major_faults": 0,
+          "peak_anon_mib": 758.8,
+          "peak_pss_mib": 1676.5
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "import-lean-first",
+      "category": "workflow",
+      "kind": "lean",
+      "ok": true,
+      "wall_s": 0.306043671,
+      "user_s": 1.187708,
+      "sys_s": 0.289911,
+      "max_rss_mib": 1666.7,
+      "peak_anon_mib": 733.7,
+      "peak_pss_mib": 1651.4,
+      "samples": [
+        {
+          "wall_s": 0.306043671,
+          "user_s": 1.187708,
+          "sys_s": 0.289911,
+          "max_rss_mib": 1666.7,
+          "major_faults": 0,
+          "peak_anon_mib": 733.7,
+          "peak_pss_mib": 1651.4
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      },
+      "warm_oleans": true
+    },
+    {
+      "name": "import-mathlib",
+      "category": "workflow",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 3.089323168,
+      "user_s": 6.267684,
+      "sys_s": 3.08915,
+      "max_rss_mib": 7244.8,
+      "peak_anon_mib": 1223.6,
+      "peak_pss_mib": 7348.3,
+      "samples": [
+        {
+          "wall_s": 3.089323168,
+          "user_s": 6.267684,
+          "sys_s": 3.08915,
+          "max_rss_mib": 7244.8,
+          "major_faults": 0,
+          "peak_anon_mib": 1223.6,
+          "peak_pss_mib": 7348.3
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "import-mathlib-first",
+      "category": "workflow",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 2.850121869,
+      "user_s": 6.008166,
+      "sys_s": 2.778272,
+      "max_rss_mib": 7310.9,
+      "peak_anon_mib": 1247.8,
+      "peak_pss_mib": 7378.2,
+      "samples": [
+        {
+          "wall_s": 2.850121869,
+          "user_s": 6.008166,
+          "sys_s": 2.778272,
+          "max_rss_mib": 7310.9,
+          "major_faults": 0,
+          "peak_anon_mib": 1247.8,
+          "peak_pss_mib": 7378.2
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "lake-mathlib-edit",
+      "category": "workflow",
+      "kind": "lake-inc",
+      "ok": true,
+      "wall_s": 2.9377188729999997,
+      "user_s": 4.946485,
+      "sys_s": 1.2430599999999998,
+      "max_rss_mib": 1980.6,
+      "peak_anon_mib": 949.9,
+      "peak_pss_mib": 2046.0,
+      "samples": [
+        {
+          "wall_s": 2.9377188729999997,
+          "user_s": 4.946485,
+          "sys_s": 1.2430599999999998,
+          "max_rss_mib": 1980.6,
+          "major_faults": 0,
+          "peak_anon_mib": 949.9,
+          "peak_pss_mib": 2046.0,
+          "steps_s": [
+            0.275964341,
+            1.295755722,
+            1.36599881
+          ]
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "lsp-open-mathlib",
+      "category": "workflow",
+      "kind": "lsp-open",
+      "ok": true,
+      "wall_s": 5.193282428,
+      "user_s": 55.546033,
+      "sys_s": 28.448052,
+      "max_rss_mib": 6564.7,
+      "peak_anon_mib": 3840.2,
+      "peak_pss_mib": 9814.2,
+      "samples": [
+        {
+          "wall_s": 5.193282428,
+          "user_s": 55.546033,
+          "sys_s": 28.448052,
+          "max_rss_mib": 6564.7,
+          "major_faults": 5906,
+          "peak_anon_mib": 3840.2,
+          "peak_pss_mib": 9814.2
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "mathlib-headers",
+      "category": "workflow",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 6.747658803999999,
+      "user_s": 10.751394999999999,
+      "sys_s": 1.478924,
+      "max_rss_mib": 1430.7,
+      "peak_anon_mib": 556.5,
+      "peak_pss_mib": 1398.8,
+      "samples": [
+        {
+          "wall_s": 6.747658803999999,
+          "user_s": 10.751394999999999,
+          "sys_s": 1.478924,
+          "max_rss_mib": 1430.7,
+          "major_faults": 0,
+          "peak_anon_mib": 556.5,
+          "peak_pss_mib": 1398.8
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    },
+    {
+      "name": "proofs-100",
+      "category": "workflow",
+      "kind": "mathlib",
+      "ok": true,
+      "wall_s": 3.675860312,
+      "user_s": 8.800684,
+      "sys_s": 3.424361,
+      "max_rss_mib": 7250.4,
+      "peak_anon_mib": 1248.3,
+      "peak_pss_mib": 7376.2,
+      "samples": [
+        {
+          "wall_s": 3.675860312,
+          "user_s": 8.800684,
+          "sys_s": 3.424361,
+          "max_rss_mib": 7250.4,
+          "major_faults": 0,
+          "peak_anon_mib": 1248.3,
+          "peak_pss_mib": 7376.2
+        }
+      ],
+      "machine": {
+        "cpu": "AMD EPYC 9D25 126-Core Processor",
+        "logical_cpus": 160,
+        "physical_cores": 126,
+        "memory_gib": 313.7,
+        "os": "CentOS Stream 10 (Coughlan)",
+        "kernel": "6.16.1"
+      }
+    }
+  ]
+}
