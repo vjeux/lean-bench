@@ -1,0 +1,97 @@
+base:  stock (Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release))
+other: slean-4.36.0-slean.1.24.0-linux (Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release))
+ratio = other / base (wall time + peak RSS; below 1 means other is better)
+
+benchmark                category        base s    other s   time x   base MiB  other MiB    rss x
+bv-lrat                  tactics          10.89       6.66    0.612        914       1436    1.570
+bv-sat                   tactics          16.24      11.59    0.714        868       1358    1.564
+grind                    tactics          26.76       8.42    0.315       1578       1465    0.929
+simp                     tactics          17.61       4.62    0.262        790       1501    1.900
+doomed-tc-search         elaboration       5.64       2.39    0.424        848       1366    1.610
+generated-data-heavy     elaboration      24.07      15.46    0.642       1371       2101    1.533
+parser-macro             elaboration      23.47      10.96    0.467       1185       1666    1.406
+pretty-print             elaboration       5.49       3.48    0.634       1615       1702    1.054
+recursion-match          elaboration      25.93      16.31    0.629       1921       2098    1.093
+structures               elaboration      14.15       4.27    0.302        523       1173    2.244
+big-proof                kernel           42.87       2.10    0.049       2551       3321    1.302
+kernel-check             kernel           73.50       3.77    0.051       1057       2517    2.381
+kernel-reduce            kernel           21.86       3.23    0.148        960       1363    1.421
+codegen                  compiler         17.00       7.93    0.467        770       1406    1.827
+interpreter              runtime          19.08       1.12    0.059       1748       1259    0.720
+layout-structs           runtime           1.01       0.49    0.483         67         54    0.805
+native-runtime           runtime           7.68       6.47    0.843        123        122    0.988
+cb-binarytrees           compiled          0.90       0.82    0.920        131        137    1.048
+cb-binarytrees-st        compiled          4.82       4.32    0.896        131        102    0.779
+cb-channel               compiled          7.51       3.54    0.471         19         11    0.570
+cb-const-fold            compiled          1.42       1.48    1.038       1138       1395    1.226
+cb-deriv                 compiled          0.84       0.73    0.870        423        422    0.998
+cb-hashmap               compiled          0.33       0.33    0.992         11          4    0.375
+cb-ilean-roundtrip       compiled          2.08       1.40    0.676        472        515    1.091
+cb-io-compute            compiled          3.65       3.21    0.880        279        196    0.703
+cb-iterators             compiled          0.04       0.02    0.588         19          7    0.371
+cb-liasolver             compiled          0.33       0.18    0.546         66         98    1.488
+cb-nat-repr              compiled          2.75       2.32    0.846          7          4    0.592
+cb-parser                compiled          4.46       3.94    0.884         75        100    1.328
+cb-phashmap              compiled          0.89       0.96    1.083         72         98    1.363
+cb-qsort                 compiled          2.05       1.81    0.883          7          4    0.592
+cb-rbmap                 compiled          0.83       0.48    0.574         83         84    1.017
+cb-rbmap-checkpoint      compiled          2.41       2.50    1.039       2295       2293    0.999
+cb-rbmap-fbip            compiled          0.70       0.27    0.384         83         84    1.019
+cb-rbmap-library         compiled          0.82       0.64    0.778        152        179    1.176
+cb-select                compiled          0.27       0.28    1.025         13         17    1.317
+cb-sigma-iterator        compiled          0.14       0.03    0.221          7          3    0.394
+cb-treemap               compiled          1.87       1.95    1.043         17         10    0.578
+cb-unionfind             compiled          1.84       1.71    0.926         99         98    0.992
+prog-cedar-authorize     programs          5.32       4.68    0.881         64         94    1.462
+lake-incremental         build             0.61       0.45    0.738        306        390    1.271
+lake-parallel            build             1.64       1.02    0.622        335       2241    6.693
+lakefile-lean-custom     build             2.45       1.47    0.600        866       1618    1.867
+precompile-tactics       build             5.38       2.04    0.379       1600       3304    2.065
+cli-proof-edit           incremental      11.06       4.41    0.399        568        544    0.958
+lsp-proof-edit           incremental       9.49       3.59    0.378        611       1308    2.140
+lsp-soak                 incremental      13.48       7.27    0.540        557       1245    2.233
+mathlib-edit-field-cli   incremental       4.67       2.82    0.603        734       1128    1.537
+mathlib-edit-field-lsp   incremental       2.96       0.69    0.233        846       1173    1.387
+mathlib-edit-matrix-cli  incremental      18.10       8.65    0.478       1101       1488    1.351
+mathlib-edit-matrix-lsp  incremental      10.74       4.30    0.400       1130       1524    1.348
+mathlib-edit-order-cli   incremental       5.72       4.55    0.796        670        988    1.476
+mathlib-edit-order-lsp   incremental       3.19       2.21    0.692        844       1180    1.397
+dsp-portfolio            search            1.02       0.85    0.832        513       1129    2.201
+tactic-tree              search            9.17       2.17    0.236        533       1223    2.294
+repl-mathlib             prover           14.36       8.44    0.588       6753       8028    1.189
+repl-multi-client        prover            1.21       0.58    0.478       1937       4301    2.221
+library-search           mathlib          13.67       8.08    0.591       9702      11511    1.186
+startup-tactics          mathlib           9.05       6.51    0.719       8766       9796    1.118
+import-lean              workflow          0.64       0.30    0.474       1550       1732    1.118
+import-lean-first        workflow          0.66       0.31    0.467       1553       1699    1.094
+import-mathlib           workflow          2.56       3.10    1.208       6694       7347    1.097
+import-mathlib-first     workflow          2.61       3.07    1.177       6692       7327    1.095
+lake-mathlib-edit        workflow          6.06       2.98    0.491       1606       1983    1.235
+lsp-open-mathlib         workflow          7.38       4.92    0.666       6709       6641    0.990
+mathlib-headers          workflow          7.75       6.10    0.787        881       1436    1.630
+proofs-100               workflow          3.23       3.41    1.055       6770       7347    1.085
+
+geometric mean per category:
+  build        time   0.568  rss   2.393  (4 programs)
+  compiled     time   0.751  rss   0.838  (22 programs)
+  compiler     time   0.467  rss   1.827  (1 program)
+  elaboration  time   0.498  rss   1.441  (6 programs)
+  incremental  time   0.474  rss   1.492  (9 programs)
+  kernel       time   0.072  rss   1.639  (3 programs)
+  mathlib      time   0.652  rss   1.151  (2 programs)
+  programs     time   0.881  rss   1.462  (1 program)
+  prover       time   0.530  rss   1.625  (2 programs)
+  runtime      time   0.288  rss   0.831  (3 programs)
+  search       time   0.443  rss   2.247  (2 programs)
+  tactics      time   0.436  rss   1.443  (4 programs)
+  workflow     time   0.735  rss   1.155  (8 programs)
+
+geometric mean ratio over 67 programs: time 0.538, peak RSS 1.211
+everyday compilation geometric mean over 62 benchmarks (all but interpreter and the search/prover harnesses): time 0.562, peak RSS 1.185
+
+file worker RSS growth over the edits (end minus start, median run):
+  lsp-proof-edit           base     +15 MiB  other    +132 MiB   settled: base      +5 MiB  other    +132 MiB
+  lsp-soak                 base     +19 MiB  other    +126 MiB   settled: base     +12 MiB  other    +126 MiB
+  mathlib-edit-field-lsp   base     +12 MiB  other     +50 MiB   settled: base      +1 MiB  other     +50 MiB
+  mathlib-edit-matrix-lsp  base     +24 MiB  other    +144 MiB   settled: base     +10 MiB  other    +144 MiB
+  mathlib-edit-order-lsp   base      +6 MiB  other     +96 MiB   settled: base      -4 MiB  other     +96 MiB
