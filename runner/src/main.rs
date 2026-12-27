@@ -2,8 +2,10 @@
 
 mod compare;
 mod corpus;
+mod edits;
 mod footprint;
 mod fsutil;
+mod history;
 mod interactive;
 mod machine;
 mod manifest;
@@ -53,6 +55,8 @@ enum Cmd {
     Table(table::TableArgs),
     /// Real-world Lean packages built end to end by each toolchain (`corpora/`).
     Corpus(corpus::CorpusArgs),
+    /// A project's own commits, each built over the one before (`lake build` after every edit).
+    History(history::HistoryArgs),
     /// What each toolchain weighs: on disk, as a download, and its Mathlib's build outputs.
     Footprint(footprint::FootprintArgs),
 }
@@ -92,6 +96,7 @@ fn main() -> ExitCode {
         Cmd::Compare(args) => compare::compare(&args),
         Cmd::Matrix(args) => matrix::matrix(&args),
         Cmd::Merge(args) => merge::merge(find_suite(cli.suite).ok().as_deref(), &args),
+        Cmd::History(args) => history::history(&args),
         cmd => find_suite(cli.suite).and_then(|suite| match cmd {
             Cmd::Run(args) => run::run(&suite, &args),
             Cmd::Setup(args) => run::setup(&suite, &args),
@@ -99,7 +104,7 @@ fn main() -> ExitCode {
             Cmd::Table(args) => table::table(&suite, &args),
             Cmd::Corpus(args) => corpus::corpus(&suite, &args),
             Cmd::Footprint(args) => footprint::footprint(&suite, &args),
-            Cmd::Compare(_) | Cmd::Matrix(_) | Cmd::Merge(_) => unreachable!(),
+            Cmd::Compare(_) | Cmd::Matrix(_) | Cmd::Merge(_) | Cmd::History(_) => unreachable!(),
         }),
     };
     match result {

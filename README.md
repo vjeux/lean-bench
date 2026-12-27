@@ -17,6 +17,10 @@ at commits, grouped by Lean version under [`corpora/`](corpora) (Lean v4.33.1 to
 Mathlib itself to verification projects, law formalizations and every package Reservoir verified),
 with each toolchain's time, memory and per-module diagnostics side by side.
 
+`lean-bench history` measures the other half of a day's work, `lake build` after an edit: a project's
+own commits, each built over the one before, and edits by hand of every kind
+([A project's history](#a-projects-history)).
+
 ## Quick start
 
 ```sh
@@ -214,6 +218,43 @@ The report is `<out-dir>/corpus-<version>-<tier>.json` and a Markdown table (`.m
 after each package. The memory figures, the ABBA order and the per-module exactness follow the
 method of zksecurity/leap's project matrix.
 
+## A project's history
+
+A build from nothing is rare. What somebody who works on a project waits for is `lake build` after
+an edit, and how long that takes depends on the edit: a proof in a file that nobody imports, or an
+instance in one that thousands of files stand on. `lean-bench history` measures it in two ways.
+
+**The project's own commits.** `history run` builds the commit before a range, untimed, then checks
+out each commit of the range over the one before and runs `lake build`. Every commit counts,
+whatever it changes. For each one the results have the wall and processor time, the peak memory, the
+modules built and those that failed, and what the commit changed: only comments, a proof, a new
+theorem, a definition, a statement, an instance or an attribute, notation, imports, the project's
+setup (`runner/src/edits.rs` reads it off the text). At the end the project is built from nothing,
+and every file is compared with the one that the builds after the edits left, so that a build that's
+fast because it left something stale shows.
+
+```sh
+runner/target/release/lean-bench history run --project <tree> --name leanprover-community/mathlib4 \
+    --base <commit> --last <commit> --toolchain leanprover/lean4:v4.36.0 --needed --out stock.json
+runner/target/release/lean-bench history compare stock.json other.json
+```
+
+`<tree>` is a working tree of the project with its packages in place and a `.git` that has the
+commits; its files are overwritten. With `--needed`, the results also say how many of the built
+modules had to be: those whose files came out otherwise than they were.
+
+**Edits by hand.** Commits are what's left of a day's edits, and big ones. `history edits` makes each
+edit of a list, builds, takes it back and builds again; whatever isn't as it was after that is
+reported as wrong. [`edits/mathlib-v4.36.0.toml`](edits/mathlib-v4.36.0.toml) has 56 edits of Mathlib,
+one of each kind in a file that 7,933 of its modules need, in one that 1,911 need, and in one that
+none needs, those that don't compile among them.
+
+`history kinds` lists what each commit of a range changes and how many files stand above it, and
+builds nothing: it's how to pick a range before spending a day on it.
+
+Run both toolchains on one machine, by turns, and compare only what built alike: `history compare`
+names the commits and edits where one side failed and the other didn't.
+
 ## Results
 
 Each run of `lean-bench run` writes one JSON file per toolchain: the toolchain (`lean --version`,
@@ -257,6 +298,13 @@ lean-bench corpus run (--tier <version>/<tier> | --manifest FILE) --toolchain <n
                [--cache-command LABEL=COMMAND]... [--instructions] [--compare] [--lake-probes] [--warm-home]
                [--keep] [--no-noop]
                [--timeout-s SECONDS] [--work-dir DIR] [--out-dir DIR]
+lean-bench history run --project DIR --name NAME --base COMMIT --last COMMIT --toolchain <name or path>[@KEY=VALUE]
+               --out FILE [--label NAME] [--logs DIR] [--needed] [--check-every N | --no-check] [--resume]
+               [--timeout-s SECONDS] [-- TARGET...]
+lean-bench history edits --project DIR --name NAME --edits FILE --toolchain <name or path>[@KEY=VALUE]
+               --out FILE [--label NAME] [--timeout-s SECONDS] [-- TARGET...]
+lean-bench history kinds --repo DIR --base COMMIT --last COMMIT
+lean-bench history compare <base.json> <other.json> [--slowest N]
 ```
 
 ## Adding a toolchain

@@ -1,0 +1,365 @@
+# Every kind of edit, one of each in three files of Mathlib v4.36.0 (fc4f59e5): `Mathlib/Order/Basic.lean`, which 7,933 of its 8,712 modules need; `…/UniqueFactorizationDomain/NormalizedFactors.lean`, 1,911; `Mathlib/Data/Finmap.lean`, which nobody
+# imports but `Mathlib.lean` itself. The files were picked by a script: each has a notation, an instance, a `variable`, definitions, `simp` lemmas and theorems, so that every kind is there, and the middle one is the one nearest to 2,000 importers.
+# Of declarations that files above use where there are any (`note` says in how many). An edit is made, built, taken back, built again. `a line that doesn't compile` ends with an error in the file itself, `a statement that files above need as it was` with errors above it;
+# all others build, with everything above them (checked with all of them made at once).
+
+[[edit]]
+kind = "a proof"
+file = "Mathlib/Order/Basic.lean"
+find = "theorem eq_or_lt_of_le (h : a ≤ b) : a = b ∨ a < b := (lt_or_eq_of_le h).symm"
+replace = "theorem eq_or_lt_of_le (h : a ≤ b) : a = b ∨ a < b := by\n  rcases lt_or_eq_of_le h with h | h\n  · exact .inr h\n  · exact .inl h"
+note = "used in some 70 files above"
+
+[[edit]]
+kind = "a proof"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "    normalizedFactors (x ^ n) = n • normalizedFactors x := by\n  induction n with\n  | zero => simp [zero_nsmul]"
+replace = "    normalizedFactors (x ^ n) = n • normalizedFactors x := by\n  induction n with\n  | zero => rw [pow_zero, normalizedFactors_one, zero_nsmul]"
+note = "used in 4 files above"
+
+[[edit]]
+kind = "a proof"
+file = "Mathlib/Data/Finmap.lean"
+find = "theorem erase_toFinmap (a : α) (s : AList β) : erase a ⟦s⟧ = AList.toFinmap (s.erase a) := by\n  simp [erase]"
+replace = "theorem erase_toFinmap (a : α) (s : AList β) : erase a ⟦s⟧ = AList.toFinmap (s.erase a) :=\n  rfl"
+
+[[edit]]
+kind = "a statement"
+file = "Mathlib/Order/Basic.lean"
+find = "theorem exists_between [LT α] [DenselyOrdered α] {a₁ a₂ : α} : a₁ < a₂ → ∃ a, a₁ < a ∧ a < a₂ :=\n  DenselyOrdered.dense _ _"
+replace = "theorem exists_between [LT α] [DenselyOrdered α] {a₁ a₂ : α} (h : a₁ < a₂) :\n    ∃ a, a₁ < a ∧ a < a₂ :=\n  DenselyOrdered.dense _ _ h"
+note = "a hypothesis gets a name and goes before the colon; used in 94 files above"
+
+[[edit]]
+kind = "a statement that files above need as it was"
+file = "Mathlib/Order/Basic.lean"
+find = "theorem le_iff_eq_or_lt : a ≤ b ↔ a = b ∨ a < b := le_iff_lt_or_eq.trans or_comm"
+replace = "theorem le_iff_eq_or_lt : a ≤ b ↔ b = a ∨ a < b := by\n  rw [eq_comm (a := b), le_iff_lt_or_eq, or_comm]"
+note = "an equation turned round; used in 20 files above, of which some do not compile then: errors above, and what needs those files is not built"
+
+[[edit]]
+kind = "a statement"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "theorem irreducible_of_normalized_factor {a : α} :\n    ∀ x : α, x ∈ normalizedFactors a → Irreducible x := fun x h =>\n  (prime_of_normalized_factor x h).irreducible"
+replace = "theorem irreducible_of_normalized_factor {a : α} (x : α) (h : x ∈ normalizedFactors a) :\n    Irreducible x :=\n  (prime_of_normalized_factor x h).irreducible"
+note = "a hypothesis gets a name and goes before the colon; used in 8 files above"
+
+[[edit]]
+kind = "a statement that files above need as it was"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "theorem zero_notMem_normalizedFactors (x : α) : (0 : α) ∉ normalizedFactors x := fun h =>\n  Prime.ne_zero (prime_of_normalized_factor _ h) rfl\n\ntheorem ne_zero_of_mem_normalizedFactors {x a : α} (hx : x ∈ normalizedFactors a) : x ≠ 0 :=\n  ne_of_mem_of_not_mem hx <| zero_notMem_normalizedFactors a"
+replace = "theorem zero_notMem_normalizedFactors {x : α} : (0 : α) ∉ normalizedFactors x := fun h =>\n  Prime.ne_zero (prime_of_normalized_factor _ h) rfl\n\ntheorem ne_zero_of_mem_normalizedFactors {x a : α} (hx : x ∈ normalizedFactors a) : x ≠ 0 :=\n  ne_of_mem_of_not_mem hx zero_notMem_normalizedFactors"
+note = "an argument made implicit; used in 5 files above, which do not compile then"
+
+[[edit]]
+kind = "a statement"
+file = "Mathlib/Data/Finmap.lean"
+find = "    b ∈ lookup a (s₁ ∪ s₃) → a ∉ s₂ → b ∈ lookup a (s₁ ∪ s₂ ∪ s₃) :=\n  induction_on₃ s₁ s₂ s₃ fun _ _ _ => AList.mem_lookup_union_middle"
+replace = "    a ∉ s₂ → b ∈ lookup a (s₁ ∪ s₃) → b ∈ lookup a (s₁ ∪ s₂ ∪ s₃) :=\n  induction_on₃ s₁ s₂ s₃ fun _ _ _ h h' => AList.mem_lookup_union_middle h' h"
+note = "two hypotheses change places"
+
+[[edit]]
+kind = "a definition's value"
+file = "Mathlib/Order/Basic.lean"
+find = "  letI _decidableEq := fun x y ↦ decidable_of_iff (f x = f y) inj.eq_iff\n  inj.linearOrder _ .rfl .rfl hinf hsup (fun _ _ => rfl)"
+replace = "  letI _decidableEq := fun x y ↦ decidable_of_iff' (f x = f y) inj.eq_iff.symm\n  inj.linearOrder _ .rfl .rfl hinf hsup (fun _ _ => rfl)"
+note = "`LinearOrder.lift`, by which other files make their orders"
+
+[[edit]]
+kind = "a definition's value"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "noncomputable def normalizedFactors (a : α) : Multiset α :=\n  Multiset.map normalize <| factors a"
+replace = "noncomputable def normalizedFactors (a : α) : Multiset α :=\n  Multiset.map (fun p ↦ normalize p) <| factors a"
+note = "used in 21 files above"
+
+[[edit]]
+kind = "a definition's value"
+file = "Mathlib/Data/Finmap.lean"
+find = "def Disjoint (s₁ s₂ : Finmap β) : Prop :=\n  ∀ x ∈ s₁, x ∉ s₂"
+replace = "def Disjoint (s₁ s₂ : Finmap β) : Prop :=\n  ∀ x ∈ s₁, x ∈ s₂ → False"
+
+[[edit]]
+kind = "a definition's type"
+file = "Mathlib/Order/Basic.lean"
+find = "def Order.Preimage (f : α → β) (s : β → β → Prop) (x y : α) : Prop := s (f x) (f y)"
+replace = "def Order.Preimage {α β : Sort*} (f : α → β) (s : β → β → Prop) (x y : α) : Prop := s (f x) (f y)"
+note = "from `Type*` to `Sort*`; used in some 20 files above"
+
+[[edit]]
+kind = "a definition's type"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "    {x // x ∈ normalizedFactors a} ≃ {y // y ∈ normalizedFactors (f a)} :="
+replace = "    {p // p ∈ normalizedFactors a} ≃ {q // q ∈ normalizedFactors (f a)} :="
+note = "other names for what the two sides range over; used in 1 file above"
+
+[[edit]]
+kind = "a definition's type"
+file = "Mathlib/Data/Finmap.lean"
+find = "def replace (a : α) (b : β a) (s : Finmap β) : Finmap β :="
+replace = "def replace {β : α → Type v} (a : α) (b : β a) (s : Finmap β) : Finmap β :="
+note = "its own name for what the file declares by `variable`"
+
+[[edit]]
+kind = "an instance"
+file = "Mathlib/Order/Basic.lean"
+find = "instance partialOrder [PartialOrder α] (p : α → Prop) : PartialOrder (Subtype p) :=\n  fast_instance% PartialOrder.lift (fun (a : Subtype p) ↦ (a : α)) Subtype.coe_injective"
+replace = "instance partialOrder [PartialOrder α] (p : α → Prop) : PartialOrder (Subtype p) :=\n  fast_instance% PartialOrder.lift (Subtype.val : Subtype p → α) Subtype.coe_injective"
+note = "the order of every subtype"
+
+[[edit]]
+kind = "an instance"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "instance (priority := 100) : Nonempty (StrongNormalizationMonoid α) :=\n  ⟨UniqueFactorizationMonoid.strongNormalizationMonoid⟩"
+replace = "instance (priority := 100) nonempty_strongNormalizationMonoid :\n    Nonempty (StrongNormalizationMonoid α) :=\n  ⟨UniqueFactorizationMonoid.strongNormalizationMonoid⟩"
+note = "it gets a name"
+
+[[edit]]
+kind = "an instance"
+file = "Mathlib/Data/Finmap.lean"
+find = "instance : EmptyCollection (Finmap β) :=\n  ⟨⟨0, nodupKeys_nil⟩⟩"
+replace = "instance : EmptyCollection (Finmap β) :=\n  ⟨AList.toFinmap ∅⟩"
+
+[[edit]]
+kind = "a priority"
+file = "Mathlib/Order/Basic.lean"
+find = "instance decidableLE [Preorder α] [h : DecidableLE α] {p : α → Prop} :"
+replace = "instance (priority := 900) decidableLE [Preorder α] [h : DecidableLE α] {p : α → Prop} :"
+
+[[edit]]
+kind = "a priority"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "instance (priority := 100) : Nonempty (StrongNormalizationMonoid α) :="
+replace = "instance (priority := 90) : Nonempty (StrongNormalizationMonoid α) :="
+
+[[edit]]
+kind = "a priority"
+file = "Mathlib/Data/Finmap.lean"
+find = "instance : Inhabited (Finmap β) :="
+replace = "instance (priority := 500) : Inhabited (Finmap β) :="
+
+[[edit]]
+kind = "a `simp` lemma added"
+file = "Mathlib/Order/Basic.lean"
+find = "@[simp]\nlemma lt_self_iff_false (x : α) : x < x ↔ False := ⟨lt_irrefl x, False.elim⟩"
+replace = "@[simp]\nlemma lt_self_iff_false (x : α) : x < x ↔ False := ⟨lt_irrefl x, False.elim⟩\n\n@[simp]\nlemma lt_and_gt_self_iff_false (x : α) : x < x ∧ x > x ↔ False :=\n  ⟨fun h ↦ lt_irrefl x h.1, False.elim⟩"
+note = "a left side that `simp` rewrites before it gets here: nothing above changes"
+
+[[edit]]
+kind = "a `simp` lemma added"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "@[simp]\ntheorem normalizedFactors_one : normalizedFactors (1 : α) = 0 := by"
+replace = "@[simp]\ntheorem card_normalizedFactors_zero : (normalizedFactors (0 : α)).card = 0 := by\n  rw [normalizedFactors_zero, Multiset.card_zero]\n\n@[simp]\ntheorem normalizedFactors_one : normalizedFactors (1 : α) = 0 := by"
+
+[[edit]]
+kind = "a `simp` lemma added"
+file = "Mathlib/Data/Finmap.lean"
+find = "theorem erase_erase {a a' : α} {s : Finmap β} : erase a (erase a' s) = erase a' (erase a s) :="
+replace = "@[simp]\ntheorem erase_empty (a : α) : erase a (∅ : Finmap β) = ∅ :=\n  rfl\n\ntheorem erase_erase {a a' : α} {s : Finmap β} : erase a (erase a' s) = erase a' (erase a s) :="
+
+[[edit]]
+kind = "`@[simp]` taken off"
+file = "Mathlib/Order/Basic.lean"
+find = "@[to_dual (attr := simp) mk_lt_swap]\nlemma swap_lt_mk"
+replace = "@[to_dual mk_lt_swap]\nlemma swap_lt_mk"
+
+[[edit]]
+kind = "`@[simp]` taken off"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "@[simp]\ntheorem normalizedFactorsEquiv_symm_apply"
+replace = "theorem normalizedFactorsEquiv_symm_apply"
+
+[[edit]]
+kind = "`@[simp]` taken off"
+file = "Mathlib/Data/Finmap.lean"
+find = "@[simp]\ntheorem toFinmap_nil"
+replace = "theorem toFinmap_nil"
+
+[[edit]]
+kind = "a notation"
+file = "Mathlib/Order/Basic.lean"
+find = "@[inherit_doc] infixl:80 \" ⁻¹'o \" => Order.Preimage"
+replace = "@[inherit_doc] infixl:80 \" ⁻¹'o \" => Order.Preimage\n\n/-- `a ≰≱ b`: neither is below the other. -/\nnotation:50 a:51 \" ≰≱ \" b:51 => ¬(a ≤ b ∨ b ≤ a)"
+note = "a new token for every file above"
+
+[[edit]]
+kind = "a notation"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "local infixl:50 \" ~ᵤ \" => Associated"
+replace = "local infix:50 \" ~ᵤ \" => Associated"
+
+[[edit]]
+kind = "a notation"
+file = "Mathlib/Data/Finmap.lean"
+find = "local notation:arg \"⟦\" a \"⟧\" => AList.toFinmap a"
+replace = "local notation:arg \"⟦\" s \"⟧\" => AList.toFinmap s"
+
+[[edit]]
+kind = "a `variable`"
+file = "Mathlib/Order/Basic.lean"
+find = "section Preorder\n\nvariable [Preorder α] {a b c d : α}"
+replace = "section Preorder\n\nvariable [Preorder α] {a b c d e : α}"
+
+[[edit]]
+kind = "a `variable`"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "variable {β : Type*} [CommMonoidWithZero β] [NormalizationMonoid β]\n  [UniqueFactorizationMonoid β] {F : Type*} [EquivLike F α β] [MulEquivClass F α β] {f : F}"
+replace = "variable {β F : Type*} [CommMonoidWithZero β] [NormalizationMonoid β]\n  [UniqueFactorizationMonoid β] [EquivLike F α β] [MulEquivClass F α β] {f : F}"
+
+[[edit]]
+kind = "a `variable`"
+file = "Mathlib/Data/Finmap.lean"
+find = "section\n\nvariable [DecidableEq α]\n\ninstance : DecidableRel (@Disjoint α β) :="
+replace = "section\n\nvariable [DecidableEq α] {γ : α → Type v}\n\ninstance : DecidableRel (@Disjoint α β) :="
+
+[[edit]]
+kind = "an import added"
+file = "Mathlib/Order/Basic.lean"
+find = "public import Mathlib.Tactic.Spread\n"
+replace = "public import Mathlib.Tactic.Spread\npublic import Mathlib.Tactic.Tauto\n"
+
+[[edit]]
+kind = "an import added"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "public import Mathlib.RingTheory.UniqueFactorizationDomain.Basic\n"
+replace = "public import Mathlib.RingTheory.UniqueFactorizationDomain.Basic\npublic import Mathlib.Tactic.FinCases\n"
+
+[[edit]]
+kind = "an import added"
+file = "Mathlib/Data/Finmap.lean"
+find = "public import Mathlib.Data.Finset.Sigma\n"
+replace = "public import Mathlib.Data.Finset.Max\npublic import Mathlib.Data.Finset.Sigma\n"
+
+[[edit]]
+kind = "a comment"
+file = "Mathlib/Order/Basic.lean"
+find = "-- Unnecessary brackets are here for readability\n@[to_dual self]\nlemma not_lt_iff_le_imp_ge"
+replace = "-- The brackets aren't needed, they're here for readability\n@[to_dual self]\nlemma not_lt_iff_le_imp_ge"
+
+[[edit]]
+kind = "a comment"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "theorem normalizedFactors_irreducible {a : α} (ha : Irreducible a) :"
+replace = "-- its converse isn't here\ntheorem normalizedFactors_irreducible {a : α} (ha : Irreducible a) :"
+
+[[edit]]
+kind = "a comment"
+file = "Mathlib/Data/Finmap.lean"
+find = "-- Setting `priority := high` means that Lean will prefer this notation to the identical one\n-- for `Quotient.mk`"
+replace = "-- Lean prefers this notation to the identical one for `Quotient.mk`, since it's `local`"
+
+[[edit]]
+kind = "a doc string"
+file = "Mathlib/Order/Basic.lean"
+find = "/-- Transfer a `Preorder` on `β` to a `Preorder` on `α` using a function `f : α → β`.\n\nSee also"
+replace = "/-- Transfer a `Preorder` on `β` to a `Preorder` on `α` along a function `f : α → β`.\n\nSee also"
+
+[[edit]]
+kind = "a doc string"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "/-- Noncomputably determines the multiset of prime factors. -/"
+replace = "/-- The multiset of prime factors, each normalized. -/"
+
+[[edit]]
+kind = "a doc string"
+file = "Mathlib/Data/Finmap.lean"
+find = "/-- Erase a key from the map. If the key is not present it does nothing. -/"
+replace = "/-- Erase a key from the map. Without the key, the map stays as it is. -/"
+
+[[edit]]
+kind = "a lemma added"
+file = "Mathlib/Order/Basic.lean"
+find = "theorem subrelation_iff_le {r s : α → α → Prop} : Subrelation r s ↔ r ≤ s :=\n  Iff.rfl"
+replace = "theorem subrelation_iff_le {r s : α → α → Prop} : Subrelation r s ↔ r ≤ s :=\n  Iff.rfl\n\ntheorem Subrelation.le {r s : α → α → Prop} (h : Subrelation r s) : r ≤ s :=\n  subrelation_iff_le.1 h"
+
+[[edit]]
+kind = "a lemma added"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "theorem ne_zero_of_mem_normalizedFactors {x a : α} (hx : x ∈ normalizedFactors a) : x ≠ 0 :="
+replace = "theorem isUnit_of_normalizedFactors_eq_zero {x : α} (hx : x ≠ 0) (h : normalizedFactors x = 0) :\n    IsUnit x :=\n  associated_one_iff_isUnit.1 <| (prod_normalizedFactors hx).symm.trans <| by\n    rw [h, Multiset.prod_zero]\n\ntheorem ne_zero_of_mem_normalizedFactors {x a : α} (hx : x ∈ normalizedFactors a) : x ≠ 0 :="
+
+[[edit]]
+kind = "a lemma added"
+file = "Mathlib/Data/Finmap.lean"
+find = "theorem disjoint_empty (x : Finmap β) : Disjoint ∅ x :="
+replace = "theorem disjoint_empty_right (x : Finmap β) : Disjoint x ∅ := fun _ _ => notMem_empty\n\ntheorem disjoint_empty (x : Finmap β) : Disjoint ∅ x :="
+
+[[edit]]
+kind = "a declaration renamed, the old name deprecated"
+file = "Mathlib/Order/Basic.lean"
+find = "lemma commutative_of_le {f : β → β → α} (comm : ∀ a b, f a b ≤ f b a) : ∀ a b, f a b = f b a :=\n  fun _ _ ↦ (comm _ _).antisymm <| comm _ _"
+replace = "lemma eq_swap_of_le_swap {f : β → β → α} (comm : ∀ a b, f a b ≤ f b a) : ∀ a b, f a b = f b a :=\n  fun _ _ ↦ (comm _ _).antisymm <| comm _ _\n\n@[deprecated (since := \"2026-12-27\")] alias commutative_of_le := eq_swap_of_le_swap"
+
+[[edit]]
+kind = "a declaration renamed, the old name deprecated"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "theorem disjoint_normalizedFactors {a b : α} (hc : IsRelPrime a b) :\n    Disjoint (normalizedFactors a) (normalizedFactors b) := by\n  rw [Multiset.disjoint_left]\n  intro x hxa hxb\n  have x_dvd_a := dvd_of_mem_normalizedFactors hxa\n  have x_dvd_b := dvd_of_mem_normalizedFactors hxb\n  exact (prime_of_normalized_factor x hxa).not_isUnit (hc x_dvd_a x_dvd_b)"
+replace = "theorem _root_.IsRelPrime.disjoint_normalizedFactors {a b : α} (hc : IsRelPrime a b) :\n    Disjoint (normalizedFactors a) (normalizedFactors b) := by\n  rw [Multiset.disjoint_left]\n  intro x hxa hxb\n  have x_dvd_a := dvd_of_mem_normalizedFactors hxa\n  have x_dvd_b := dvd_of_mem_normalizedFactors hxb\n  exact (prime_of_normalized_factor x hxa).not_isUnit (hc x_dvd_a x_dvd_b)\n\n@[deprecated (since := \"2026-12-27\")]\nalias disjoint_normalizedFactors := IsRelPrime.disjoint_normalizedFactors"
+note = "used in 1 file above, which then warns"
+
+[[edit]]
+kind = "a declaration renamed, the old name deprecated"
+file = "Mathlib/Data/Finmap.lean"
+find = "theorem Disjoint.symm_iff (x y : Finmap β) : Disjoint x y ↔ Disjoint y x :=\n  ⟨Disjoint.symm x y, Disjoint.symm y x⟩"
+replace = "theorem disjoint_comm (x y : Finmap β) : Disjoint x y ↔ Disjoint y x :=\n  ⟨Disjoint.symm x y, Disjoint.symm y x⟩\n\n@[deprecated (since := \"2026-12-27\")] alias Disjoint.symm_iff := disjoint_comm"
+note = "used further down in the file, which then warns"
+
+[[edit]]
+kind = "a declaration removed that nobody uses"
+file = "Mathlib/Order/Basic.lean"
+find = "theorem compl_gt [LinearOrder α] : (· > · : α → α → _)ᶜ = (· ≤ ·) := by simp [compl]\n"
+replace = ""
+
+[[edit]]
+kind = "a declaration removed that nobody uses"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "theorem normalizedFactors_multiset_prod (s : Multiset α) (hs : 0 ∉ s) :\n    normalizedFactors (s.prod) = (s.map normalizedFactors).sum := by\n  cases subsingleton_or_nontrivial α\n  · obtain rfl : s = 0 := by\n      apply Multiset.eq_zero_of_forall_notMem\n      intro _\n      convert hs\n    simp\n  induction s using Multiset.induction with\n  | empty => simp\n  | cons _ _ IH =>\n    rw [Multiset.prod_cons, Multiset.map_cons, Multiset.sum_cons, normalizedFactors_mul, IH]\n    · exact fun h ↦ hs (Multiset.mem_cons_of_mem h)\n    · exact fun h ↦ hs (h ▸ Multiset.mem_cons_self _ _)\n    · apply Multiset.prod_ne_zero\n      exact fun h ↦ hs (Multiset.mem_cons_of_mem h)\n\n"
+replace = ""
+
+[[edit]]
+kind = "a declaration removed that nobody uses"
+file = "Mathlib/Data/Finmap.lean"
+find = "theorem mem_of_lookup_eq_some {a : α} {b : β a} {s : Finmap β} (h : s.lookup a = some b) : a ∈ s :=\n  mem_iff.mpr ⟨_, h⟩\n\n"
+replace = ""
+
+[[edit]]
+kind = "a line that doesn't compile"
+file = "Mathlib/Order/Basic.lean"
+find = "theorem le_iff_eq_or_lt : a ≤ b ↔ a = b ∨ a < b := le_iff_lt_or_eq.trans or_comm"
+replace = "theorem le_iff_eq_or_lt : a ≤ b ↔ a = b ∨ a < b := le_iff_lt_or_eq.trans or_com"
+note = "a name that isn't there: an error, and nothing above is built"
+
+[[edit]]
+kind = "a line that doesn't compile"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "theorem zero_notMem_normalizedFactors (x : α) : (0 : α) ∉ normalizedFactors x := fun h =>\n  Prime.ne_zero (prime_of_normalized_factor _ h) rfl"
+replace = "theorem zero_notMem_normalizedFactors (x : α) : (0 : α) ∉ normalizedFactors x := fun h =>\n  Prime.ne_zero (prime_of_normalized_factor _ h) rf"
+
+[[edit]]
+kind = "a line that doesn't compile"
+file = "Mathlib/Data/Finmap.lean"
+find = "theorem mem_def {a : α} {s : Finmap β} : a ∈ s ↔ a ∈ s.entries.keys :=\n  Iff.rfl"
+replace = "theorem mem_def {a : α} {s : Finmap β} : a ∈ s ↔ a ∈ s.entries.keys :=\n  Iff.rf"
+
+[[edit]]
+kind = "a new file that this one imports"
+file = "Mathlib/Order/Basic.lean"
+find = "public import Mathlib.Order.Notation\n"
+replace = "public import Mathlib.Order.Notation\npublic import Mathlib.Order.NotationExtra\n"
+new_file = "Mathlib/Order/NotationExtra.lean"
+text = "/-\nCopyright (c) 2026 The authors. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: The authors\n-/\nmodule\n\npublic import Mathlib.Order.Notation\n\n/-!\n# A few lemmas more\n-/\n\n@[expose] public section\n\ntheorem and_swap_iff_of_iff {p q : Prop} (h : p ↔ q) : p ∧ q ↔ q ∧ p :=\n  ⟨fun hp ↦ ⟨h.1 hp.1, h.2 hp.2⟩, fun hq ↦ ⟨h.2 hq.1, h.1 hq.2⟩⟩\n"
+
+[[edit]]
+kind = "a new file that this one imports"
+file = "Mathlib/RingTheory/UniqueFactorizationDomain/NormalizedFactors.lean"
+find = "public import Mathlib.RingTheory.UniqueFactorizationDomain.Basic\n"
+replace = "public import Mathlib.RingTheory.UniqueFactorizationDomain.Basic\npublic import Mathlib.RingTheory.UniqueFactorizationDomain.Extra\n"
+new_file = "Mathlib/RingTheory/UniqueFactorizationDomain/Extra.lean"
+text = "/-\nCopyright (c) 2026 The authors. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: The authors\n-/\nmodule\n\npublic import Mathlib.RingTheory.UniqueFactorizationDomain.Basic\n\n/-!\n# A few lemmas more\n-/\n\n@[expose] public section\n\ntheorem UniqueFactorizationMonoid.factors_ne_zero_of_ne_zero {α : Type*} [CommMonoidWithZero α]\n    [UniqueFactorizationMonoid α] {a b : α} (hb : b ∈ factors a) : b ≠ 0 :=\n  (prime_of_factor b hb).ne_zero\n"
+
+[[edit]]
+kind = "a new file that this one imports"
+file = "Mathlib/Data/Finmap.lean"
+find = "public import Mathlib.Data.Part\n"
+replace = "public import Mathlib.Data.Part\npublic import Mathlib.Data.PartExtra\n"
+new_file = "Mathlib/Data/PartExtra.lean"
+text = "/-\nCopyright (c) 2026 The authors. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: The authors\n-/\nmodule\n\npublic import Mathlib.Data.List.AList\n\n/-!\n# A few lemmas more\n-/\n\n@[expose] public section\n\ntheorem AList.keys_eq_of_eq {α : Type*} {β : α → Type*} {s t : AList β} (h : s = t) :\n    s.keys = t.keys :=\n  h ▸ rfl\n"

@@ -429,10 +429,10 @@ fn remove(p: &Path) -> Result<(), String> {
 }
 
 /// A file's identity without reading it: its length and modification time.
-type Stamp = (u64, u128);
+pub(crate) type Stamp = (u64, u128);
 
 /// Every regular file under `root` (symbolic links not followed), by path relative to it.
-fn stamps(root: &Path) -> BTreeMap<String, Stamp> {
+pub(crate) fn stamps(root: &Path) -> BTreeMap<String, Stamp> {
     let mut out = BTreeMap::new();
     let mut stack = vec![root.to_path_buf()];
     while let Some(dir) = stack.pop() {
@@ -458,7 +458,7 @@ fn stamps(root: &Path) -> BTreeMap<String, Stamp> {
     out
 }
 
-fn file_digest(p: &Path) -> u64 {
+pub(crate) fn file_digest(p: &Path) -> u64 {
     std::fs::read(p).map(|b| crate::fsutil::bytes_digest(&b)).unwrap_or(0)
 }
 
@@ -486,7 +486,7 @@ fn outputs(before: &BTreeMap<String, Stamp>, root: &Path) -> BTreeMap<String, Op
 
 /// A progress line of Lake (`✔ [3/40] Built Foo.Bar (1.2s)`, `⚠ …`, `✖ [5/40] Building Foo`):
 /// its verb and target.
-fn progress_line(l: &str) -> Option<(&str, &str)> {
+pub(crate) fn progress_line(l: &str) -> Option<(&str, &str)> {
     let rest = l.strip_prefix(['✔', '⚠', '✖', 'ℹ'])?.trim_start();
     let rest = rest.strip_prefix('[')?;
     let (counts, rest) = rest.split_once(']')?;
@@ -507,7 +507,7 @@ fn progress_line(l: &str) -> Option<(&str, &str)> {
 /// job, by target (a module's name, or `package:facet` for other jobs), without Lake's own
 /// command traces (`trace: …`, which name paths) and its summary. Each module a build started has
 /// an entry, empty when it printed nothing.
-fn diagnostics(log: &Path) -> BTreeMap<String, Vec<String>> {
+pub(crate) fn diagnostics(log: &Path) -> BTreeMap<String, Vec<String>> {
     let text = String::from_utf8_lossy(&std::fs::read(log).unwrap_or_default()).to_string();
     let mut out: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut current: Option<String> = None;
@@ -556,7 +556,7 @@ fn module_source(ws: &Path, module: &str) -> Option<PathBuf> {
 }
 
 /// Whether a target is a module's (not `package:facet` or a file path).
-fn is_module(target: &str) -> bool {
+pub(crate) fn is_module(target: &str) -> bool {
     !target.contains(':') && !target.contains('/') && !target.is_empty()
 }
 
@@ -576,7 +576,7 @@ fn exactness(base: &BTreeMap<String, Vec<String>>, other: &BTreeMap<String, Vec<
     Err(format!("{} of {} modules differ ({})", differing.len(), a.len().max(b.len()), shown.join(", ")))
 }
 
-fn strip_ansi(s: &str) -> String {
+pub(crate) fn strip_ansi(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut chars = s.chars().peekable();
     while let Some(c) = chars.next() {
