@@ -219,9 +219,11 @@ method of zksecurity/leap's project matrix.
 Each run of `lean-bench run` writes one JSON file per toolchain: the toolchain (`lean --version`,
 githash), the machine, and for each benchmark every run and the best one (wall, user and system
 time, peak RSS, major page faults, and on Linux the peak anonymous memory and PSS of the run's
-process tree, as for corpora). With several toolchains, `run` alternates between them for
-every benchmark and run, in the given order on odd-numbered runs and in reverse on even-numbered
-ones, so that no toolchain always runs first.
+process tree, as for corpora). With several toolchains, every run of a benchmark is a round of one
+run of each, and their order turns by one each round: with `--runs` as many as there are toolchains,
+or a multiple, each has had each place equally often. A later run in a round is quicker by a few
+percent, so `compare` refuses two results whose places differ or aren't written down, one run of each
+among them; `--any-order` compares them all the same, and says so.
 
 `lean-bench footprint` gives what each toolchain weighs: its directory's files and bytes, on disk
 and as a tar through `zstd -19` (what a download would be), and the build outputs of the Mathlib

@@ -152,6 +152,9 @@ pub struct SampleOut {
     /// With `LEAN_BENCH_PEAK_PROCESSES=1`: the processes at the run's peak anonymous memory.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub peak_processes: Vec<measure::ProcMem>,
+    /// The run's place in its round, 0 for the first of the toolchains ([`round_order`]); absent in results that predate it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub place: Option<usize>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -993,17 +996,15 @@ fn measure_with(suite: &Path, p: &Prepared, b: &Bench, round: u32, how: Timing) 
     }
 }
 
-/// The order in which the toolchains run in round `round` (0-based): as given on even rounds,
-/// reversed on odd ones. On these machines the second of two back-to-back runs measures about
-/// 1.3% fewer cycles (an A/A test of one toolchain against itself), so a fixed order would favor
-/// the toolchains listed later; alternating the order gives each position to each toolchain.
+/// The toolchains' places in a round, by their numbers: as given in the first one, and turned by one in each after it, so that with as many rounds as
+/// toolchains, or a multiple, each has had each place equally often. A later run is quicker: the second of two back-to-back runs of one toolchain
+/// measures about 1.3% fewer cycles, and with three toolchains in a fixed order a program that took as long as before seemed 6% slower.
 fn round_order(n: usize, round: u32) -> Vec<usize> {
-    if round % 2 == 0 { (0..n).collect() } else { (0..n).rev().collect() }
+    (0..n).map(|place| (place + round as usize) % n).collect()
 }
 
-/// Runs `b` `runs` times with every toolchain, alternating between the toolchains (in reverse
-/// order on odd rounds, see [`round_order`]), so that slow drifts of the machine and the position
-/// within a round affect them alike.
+/// Runs `b` `runs` times with every toolchain, one run of each per round (in the order of [`round_order`]), so that slow drifts of the machine and the
+/// place within a round affect them alike.
 fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, how: Timing) -> Vec<BenchResult> {
     let mut results: Vec<BenchResult> = preps.iter().map(|_| new_result(b)).collect();
     let mut best: Vec<Option<Sample>> = vec![None; preps.len()];
@@ -1019,7 +1020,7 @@ fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, how: Timing
         }
     }
     for round in 0..runs {
-        for k in round_order(preps.len(), round) {
+        for (place, k) in round_order(preps.len(), round).into_iter().enumerate() {
             let p = &preps[k];
             if results[k].error.is_some() {
                 continue;
@@ -1039,6 +1040,7 @@ fn run_bench(suite: &Path, preps: &[Prepared], b: &Bench, runs: u32, how: Timing
                         leftover_s: s.leftover_s,
                         steps_s: s.steps_s.clone(),
                         peak_processes: s.peak_processes.clone(),
+                        place: Some(place),
                     });
                     if best[k].as_ref().map_or(true, |bs| s.wall_s < bs.wall_s) {
                         best[k] = Some(s);
@@ -1283,15 +1285,20 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// Each toolchain takes each position as often as the others over two rounds, and a
-    /// single toolchain always runs alone.
+    /// The order turns by one each round: with as many rounds as toolchains each has had each place once, and a single toolchain always runs alone.
     #[test]
-    fn rounds_alternate_the_toolchain_order() {
-        assert_eq!(round_order(2, 0), vec![0, 1]);
-        assert_eq!(round_order(2, 1), vec![1, 0]);
-        assert_eq!(round_order(2, 2), vec![0, 1]);
-        assert_eq!(round_order(3, 1), vec![2, 1, 0]);
+    fn each_toolchain_gets_each_place() {
+        assert_eq!(round_order(3, 0), vec![0, 1, 2]);
+        assert_eq!(round_order(3, 1), vec![1, 2, 0]);
         assert_eq!(round_order(1, 1), vec![0]);
         assert_eq!(round_order(0, 0), Vec::<usize>::new());
+        for n in 1..6usize {
+            for k in 0..n {
+                let mut places: Vec<usize> =
+                    (0..n as u32).map(|r| round_order(n, r).iter().position(|x| *x == k).unwrap()).collect();
+                places.sort();
+                assert_eq!(places, (0..n).collect::<Vec<_>>());
+            }
+        }
     }
 }

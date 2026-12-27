@@ -28,6 +28,25 @@ pub struct CompareArgs {
     /// Also write the comparison as JSON to this file.
     #[arg(long)]
     pub json: Option<PathBuf>,
+    /// Compare even if one side always ran after the other (or if nothing says when each ran).
+    #[arg(long)]
+    pub any_order: bool,
+}
+
+/// Which programs of both files don't say that the two sides had the same places in their rounds equally often: a later run is quicker by a few
+/// percent, so one side would seem faster by its place alone. A single run of each side can't be turned, and is named, too.
+fn unturned(base: &Results, other: &Results) -> Vec<String> {
+    let places = |b: &BenchResult| -> Option<Vec<usize>> {
+        let mut places: Vec<usize> = b.samples.iter().map(|s| s.place).collect::<Option<_>>()?;
+        places.sort_unstable();
+        Some(places)
+    };
+    let both = base.benchmarks.iter().filter(|b| b.ok).filter_map(|b| {
+        let o = other.benchmarks.iter().find(|o| o.name == b.name && o.ok)?;
+        Some((b, o))
+    });
+    let turned = |b: &BenchResult, o: &BenchResult| places(b).is_some_and(|p| places(o) == Some(p));
+    both.filter(|(b, o)| !turned(b, o)).map(|(b, _)| b.name.clone()).collect()
 }
 
 /// The comparison, as written by `--json`.
@@ -127,6 +146,16 @@ fn median_of(mut v: Vec<f64>) -> Option<f64> {
 pub fn compare(args: &CompareArgs) -> Result<(), String> {
     let base = load(&args.base)?;
     let other = load(&args.other)?;
+    let unturned = unturned(&base, &other);
+    if !unturned.is_empty() && !args.any_order {
+        let n = unturned.len();
+        return Err(format!(
+            "{n} of the programs ran without turns ({}{}): a later run in a round is quicker by a few percent. Give `run` both toolchains at once \
+             and `--runs` a multiple of how many there are, or say --any-order and keep to differences of 10% or more",
+            unturned.iter().take(4).cloned().collect::<Vec<_>>().join(", "),
+            if n > 4 { ", …" } else { "" }
+        ));
+    }
     let show_rss_pair = args.metric != Metric::Rss;
     let unit = if args.metric == Metric::Rss { "MiB" } else { "s" };
     println!("base:  {} ({})", base.toolchain.spec, base.toolchain.version);
@@ -142,6 +171,9 @@ pub fn compare(args: &CompareArgs) -> Result<(), String> {
             other.machine.logical_cpus,
             other.machine.memory_gib
         );
+    }
+    if !unturned.is_empty() {
+        println!("note: {} of the programs ran without turns: read nothing into a few percent of time", unturned.len());
     }
     println!(
         "ratio = other / base ({}; below 1 means other is better)\n",
@@ -350,4 +382,33 @@ pub fn compare(args: &CompareArgs) -> Result<(), String> {
         std::fs::write(path, json + "\n").map_err(|e| format!("{}: {e}", path.display()))?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Two results compare where each side had each place equally often. One run of each, an order that never turned, and a file that doesn't say when its
+    /// runs were are named, and `--any-order` is what compares them.
+    #[test]
+    fn sides_without_turns_are_not_compared() {
+        let of = |places: &[Option<usize>]| -> Results {
+            let sample = |p: &Option<usize>| {
+                let mut s = serde_json::json!({"wall_s": 1.0, "user_s": 1.0, "sys_s": 0.0, "max_rss_mib": 1.0});
+                p.iter().for_each(|p| s["place"] = (*p).into());
+                s
+            };
+            let b = serde_json::json!({"name": "a", "category": "c", "kind": "lean", "ok": true, "wall_s": 1.0, "user_s": 1.0, "sys_s": 0.0,
+                "max_rss_mib": 1.0, "samples": places.iter().map(sample).collect::<Vec<_>>()});
+            let machine = serde_json::to_value(crate::machine::describe()).unwrap();
+            serde_json::from_value(serde_json::json!({"suite": "s", "format": 1, "machine": machine, "started_utc": "", "runs": places.len(),
+                "toolchain": {"spec": "t", "dir": "", "version": "", "githash": ""}, "elapsed_s": 1.0, "total_wall_s": 1.0, "benchmarks": [b]})).unwrap()
+        };
+        let named = |a: &[Option<usize>], b: &[Option<usize>]| unturned(&of(a), &of(b)).len();
+        assert_eq!(named(&[Some(0), Some(1)], &[Some(1), Some(0)]), 0);
+        assert_eq!(named(&[Some(0), Some(2), Some(1)], &[Some(1), Some(0), Some(2)]), 0);
+        assert_eq!(named(&[Some(0)], &[Some(1)]), 1);
+        assert_eq!(named(&[Some(0), Some(0)], &[Some(1), Some(1)]), 1);
+        assert_eq!(named(&[None, None], &[None, None]), 1);
+    }
 }
