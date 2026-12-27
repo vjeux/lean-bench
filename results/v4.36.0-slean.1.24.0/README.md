@@ -33,17 +33,25 @@ On the everyday compilation subset (62 benchmarks: all but `interpreter` and the
 - **Faster:** `cb-liasolver` 0.27 → 0.18 s; `tactic-tree` 2.40 → 2.17 s; `lake-parallel` 1.12 → 1.02 s; `mathlib-edit-matrix-lsp` 4.64 → 4.30 s; `cb-binarytrees` 0.88 → 0.82 s; `cb-iterators` 0.024 → 0.022 s.
 - **Slower:** `import-mathlib-first` 2.81 → 3.07 s; `repl-multi-client` 0.53 → 0.58 s; `proofs-100` 3.13 → 3.41 s; `cb-channel` 3.26 → 3.54 s; `startup-tactics` 6.12 → 6.51 s; `lsp-soak` 6.87 → 7.27 s; `library-search` 7.66 → 8.08 s; `dsp-portfolio` 0.81 → 0.85 s.
 
-Fifteen rows, those that took 5% longer than with 1.23.0 or longer than with stock Lean and two beside them, ran three times each by turns afterwards, each time by new copies of the three toolchains: which pages of memory a program's file got makes a difference of its own. The fastest of the three, then the median:
+Six rows then ran in eight more rounds, the order turned by one each round, so that no toolchain always has the same place, and each round with new copies of the toolchains: a later run is quicker by a few percent, and which pages of memory a program's file got makes a difference of its own. Medians, and the median of the eight rounds' own ratios:
+
+| Benchmark | 1.23.0, s | 1.24.0, s | | slower in |
+|---|--:|--:|--:|--:|
+| `import-mathlib-first` | 2.95 | 3.30 | +12% | 8 of 8 |
+| `cb-channel` | 3.44 | 3.72 | +7% | 8 of 8 |
+| `lsp-soak` | 6.99 | 7.31 | +5% | 8 of 8 |
+| `dsp-portfolio` | 0.79 | 0.82 | +4% | 5 of 8 |
+| `startup-tactics` | 6.48 | 6.68 | +4% | 7 of 8 |
+| `library-search` | 8.09 | 8.16 | +1% | 6 of 8 |
+
+- **Three take longer than with 1.23.0,** in each of the eight rounds: `import-mathlib-first`, `cb-channel` and `lsp-soak`. The last two are still faster than stock. For `import-mathlib-first` the reason is known: since 1.24.0 the first import reads each module's `.trace` file on one thread. On another machine it was 4% for that row, 1% for `startup-tactics` and nothing for `library-search`, by sixteen rounds.
+- **`dsp-portfolio` and `startup-tactics`** differ from round to round by as much as from 1.23.0, and `library-search` takes as long as before.
+
+Nine others ran three times each beside stock Lean, 1.24.0 always before 1.23.0. The fastest of the three, then the median:
 
 | Benchmark | Stock, s | 1.23.0, s | 1.24.0, s | | median, stock | 1.23.0 | 1.24.0 |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| `import-mathlib-first` | 2.53 | 2.83 | 3.16 | +12% | 2.55 | 2.84 | 3.17 |
-| `dsp-portfolio` | 0.92 | 0.72 | 0.78 | +8% | 0.92 | 0.73 | 0.81 |
-| `startup-tactics` | 8.91 | 6.14 | 6.62 | +8% | 8.92 | 6.42 | 6.64 |
-| `cb-channel` | 6.99 | 3.28 | 3.50 | +7% | 8.04 | 3.29 | 3.56 |
-| `library-search` | 13.07 | 7.64 | 8.05 | +5% | 13.12 | 7.73 | 8.18 |
 | `import-lean-first` | 0.59 | 0.29 | 0.30 | +4% | 0.61 | 0.29 | 0.30 |
-| `lsp-soak` | 13.13 | 6.83 | 7.09 | +4% | 13.18 | 6.90 | 7.12 |
 | `cb-rbmap-checkpoint` | 2.22 | 2.43 | 2.46 | +1% | 2.25 | 2.47 | 2.51 |
 | `import-lean` | 0.59 | 0.29 | 0.30 | +1% | 0.62 | 0.31 | 0.30 |
 | `cb-const-fold` | 1.40 | 1.47 | 1.48 | +1% | 1.41 | 1.47 | 1.48 |
@@ -52,9 +60,6 @@ Fifteen rows, those that took 5% longer than with 1.23.0 or longer than with sto
 | `cb-phashmap` | 0.89 | 0.93 | 0.93 | +0% | 0.90 | 0.93 | 0.94 |
 | `cb-treemap` | 1.87 | 1.96 | 1.95 | -0% | 1.87 | 1.96 | 1.95 |
 | `proofs-100` | 2.99 | 3.38 | 3.27 | -3% | 3.24 | 3.39 | 3.28 |
-
-- **Six are slower than with 1.23.0,** in each of the three rounds or by their medians: `import-mathlib-first` by 12%, `dsp-portfolio` by 11%, `cb-channel` by 8%, `library-search` by 6%, `startup-tactics` and `lsp-soak` by 3%. All but `import-mathlib-first` are still faster than stock. Which change did it isn't known yet.
-- **The others** are as fast as with 1.23.0, within 1.5%, or faster (`proofs-100`, by 3%); `import-lean-first` takes 10 ms longer.
 
 Six compiled programs, each started many times by turns with stock Lean's and 1.23.0's, each time by a new copy of the program (medians):
 
